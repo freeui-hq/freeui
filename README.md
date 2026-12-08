@@ -49,7 +49,7 @@ npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 
 ## What's inside
 
-**Templates:** SaaS Landing Page, AI Product Page, Changelog Page. One command writes the pages and installs every block they use.
+**Templates:** SaaS Landing Page, AI Product Page, Portfolio, Changelog Page. One command writes the pages and installs every block they use.
 
 **Blocks:** Floating Navbar, Hero with Grid, Hero with Product Showcase, Hero with Prompt, Logo Marquee, Features Bento, Features with Tabs, Stats with Ticker, Testimonials Wall, Pricing with Toggle, Comparison Table, FAQ with Accordion, Waitlist Sign-up, Newsletter Sign-up, Contact Form, Sign-in Card, Changelog Timeline, Blog Cards, Team Grid, Bento Gallery, Call to Action with Aurora, Footer with Columns, Not Found with Scramble.
 

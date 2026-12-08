@@ -1370,6 +1370,36 @@ export const registry: RegistryEntry[] = [
     tags: ["landing", "ai", "template", "nextjs", "prompt"],
   },
   {
+    name: "portfolio",
+    kind: "template",
+    title: "Portfolio",
+    description:
+      "A one-page portfolio for a designer, developer or studio: selected work in a bento gallery, kind words, how you work, writing and a contact form.",
+    category: "landing",
+    file: templatePage("portfolio", "page"),
+    pages: [
+      { path: templatePage("portfolio", "page"), target: "app/page.tsx" },
+      { path: templatePage("portfolio", "not-found"), target: "app/not-found.tsx" },
+    ],
+    example: example("portfolio"),
+    uses: [
+      "navbar-floating",
+      "hero-grid",
+      "logo-marquee",
+      "bento-gallery",
+      "stats-ticker",
+      "testimonials-wall",
+      "faq-accordion",
+      "blog-cards",
+      "contact-form",
+      "footer-columns",
+      "not-found-scramble",
+    ],
+    whenToUse:
+      "A personal or studio site whose job is to show the work and start a conversation. One command writes app/page.tsx and app/not-found.tsx and installs eleven blocks. Put your project images in the gallery's media, choosing each span by the image's shape (normal and large tiles are 4:3, wide about 11:4, tall about 2:3), then replace the copy section by section. Connect Contact Form's onSend to your inbox. For a product rather than a person, start from SaaS Landing Page.",
+    tags: ["portfolio", "personal", "designer", "template", "nextjs"],
+  },
+  {
     name: "changelog-page",
     kind: "template",
     title: "Changelog Page",
