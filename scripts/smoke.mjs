@@ -18,6 +18,13 @@ const SHOTS = path.resolve("smoke-shots")
 const ENGINES = { chromium, webkit, firefox }
 const engines = (process.argv[2] ?? "webkit,firefox").split(",")
 
+// Every block (and later every template) is loaded on its own preview page, so new ones
+// are covered without editing this list.
+const registryIndex = JSON.parse(await readFile(path.join(OUT, "r", "registry.json"), "utf8"))
+const fullPageItems = registryIndex.items
+  .filter((item) => item.type === "registry:block")
+  .map((item) => `/view/${item.name}`)
+
 const PAGES = [
   "/",
   "/components",
@@ -26,13 +33,7 @@ const PAGES = [
   "/components/number-ticker",
   "/components/aurora-background",
   "/blocks/pricing-toggle",
-  "/view/hero-grid",
-  "/view/logo-marquee",
-  "/view/features-bento",
-  "/view/testimonials-wall",
-  "/view/pricing-toggle",
-  "/view/cta-aurora",
-  "/view/footer-columns",
+  ...fullPageItems,
 ]
 const VIEWPORTS = [
   { label: "desktop", width: 1440, height: 900 },

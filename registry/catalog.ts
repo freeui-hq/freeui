@@ -59,6 +59,7 @@ export const blockCategories = [
   { id: "features", title: "Features" },
   { id: "testimonials", title: "Testimonials" },
   { id: "pricing", title: "Pricing" },
+  { id: "faq", title: "FAQ" },
   { id: "cta", title: "Call to action" },
   { id: "footer", title: "Footer" },
 ] as const
@@ -341,6 +342,31 @@ export const registry: RegistryEntry[] = [
     tags: ["logos", "loop", "css-only"],
     previewHeight: 260,
   },
+  {
+    name: "animated-accordion",
+    kind: "component",
+    title: "Animated Accordion",
+    description:
+      "Questions or sections that expand in place: the height glides open, the plus turns into a minus, and arrow keys move between headings.",
+    category: "layout",
+    file: ui("animated-accordion"),
+    example: example("animated-accordion"),
+    dependencies: ["motion"],
+    whenToUse:
+      "FAQs, settings groups and long feature lists where people scan the headings and open only what they need. Under three items, plain text reads better. Closed answers stay in the HTML, so search engines still see them. Compose AnimatedAccordionItem, AnimatedAccordionTrigger and AnimatedAccordionContent inside it. Named so it does not clash with shadcn's own accordion.",
+    props: [
+      { name: "type", type: '"single" | "multiple"', default: '"single"', description: "Keep at most one item open, or let any number stay open." },
+      { name: "value", type: "string[]", description: "Controlled list of open item values." },
+      { name: "defaultValue", type: "string[]", default: "[]", description: "Items open on first render when uncontrolled." },
+      { name: "onValueChange", type: "(value: string[]) => void", description: "Called with the open item values after each change." },
+      { name: "variant", type: '"lines" | "cards"', default: '"lines"', description: "Hairline rows, or one card per item." },
+      { name: "Item value", type: "string", description: "Required on AnimatedAccordionItem. Unique within the accordion." },
+      { name: "Trigger headingLevel", type: "2 | 3 | 4 | 5 | 6", default: "3", description: "Heading level wrapping each trigger button." },
+      classNameProp,
+    ],
+    tags: ["faq", "disclosure", "collapsible"],
+    previewHeight: 380,
+  },
 
   // ─── Blocks ───────────────────────────────────────────────────────────────
   {
@@ -442,6 +468,30 @@ export const registry: RegistryEntry[] = [
       { name: "currency", type: "string", default: '"USD"', description: "ISO currency code." },
     ],
     tags: ["pricing", "plans", "toggle"],
+  },
+  {
+    name: "faq-accordion",
+    kind: "block",
+    title: "FAQ with Accordion",
+    description:
+      "Frequently asked questions in expanding cards, with the heading and a contact line pinned beside them on wide screens.",
+    category: "faq",
+    file: block("faq-accordion"),
+    example: example("faq-accordion"),
+    uses: ["animated-accordion"],
+    whenToUse:
+      "Near the end of a landing or pricing page, to answer the five to eight questions that stop people from signing up. Keep each answer to two or three sentences and link out for anything longer.",
+    props: [
+      { name: "title", type: "string", description: "Section heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      { name: "items", type: "{ question: string; answer: string }[]", description: "The questions. The first one starts open." },
+      {
+        name: "contact",
+        type: "{ prompt: string; label: string; href: string } | null",
+        description: "A line for questions the list does not answer. null hides it.",
+      },
+    ],
+    tags: ["faq", "questions", "support"],
   },
   {
     name: "cta-aurora",
