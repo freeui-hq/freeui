@@ -1,0 +1,214 @@
+"use client"
+
+import * as React from "react"
+import { motion, useReducedMotion } from "motion/react"
+
+import { cn } from "@/lib/utils"
+
+const EASE = [0.22, 1, 0.36, 1] as const
+
+type TabsContextValue = {
+  value: string | undefined
+  select: (value: string) => void
+  orientation: "horizontal" | "vertical"
+  variant: "pill" | "underline"
+  baseId: string
+  /** False during the first render, so the first panel does not animate in. */
+  ready: boolean
+}
+
+const TabsContext = React.createContext<TabsContextValue | null>(null)
+
+function useTabs() {
+  const context = React.useContext(TabsContext)
+  if (!context) throw new Error("AnimatedTabs parts must be used inside <AnimatedTabs>.")
+  return context
+}
+
+// Motion owns these event names on motion elements, so the native versions are left out.
+type DivProps = Omit<React.ComponentProps<"div">, "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd">
+
+export interface AnimatedTabsProps extends Omit<DivProps, "defaultValue" | "onChange"> {
+  /** Controlled value. */
+  value?: string
+  /** The tab shown first when uncontrolled. */
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  orientation?: "horizontal" | "vertical"
+  /** A pill that slides behind the active tab, or a line under it. */
+  variant?: "pill" | "underline"
+}
+
+/**
+ * Tabs whose indicator glides to the active tab and whose panels fade in as they change.
+ * Inactive panels stay in the HTML (hidden), so their text is still indexed.
+ */
+export function AnimatedTabs({
+  value,
+  defaultValue,
+  onValueChange,
+  orientation = "horizontal",
+  variant = "pill",
+  className,
+  children,
+  ...props
+}: AnimatedTabsProps) {
+  const [internal, setInternal] = React.useState(defaultValue)
+  const [ready, setReady] = React.useState(false)
+  const baseId = React.useId()
+  const current = value ?? internal
+
+  React.useEffect(() => setReady(true), [])
+
+  const select = React.useCallback(
+    (next: string) => {
+      if (value === undefined) setInternal(next)
+      onValueChange?.(next)
+    },
+    [value, onValueChange]
+  )
+
+  return (
+    <TabsContext.Provider value={{ value: current, select, orientation, variant, baseId, ready }}>
+      <div
+        data-slot="animated-tabs"
+        data-orientation={orientation}
+        className={cn(orientation === "vertical" ? "flex gap-6" : "flex flex-col gap-6", className)}
+        {...props}
+      >
+        {children}
+      </div>
+    </TabsContext.Provider>
+  )
+}
+
+export function AnimatedTabsList({ className, children, onKeyDown, ...props }: React.ComponentProps<"div">) {
+  const { orientation, variant } = useTabs()
+
+  // Arrow keys, Home and End move between tabs and select them, as in the WAI-ARIA tabs pattern.
+  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    onKeyDown?.(event)
+    const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'))
+    const index = tabs.indexOf(document.activeElement as HTMLButtonElement)
+    if (index === -1) return
+    const next = orientation === "vertical" ? "ArrowDown" : "ArrowRight"
+    const previous = orientation === "vertical" ? "ArrowUp" : "ArrowLeft"
+    const moves: Record<string, number> = { [next]: index + 1, [previous]: index - 1, Home: 0, End: tabs.length - 1 }
+    const move = moves[event.key]
+    if (move === undefined) return
+    event.preventDefault()
+    const tab = tabs[(move + tabs.length) % tabs.length]
+    tab?.focus()
+    tab?.click()
+  }
+
+  return (
+    <div
+      role="tablist"
+      aria-orientation={orientation}
+      data-slot="animated-tabs-list"
+      onKeyDown={handleKeyDown}
+      className={cn(
+        variant === "pill" ? "inline-flex w-fit items-center gap-1 rounded-full bg-muted p-1" : "flex gap-6 border-b",
+        orientation === "vertical" &&
+          (variant === "pill" ? "flex-col items-stretch rounded-2xl" : "flex-col gap-1 border-b-0 border-l"),
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  )
+}
+
+export interface AnimatedTabsTriggerProps extends React.ComponentProps<"button"> {
+  value: string
+}
+
+export function AnimatedTabsTrigger({ value, className, children, onClick, ...props }: AnimatedTabsTriggerProps) {
+  const { value: current, select, orientation, variant, baseId } = useTabs()
+  const reduce = useReducedMotion()
+  const active = current === value
+
+  return (
+    <button
+      type="button"
+      role="tab"
+      id={`${baseId}tab-${value}`}
+      aria-selected={active}
+      aria-controls={`${baseId}panel-${value}`}
+      tabIndex={active || current === undefined ? 0 : -1}
+      data-slot="animated-tabs-trigger"
+      data-state={active ? "active" : "inactive"}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) select(value)
+      }}
+      className={cn(
+        "relative inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors outline-none",
+        "focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+        variant === "pill" ? "h-8 justify-center rounded-full px-4" : "rounded-sm pt-1 pb-3",
+        orientation === "vertical" && (variant === "pill" ? "justify-start rounded-xl" : "px-4 py-2"),
+        active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+        className
+      )}
+      {...props}
+    >
+      {active ? (
+        <motion.span
+          layoutId={`${baseId}indicator`}
+          aria-hidden
+          className={cn(
+            "absolute",
+            variant === "pill"
+              ? "inset-0 rounded-[inherit] bg-background shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+              : orientation === "vertical"
+                ? "inset-y-0 -left-px w-0.5 rounded-full bg-foreground"
+                : "inset-x-0 -bottom-px h-0.5 rounded-full bg-foreground"
+          )}
+          transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
+        />
+      ) : null}
+      <span className="relative">{children}</span>
+    </button>
+  )
+}
+
+export interface AnimatedTabsContentProps extends DivProps {
+  value: string
+}
+
+export function AnimatedTabsContent({ value, className, children, ...props }: AnimatedTabsContentProps) {
+  const { value: current, baseId, ready } = useTabs()
+  const reduce = useReducedMotion()
+  const active = current === value
+  const shared = {
+    id: `${baseId}panel-${value}`,
+    role: "tabpanel",
+    "aria-labelledby": `${baseId}tab-${value}`,
+    tabIndex: 0,
+    "data-slot": "animated-tabs-content",
+    "data-state": active ? "active" : "inactive",
+  } as const
+
+  if (!active) {
+    return (
+      <div {...shared} hidden className={className} {...props}>
+        {children}
+      </div>
+    )
+  }
+
+  return (
+    <motion.div
+      {...shared}
+      initial={ready && !reduce ? { opacity: 0, y: 8, filter: "blur(4px)" } : false}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ duration: 0.4, ease: EASE }}
+      className={cn("rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", className)}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  )
+}

@@ -385,6 +385,29 @@ export const registry: RegistryEntry[] = [
     tags: ["tabs", "toggle", "radio"],
     previewHeight: 220,
   },
+  {
+    name: "animated-tabs",
+    kind: "component",
+    title: "Animated Tabs",
+    description: "Tabs whose indicator glides to the active tab and whose panels fade in as they change.",
+    category: "navigation",
+    file: ui("animated-tabs"),
+    example: example("animated-tabs"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Switching between related panels of content: feature tours, settings sections, code samples. For a value that only changes something else on the page (monthly or yearly pricing), use Segmented Control instead. Inactive panels stay in the HTML, hidden, so their text is still indexed. Compose AnimatedTabsList, AnimatedTabsTrigger and AnimatedTabsContent inside it. Named so it does not clash with shadcn's own tabs.",
+    props: [
+      { name: "defaultValue", type: "string", description: "The tab shown first when uncontrolled." },
+      { name: "value", type: "string", description: "Controlled value." },
+      { name: "onValueChange", type: "(value: string) => void", description: "Called when the active tab changes." },
+      { name: "variant", type: '"pill" | "underline"', default: '"pill"', description: "A sliding pill behind the tab, or a line under it." },
+      { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Layout and arrow keys: left and right, or up and down." },
+      { name: "Trigger and Content value", type: "string", description: "Required on AnimatedTabsTrigger and AnimatedTabsContent; pairs a tab with its panel." },
+      classNameProp,
+    ],
+    tags: ["tabs", "navigation", "panels"],
+    previewHeight: 340,
+  },
 
   // ─── Layout ───────────────────────────────────────────────────────────────
   {
@@ -538,6 +561,28 @@ export const registry: RegistryEntry[] = [
       { name: "description", type: "string", description: "Line under the heading." },
     ],
     tags: ["features", "bento", "grid"],
+  },
+  {
+    name: "features-tabs",
+    kind: "block",
+    title: "Features with Tabs",
+    description: "Features explained one at a time: a row of tabs, and for each a title, a few points and a picture of the feature.",
+    category: "features",
+    file: block("features-tabs"),
+    example: example("features-tabs"),
+    uses: ["animated-tabs"],
+    whenToUse:
+      "When each feature needs a sentence, a few points and a picture, and showing them all at once would be too much. Three to five tabs with one-word labels. Pass your screenshots as `visual`; the sample pictures are built from plain elements so they theme with your site. Prefer Features Bento for a quick overview.",
+    props: [
+      { name: "title", type: "string", description: "Section heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      {
+        name: "features",
+        type: "{ value: string; label: string; title: string; description: string; points: string[]; visual?: ReactNode }[]",
+        description: "One tab per feature. The first starts active.",
+      },
+    ],
+    tags: ["features", "tabs", "product-tour"],
   },
   {
     name: "stats-ticker",
