@@ -1,5 +1,13 @@
-import type { SearchEntry } from "@/components/site/command-menu"
 import { kinds, registry } from "@/registry/catalog"
+
+export type SearchEntry = {
+  href: string
+  title: string
+  description: string
+  group: "Pages" | "Components" | "Blocks" | "Templates"
+  /** Words that should match but are not shown: install name, category, tags. */
+  keywords: string
+}
 
 const pages: SearchEntry[] = [
   { href: "/docs", title: "Getting started", description: "What FreeUI is and how items install.", group: "Pages", keywords: "docs introduction how it works" },

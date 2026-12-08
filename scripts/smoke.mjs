@@ -132,7 +132,7 @@ for (const name of engines) {
   // Search: the shortcut opens it, typing filters, Enter opens the first result.
   await page.goto(`${base}/`, { waitUntil: "networkidle" })
   await page.keyboard.press("ControlOrMeta+k")
-  const search = page.getByRole("combobox", { name: "Search FreeUI" })
+  const search = page.getByRole("dialog", { name: "Search FreeUI" }).getByRole("combobox")
   await search.fill("pricing toggle")
   const first = (await page.getByRole("option").first().textContent())?.trim()
   await search.press("Enter")

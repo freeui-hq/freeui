@@ -1,9 +1,9 @@
 import Link from "next/link"
 
-import { CommandMenu } from "@/components/site/command-menu"
 import { LogoMark } from "@/components/site/logo"
 import { MainNav } from "@/components/site/main-nav"
 import { searchEntries } from "@/components/site/search-index"
+import { SiteSearch } from "@/components/site/site-search"
 import { ThemeToggle } from "@/components/site/theme-toggle"
 import { siteConfig } from "@/config/site"
 
@@ -28,7 +28,7 @@ export function SiteHeader() {
         </Link>
         <MainNav className="hidden md:flex" />
         <div className="ml-auto flex items-center gap-1">
-          <CommandMenu entries={searchEntries} className="mr-1" />
+          <SiteSearch entries={searchEntries} />
           {/* A plain link: llms.txt is a file, not a page the router can prefetch. */}
           <a
             href="/llms.txt"
