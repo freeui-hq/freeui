@@ -1,0 +1,215 @@
+<!doctype html>
+<!--
+  Source of app/opengraph-image.png, the 1200×630 share image.
+  Re-render after editing (macOS, Google Chrome installed):
+
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+    --window-size=1200,630 --hide-scrollbars --virtual-time-budget=15000 \
+    --screenshot=app/opengraph-image.png "file://$PWD/scripts/og-image.html"
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600&family=Instrument+Sans:wdth,wght@75..100,400..600&display=block"
+    />
+    <style>
+      :root {
+        --background: oklch(1 0 0);
+        --foreground: oklch(0.188 0.033 274.7);
+        --primary: oklch(0.499 0.272 268.9);
+        --primary-foreground: oklch(0.99 0 0);
+        --muted: oklch(0.968 0.005 275);
+        --muted-foreground: oklch(0.503 0.034 274.6);
+        --accent: oklch(0.958 0.02 279.9);
+        --accent-foreground: oklch(0.384 0.209 268.6);
+        --border: oklch(0.926 0.011 274.9);
+        --display: "Bricolage Grotesque", sans-serif;
+        --text: "Instrument Sans", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: var(--text);
+        -webkit-font-smoothing: antialiased;
+      }
+      /* The same 56px grid as the site's hero, fading out toward the bottom right. */
+      .grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, var(--border) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+        background-size: 56px 56px;
+        background-position: -1px -1px;
+        mask-image: radial-gradient(ellipse 90% 100% at 0% 0%, #000 35%, transparent 80%);
+      }
+      .page {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        align-items: center;
+        gap: 48px;
+        height: 100%;
+        padding: 64px 72px;
+      }
+      .copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--display);
+        font-size: 36px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .brand svg {
+        width: 44px;
+        height: 44px;
+      }
+      h1 {
+        font-family: var(--display);
+        font-size: 88px;
+        font-weight: 600;
+        line-height: 0.98;
+        letter-spacing: -0.035em;
+      }
+      .lede {
+        margin-top: 24px;
+        max-width: 560px;
+        font-size: 26px;
+        line-height: 1.4;
+        color: var(--muted-foreground);
+      }
+      .url {
+        font-size: 24px;
+        font-weight: 600;
+      }
+      /* Mirrors the price tile in the site's hero collage. */
+      .tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 28px;
+        padding: 40px 32px;
+        border-radius: 28px;
+        background: color-mix(in oklch, var(--muted) 70%, transparent);
+        box-shadow:
+          inset 0 0 0 1px var(--border),
+          0 24px 48px -16px oklch(0.188 0.033 274.7 / 0.12);
+      }
+      .segmented {
+        display: inline-flex;
+        gap: 4px;
+        padding: 5px;
+        border-radius: 999px;
+        background: var(--muted);
+        box-shadow: inset 0 0 0 1px var(--border);
+        font-size: 20px;
+        font-weight: 500;
+      }
+      .segmented span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        color: var(--muted-foreground);
+      }
+      .segmented .on {
+        background: var(--background);
+        color: var(--foreground);
+        box-shadow:
+          0 1px 3px oklch(0 0 0 / 0.1),
+          0 0 0 1px oklch(0 0 0 / 0.05);
+      }
+      .segmented .hint {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--accent-foreground);
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .price {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .price strong {
+        font-family: var(--display);
+        font-size: 112px;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+      .price span {
+        font-size: 22px;
+        color: var(--muted-foreground);
+      }
+      .button {
+        width: 100%;
+        padding: 18px 0;
+        border-radius: 999px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        text-align: center;
+        font-size: 22px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <main class="page">
+      <section class="copy">
+        <div class="brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <mask id="hole">
+              <rect width="32" height="32" fill="#fff" />
+              <circle cx="22.6" cy="9.4" r="2.4" fill="#000" />
+            </mask>
+            <path
+              fill="oklch(0.499 0.272 268.9)"
+              mask="url(#hole)"
+              d="M17.4 3.5h8.1a3 3 0 0 1 3 3v8.1a3 3 0 0 1-.88 2.12L17.3 27.03a3 3 0 0 1-4.24 0l-8.1-8.1a3 3 0 0 1 0-4.24L15.28 4.38a3 3 0 0 1 2.12-.88Z"
+            />
+          </svg>
+          FreeUI
+        </div>
+        <div>
+          <h1>Premium UI,<br />priced at $0.</h1>
+          <p class="lede">Animated components and page blocks for React, Tailwind CSS and Motion. MIT licensed.</p>
+        </div>
+        <p class="url">freeui.dev</p>
+      </section>
+      <aside class="tile" aria-hidden="true">
+        <div class="segmented">
+          <span>Monthly</span>
+          <span class="on">Yearly <span class="hint">−20%</span></span>
+        </div>
+        <p class="price"><strong>$0</strong><span>/ month</span></p>
+        <div class="button">Start for free</div>
+      </aside>
+    </main>
+  </body>
+</html>

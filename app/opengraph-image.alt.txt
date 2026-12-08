@@ -1,0 +1,1 @@
+FreeUI: Premium UI, priced at $0. Animated components and page blocks for React, Tailwind CSS and Motion, MIT licensed.
