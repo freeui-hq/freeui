@@ -1048,6 +1048,33 @@ export const registry: RegistryEntry[] = [
     tags: ["contact", "form", "sales", "support"],
   },
   {
+    name: "sign-in-card",
+    kind: "block",
+    title: "Sign-in Card",
+    description:
+      "Passwordless sign-in in one card: an email field, then a one-time code that checks itself, then a confirmation, with other ways in below.",
+    category: "auth",
+    file: block("sign-in-card"),
+    example: example("sign-in-card"),
+    dependencies: ["motion"],
+    uses: ["animated-input", "async-button", "otp-field"],
+    whenToUse:
+      "A sign-in or sign-up page for a product that emails a one-time code instead of asking for a password. Connect onSendCode to your auth provider's email step and onVerify to its code check (resolve false when the code is wrong; the field shakes and says so), then redirect in onSignedIn. The defaults only pretend and accept 123456. A new code can be sent after resendAfter seconds, and Use a different email goes back with the address kept. providers adds buttons such as a passkey or single sign-on; null hides them. For a password form, use Animated Input fields in your own form instead.",
+    props: [
+      { name: "title", type: "string", default: '"Sign in to Kite"', description: "Heading of the email step." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      { name: "onSendCode", type: "(email: string) => Promise<unknown>", description: "Email a one-time code. Reject to show an error in the field. The default only pretends." },
+      { name: "onVerify", type: "(email: string, code: string) => Promise<boolean | void>", description: "Check the code. Resolve false, or reject, when it does not match. The default accepts 123456." },
+      { name: "onSignedIn", type: "(email: string) => void", description: "Called once the code is accepted, for example to redirect." },
+      { name: "codeLength", type: "number", default: "6", description: "Digits in the code." },
+      { name: "resendAfter", type: "number", default: "30", description: "Seconds before a new code can be sent." },
+      { name: "providers", type: "{ label; icon?; href?; onClick? }[] | null", description: "Other ways in, as buttons under the form. null hides them." },
+      { name: "footer", type: "ReactNode | null", description: "Small print at the bottom of the email step. null hides it." },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
+    ],
+    tags: ["sign in", "auth", "otp", "passwordless", "form"],
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",

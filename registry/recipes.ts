@@ -76,6 +76,13 @@ export const recipes: PageRecipe[] = [
     notes: "Use the hero for the company's reason to exist, and put real photos of the team in Team Grid.",
   },
   {
+    id: "sign-in",
+    title: "Sign-in page",
+    description: "Passwordless sign-in: an email, a one-time code, then into the product.",
+    blocks: ["sign-in-card"],
+    notes: "Put it at app/sign-in/page.tsx with nothing else on the page. Connect onSendCode and onVerify to your auth provider and redirect in onSignedIn.",
+  },
+  {
     id: "contact",
     title: "Contact page",
     description: "A form for questions, with the answers people need before they write.",
