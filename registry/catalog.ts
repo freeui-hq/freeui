@@ -1197,6 +1197,41 @@ export const registry: RegistryEntry[] = [
     tags: ["blog", "articles", "cards"],
   },
   {
+    name: "docs-shell",
+    kind: "block",
+    title: "Docs Shell",
+    description:
+      "A documentation layout: a sticky header with search, a sidebar of sections, the page in the middle, an \"On this page\" list that marks the section in view, and links to the previous and next pages.",
+    category: "content",
+    file: block("docs-shell"),
+    example: example("docs-shell"),
+    dependencies: ["motion"],
+    whenToUse:
+      "The frame for documentation pages such as guides, API references and a help center. The docs-site template uses it with a Command Palette in `search`. In Next.js the shell belongs in a layout, not in each page. Render it once in a client component in app/docs/layout.tsx with current={usePathname()}, so the header and sidebar stay put while pages change. On each new page the table of contents rebuilds from the h2 and h3 elements that have ids, and the mobile menu closes. Write pages as plain HTML or MDX. Headings, lists, links, code, tables and quotes get docs styles without a typography plugin, and a class on any element overrides them. For a single article or a marketing page, use Floating Navbar instead.",
+    props: [
+      { name: "brand", type: "{ label: string; href: string }", description: "Name next to the mark in the header and the menu. It links home." },
+      {
+        name: "nav",
+        type: "{ title: string; links: { label: string; href: string }[] }[]",
+        description: "Sections of links in the sidebar, and in the menu on small screens. Defaults to a Kite docs tree.",
+      },
+      { name: "current", type: "string", description: "The href of this page. That link gets aria-current=\"page\" and the active style." },
+      { name: "search", type: "ReactNode", description: "A search control in the header, such as a button that opens a command palette." },
+      { name: "links", type: "{ label: string; href: string }[]", description: "Links on the right of the header. On small screens they move into the menu." },
+      {
+        name: "toc",
+        type: '"auto" | { id: string; label: string; level: 2 | 3 }[] | null',
+        default: '"auto"',
+        description: "The \"On this page\" list, shown from xl up. \"auto\" lists the h2 and h3 elements with ids in the content and rebuilds when they change. An array sets the entries. null hides the list.",
+      },
+      { name: "prev", type: "{ label: string; href: string } | null", description: "Card for the previous page, after the content. null hides it." },
+      { name: "next", type: "{ label: string; href: string } | null", description: "Card for the next page, after the content. null hides it." },
+      { name: "children", type: "ReactNode", description: "The page. Plain HTML gets docs styles, and a class on any element overrides them." },
+      { ...classNameProp, description: "Extra classes for the root, merged last so they win." },
+    ],
+    tags: ["docs", "documentation", "layout", "sidebar", "table-of-contents"],
+  },
+  {
     name: "team-grid",
     kind: "block",
     title: "Team Grid",
