@@ -11,7 +11,7 @@ type Item = { name: string; type: string }
 type Leftover = { key: string; text: string }
 
 const index = JSON.parse(readFileSync(path.resolve("out/r/registry.json"), "utf8")) as { items: Item[] }
-const items = index.items.filter((item) => item.type !== "registry:example")
+const items = index.items.filter((item) => item.type === "registry:ui" || item.type === "registry:block")
 
 async function settle(browser: Browser, url: string, reducedMotion: "reduce" | "no-preference") {
   const context = await browser.newContext({ reducedMotion, viewport: { width: 1280, height: 800 } })

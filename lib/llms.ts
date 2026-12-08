@@ -35,6 +35,65 @@ function catalogue(kind: RegistryEntry["kind"]) {
     .join("\n\n")
 }
 
+/** Install names first: an agent with this file in context needs the name to run the CLI. */
+function skillCatalogue(kind: RegistryEntry["kind"]) {
+  return kinds[kind].categories
+    .map((category) => {
+      const items = registry.filter((e) => e.kind === kind && e.category === category.id)
+      if (!items.length) return null
+      return [
+        `### ${category.title}`,
+        "",
+        ...items.map((e) => `- \`${e.name}\` (${e.title}): ${e.description} When to use: ${e.whenToUse}`),
+      ].join("\n")
+    })
+    .filter(Boolean)
+    .join("\n\n")
+}
+
+/** The Claude Code skill that installing `freeui-skill` writes to .claude/skills/freeui/SKILL.md. */
+export function agentSkill() {
+  return [
+    "---",
+    "name: freeui",
+    "description: Build pages and UI with FreeUI, a free MIT-licensed library of animated React components, page sections (blocks) and whole-site templates for Next.js, Tailwind CSS v4 and shadcn/ui. Use when the user asks for a landing page, a marketing site, a section such as a hero, pricing table or FAQ, animated or polished UI, or mentions FreeUI.",
+    "---",
+    "",
+    `# ${siteConfig.name}`,
+    "",
+    "FreeUI items are source files that the shadcn CLI writes into the project. They are styled only with shadcn theme tokens, so they follow the project's theme, and they are free under the MIT license, blocks and templates included.",
+    "",
+    "## Install",
+    "",
+    "1. The project needs React 19, Tailwind CSS v4 and shadcn/ui. If it has no `components.json`, run `npx shadcn@latest init` first.",
+    `2. Install by name: \`npx shadcn@latest add ${registryItemUrl("<name>")}\`, with a name from the lists below. One command takes several URLs.`,
+    "3. Components land in `components/ui/<name>.tsx` and blocks in `components/<name>.tsx`. Blocks install the components they use. Templates write whole pages such as `app/page.tsx`; the CLI asks before it replaces a file.",
+    "",
+    "## Rules",
+    "",
+    ...AGENT_RULES.map((rule) => `- ${rule}`),
+    "",
+    "## Templates",
+    "",
+    skillCatalogue("template"),
+    "",
+    "## Blocks",
+    "",
+    skillCatalogue("block"),
+    "",
+    "## Components",
+    "",
+    skillCatalogue("component"),
+    "",
+    "## More",
+    "",
+    `- Each item's page: ${siteConfig.url}/components/<name>, ${siteConfig.url}/blocks/<name> or ${siteConfig.url}/templates/<name>.`,
+    `- Props, examples and the full source of every item in one file: ${siteConfig.url}/llms-full.txt`,
+    `- To update this skill, run \`npx shadcn@latest add ${registryItemUrl("freeui-skill")}\` again.`,
+    "",
+  ].join("\n")
+}
+
 export function llmsIndex() {
   return [
     `# ${siteConfig.name}`,
@@ -50,6 +109,7 @@ export function llmsIndex() {
     `- Optional namespace: \`npx shadcn@latest registry add ${siteConfig.namespace}=${siteConfig.url}/r/{name}.json\`, then \`npx shadcn@latest add ${siteConfig.namespace}/<name>\`.`,
     `- Every item as JSON: ${siteConfig.url}/r/registry.json`,
     `- Full source of every item in one file: ${siteConfig.url}/llms-full.txt`,
+    `- Claude Code skill that knows every item: \`npx shadcn@latest add ${registryItemUrl("freeui-skill")}\` writes .claude/skills/freeui/SKILL.md.`,
     "",
     "## Rules for agents",
     "",

@@ -17,6 +17,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 
 import { siteConfig } from "../config/site"
+import { agentSkill } from "../lib/llms"
 import { registry, type RegistryEntry } from "../registry/catalog"
 
 const ROOT = process.cwd()
@@ -155,11 +156,26 @@ async function main() {
     }
   }
 
+  // The agent skill is generated from the catalogue, so it lists every item as of this build.
+  const skillFile = "__registry__/skill/SKILL.md"
+  await mkdir(path.join(ROOT, path.dirname(skillFile)), { recursive: true })
+  await writeFile(path.join(ROOT, skillFile), agentSkill())
+  const skillItem = {
+    name: "freeui-skill",
+    type: "registry:file",
+    title: "FreeUI agent skill",
+    description: "A Claude Code skill that knows every FreeUI item, when to use it, and how to install and combine them.",
+    author: "FreeUI contributors",
+    files: [{ path: skillFile, type: "registry:file", target: "~/.claude/skills/freeui/SKILL.md" }],
+    categories: ["agents"],
+    meta: { kind: "skill", docs: `${siteConfig.url}/docs#ai` },
+  }
+
   const manifest = {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "freeui",
     homepage: siteConfig.url,
-    items: registry.flatMap(toRegistryItems),
+    items: [...registry.flatMap(toRegistryItems), skillItem],
   }
   await writeFile(path.join(ROOT, "registry.json"), `${JSON.stringify(manifest, null, 2)}\n`)
 

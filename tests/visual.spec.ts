@@ -9,7 +9,7 @@ import { expect, test } from "@playwright/test"
 type Item = { name: string; type: string }
 
 const index = JSON.parse(readFileSync(path.resolve("out/r/registry.json"), "utf8")) as { items: Item[] }
-const items = index.items.filter((item) => item.type !== "registry:example")
+const items = index.items.filter((item) => item.type === "registry:ui" || item.type === "registry:block")
 
 for (const item of items) {
   const viewport = item.type === "registry:ui" ? { width: 900, height: 560 } : { width: 1280, height: 800 }

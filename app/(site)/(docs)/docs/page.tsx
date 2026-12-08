@@ -84,6 +84,14 @@ export default function DocsPage() {
         <CodeBlock lang="bash" code="npx shadcn@latest mcp init --client claude" />
         <ul className="flex max-w-2xl flex-col gap-3 text-muted-foreground">
           <li>
+            <span className="font-medium text-foreground">Skill.</span> A Claude Code skill that knows every item,
+            when to use it and how to combine them. It installs into <code>.claude/skills/freeui</code> in your
+            project. Run the same command again to update it.
+          </li>
+        </ul>
+        <CodeBlock lang="bash" code={`npx shadcn@latest add ${registryItemUrl("freeui-skill")}`} />
+        <ul className="flex max-w-2xl flex-col gap-3 text-muted-foreground">
+          <li>
             <span className="font-medium text-foreground">llms.txt.</span>{" "}
             <a href="/llms.txt" className="text-foreground underline underline-offset-4">
               /llms.txt
