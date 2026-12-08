@@ -183,7 +183,7 @@ export function ComparisonTable({
           {sections.map((section) => (
             <tbody key={section.title}>
               <tr>
-                <th scope="colgroup" colSpan={plans.length + 1} className="border-b pt-10 pb-3 text-left font-semibold">
+                <th scope="rowgroup" colSpan={plans.length + 1} className="border-b pt-10 pb-3 text-left font-semibold">
                   {section.title}
                 </th>
               </tr>
