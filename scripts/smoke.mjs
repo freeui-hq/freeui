@@ -128,6 +128,19 @@ for (const name of engines) {
   )
   report(blobs > 0, `aurora colours resolve (${blobs} gradient layers)`)
 
+  // Search: the shortcut opens it, typing filters, Enter opens the first result.
+  await page.goto(`${base}/`, { waitUntil: "networkidle" })
+  await page.keyboard.press("ControlOrMeta+k")
+  const search = page.getByRole("combobox", { name: "Search FreeUI" })
+  await search.fill("pricing toggle")
+  const first = (await page.getByRole("option").first().textContent())?.trim()
+  await search.press("Enter")
+  await page.waitForURL("**/blocks/pricing-toggle", { timeout: 5000 }).catch(() => {})
+  report(
+    new URL(page.url()).pathname === "/blocks/pricing-toggle",
+    `search: "pricing toggle" → ${first?.slice(0, 40)} → ${new URL(page.url()).pathname}`
+  )
+
   await context.close()
   await browser.close()
 }
