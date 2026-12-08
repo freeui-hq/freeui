@@ -4,7 +4,8 @@ import { defineConfig, devices } from "@playwright/test"
 // Baselines are committed for Linux only (CI renders them); see .github/workflows/visual-baselines.yml.
 // A page with no baseline yet passes and its screenshot is written locally, so new items never
 // block CI. The reduced-motion check runs once, in the light project. Run `pnpm build && pnpm visual`.
-const PORT = 3300
+// Each checkout gets its own port, so parallel worktrees never test each other's build.
+const PORT = 3300 + (Array.from(process.cwd()).reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7) % 600)
 
 export default defineConfig({
   testDir: "tests",
@@ -28,6 +29,6 @@ export default defineConfig({
   webServer: {
     command: `node scripts/serve-out.mjs ${PORT}`,
     url: `http://127.0.0.1:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 })
