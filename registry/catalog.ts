@@ -394,6 +394,32 @@ export const registry: RegistryEntry[] = [
     tags: ["3d", "hover", "card"],
     previewHeight: 360,
   },
+  {
+    name: "image-compare",
+    kind: "component",
+    title: "Image Compare",
+    description:
+      "Two versions of the same picture, one over the other, with a divider you drag, click or move with the keyboard to compare them.",
+    category: "cards",
+    file: ui("image-compare"),
+    example: example("image-compare"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Showing what changed between two versions of the same picture: the before and after of a redesign, a photo edit or a retouch, a page in the light theme against the dark one. Both sides should share size and framing so the divider lines them up. Pressing anywhere springs the divider there and dragging follows the pointer; on phones a sideways drag compares and a vertical swipe still scrolls the page. The handle is a slider with full keyboard support, and screen readers hear how much of each side shows. Give it a size with className, such as aspect-video. Unlike Tilt Card and Spotlight Card, it does not react to hover: those dress up cards for a showcase or a feature grid, while this is a viewer people use to inspect a change.",
+    props: [
+      { name: "before", type: "ReactNode", description: "Shown left of the divider. Usually an <img> with object-cover, but any content works." },
+      { name: "after", type: "ReactNode", description: "Shown right of the divider, on top of before. Give it the same size and framing." },
+      { name: "beforeLabel", type: "ReactNode", default: '"Before"', description: "Caption in the top left corner. null hides it." },
+      { name: "afterLabel", type: "ReactNode", default: '"After"', description: "Caption in the top right corner. null hides it." },
+      { name: "defaultPosition", type: "number", default: "50", description: "Where the divider starts when uncontrolled, from 0 (left edge) to 100 (right edge)." },
+      { name: "position", type: "number", description: "Controlled position, from 0 to 100." },
+      { name: "onPositionChange", type: "(position: number) => void", description: "Called as the divider moves, with fractions while dragging." },
+      { name: "aria-label", type: "string", default: '"Before and after"', description: "Accessible name of the slider handle." },
+      { ...classNameProp, description: "Extra classes for the frame, merged last so they win. Give it a size here, such as aspect-video w-full." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the frame." },
+    ],
+    tags: ["before-after", "slider", "compare", "image"],
+  },
 
   // ─── Motion ───────────────────────────────────────────────────────────────
   {
