@@ -459,6 +459,30 @@ export const registry: RegistryEntry[] = [
     ],
     tags: ["before-after", "slider", "compare", "image"],
   },
+  {
+    name: "flip-card",
+    kind: "component",
+    title: "Flip Card",
+    description: "A card with two sides that turns over in 3D, on a click or while the mouse rests on it, with a corner button for keyboard and touch.",
+    category: "cards",
+    file: ui("flip-card"),
+    example: example("flip-card"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Two short, related views of one thing where the second is a detail people choose to see: a plan and what it includes, a person and their bio, a date and the progress toward it. Only the side facing up can be read or focused, so links on the back work only once it is showing. flipOn=\"hover\" suits pointer-heavy grids; the corner button always works for keyboard and touch. Reduced motion swaps the sides without turning. If both sides matter equally, show them side by side; for long content, use Animated Accordion.",
+    props: [
+      { name: "front", type: "ReactNode", description: "The side people see first." },
+      { name: "back", type: "ReactNode", description: "The other side." },
+      { name: "flipOn", type: '"click" | "hover"', default: '"click"', description: "Turn over on a click anywhere on the card, or while the mouse rests on it." },
+      { name: "flipped", type: "boolean", description: "Controlled: true shows the back." },
+      { name: "defaultFlipped", type: "boolean", default: "false", description: "Initial side when uncontrolled." },
+      { name: "onFlippedChange", type: "(flipped: boolean) => void", description: "Called when the card turns." },
+      { name: "label", type: "string", default: '"Turn the card over"', description: "Accessible name of the corner button." },
+      classNameProp,
+    ],
+    tags: ["card", "flip", "3d", "reveal"],
+    previewHeight: 360,
+  },
 
   // ─── Motion ───────────────────────────────────────────────────────────────
   {
