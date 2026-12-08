@@ -26,6 +26,8 @@ const BASE_URL = (process.env.REGISTRY_URL ?? siteConfig.url).replace(/\/$/, "")
 
 // Packages every FreeUI user already has through React and shadcn/ui.
 const IMPLICIT_PACKAGES = new Set(["react", "react-dom", "clsx", "tailwind-merge"])
+// Templates write into a Next.js app, so they may also import from next.
+const TEMPLATE_PACKAGES = new Set([...IMPLICIT_PACKAGES, "next"])
 
 const itemUrl = (name: string) => `${BASE_URL}/r/${name}.json`
 
@@ -66,7 +68,8 @@ async function check(entry: RegistryEntry, names: Set<string>) {
       problems.push(`relative import "${specifier}" breaks after install; use an @/ alias`)
       continue
     }
-    if (specifier === "@/lib/utils") continue
+    // Built into Node: never an npm dependency. Code samples in template pages mention them too.
+    if (specifier === "@/lib/utils" || specifier.startsWith("node:")) continue
     const item = specifier.match(/^@\/registry\/freeui\/(?:ui|blocks)\/([a-z0-9-]+)$/)?.[1]
     if (item) {
       if (!names.has(item)) problems.push(`imports unknown item "${item}"`)
@@ -78,7 +81,8 @@ async function check(entry: RegistryEntry, names: Set<string>) {
       continue
     }
     const pkg = packageName(specifier)
-    if (!IMPLICIT_PACKAGES.has(pkg) && !declared.has(pkg)) {
+    const implicit = entry.kind === "template" ? TEMPLATE_PACKAGES : IMPLICIT_PACKAGES
+    if (!implicit.has(pkg) && !declared.has(pkg)) {
       problems.push(`imports "${pkg}" but does not list it in dependencies`)
     }
   }
