@@ -10,7 +10,10 @@
  * Keep it pure data (no imports) so scripts and the site can both read it.
  */
 
-export type ItemKind = "component" | "block"
+export type ItemKind = "component" | "block" | "template"
+
+/** A page a template writes into the app, and where it lands. */
+export type TemplatePage = { path: string; target: string }
 
 export type PropDoc = {
   name: string
@@ -41,6 +44,8 @@ export type RegistryEntry = {
   tags?: string[]
   /** Preview stage height in px for the docs. Blocks render full width. */
   previewHeight?: number
+  /** Templates only: every page file and where it lands in a Next.js app. `file` is the first. */
+  pages?: TemplatePage[]
 }
 
 export const componentCategories = [
@@ -68,8 +73,18 @@ export const blockCategories = [
   { id: "errors", title: "Error pages" },
 ] as const
 
+export const templateCategories = [{ id: "landing", title: "Landing pages" }] as const
+
+/** Per kind: the docs path, the section label and its categories. */
+export const kinds = {
+  component: { path: "components", label: "Components", categories: componentCategories },
+  block: { path: "blocks", label: "Blocks", categories: blockCategories },
+  template: { path: "templates", label: "Templates", categories: templateCategories },
+} as const satisfies Record<ItemKind, { path: string; label: string; categories: readonly { id: string; title: string }[] }>
+
 const ui = (name: string) => `registry/freeui/ui/${name}.tsx`
 const block = (name: string) => `registry/freeui/blocks/${name}.tsx`
+const templatePage = (name: string, page: string) => `registry/freeui/templates/${name}/${page}.tsx`
 const example = (name: string) => `registry/freeui/examples/${name}-demo.tsx`
 
 const classNameProp: PropDoc = {
@@ -671,7 +686,12 @@ export const registry: RegistryEntry[] = [
       { name: "brand", type: "string", description: "Product name next to the mark." },
       { name: "tagline", type: "string", description: "One line under the brand." },
       { name: "columns", type: "{ title: string; links: { label: string; href: string }[] }[]", description: "Link columns." },
-      { name: "legal", type: "string", description: "Copyright line." },
+      {
+        name: "legal",
+        type: "string",
+        description:
+          "Copyright line. Write the year in yourself if you want one: computing it with new Date() during render breaks prerendering in Next.js apps that use Cache Components.",
+      },
     ],
     tags: ["footer", "navigation"],
   },
@@ -696,6 +716,38 @@ export const registry: RegistryEntry[] = [
       { name: "links", type: "{ label: string; href: string }[]", description: "Likely destinations. Empty hides the list." },
     ],
     tags: ["404", "not-found", "error"],
+  },
+
+  // ─── Templates ────────────────────────────────────────────────────────────
+  {
+    name: "saas-landing",
+    kind: "template",
+    title: "SaaS Landing Page",
+    description:
+      "A complete landing page for a software product, from the floating navbar to the footer, plus a matching not-found page.",
+    category: "landing",
+    file: templatePage("saas-landing", "page"),
+    pages: [
+      { path: templatePage("saas-landing", "page"), target: "app/page.tsx" },
+      { path: templatePage("saas-landing", "not-found"), target: "app/not-found.tsx" },
+    ],
+    example: example("saas-landing"),
+    uses: [
+      "navbar-floating",
+      "hero-showcase",
+      "logo-marquee",
+      "features-bento",
+      "stats-ticker",
+      "testimonials-wall",
+      "pricing-toggle",
+      "faq-accordion",
+      "cta-aurora",
+      "footer-columns",
+      "not-found-scramble",
+    ],
+    whenToUse:
+      "Starting a product site from nothing in a Next.js App Router project. One command writes app/page.tsx and app/not-found.tsx (the CLI asks before replacing your page) and installs every block into components/. Then replace Kite's copy section by section; the navigation already links to #features, #customers, #pricing and #faq.",
+    tags: ["landing", "saas", "template", "nextjs"],
   },
 ]
 

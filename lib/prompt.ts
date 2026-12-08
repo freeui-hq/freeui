@@ -1,9 +1,9 @@
 import { registryItemUrl, siteConfig } from "@/config/site"
-import type { RegistryEntry } from "@/registry/catalog"
+import { kinds, type RegistryEntry } from "@/registry/catalog"
 
 /** The text behind every "Copy prompt" button: everything an agent needs, nothing it doesn't. */
 export function promptFor(entry: RegistryEntry) {
-  const kindPath = entry.kind === "block" ? "blocks" : "components"
+  const kindPath = kinds[entry.kind].path
   return [
     `Add the FreeUI ${entry.kind} "${entry.title}" to this project.`,
     "",

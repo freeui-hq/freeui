@@ -11,7 +11,7 @@
     "preview": "wrangler dev",
     "smoke": "node scripts/smoke.mjs",
     "registry:build": "tsx scripts/build-registry.ts && shadcn build --output public/r",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write ."
   },
   "dependencies": {

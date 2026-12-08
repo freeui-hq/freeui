@@ -6,6 +6,11 @@
  *
  * It also checks every entry before writing anything: files exist, npm imports are declared,
  * and imports of other FreeUI items are listed in `uses`.
+ *
+ * Templates import blocks as `@/registry/freeui/blocks/<name>`, like the demos do. Blocks install
+ * to `components/<name>.tsx`, so the files a template writes into the app are copies in
+ * __registry__/templates/ whose imports read `@/registry/freeui/components/<name>`, which the
+ * shadcn CLI rewrites to the project's components alias.
  */
 import { existsSync } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
@@ -35,14 +40,22 @@ function packageName(specifier: string) {
   return specifier.split("/")[0]!
 }
 
+const sourceFiles = (entry: RegistryEntry) => entry.pages?.map((page) => page.path) ?? [entry.file]
+
+const installCopy = (entry: RegistryEntry, file: string) =>
+  `__registry__/templates/${entry.name}/${path.basename(file)}`
+
 async function check(entry: RegistryEntry, names: Set<string>) {
   const problems: string[] = []
-  for (const file of [entry.file, entry.example]) {
+  if (entry.kind === "template" && !entry.pages?.length) problems.push("templates need pages")
+  if (entry.kind !== "template" && entry.pages) problems.push("only templates have pages")
+  for (const file of [...sourceFiles(entry), entry.example]) {
     if (!existsSync(path.join(ROOT, file))) problems.push(`missing file ${file}`)
   }
   if (problems.length) return problems
 
-  const source = await readFile(path.join(ROOT, entry.file), "utf8")
+  const sources = await Promise.all(sourceFiles(entry).map((file) => readFile(path.join(ROOT, file), "utf8")))
+  const source = sources.join("\n")
   const declared = new Set(entry.dependencies ?? [])
   const uses = new Set(entry.uses ?? [])
 
@@ -75,18 +88,27 @@ async function check(entry: RegistryEntry, names: Set<string>) {
   return problems
 }
 
+const DOCS_PATH = { component: "components", block: "blocks", template: "templates" } as const
+
+function filesOf(entry: RegistryEntry) {
+  if (entry.kind === "template") {
+    return entry.pages!.map((page) => ({ path: installCopy(entry, page.path), type: "registry:page", target: page.target }))
+  }
+  return [{ path: entry.file, type: entry.kind === "block" ? "registry:component" : "registry:ui" }]
+}
+
 function toRegistryItems(entry: RegistryEntry) {
-  const docsPath = entry.kind === "block" ? "blocks" : "components"
+  const docsPath = DOCS_PATH[entry.kind]
   return [
     {
       name: entry.name,
-      type: entry.kind === "block" ? "registry:block" : "registry:ui",
+      type: entry.kind === "component" ? "registry:ui" : "registry:block",
       title: entry.title,
       description: entry.description,
       author: "FreeUI contributors",
       dependencies: entry.dependencies ?? [],
       registryDependencies: (entry.uses ?? []).map(itemUrl),
-      files: [{ path: entry.file, type: entry.kind === "block" ? "registry:component" : "registry:ui" }],
+      files: filesOf(entry),
       categories: [entry.category],
       meta: {
         kind: entry.kind,
@@ -124,6 +146,15 @@ async function main() {
     process.exit(1)
   }
 
+  for (const entry of registry.filter((e) => e.kind === "template")) {
+    for (const page of entry.pages!) {
+      const source = await readFile(path.join(ROOT, page.path), "utf8")
+      const copy = path.join(ROOT, installCopy(entry, page.path))
+      await mkdir(path.dirname(copy), { recursive: true })
+      await writeFile(copy, source.replaceAll("@/registry/freeui/blocks/", "@/registry/freeui/components/"))
+    }
+  }
+
   const manifest = {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "freeui",
@@ -149,7 +180,7 @@ async function main() {
 
   const counts = registry.reduce<Record<string, number>>((acc, e) => ({ ...acc, [e.kind]: (acc[e.kind] ?? 0) + 1 }), {})
   console.log(
-    `registry.json: ${counts.component ?? 0} components, ${counts.block ?? 0} blocks (dependency base ${BASE_URL})`
+    `registry.json: ${counts.component ?? 0} components, ${counts.block ?? 0} blocks, ${counts.template ?? 0} templates (dependency base ${BASE_URL})`
   )
 }
 

@@ -22,7 +22,7 @@ export default async function ViewPage({ params }: PageProps<"/view/[name]">) {
 
   return (
     <FrameHeight>
-      {entry.kind === "block" ? (
+      {entry.kind !== "component" ? (
         <Demo />
       ) : (
         <div className="flex min-h-dvh items-center justify-center p-10">

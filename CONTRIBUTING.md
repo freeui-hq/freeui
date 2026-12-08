@@ -10,6 +10,10 @@ Thanks for helping. FreeUI only works if every piece meets the same bar, so this
 4. **Check.** `pnpm registry:build && pnpm typecheck && pnpm build`. The registry build fails if an import is undeclared, a relative import would break after install, or `uses` is out of date. If you touched layout or motion, also run `pnpm smoke`: it loads the built site in WebKit and Firefox and fails on errors or overflow (run `pnpm exec playwright install webkit firefox` once first). CI runs all of these on every pull request.
 5. **Look.** `pnpm dev`, open `/components/<name>` (or `/blocks/<name>`) in light, dark and at phone width.
 
+## Add a template
+
+A template is a whole site made of blocks. Put its pages in `registry/freeui/templates/<name>/` (`page.tsx`, and `not-found.tsx` if it has one), importing blocks as `@/registry/freeui/blocks/<name>`. In the catalogue, give it `kind: "template"`, list each page with the path it lands at in the app (`pages: [{ path, target: "app/page.tsx" }]`), and list every block in `uses`. The registry build writes install-ready copies whose imports point at the installed blocks. Templates use the blocks' props for their copy; if a template needs a layout a block cannot do, improve the block.
+
 ## The quality bar
 
 **One self-contained file.** Import only from `react`, `motion/react`, `@/lib/utils` and other FreeUI items through `@/registry/freeui/ui/...`. No relative imports: they break after `shadcn add`. Keep keyframes inside the file (see `marquee.tsx`: a React 19 `<style href precedence>` tag is hoisted and de-duplicated).

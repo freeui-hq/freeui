@@ -7,14 +7,29 @@ import { SegmentedControl } from "@/registry/freeui/ui/segmented-control"
 
 const widths = { desktop: "100%", tablet: "768px", phone: "390px" } as const
 
-/** Blocks preview in an iframe, so their breakpoints respond to the chosen width, not the docs layout. */
-export function BlockFrame({ name, title, code }: { name: string; title: string; code: React.ReactNode }) {
+/**
+ * Blocks preview in an iframe, so their breakpoints respond to the chosen width, not the docs layout.
+ * The frame grows to fit its content, unless `fixedHeight` is set: then the page scrolls inside it.
+ */
+export function BlockFrame({
+  name,
+  title,
+  code,
+  fixedHeight,
+}: {
+  name: string
+  title: string
+  code: React.ReactNode
+  fixedHeight?: number
+}) {
   const [tab, setTab] = React.useState("preview")
   const [width, setWidth] = React.useState<keyof typeof widths>("desktop")
-  const [height, setHeight] = React.useState(640)
+  const [measured, setHeight] = React.useState(640)
+  const height = fixedHeight ?? measured
   const frame = React.useRef<HTMLIFrameElement>(null)
 
   React.useEffect(() => {
+    if (fixedHeight) return
     function onMessage(event: MessageEvent) {
       if (event.origin !== window.location.origin) return
       if (event.source !== frame.current?.contentWindow) return
@@ -23,7 +38,7 @@ export function BlockFrame({ name, title, code }: { name: string; title: string;
     }
     window.addEventListener("message", onMessage)
     return () => window.removeEventListener("message", onMessage)
-  }, [])
+  }, [fixedHeight])
 
   return (
     <div className="flex flex-col gap-3">

@@ -14,7 +14,9 @@ export function toInstalledPaths(code: string) {
     .replace(/@\/registry\/freeui\/blocks\//g, "@/components/")
 }
 
-export function installedPath(file: string, kind: "component" | "block") {
+/** Where the CLI writes a file. Template pages land in app/ (see each page's target in the catalogue). */
+export function installedPath(file: string, kind: "component" | "block" | "template") {
   const base = path.basename(file)
+  if (kind === "template") return `app/${base}`
   return kind === "block" ? `components/${base}` : `components/ui/${base}`
 }

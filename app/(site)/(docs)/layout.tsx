@@ -4,6 +4,7 @@ import { blockCategories, componentCategories, getEntries } from "@/registry/cat
 function sections(): SidebarSection[] {
   const components = getEntries("component")
   const blocks = getEntries("block")
+  const templates = getEntries("template")
   const order = (ids: readonly { id: string }[]) => (category: string) =>
     ids.findIndex((c) => c.id === category)
   const byComponentCategory = order(componentCategories)
@@ -16,7 +17,12 @@ function sections(): SidebarSection[] {
         { href: "/docs", label: "Introduction" },
         { href: "/components", label: "All components" },
         { href: "/blocks", label: "All blocks" },
+        { href: "/templates", label: "All templates" },
       ],
+    },
+    {
+      title: "Templates",
+      items: templates.map((entry) => ({ href: `/templates/${entry.name}`, label: entry.title })),
     },
     {
       title: "Components",

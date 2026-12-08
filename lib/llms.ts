@@ -1,23 +1,24 @@
 import { registryItemUrl, siteConfig } from "@/config/site"
 import { readSource, toInstalledPaths } from "@/lib/source"
-import { blockCategories, componentCategories, registry, type RegistryEntry } from "@/registry/catalog"
+import { kinds, registry, type RegistryEntry } from "@/registry/catalog"
 
 const docsUrl = (entry: RegistryEntry) =>
-  `${siteConfig.url}/${entry.kind === "block" ? "blocks" : "components"}/${entry.name}`
+  `${siteConfig.url}/${kinds[entry.kind].path}/${entry.name}`
 
 const install = (entry: RegistryEntry) => `npx shadcn@latest add ${registryItemUrl(entry.name)}`
 
 export const AGENT_RULES = [
   "Every item is one TypeScript file written into the project (components/ui/<name>.tsx, blocks in components/<name>.tsx). Edit it freely after install.",
+  "Templates write whole pages into a Next.js App Router project (app/page.tsx, app/not-found.tsx) and install every block they use. The CLI asks before replacing an existing page.",
   "Items are styled only with shadcn/ui theme tokens (bg-background, text-foreground, bg-primary, text-muted-foreground, border-border). Keep them; never hardcode colours, so the project's theme keeps working.",
-  "Prefer a block for a whole section, then replace its copy. Use components inside your own layouts.",
+  "For a new site, start from a template and replace its copy. Otherwise prefer a block for a whole section, then replace its copy. Use components inside your own layouts.",
   "Keep motion restrained: one orchestrated moment per page (for example a Text Reveal headline), plus motion that answers user actions. Do not wrap every section in Reveal.",
   "Reduced motion is handled inside each component. Do not remove those branches.",
   "Shine Button, Marquee, Aurora Background and Grid Background have no client hooks and work in React Server Components. The rest start with \"use client\".",
 ]
 
 function catalogue(kind: RegistryEntry["kind"]) {
-  const categories = kind === "block" ? blockCategories : componentCategories
+  const categories = kinds[kind].categories
   return categories
     .map((category) => {
       const items = registry.filter((e) => e.kind === kind && e.category === category.id)
@@ -62,13 +63,21 @@ export function llmsIndex() {
     "",
     catalogue("block"),
     "",
+    "## Templates",
+    "",
+    catalogue("template"),
+    "",
   ].join("\n")
 }
 
 export async function llmsFull() {
   const parts: string[] = [llmsIndex(), "", "---", "", "# Full source", ""]
   for (const entry of registry) {
-    const [source, example] = await Promise.all([readSource(entry.file), readSource(entry.example)])
+    const files = entry.pages ?? [{ path: entry.file, target: "" }]
+    const [example, ...sources] = await Promise.all([
+      readSource(entry.example),
+      ...files.map((file) => readSource(file.path)),
+    ])
     parts.push(
       `## ${entry.title} (\`${entry.name}\`, ${entry.kind})`,
       "",
@@ -95,12 +104,14 @@ export async function llmsFull() {
       toInstalledPaths(example).trimEnd(),
       "```",
       "",
-      "### Source",
-      "",
-      "```tsx",
-      toInstalledPaths(source).trimEnd(),
-      "```",
-      ""
+      ...files.flatMap((file, index) => [
+        file.target ? `### Source: ${file.target}` : "### Source",
+        "",
+        "```tsx",
+        toInstalledPaths(sources[index]!).trimEnd(),
+        "```",
+        "",
+      ])
     )
   }
   return parts.join("\n")

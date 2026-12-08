@@ -41,6 +41,7 @@ const PRINCIPLES = [
 export default async function HomePage() {
   const components = getEntries("component")
   const blocks = getEntries("block")
+  const templates = getEntries("template")
   const command = `npx shadcn@latest add ${registryItemUrl("hero-grid")}`
 
   const aiTabs = [
@@ -103,8 +104,8 @@ export default async function HomePage() {
               <CopyPromptButton prompt={sitePrompt} label="Copy prompt for your AI" className="h-11 px-5" />
             </div>
             <p className="mt-6 text-sm text-muted-foreground">
-              {components.length} components and {blocks.length} blocks so far. No account, no license key, no
-              paid tier.
+              {components.length} components, {blocks.length} blocks and {templates.length} site{" "}
+              {templates.length === 1 ? "template" : "templates"} so far. No account, no license key, no paid tier.
             </p>
           </div>
 
@@ -193,6 +194,14 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
+            {templates[0] ? (
+              <Link
+                href={`/templates/${templates[0].name}`}
+                className="mt-4 inline-flex w-fit items-center rounded-full border bg-background px-4 py-2 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                Or install them as one site: {templates[0].title}
+              </Link>
+            ) : null}
           </div>
           <PageOutline />
         </div>

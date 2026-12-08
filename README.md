@@ -2,7 +2,7 @@
 
 Free, open-source animated components and page blocks for React, Tailwind CSS and Motion. Made for people, and for the AI agents that now build websites with them.
 
-**Everything is MIT licensed:** components, blocks and every template to come. No paid tier, no license key, no account.
+**Everything is MIT licensed:** components, blocks and templates. No paid tier, no license key, no account.
 
 [简体中文](./README.zh-CN.md)
 
@@ -33,6 +33,12 @@ npx shadcn@latest add @freeui/hero-grid @freeui/features-bento @freeui/pricing-t
 
 The CLI writes plain TypeScript into `components/ui` (components) or `components` (blocks) and installs `motion` when needed. From then on it is your code.
 
+Starting a new site in Next.js? The SaaS landing template writes `app/page.tsx` and `app/not-found.tsx` and installs every block it uses:
+
+```bash
+npx shadcn@latest add https://freeui.dev/r/saas-landing.json
+```
+
 ### With an AI agent
 
 - **MCP:** after registering the namespace, run `npx shadcn@latest mcp init --client claude` (or `cursor`, `vscode`, `codex`, `opencode`). Then ask for "a pricing section from @freeui".
@@ -41,17 +47,13 @@ The CLI writes plain TypeScript into `components/ui` (components) or `components
 
 ## What's inside
 
-| Components | Blocks |
-| --- | --- |
-| Shine Button, Copy Button | Hero with Grid |
-| Text Reveal, Number Ticker, Text Shimmer | Logo Marquee |
-| Aurora Background, Grid Background | Features Bento |
-| Spotlight Card | Testimonials Wall |
-| Reveal, Magnetic | Pricing with Toggle |
-| Segmented Control | Call to Action with Aurora |
-| Marquee | Footer with Columns |
+**Templates:** SaaS Landing Page, a complete product site with a matching not-found page.
 
-The seven blocks share one fictional product, so stacked in order they make a complete landing page.
+**Blocks:** Floating Navbar, Hero with Grid, Hero with Product Showcase, Logo Marquee, Features Bento, Stats with Ticker, Testimonials Wall, Pricing with Toggle, FAQ with Accordion, Waitlist Sign-up, Call to Action with Aurora, Footer with Columns, Not Found with Scramble.
+
+**Components:** Shine Button, Copy Button, Async Button, Text Reveal, Number Ticker, Text Shimmer, Scramble Text, Aurora Background, Grid Background, Spotlight Card, Reveal, Magnetic, Segmented Control, Marquee, Animated Accordion.
+
+The blocks share one fictional product, Kite, so they sit together on one page. The template is that page.
 
 ## Develop
 
@@ -60,6 +62,7 @@ pnpm install
 pnpm dev          # builds the registry, then starts the docs site
 pnpm build        # registry + production build
 pnpm typecheck
+pnpm smoke        # loads the built site in WebKit and Firefox
 ```
 
 ```
@@ -67,6 +70,7 @@ registry/
   catalog.ts              single source of truth: every item's metadata
   freeui/ui/              component sources (installed to components/ui)
   freeui/blocks/          block sources (installed to components)
+  freeui/templates/       template pages (installed to app/)
   freeui/examples/        live demos, also published as registry:example items
 scripts/build-registry.ts checks imports, writes registry.json and the demo index
 app/                      the docs site, llms.txt and llms-full.txt

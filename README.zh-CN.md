@@ -2,7 +2,7 @@
 
 完全免费、开源的 React 动画组件与页面区块（Tailwind CSS + Motion）。给人用，也给如今和人一起建站的 AI 用。
 
-**全部 MIT 协议**：组件、区块，以及以后的整站模板。没有付费层，没有激活码，不用注册账号。
+**全部 MIT 协议**：组件、区块和整站模板。没有付费层，没有激活码，不用注册账号。
 
 [English](./README.md)
 
@@ -33,6 +33,12 @@ npx shadcn@latest add @freeui/hero-grid @freeui/features-bento @freeui/pricing-t
 
 CLI 会把源码（普通 TypeScript 文件）写进 `components/ui`（组件）或 `components`（区块），需要时自动安装 `motion`。装完之后，代码就是你的。
 
+要在 Next.js 里从零搭一个站？SaaS 落地页模板会写入 `app/page.tsx` 和 `app/not-found.tsx`，并装好它用到的全部区块：
+
+```bash
+npx shadcn@latest add https://freeui.dev/r/saas-landing.json
+```
+
 ### 配合 AI 使用
 
 - **MCP**：注册命名空间后运行 `npx shadcn@latest mcp init --client claude`（也支持 `cursor`、`vscode`、`codex`、`opencode`），然后直接说“用 @freeui 加一个价格区块”。
@@ -41,17 +47,13 @@ CLI 会把源码（普通 TypeScript 文件）写进 `components/ui`（组件）
 
 ## 目前包含
 
-| 组件 | 区块 |
-| --- | --- |
-| Shine Button、Copy Button | Hero with Grid |
-| Text Reveal、Number Ticker、Text Shimmer | Logo Marquee |
-| Aurora Background、Grid Background | Features Bento |
-| Spotlight Card | Testimonials Wall |
-| Reveal、Magnetic | Pricing with Toggle |
-| Segmented Control | Call to Action with Aurora |
-| Marquee | Footer with Columns |
+**模板**：SaaS Landing Page，一个完整的产品官网，附带配套的 404 页。
 
-7 个区块共用同一个虚构产品的文案，按顺序叠起来就是一个完整的落地页。
+**区块**：Floating Navbar、Hero with Grid、Hero with Product Showcase、Logo Marquee、Features Bento、Stats with Ticker、Testimonials Wall、Pricing with Toggle、FAQ with Accordion、Waitlist Sign-up、Call to Action with Aurora、Footer with Columns、Not Found with Scramble。
+
+**组件**：Shine Button、Copy Button、Async Button、Text Reveal、Number Ticker、Text Shimmer、Scramble Text、Aurora Background、Grid Background、Spotlight Card、Reveal、Magnetic、Segmented Control、Marquee、Animated Accordion。
+
+所有区块都用同一个虚构产品 Kite 的文案，放在同一页上很协调；模板就是把它们拼成的那一页。
 
 ## 本地开发
 
@@ -60,6 +62,7 @@ pnpm install
 pnpm dev          # 先生成 registry，再启动文档站
 pnpm build        # registry + 生产构建
 pnpm typecheck
+pnpm smoke        # 用 WebKit 和 Firefox 加载构建好的站点
 ```
 
 目录说明见 [README.md](./README.md#develop)。

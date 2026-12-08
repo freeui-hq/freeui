@@ -45,7 +45,7 @@ export function FooterColumns({
   brand = "Kite",
   tagline = "The calm way to plan product launches.",
   columns = COLUMNS,
-  legal = `© ${new Date().getFullYear()} Kite Labs. All rights reserved.`,
+  legal = "© Kite Labs. All rights reserved.",
 }: FooterColumnsProps) {
   return (
     <footer className="border-t">

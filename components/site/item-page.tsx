@@ -10,7 +10,7 @@ import { registryItemUrl } from "@/config/site"
 import { promptFor } from "@/lib/prompt"
 import { installedPath, readSource, toInstalledPaths } from "@/lib/source"
 import { demos } from "@/__registry__/demos"
-import { blockCategories, componentCategories, getEntries, type RegistryEntry } from "@/registry/catalog"
+import { getEntries, getEntry, kinds, type RegistryEntry } from "@/registry/catalog"
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -21,26 +21,39 @@ function Section({ id, title, children }: { id: string; title: string; children:
   )
 }
 
+const Code = ({ children }: { children: React.ReactNode }) => (
+  <code className="font-mono text-foreground">{children}</code>
+)
+
+/** Template previews scroll inside the frame, so the navbar and scroll effects work as on a real page. */
+const TEMPLATE_FRAME_HEIGHT = 820
+
 export async function ItemPage({ entry }: { entry: RegistryEntry }) {
   const Demo = demos[entry.name]
-  const [example, source] = await Promise.all([readSource(entry.example), readSource(entry.file)])
-  const isBlock = entry.kind === "block"
-  const categories = isBlock ? blockCategories : componentCategories
-  const category = categories.find((c) => c.id === entry.category)?.title ?? entry.category
+  const isTemplate = entry.kind === "template"
+  const files = entry.pages ?? [{ path: entry.file, target: installedPath(entry.file, entry.kind) }]
+  const [example, ...sources] = await Promise.all([
+    readSource(entry.example),
+    ...files.map((file) => readSource(file.path)),
+  ])
+  const kind = kinds[entry.kind]
+  const category = kind.categories.find((c) => c.id === entry.category)?.title ?? entry.category
   const siblings = getEntries(entry.kind)
   const index = siblings.findIndex((e) => e.name === entry.name)
   const prev = siblings[index - 1]
   const next = siblings[index + 1]
-  const base = isBlock ? "/blocks" : "/components"
+  const base = `/${kind.path}`
+  const parts = (entry.uses ?? []).map(getEntry).filter((part) => part !== undefined)
 
-  const code = <CodeBlock code={toInstalledPaths(example)} />
+  // Templates show the page itself in the Code tab; everything else shows its example.
+  const code = <CodeBlock code={toInstalledPaths(isTemplate ? sources[0]! : example)} />
 
   return (
     <article className="flex max-w-4xl flex-col gap-14">
       <header className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">
           <Link href={base} className="transition-colors hover:text-foreground">
-            {isBlock ? "Blocks" : "Components"}
+            {kind.label}
           </Link>
           <span className="px-2" aria-hidden>
             /
@@ -54,32 +67,69 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
         </div>
       </header>
 
-      {isBlock ? (
-        <BlockFrame name={entry.name} title={entry.title} code={code} />
-      ) : (
+      {entry.kind === "component" ? (
         <ComponentPreview preview={Demo ? <Demo /> : null} code={code} height={entry.previewHeight} />
+      ) : (
+        <BlockFrame
+          name={entry.name}
+          title={entry.title}
+          code={code}
+          fixedHeight={isTemplate ? TEMPLATE_FRAME_HEIGHT : undefined}
+        />
       )}
 
       <Section id="installation" title="Installation">
         <InstallCommand url={registryItemUrl(entry.name)} />
-        <p className="text-sm text-muted-foreground">
-          Needs a React project with Tailwind CSS v4 and shadcn/ui set up (
-          <code className="font-mono text-foreground">npx shadcn@latest init</code>). The file lands in{" "}
-          <code className="font-mono text-foreground">{installedPath(entry.file, entry.kind)}</code>
-          {entry.dependencies?.length ? (
-            <>
-              {" "}and installs{" "}
-              {entry.dependencies.map((dep, i) => (
-                <span key={dep}>
-                  {i > 0 ? ", " : null}
-                  <code className="font-mono text-foreground">{dep}</code>
-                </span>
-              ))}
-            </>
-          ) : null}
-          {entry.uses?.length ? <> along with the FreeUI pieces it uses</> : null}.
-        </p>
+        {isTemplate ? (
+          <p className="text-sm text-muted-foreground">
+            Needs a Next.js App Router project with Tailwind CSS v4 and shadcn/ui set up (
+            <Code>npx shadcn@latest init</Code>). It writes{" "}
+            {files.map((file, i) => (
+              <span key={file.target}>
+                {i > 0 ? " and " : null}
+                <Code>{file.target}</Code>
+              </span>
+            ))}
+            , asking before it replaces a file you already have, and installs the {parts.length} blocks below into{" "}
+            <Code>components/</Code>.
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Needs a React project with Tailwind CSS v4 and shadcn/ui set up (<Code>npx shadcn@latest init</Code>
+            ). The file lands in <Code>{installedPath(entry.file, entry.kind)}</Code>
+            {entry.dependencies?.length ? (
+              <>
+                {" "}and installs{" "}
+                {entry.dependencies.map((dep, i) => (
+                  <span key={dep}>
+                    {i > 0 ? ", " : null}
+                    <Code>{dep}</Code>
+                  </span>
+                ))}
+              </>
+            ) : null}
+            {entry.uses?.length ? <> along with the FreeUI pieces it uses</> : null}.
+          </p>
+        )}
       </Section>
+
+      {isTemplate ? (
+        <Section id="inside" title="What's inside">
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {parts.map((part) => (
+              <li key={part.name}>
+                <Link
+                  href={`/${kinds[part.kind].path}/${part.name}`}
+                  className="flex flex-col rounded-xl border px-4 py-3 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  <span className="font-medium">{part.title}</span>
+                  <span className="line-clamp-1 text-sm text-muted-foreground">{part.description}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
 
       <Section id="when-to-use" title="When to use it">
         <p className="max-w-2xl leading-7 text-muted-foreground">{entry.whenToUse}</p>
@@ -93,10 +143,13 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
 
       <Section id="source" title="Source">
         <p className="text-sm text-muted-foreground">
-          Prefer copy and paste? This is the whole file, with imports already pointing where the CLI would
-          put things.
+          {isTemplate
+            ? "Each page as the CLI writes it, with imports pointing at the installed blocks."
+            : "Prefer copy and paste? This is the whole file, with imports already pointing where the CLI would put things."}
         </p>
-        <CodeBlock code={toInstalledPaths(source)} title={installedPath(entry.file, entry.kind)} />
+        {files.map((file, i) => (
+          <CodeBlock key={file.target} code={toInstalledPaths(sources[i]!)} title={file.target} />
+        ))}
       </Section>
 
       <nav className="grid gap-3 border-t pt-8 sm:grid-cols-2" aria-label="More items">
