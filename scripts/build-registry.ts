@@ -33,8 +33,10 @@ const itemUrl = (name: string) => `${BASE_URL}/r/${name}.json`
 
 function importsOf(source: string) {
   const specifiers = new Set<string>()
-  for (const match of source.matchAll(/(?:import|export)[^"']*?from\s*["']([^"']+)["']/g)) {
-    specifiers.add(match[1]!)
+  // Imports and re-exports with from, imports for side effects, and dynamic imports.
+  const pattern = /(?:import|export)[^"']*?from\s*["']([^"']+)["']|import\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g
+  for (const match of source.matchAll(pattern)) {
+    specifiers.add((match[1] ?? match[2] ?? match[3])!)
   }
   return [...specifiers]
 }

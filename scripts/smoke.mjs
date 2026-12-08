@@ -18,11 +18,11 @@ const SHOTS = path.resolve("smoke-shots")
 const ENGINES = { chromium, webkit, firefox }
 const engines = (process.argv[2] ?? "webkit,firefox").split(",")
 
-// Every block (and later every template) is loaded on its own preview page, so new ones
-// are covered without editing this list.
+// Every component, block and template is loaded on its own preview page, so new ones are covered
+// without editing this list.
 const registryIndex = JSON.parse(await readFile(path.join(OUT, "r", "registry.json"), "utf8"))
 const fullPageItems = registryIndex.items
-  .filter((item) => item.type === "registry:block")
+  .filter((item) => item.type === "registry:block" || item.type === "registry:ui")
   .map((item) => `/view/${item.name}`)
 
 const PAGES = [
