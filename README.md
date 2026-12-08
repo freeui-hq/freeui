@@ -41,10 +41,13 @@ Starting a new site in Next.js? The SaaS landing template writes `app/page.tsx` 
 npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 ```
 
+The other templates work the same way: `ai-product` and `portfolio` replace the home page, `changelog-page` adds `app/changelog`, and `docs-site` adds `app/docs`. To restyle everything at once, pick a colour, greys and corners at [freeui.dev/themes](https://freeui.dev/themes) and paste the CSS it gives you into `globals.css`.
+
 ### With an AI agent
 
 - **MCP:** after registering the namespace, run `npx shadcn@latest mcp init --client claude` (or `cursor`, `vscode`, `codex`, `opencode`). Then ask for "a pricing section from @freeui".
-- **llms.txt:** point your agent at `https://freeui.dev/llms.txt` (catalogue) or `/llms-full.txt` (with props and full source).
+- **Skill:** `npx shadcn@latest add https://freeui.dev/r/freeui-skill.json` writes `.claude/skills/freeui/SKILL.md`, so Claude Code knows every item, when to use it, and which blocks make which page.
+- **llms.txt:** point your agent at `https://freeui.dev/llms.txt` (catalogue and page recipes) or `/llms-full.txt` (with props and full source).
 - **Prompts:** every component page has a **Copy prompt for AI** button.
 
 ## What's inside

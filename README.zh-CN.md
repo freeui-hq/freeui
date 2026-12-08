@@ -41,10 +41,13 @@ CLI 会把源码（普通 TypeScript 文件）写进 `components/ui`（组件）
 npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 ```
 
+其他模板用法相同：`ai-product` 和 `portfolio` 替换首页，`changelog-page` 新增 `app/changelog`，`docs-site` 新增 `app/docs`。想一次换掉整体风格，可以在 [freeui.dev/themes](https://freeui.dev/themes) 选颜色、灰色和圆角，把生成的 CSS 粘进 `globals.css`。
+
 ### 配合 AI 使用
 
 - **MCP**：注册命名空间后运行 `npx shadcn@latest mcp init --client claude`（也支持 `cursor`、`vscode`、`codex`、`opencode`），然后直接说“用 @freeui 加一个价格区块”。
-- **llms.txt**：把 `https://freeui.dev/llms.txt`（目录）或 `/llms-full.txt`（含属性和完整源码）发给 AI。
+- **Skill**：`npx shadcn@latest add https://freeui.dev/r/freeui-skill.json` 会写入 `.claude/skills/freeui/SKILL.md`，Claude Code 就知道每个条目、什么时候用，以及哪些区块按什么顺序拼成哪种页面。
+- **llms.txt**：把 `https://freeui.dev/llms.txt`（目录和页面配方）或 `/llms-full.txt`（含属性和完整源码）发给 AI。
 - **提示词**：每个组件页都有 **Copy prompt for AI** 按钮。
 
 ## 目前包含
