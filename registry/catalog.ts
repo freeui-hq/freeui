@@ -62,6 +62,7 @@ export const blockCategories = [
   { id: "testimonials", title: "Testimonials" },
   { id: "pricing", title: "Pricing" },
   { id: "faq", title: "FAQ" },
+  { id: "forms", title: "Forms" },
   { id: "cta", title: "Call to action" },
   { id: "footer", title: "Footer" },
 ] as const
@@ -126,6 +127,31 @@ export const registry: RegistryEntry[] = [
       classNameProp,
     ],
     tags: ["clipboard", "icon", "micro-interaction"],
+    previewHeight: 220,
+  },
+  {
+    name: "async-button",
+    kind: "component",
+    title: "Async Button",
+    description:
+      "A button for actions that take a moment: a spinner while the work runs, then a drawn check or a shake, with its width gliding between labels.",
+    category: "buttons",
+    file: ui("async-button"),
+    example: example("async-button"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Saving, publishing, sending and joining: any click that waits on the network. Return a promise from onClick and it handles itself, or pass status from a form's onSubmit. Clicks during the pending state are ignored, so a form cannot be sent twice. For instant actions use a plain button.",
+    props: [
+      { name: "onClick", type: "(event) => unknown", description: "Return a promise to get pending, success and error states automatically." },
+      { name: "status", type: '"idle" | "pending" | "success" | "error"', description: "Controlled state, e.g. from a form submit handler." },
+      { name: "pendingLabel", type: "ReactNode", default: '"Working…"', description: "Label next to the spinner." },
+      { name: "successLabel", type: "ReactNode", default: '"Done"', description: "Label next to the check mark." },
+      { name: "errorLabel", type: "ReactNode", default: '"Try again"', description: "Label after a failure." },
+      { name: "resetAfter", type: "number | null", default: "2000", description: "Milliseconds before returning to idle when uncontrolled. null keeps the result." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'button'>", description: "Any native button attribute, such as type=\"submit\"." },
+    ],
+    tags: ["loading", "form", "feedback"],
     previewHeight: 220,
   },
 
@@ -539,6 +565,31 @@ export const registry: RegistryEntry[] = [
       },
     ],
     tags: ["faq", "questions", "support"],
+  },
+  {
+    name: "waitlist-signup",
+    kind: "block",
+    title: "Waitlist Sign-up",
+    description:
+      "A waitlist form: an email field and a button that shows its progress, with a count of people already waiting that ticks up when someone joins.",
+    category: "forms",
+    file: block("waitlist-signup"),
+    example: example("waitlist-signup"),
+    uses: ["async-button", "number-ticker"],
+    whenToUse:
+      "Before launch, in place of pricing, or as the main action of a beta page. Pass onJoin to send the address to your backend or a server action and reject to show an error; the default only pretends, for demos. Validation is the browser's own email check.",
+    props: [
+      { name: "title", type: "string", description: "Heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      { name: "onJoin", type: "(email: string) => Promise<unknown>", description: "Sends the address. Reject to show the error line." },
+      { name: "count", type: "number", default: "4120", description: "People already waiting; goes up by one on success." },
+      { name: "countLabel", type: "string", default: '"people are waiting"', description: "Text after the count." },
+      { name: "buttonLabel", type: "string", default: '"Join the waitlist"', description: "Button text." },
+      { name: "successLabel", type: "string", default: '"You\'re on the list"', description: "Button text after joining." },
+      { name: "placeholder", type: "string", default: '"you@company.com"', description: "Email field placeholder." },
+      { name: "note", type: "string", description: "Small print under the form." },
+    ],
+    tags: ["waitlist", "email", "beta", "form"],
   },
   {
     name: "cta-aurora",

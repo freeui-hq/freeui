@@ -49,7 +49,7 @@ const STATS: Stat[] = [
  */
 export function StatsTicker({
   title = "Launches that land on the day",
-  description = "Teams that plan in Kite ship on time, and spend launch week on the launch instead of on the spreadsheet.",
+  description = "Teams that plan in Kite spend launch week on the launch, not on the spreadsheet.",
   stats = STATS,
   locales = "en-US",
 }: StatsTickerProps) {
