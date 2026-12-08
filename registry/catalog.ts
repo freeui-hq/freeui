@@ -172,6 +172,29 @@ export const registry: RegistryEntry[] = [
     tags: ["loading", "form", "feedback"],
     previewHeight: 220,
   },
+  {
+    name: "hold-button",
+    kind: "component",
+    title: "Hold to Confirm Button",
+    description:
+      "A button that has to be held: the colour fills left to right and the label inverts as it passes; let go early and it springs back.",
+    category: "buttons",
+    file: ui("hold-button"),
+    example: example("hold-button"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Actions that are hard to undo, such as deleting a project or publishing to every customer, where a confirmation dialog would be heavier. Say it in the label (\"Hold to delete\"). Space and Enter work the same way as a pointer, and touch long-presses do not open the context menu. For ordinary actions use a normal button.",
+    props: [
+      { name: "onConfirm", type: "() => void", description: "Called once the hold completes." },
+      { name: "duration", type: "number", default: "1200", description: "Milliseconds the button must be held." },
+      { name: "confirmedLabel", type: "ReactNode", default: '"Done"', description: "Label once confirmed." },
+      { name: "resetAfter", type: "number | null", default: "1600", description: "Milliseconds before it resets. null keeps it confirmed." },
+      { name: "variant", type: '"default" | "destructive"', default: '"default"', description: "Primary fill, or the destructive colour." },
+      classNameProp,
+    ],
+    tags: ["confirm", "destructive", "press-and-hold"],
+    previewHeight: 220,
+  },
 
   // ─── Text ─────────────────────────────────────────────────────────────────
   {
@@ -345,6 +368,26 @@ export const registry: RegistryEntry[] = [
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute." },
     ],
     tags: ["hover", "bento", "feature"],
+    previewHeight: 360,
+  },
+  {
+    name: "tilt-card",
+    kind: "component",
+    title: "Tilt Card",
+    description: "A card that leans toward the cursor in 3D, with a highlight that follows it, and settles back when the cursor leaves.",
+    category: "cards",
+    file: ui("tilt-card"),
+    example: example("tilt-card"),
+    dependencies: ["motion"],
+    whenToUse:
+      "One or two showcase objects: a pricing pass, a product card, an app icon, a book cover. Too many tilting cards on one page feels restless; for a grid of features prefer Spotlight Card. Mouse only: touch screens and reduced motion get a still card.",
+    props: [
+      { name: "maxTilt", type: "number", default: "8", description: "Most the card leans at its edges, in degrees." },
+      { name: "glare", type: "boolean", default: "true", description: "A soft highlight that follows the cursor." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute." },
+    ],
+    tags: ["3d", "hover", "card"],
     previewHeight: 360,
   },
 
