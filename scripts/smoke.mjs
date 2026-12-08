@@ -138,6 +138,16 @@ for (const name of engines) {
     `pricing ticker changes with the period: ${yearly.join(" ")} → ${monthly.join(" ")}`
   )
 
+  // Count-up tickers: numbers that start at zero roll to their values once in view.
+  await page.goto(`${base}/view/stats-ticker`, { waitUntil: "networkidle" })
+  await page.locator('[data-slot="number-ticker"]').first().scrollIntoViewIfNeeded()
+  await sleep(2500)
+  const counted = await page.locator('[data-slot="number-ticker"] .sr-only').allTextContents()
+  report(
+    counted.length > 0 && counted.every((text) => !/^0([.,]0+)?%?$/.test(text)),
+    `stats count up in view: ${counted.join(" ")}`
+  )
+
   // Aurora: the blob colours use relative colour syntax; if unsupported they vanish.
   await page.goto(`${base}/view/cta-aurora`, { waitUntil: "networkidle" })
   const blobs = await page.evaluate(

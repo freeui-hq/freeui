@@ -58,6 +58,7 @@ export const blockCategories = [
   { id: "hero", title: "Hero" },
   { id: "logos", title: "Logo clouds" },
   { id: "features", title: "Features" },
+  { id: "stats", title: "Stats" },
   { id: "testimonials", title: "Testimonials" },
   { id: "pricing", title: "Pricing" },
   { id: "faq", title: "FAQ" },
@@ -448,6 +449,29 @@ export const registry: RegistryEntry[] = [
       { name: "description", type: "string", description: "Line under the heading." },
     ],
     tags: ["features", "bento", "grid"],
+  },
+  {
+    name: "stats-ticker",
+    kind: "block",
+    title: "Stats with Ticker",
+    description: "Four numbers that roll up like an odometer, one after another, as they scroll into view.",
+    category: "stats",
+    file: block("stats-ticker"),
+    example: example("stats-ticker"),
+    uses: ["number-ticker"],
+    whenToUse:
+      "Proof in numbers between features and testimonials: customers, uptime, time saved. Use real, checkable figures, three or four of them; a caption under each says where it comes from. Percentages use { style: \"percent\" } with values from 0 to 1.",
+    props: [
+      { name: "title", type: "string", description: "Section heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      {
+        name: "stats",
+        type: "{ value: number; format?: Intl.NumberFormatOptions; suffix?: string; label: string; caption?: string }[]",
+        description: "The numbers, formatted with Intl.NumberFormat.",
+      },
+      { name: "locales", type: "Intl.LocalesArgument", default: '"en-US"', description: "Locale for number formatting." },
+    ],
+    tags: ["stats", "numbers", "social-proof"],
   },
   {
     name: "testimonials-wall",
