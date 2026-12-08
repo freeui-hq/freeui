@@ -65,6 +65,7 @@ export const blockCategories = [
   { id: "forms", title: "Forms" },
   { id: "cta", title: "Call to action" },
   { id: "footer", title: "Footer" },
+  { id: "errors", title: "Error pages" },
 ] as const
 
 const ui = (name: string) => `registry/freeui/ui/${name}.tsx`
@@ -219,6 +220,30 @@ export const registry: RegistryEntry[] = [
     ],
     tags: ["ai", "loading", "status"],
     previewHeight: 220,
+  },
+  {
+    name: "scramble-text",
+    kind: "component",
+    title: "Scramble Text",
+    description:
+      "Text that resolves out of random characters, left to right, like a display decoding a message.",
+    category: "text",
+    file: ui("scramble-text"),
+    example: example("scramble-text"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Short, punchy strings: a status code, a confirmation, a label that reacts on hover. Looks best in a monospaced font or with tabular figures; in a proportional font the line width shifts while it scrambles. Not for sentences people need to read right away. Screen readers get the real text immediately.",
+    props: [
+      { name: "children", type: "string", description: "The text to settle on." },
+      { name: "trigger", type: '"mount" | "inView" | "hover"', default: '"inView"', description: "When to scramble. hover replays every time the pointer enters." },
+      { name: "delay", type: "number", default: "0", description: "Seconds of pure scrambling before letters settle." },
+      { name: "speed", type: "number", default: "45", description: "Milliseconds between one letter settling and the next." },
+      { name: "glyphs", type: "string", description: "Characters to scramble through. Digits only suits numbers." },
+      { name: "as", type: '"span" | "p" | "div" | "h1" | "h2" | "h3"', default: '"span"', description: "Element to render." },
+      classNameProp,
+    ],
+    tags: ["decode", "glitch", "hover"],
+    previewHeight: 240,
   },
 
   // ─── Backgrounds ──────────────────────────────────────────────────────────
@@ -626,6 +651,28 @@ export const registry: RegistryEntry[] = [
       { name: "legal", type: "string", description: "Copyright line." },
     ],
     tags: ["footer", "navigation"],
+  },
+  {
+    name: "not-found-scramble",
+    kind: "block",
+    title: "Not Found with Scramble",
+    description:
+      "A not-found page: the status code shuffles through digits before it settles, with a short explanation, a way home and a few likely destinations.",
+    category: "errors",
+    file: block("not-found-scramble"),
+    example: example("not-found-scramble"),
+    uses: ["scramble-text", "shine-button"],
+    whenToUse:
+      "Your app's not-found page, e.g. app/not-found.tsx in Next.js. Link to the three or four places people most often look for. Pass code=\"500\" and a different title for a server error page.",
+    props: [
+      { name: "code", type: "string", default: '"404"', description: "The status code shown large." },
+      { name: "title", type: "string", description: "What happened, in plain words." },
+      { name: "description", type: "string", description: "What to do next." },
+      { name: "primaryAction", type: "{ label: string; href: string }", description: "Shine button, usually home." },
+      { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "Outline button. null hides it." },
+      { name: "links", type: "{ label: string; href: string }[]", description: "Likely destinations. Empty hides the list." },
+    ],
+    tags: ["404", "not-found", "error"],
   },
 ]
 
