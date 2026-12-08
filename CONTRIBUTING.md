@@ -9,6 +9,7 @@ Thanks for helping. FreeUI only works if every piece meets the same bar, so this
 3. **Catalogue.** Add an entry to `registry/catalog.ts`: title, one-sentence description, category, `whenToUse`, props, npm `dependencies` and FreeUI items it `uses`.
 4. **Check.** `pnpm registry:build && pnpm typecheck && pnpm build`. The registry build fails if an import is undeclared, a relative import would break after install, or `uses` is out of date. If you touched layout or motion, also run `pnpm smoke`: it loads the built site in WebKit and Firefox and fails on errors or overflow (run `pnpm exec playwright install webkit firefox` once first). CI runs all of these on every pull request.
 5. **Look.** `pnpm dev`, open `/components/<name>` (or `/blocks/<name>`) in light, dark and at phone width.
+6. **Install it for real** when you change how items install. Run `REGISTRY_URL=http://127.0.0.1:3311 pnpm registry:build`, serve `public/` on that port (`python3 -m http.server 3311 --directory public`), then in a fresh `create-next-app` project with shadcn/ui run `npx shadcn@latest add http://127.0.0.1:3311/r/<name>.json` and `next build`.
 
 ## Add a template
 
@@ -29,6 +30,8 @@ A template is a whole site made of blocks. Put its pages in `registry/freeui/tem
 - Interaction: springs around `stiffness 400, damping 32`; softer for cursor-following.
 - Loops only where looping is the point (marquee, shimmer, aurora), and calm.
 - Motion should answer an action or draw attention once. Never animate for its own sake.
+
+**Deterministic render.** No `new Date()`, `Math.random()` or other values that change between renders while rendering; read them in effects or event handlers. New Next.js apps prerender with Cache Components, which rejects them and fails the build.
 
 **Server-friendly.** Add `"use client"` only when the file uses hooks, refs or event handlers. Pure-CSS components (Shine Button, Marquee) stay usable in Server Components.
 
