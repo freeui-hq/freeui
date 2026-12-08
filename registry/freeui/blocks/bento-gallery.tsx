@@ -320,7 +320,18 @@ export function BentoGallery({
     return () => window.removeEventListener("resize", onResize)
   }, [isOpen, ratioOf])
 
-  React.useEffect(() => () => unlockScroll.current?.(), [])
+  // Next.js can hide a page with Activity, which cleans up effects but keeps the DOM: close the
+  // lightbox then, or the page shown next is inert under it.
+  React.useLayoutEffect(
+    () => () => {
+      unlockScroll.current?.()
+      unlockScroll.current = null
+      dialogRef.current?.close()
+      setViewing(null)
+      setOpener(null)
+    },
+    []
+  )
 
   // Only the cover that came from a tile grows from it. Covers reached with next and previous
   // slide in, and with reduced motion everything only fades.

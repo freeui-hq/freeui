@@ -181,7 +181,8 @@ export function CommandPalette({
   // before an action runs, and an action or a shortcut that reopens the palette reopens it.
   const close = () => flushSync(() => setOpen(false))
 
-  // The dialog follows the open state.
+  // The dialog follows the open state. Next.js can hide a page with Activity, which cleans up
+  // effects but keeps the DOM; the cleanup closes the modal then, or the page shown next is inert.
   React.useLayoutEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
@@ -190,6 +191,9 @@ export function CommandPalette({
       inputRef.current?.focus()
     } else if (!open && dialog.open) {
       dialog.close()
+    }
+    return () => {
+      if (open) dialog.close()
     }
   }, [open])
 

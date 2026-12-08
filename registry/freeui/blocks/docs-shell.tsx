@@ -257,7 +257,13 @@ export function DocsShell({
   const ids = Array.isArray(toc) ? toc.map((entry) => entry.id).join(" ") : null
 
   // A new page closes the menu.
-  React.useEffect(() => menuRef.current?.close(), [current])
+  // Close the menu when the page changes, and when Next.js hides the page with Activity, which keeps
+  // the DOM: a modal menu left open would make the page shown next inert.
+  React.useLayoutEffect(() => {
+    const menu = menuRef.current
+    menu?.close()
+    return () => menu?.close()
+  }, [current])
 
   // The table of contents follows the content: it rebuilds when the headings change, and an
   // IntersectionObserver marks the section in view whenever a heading crosses the reading band,
