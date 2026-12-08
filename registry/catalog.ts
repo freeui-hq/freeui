@@ -467,6 +467,29 @@ export const registry: RegistryEntry[] = [
     tags: ["landing", "saas", "above-the-fold"],
   },
   {
+    name: "hero-showcase",
+    kind: "block",
+    title: "Hero with Product Showcase",
+    description:
+      "A centred hero above a product window that starts tilted back and settles flat as the page scrolls.",
+    category: "hero",
+    file: block("hero-showcase"),
+    example: example("hero-showcase"),
+    dependencies: ["motion"],
+    uses: ["shine-button"],
+    whenToUse:
+      "The top of a landing page when the product itself is the best argument. Pass your screenshot, video or live UI as children; a sample launch timeline fills the window until you do. The tilt follows the window's scroll, or the nearest scrolling container, and stays flat for reduced motion. Prefer Hero with Grid when you have nothing to show yet.",
+    props: [
+      { name: "title", type: "string", description: "Headline." },
+      { name: "description", type: "string", description: "One or two sentences under the headline." },
+      { name: "primaryAction", type: "{ label: string; href: string }", description: "Shine button." },
+      { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "Outline button. null hides it." },
+      { name: "windowTitle", type: "string", description: "Text in the window's title bar." },
+      { name: "children", type: "ReactNode", description: "What the window shows. Defaults to a sample timeline." },
+    ],
+    tags: ["landing", "saas", "screenshot", "scroll"],
+  },
+  {
     name: "logo-marquee",
     kind: "block",
     title: "Logo Marquee",
