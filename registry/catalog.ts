@@ -68,6 +68,7 @@ export const blockCategories = [
   { id: "pricing", title: "Pricing" },
   { id: "faq", title: "FAQ" },
   { id: "forms", title: "Forms" },
+  { id: "content", title: "Content" },
   { id: "cta", title: "Call to action" },
   { id: "footer", title: "Footer" },
   { id: "errors", title: "Error pages" },
@@ -770,6 +771,30 @@ export const registry: RegistryEntry[] = [
       { name: "note", type: "string", description: "Small print next to the button." },
     ],
     tags: ["contact", "form", "sales", "support"],
+  },
+  {
+    name: "changelog-timeline",
+    kind: "block",
+    title: "Changelog Timeline",
+    description:
+      "A changelog: releases on a timeline, newest first, each with its date, version, tags, a summary and the list of changes.",
+    category: "content",
+    file: block("changelog-timeline"),
+    example: example("changelog-timeline"),
+    whenToUse:
+      "A changelog or release notes page, or the last few releases on a landing page to show the product moves. Tag each release as New, Improved or Fixed, keep summaries to two sentences, and put the full list in changes. Dates are plain strings with a machine-readable dateTime, so the page prerenders without a clock.",
+    props: [
+      { name: "title", type: "string", description: "Heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      {
+        name: "entries",
+        type: '{ version; date; dateTime; title; summary; tags?: ("new" | "improved" | "fixed")[]; changes?: string[]; href? }[]',
+        description: "Releases, newest first. The first one gets the live dot.",
+      },
+      { name: "subscribe", type: "{ label: string; href: string } | null", description: "A way to follow along. null hides it." },
+      { name: "older", type: "{ label: string; href: string } | null", description: "Link under the last entry. null hides it." },
+    ],
+    tags: ["changelog", "releases", "timeline"],
   },
   {
     name: "cta-aurora",
