@@ -1,5 +1,7 @@
 # FreeUI
 
+[![FreeUI: Premium UI, priced at $0.](https://freeui.dev/opengraph-image.png)](https://freeui.dev)
+
 Free, open-source animated components and page blocks for React, Tailwind CSS and Motion. Made for people, and for the AI agents that now build websites with them.
 
 **Everything is MIT licensed:** components, blocks and templates. No paid tier, no license key, no account.

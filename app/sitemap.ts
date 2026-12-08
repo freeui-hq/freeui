@@ -1,0 +1,19 @@
+import type { MetadataRoute } from "next"
+
+import { siteConfig } from "@/config/site"
+import { kinds, registry } from "@/registry/catalog"
+
+export const dynamic = "force-static"
+
+/** Every public page: the overviews, the docs and one page per component, block and template. */
+export default function sitemap(): MetadataRoute.Sitemap {
+  const overviews = ["", "/components", "/blocks", "/templates", "/docs"].map((path) => ({
+    url: `${siteConfig.url}${path}`,
+    priority: path === "" ? 1 : 0.8,
+  }))
+  const items = registry.map((entry) => ({
+    url: `${siteConfig.url}/${kinds[entry.kind].path}/${entry.name}`,
+    priority: entry.kind === "template" ? 0.7 : 0.6,
+  }))
+  return [...overviews, ...items]
+}

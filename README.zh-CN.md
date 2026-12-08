@@ -1,5 +1,7 @@
 # FreeUI
 
+[![FreeUI：高级 UI，免费。](https://freeui.dev/opengraph-image.png)](https://freeui.dev)
+
 完全免费、开源的 React 动画组件与页面区块（Tailwind CSS + Motion）。给人用，也给如今和人一起建站的 AI 用。
 
 **全部 MIT 协议**：组件、区块和整站模板。没有付费层，没有激活码，不用注册账号。
