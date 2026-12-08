@@ -356,6 +356,42 @@ export const registry: RegistryEntry[] = [
     ],
     tags: ["pattern", "decorative", "css-only"],
   },
+  {
+    name: "noise-background",
+    kind: "component",
+    title: "Noise Background",
+    description: "Soft glows from the theme colour with fine film grain on top, still or flickering.",
+    category: "backgrounds",
+    file: ui("noise-background"),
+    example: example("noise-background"),
+    whenToUse:
+      "Gives a flat hero, card or call to action a printed, tactile surface without an image. Keep the grain low behind text. Turn off glow to put grain on a background you already have, and turn on animated only for one hero-sized surface per page; the flicker stops for visitors who prefer reduced motion. CSS-only, so it works in Server Components. For moving colour instead of texture, use Aurora Background.",
+    props: [
+      { name: "grain", type: "number", default: "0.35", description: "Strength of the grain, from 0 to 1." },
+      { name: "glow", type: "boolean", default: "true", description: "Soft glows from the theme colour under the grain." },
+      { name: "animated", type: "boolean", default: "false", description: "Let the grain flicker like film. Still with reduced motion." },
+      classNameProp,
+    ],
+    tags: ["grain", "texture", "decorative", "css-only"],
+  },
+  {
+    name: "beams-background",
+    kind: "component",
+    title: "Beams Background",
+    description: "Soft beams of the theme colour behind the content, tilted, fading at both ends and drifting slowly.",
+    category: "backgrounds",
+    file: ui("beams-background"),
+    example: example("beams-background"),
+    whenToUse:
+      "Lights a hero or a launch announcement with a sense of occasion. Use one per page, behind a short headline; the beams fade at the top and bottom, so the section edges stay clean. The drift stops for visitors who prefer reduced motion, and animated={false} keeps them still for everyone. CSS-only, so it works in Server Components. For a softer wash of colour use Aurora Background; for structure without colour use Grid Background.",
+    props: [
+      { name: "count", type: "number", default: "7", description: "How many beams." },
+      { name: "angle", type: "number", default: "14", description: "Tilt of the beams, in degrees." },
+      { name: "animated", type: "boolean", default: "true", description: "Let the beams drift slowly. Still with reduced motion." },
+      classNameProp,
+    ],
+    tags: ["light", "beams", "hero", "decorative", "css-only"],
+  },
 
   // ─── Cards ────────────────────────────────────────────────────────────────
   {
