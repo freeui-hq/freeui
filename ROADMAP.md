@@ -12,10 +12,11 @@ FreeUI wins on three things: everything is free (blocks and templates included),
 
 ## Next: launch (v0.1)
 
-- [ ] Pick the name, domain and GitHub org; set them in `config/site.ts`.
-- [ ] Deploy (Vercel or Cloudflare), with CI running typecheck, build and `shadcn registry validate`.
+- [x] Name, domain and GitHub org: FreeUI, freeui.dev, github.com/freeui-hq/freeui.
+- [x] Deploy: a static export on Cloudflare. CI runs the build, typecheck, `shadcn registry validate` and a WebKit and Firefox smoke test, then deploys from main.
 - [ ] List `@freeui` in the shadcn registry index so `npx shadcn add @freeui/x` works with no setup.
-- [ ] Open Graph images, ⌘K search, Chinese docs.
+- [x] Favicon and Open Graph image.
+- [ ] ⌘K search, Chinese docs.
 - [ ] About 20 more components: typewriter and scramble text, hold-to-confirm and async buttons, animated tabs and navbar, dock, toast, tooltip, accordion, tilt and flip cards, image compare, beams and noise backgrounds, animated input and OTP field.
 - [ ] About 15 more blocks: two more heroes, stats, FAQ, team, blog list, sign-in, waitlist, contact, changelog, 404.
 - [ ] Visual regression tests (Playwright screenshots per demo, light and dark).

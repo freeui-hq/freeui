@@ -1,0 +1,72 @@
+name: CI
+
+# Every pull request and every push to main builds the registry and the site,
+# type-checks, validates the registry and smoke-tests the site in WebKit and Firefox.
+# Pushes to main then deploy to freeui.dev, once the CLOUDFLARE_API_TOKEN repository
+# secret exists (CLOUDFLARE_ACCOUNT_ID is optional).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Superseded pull request runs are cancelled; deploys from main never are.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Check and deploy
+    runs-on: ubuntu-latest
+    env:
+      CAN_DEPLOY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the registry and the site
+        run: pnpm build
+
+      - name: Type-check
+        run: pnpm typecheck
+
+      - name: Validate the registry
+        run: pnpm exec shadcn registry validate
+
+      - name: Install WebKit and Firefox
+        run: pnpm exec playwright install --with-deps webkit firefox
+
+      - name: Smoke test in WebKit and Firefox
+        run: pnpm smoke webkit,firefox
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-screenshots
+          path: smoke-shots/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Deploy to freeui.dev
+        if: env.CAN_DEPLOY == 'true'
+        # The account ID secret is optional: without it, wrangler finds the account
+        # the token belongs to.
+        run: |
+          if [ -n "$ACCOUNT_ID" ]; then export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID"; fi
+          pnpm dlx wrangler@4.171.1 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -7,7 +7,7 @@ Thanks for helping. FreeUI only works if every piece meets the same bar, so this
 1. **Source.** Write `registry/freeui/ui/<name>.tsx` (component) or `registry/freeui/blocks/<name>.tsx` (block).
 2. **Demo.** Write `registry/freeui/examples/<name>-demo.tsx` with a default export showing realistic use.
 3. **Catalogue.** Add an entry to `registry/catalog.ts`: title, one-sentence description, category, `whenToUse`, props, npm `dependencies` and FreeUI items it `uses`.
-4. **Check.** `pnpm registry:build && pnpm typecheck && pnpm build`. The registry build fails if an import is undeclared, a relative import would break after install, or `uses` is out of date.
+4. **Check.** `pnpm registry:build && pnpm typecheck && pnpm build`. The registry build fails if an import is undeclared, a relative import would break after install, or `uses` is out of date. If you touched layout or motion, also run `pnpm smoke`: it loads the built site in WebKit and Firefox and fails on errors or overflow (run `pnpm exec playwright install webkit firefox` once first). CI runs all of these on every pull request.
 5. **Look.** `pnpm dev`, open `/components/<name>` (or `/blocks/<name>`) in light, dark and at phone width.
 
 ## The quality bar

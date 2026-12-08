@@ -27,4 +27,4 @@ FreeUI is a free (MIT) registry of animated React components and page blocks, pl
 - Every animation needs a reduced-motion branch. Entrance ease is `[0.22, 1, 0.36, 1]`.
 - Site-only code lives in `app/` and `components/site/`; it may use `lucide-react` and the `font-display` class, registry code may not.
 - The site is a static export (`output: "export"`) served from Cloudflare static assets via `wrangler.jsonc`. Nothing may need a server at request time: no cookies, `headers()`, Server Actions, ISR or proxy. Response headers go in `public/_headers`; dynamic routes need `generateStaticParams` and `dynamicParams = false`.
-- Before finishing: `pnpm registry:build && pnpm typecheck && pnpm build`.
+- Before finishing: `pnpm registry:build && pnpm typecheck && pnpm build`. After layout or motion changes, also `pnpm smoke` (WebKit and Firefox; CI runs it on every pull request).
