@@ -116,6 +116,8 @@ const subscribeNothing = () => () => {}
 export interface ToasterProps extends Omit<React.ComponentProps<"section">, "children"> {
   /** The corner of the screen the toasts stack in. */
   position?: ToastPosition
+  /** Alt+T moves focus to the newest toast, which opens the stack and pauses it, so keyboard users can reach its buttons. */
+  hotkey?: boolean
 }
 
 /**
@@ -123,7 +125,7 @@ export interface ToasterProps extends Omit<React.ComponentProps<"section">, "chi
  * fan out into a list while hovered or focused, and pause their timers until the pointer or focus
  * leaves. Each one closes with its button, its timer or a sideways swipe.
  */
-export function Toaster({ position = "bottom-right", className, ...props }: ToasterProps) {
+export function Toaster({ position = "bottom-right", hotkey = true, className, ...props }: ToasterProps) {
   const items = React.useSyncExternalStore(subscribe, () => toasts, () => noToasts)
   // False on the server and during hydration: the portal needs document.body.
   const mounted = React.useSyncExternalStore(subscribeNothing, () => true, () => false)
@@ -134,6 +136,24 @@ export function Toaster({ position = "bottom-right", className, ...props }: Toas
   const listRef = React.useRef<HTMLOListElement>(null)
   const returnFocus = React.useRef<HTMLElement | null>(null)
   const { grow } = positions[position]
+
+  React.useEffect(() => {
+    if (!hotkey) return
+    function onKeyDown(event: KeyboardEvent) {
+      // The key's position, so layouts where Alt+T types another character work too.
+      if (!event.altKey || event.code !== "KeyT" || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const newest = listRef.current?.querySelector<HTMLElement>('li[data-state="open"]:not([inert])')
+      if (!newest) return
+      event.preventDefault()
+      // Browsers do not count a shortcut with a modifier as keyboard focus, so the stack opens and the
+      // ring shows here rather than through :focus-visible.
+      newest.dataset.hotkeyFocus = ""
+      newest.focus()
+      setFocused(true)
+    }
+    document.addEventListener("keydown", onKeyDown)
+    return () => document.removeEventListener("keydown", onKeyDown)
+  }, [hotkey])
 
   // Pointer and focus can leave without an event when the last toast disappears under them.
   if (items.length === 0 && (hovered || focused)) {
@@ -187,6 +207,7 @@ export function Toaster({ position = "bottom-right", className, ...props }: Toas
   return createPortal(
     <section
       aria-label="Notifications"
+      aria-keyshortcuts={hotkey ? "Alt+T" : undefined}
       data-slot="toast-stack"
       data-position={position}
       data-expanded={expanded}
@@ -197,8 +218,10 @@ export function Toaster({ position = "bottom-right", className, ...props }: Toas
         ref={listRef}
         className="relative"
         style={{ height: listHeight }}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        // A tap also fires mouse events, and the leave would only come with the next tap elsewhere,
+        // which would hold the stack open with its timers paused. Only pointers that hover count.
+        onPointerEnter={(event) => event.pointerType !== "touch" && setHovered(true)}
+        onPointerLeave={(event) => event.pointerType !== "touch" && setHovered(false)}
         onFocus={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             returnFocus.current = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null
@@ -302,7 +325,7 @@ function ToastCard({ item, slot, grow, zIndex, paused, onHeight, handOffFocus }:
       style={{ zIndex, x }}
       className={cn(
         "absolute inset-x-0 overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-border outline-none",
-        "touch-pan-y select-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=closed]:pointer-events-none",
+        "touch-pan-y select-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-hotkey-focus:ring-[3px] data-hotkey-focus:ring-ring/50 data-[state=closed]:pointer-events-none",
         grow === -1 ? "bottom-0 origin-top" : "top-0 origin-bottom"
       )}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: -grow * 24 }}
@@ -339,6 +362,9 @@ function ToastCard({ item, slot, grow, zIndex, paused, onHeight, handOffFocus }:
       // Safari's Tab reaches the toast but skips its buttons, so Escape closes the focused toast too.
       onKeyDown={(event) => {
         if (event.key === "Escape") toast.dismiss(id)
+      }}
+      onBlur={(event) => {
+        delete event.currentTarget.dataset.hotkeyFocus
       }}
     >
       <motion.div
