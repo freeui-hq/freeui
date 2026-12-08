@@ -8,7 +8,7 @@ export const siteConfig = {
   title: "FreeUI · Free animated components and page blocks for React",
   description:
     "Free, MIT-licensed animated components and full page blocks for React, Tailwind CSS and Motion. Install with the shadcn CLI, or hand them to your AI agent.",
-  github: "https://github.com/freeui-dev/freeui",
+  github: "https://github.com/freeui-hq/freeui",
   /** Namespace to use once the registry is listed in the shadcn registry index. */
   namespace: "@freeui",
   license: "MIT",
