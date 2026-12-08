@@ -1191,6 +1191,32 @@ export const registry: RegistryEntry[] = [
     tags: ["team", "about", "careers"],
   },
   {
+    name: "bento-gallery",
+    kind: "block",
+    title: "Bento Gallery",
+    description:
+      "A bento grid of covers in tiles of different sizes, where each tile grows into a lightbox with its title, description and a counter.",
+    category: "gallery",
+    file: block("bento-gallery"),
+    example: example("bento-gallery"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Portfolios, case studies, product screenshots and event photos, where people want a closer look at each picture. The lightbox keeps each tile's shape, so give every cover the span that suits it. Plain and large tiles are 4:3, wide tiles a banner about 11:4 and tall tiles about 2:3. Arrow keys, the buttons and a sideways swipe move between items, and the ends wrap. Use Blog Cards for articles people read, and Features Bento to explain what a product does.",
+    props: [
+      { name: "title", type: "string", description: "Heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      {
+        name: "items",
+        type: '{ id; title; description?; media: ReactNode; span?: "wide" | "tall" | "large" }[]',
+        description:
+          "The tiles, in order. media fills its tile, so pass an <img> with object-cover, a Next.js Image with fill, or any element. span makes a tile two columns wide, two rows tall, or both. Wide screens have four columns, tablets two and phones one.",
+      },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["gallery", "portfolio", "lightbox", "bento", "images"],
+  },
+  {
     name: "cta-aurora",
     kind: "block",
     title: "Call to Action with Aurora",
