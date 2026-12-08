@@ -1449,6 +1449,27 @@ export const registry: RegistryEntry[] = [
       "Adding a changelog to a product site. One command writes app/changelog/page.tsx, so the home page stays as it is, and installs four blocks. Replace the releases with yours, newest first, written for customers. The timeline's subscribe link scrolls to the sign-up at the end; connect Newsletter Sign-up's onSubscribe to your mailing list. If your layout already has a header and footer, delete Floating Navbar and Footer with Columns from the page. For a short list of releases inside another page, use Changelog Timeline alone.",
     tags: ["changelog", "releases", "template", "nextjs"],
   },
+  {
+    name: "docs-site",
+    kind: "template",
+    title: "Docs Site",
+    description:
+      "API documentation for a product: four pages in a Docs Shell with a sidebar, search, an on-this-page list that follows the reader, and previous and next links.",
+    category: "docs",
+    file: templatePage("docs-site", "layout"),
+    pages: [
+      { path: templatePage("docs-site", "layout"), target: "app/docs/layout.tsx" },
+      { path: templatePage("docs-site", "page"), target: "app/docs/page.tsx" },
+      { path: templatePage("docs-site", "quickstart"), target: "app/docs/quickstart/page.tsx" },
+      { path: templatePage("docs-site", "authentication"), target: "app/docs/authentication/page.tsx" },
+      { path: templatePage("docs-site", "webhooks"), target: "app/docs/webhooks/page.tsx" },
+    ],
+    example: example("docs-site"),
+    uses: ["docs-shell", "command-palette"],
+    whenToUse:
+      "Documentation for an API, an SDK or a product, inside an existing Next.js App Router site. One command writes app/docs/layout.tsx and four pages under /docs, so the home page stays as it is, and installs Docs Shell and Command Palette. Pages are plain JSX: write h2 and h3 headings with ids and the shell lists them and marks the one being read. To add a page, add its file and a link in NAV in the layout; previous, next and search follow. Links inside the docs move through the Next.js router, so the shell stays in place between pages.",
+    tags: ["docs", "documentation", "api", "template", "nextjs"],
+  },
 ]
 
 export function getEntry(name: string) {

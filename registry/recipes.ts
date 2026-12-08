@@ -124,6 +124,14 @@ export const recipes: PageRecipe[] = [
     notes: "Write each entry for customers: what they can do now, not what the code changed.",
   },
   {
+    id: "docs",
+    title: "Docs",
+    description: "Documentation pages with a sidebar, search and an on-this-page list.",
+    blocks: ["docs-shell"],
+    template: "docs-site",
+    notes: "Start from the template: the shell goes in app/docs/layout.tsx with current from usePathname, and each page is plain JSX with ids on its h2 and h3 headings.",
+  },
+  {
     id: "not-found",
     title: "Not-found page",
     description: "The page for a missing address, with a way back.",

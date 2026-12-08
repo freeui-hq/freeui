@@ -49,7 +49,7 @@ npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 
 ## 目前包含
 
-**模板**：SaaS Landing Page、AI Product Page、Portfolio、Changelog Page。一条命令写好页面，并装好用到的全部区块。
+**模板**：SaaS Landing Page、AI Product Page、Portfolio、Changelog Page、Docs Site。一条命令写好页面，并装好用到的全部区块。
 
 **区块**：Floating Navbar、Hero with Grid、Hero with Product Showcase、Hero with Prompt、Logo Marquee、Features Bento、Features with Tabs、Stats with Ticker、Testimonials Wall、Pricing with Toggle、Comparison Table、FAQ with Accordion、Waitlist Sign-up、Newsletter Sign-up、Contact Form、Sign-in Card、Changelog Timeline、Blog Cards、Docs Shell、Team Grid、Bento Gallery、Call to Action with Aurora、Footer with Columns、Not Found with Scramble。
 
