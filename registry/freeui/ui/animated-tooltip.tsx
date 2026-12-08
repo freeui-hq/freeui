@@ -80,10 +80,14 @@ interface BubbleProps extends TooltipDivProps {
   anchor: HTMLElement
   side: Side
   children: React.ReactNode
+  /** The pointer reached the tooltip: keep it open. */
+  onStay: () => void
+  /** The pointer left the tooltip. */
+  onLeave: () => void
 }
 
 /** The tooltip itself, in a portal, measured against its trigger before it is painted. */
-function Bubble({ id, anchor, side: preferred, className, style, children, ...props }: BubbleProps) {
+function Bubble({ id, anchor, side: preferred, className, style, children, onStay, onLeave, onPointerEnter, onPointerLeave, ...props }: BubbleProps) {
   const ref = React.useRef<HTMLDivElement>(null)
   const [placement, setPlacement] = React.useState<Placement | null>(null)
   const reduce = useReducedMotion()
@@ -130,10 +134,19 @@ function Bubble({ id, anchor, side: preferred, className, style, children, ...pr
       exit={{ opacity: 0, transition: { duration: 0.1 } }}
       transition={{ duration: 0.2, ease: EASE }}
       className={cn(
-        "pointer-events-none fixed top-0 left-0 z-50 w-max max-w-[min(20rem,calc(100%_-_1rem))] rounded-md bg-foreground px-2.5 py-1.5 text-xs font-medium text-background",
+        "fixed top-0 left-0 z-50 w-max max-w-[min(20rem,calc(100%_-_1rem))] rounded-md bg-foreground px-2.5 py-1.5 text-xs font-medium text-background",
         className
       )}
       style={{ left: placement?.x, top: placement?.y, transformOrigin: `${edgeX} ${edgeY}`, ...style }}
+      // Hovering the tooltip keeps it open, so it can be read with a magnifier (WCAG 1.4.13).
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event)
+        onStay()
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event)
+        onLeave()
+      }}
       {...props}
     >
       <span
@@ -148,10 +161,10 @@ function Bubble({ id, anchor, side: preferred, className, style, children, ...pr
 }
 
 /**
- * A short text label for one focusable element. It opens after a short rest on hover and at
- * once on keyboard focus, grows out of the trigger with an arrow pointing at it, flips to stay
- * on screen, and closes on pointer leave, blur and Escape. Screen readers hear it as the
- * trigger's description.
+ * A short text label for one focusable element. It opens after a short rest on hover and at once
+ * on keyboard focus, grows out of the trigger with an arrow pointing at it, and flips to stay on
+ * screen. It stays open while the pointer is on it, and closes when the pointer leaves, on blur
+ * and on Escape. Screen readers hear it as the trigger's description.
  */
 export function AnimatedTooltip({
   content,
@@ -198,6 +211,16 @@ export function AnimatedTooltip({
     setAnchor(event.currentTarget)
   }
 
+  // Leaving the trigger waits a moment, so the pointer can cross the gap onto the tooltip.
+  function hideSoon() {
+    window.clearTimeout(timer.current)
+    if (!anchor) return
+    timer.current = window.setTimeout(() => {
+      lastClose = Date.now()
+      setAnchor(null)
+    }, 120)
+  }
+
   function hide() {
     window.clearTimeout(timer.current)
     if (!anchor) return
@@ -227,7 +250,7 @@ export function AnimatedTooltip({
         },
         onPointerLeave: (event) => {
           own.onPointerLeave?.(event)
-          hide()
+          hideSoon()
         },
         onFocus: (event) => {
           own.onFocus?.(event)
@@ -240,7 +263,15 @@ export function AnimatedTooltip({
       })}
       <AnimatePresence>
         {anchor ? (
-          <Bubble key="tooltip" id={id} anchor={anchor} side={side} {...props}>
+          <Bubble
+            key="tooltip"
+            id={id}
+            anchor={anchor}
+            side={side}
+            onStay={() => window.clearTimeout(timer.current)}
+            onLeave={hideSoon}
+            {...props}
+          >
             {content}
           </Bubble>
         ) : null}
