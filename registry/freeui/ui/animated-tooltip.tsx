@@ -49,6 +49,8 @@ const ARROW_INSET = 12
 const SKIP_DELAY = 300
 
 let lastClose = 0
+/** Closes the tooltip that is showing, so moving to a neighbour never shows two. */
+let closeShowing: (() => void) | null = null
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
 
@@ -95,6 +97,9 @@ function Bubble({ id, anchor, side: preferred, className, style, children, onSta
   React.useLayoutEffect(() => {
     const bubble = ref.current
     if (!bubble) return
+    // In the top layer, above a modal dialog or another popover the trigger sits in. It is shown
+    // before it is measured: a popover that is not open has no size.
+    if (typeof bubble.showPopover === "function" && !bubble.matches(":popover-open")) bubble.showPopover()
     // offsetWidth ignores the entrance scale, so the size is right mid-animation.
     const update = () =>
       setPlacement(place(anchor.getBoundingClientRect(), bubble.offsetWidth, bubble.offsetHeight, preferred))
@@ -127,6 +132,7 @@ function Bubble({ id, anchor, side: preferred, className, style, children, onSta
       ref={ref}
       id={id}
       role="tooltip"
+      popover="manual"
       data-slot="animated-tooltip"
       data-side={side}
       initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
@@ -134,7 +140,7 @@ function Bubble({ id, anchor, side: preferred, className, style, children, onSta
       exit={{ opacity: 0, transition: { duration: 0.1 } }}
       transition={{ duration: 0.2, ease: EASE }}
       className={cn(
-        "fixed top-0 left-0 z-50 w-max max-w-[min(20rem,calc(100%_-_1rem))] rounded-md bg-foreground px-2.5 py-1.5 text-xs font-medium text-background",
+        "fixed top-0 right-auto bottom-auto left-0 z-50 m-0 w-max overflow-visible border-0 max-w-[min(20rem,calc(100%_-_1rem))] rounded-md bg-foreground px-2.5 py-1.5 text-xs font-medium text-background",
         className
       )}
       style={{ left: placement?.x, top: placement?.y, transformOrigin: `${edgeX} ${edgeY}`, ...style }}
@@ -156,7 +162,8 @@ function Bubble({ id, anchor, side: preferred, className, style, children, onSta
       />
       {children}
     </motion.div>,
-    document.body
+    // Inside the trigger's open dialog, so a modal dialog does not make the tooltip inert.
+    anchor.closest("dialog[open]") ?? document.body
   )
 }
 
@@ -176,6 +183,17 @@ export function AnimatedTooltip({
   const id = React.useId()
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null)
   const timer = React.useRef<number | undefined>(undefined)
+
+  const closeNow = React.useCallback(() => {
+    window.clearTimeout(timer.current)
+    setAnchor(null)
+  }, [])
+
+  function open(target: HTMLElement) {
+    if (closeShowing !== closeNow) closeShowing?.()
+    closeShowing = closeNow
+    setAnchor(target)
+  }
 
   // Close on unmount, and when Next.js hides the page with Activity, so it is not open on return.
   React.useLayoutEffect(
@@ -201,24 +219,23 @@ export function AnimatedTooltip({
     if (event.pointerType === "touch") return
     const target = event.currentTarget
     window.clearTimeout(timer.current)
-    if (Date.now() - lastClose < SKIP_DELAY) setAnchor(target)
-    else timer.current = window.setTimeout(() => setAnchor(target), delay)
+    if (Date.now() - lastClose < SKIP_DELAY) open(target)
+    else timer.current = window.setTimeout(() => open(target), delay)
   }
 
   function showOnKeyboardFocus(event: React.FocusEvent<HTMLElement>) {
     if (!event.target.matches(":focus-visible")) return
     window.clearTimeout(timer.current)
-    setAnchor(event.currentTarget)
+    open(event.currentTarget)
   }
 
   // Leaving the trigger waits a moment, so the pointer can cross the gap onto the tooltip.
   function hideSoon() {
     window.clearTimeout(timer.current)
     if (!anchor) return
-    timer.current = window.setTimeout(() => {
-      lastClose = Date.now()
-      setAnchor(null)
-    }, 120)
+    // Counts as closed now for the skip-delay rule, so a neighbouring trigger opens at once.
+    lastClose = Date.now()
+    timer.current = window.setTimeout(() => setAnchor(null), 120)
   }
 
   function hide() {
