@@ -144,9 +144,14 @@ export function SignInCard({
       if (step === "code") contentRef.current?.querySelector("input")?.focus()
       go("code")
     } catch {
-      setSending("error")
-      if (step === "code") setCodeError("We could not send a new code. Try again in a minute.")
-      else setEmailError("We could not send a code. Check the address and try again.")
+      // On the code step the message goes under the code, and the button stays ready to try again.
+      if (step === "code") {
+        setSending("idle")
+        setCodeError("We could not send a new code. Try again in a minute.")
+      } else {
+        setSending("error")
+        setEmailError("We could not send a code. Check the address and try again.")
+      }
     }
   }
 
