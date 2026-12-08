@@ -1,0 +1,127 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+
+import { CodeBlock } from "@/components/site/code-block"
+import { CopyPromptButton } from "@/components/site/copy-prompt-button"
+import { registryItemUrl, siteConfig } from "@/config/site"
+import { AGENT_RULES } from "@/lib/llms"
+import { sitePrompt } from "@/lib/prompt"
+
+export const metadata: Metadata = {
+  title: "Getting started",
+  description: "Install FreeUI components with the shadcn CLI, or let your AI agent do it through MCP and llms.txt.",
+}
+
+function H2({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <h2 id={id} className="font-display text-2xl font-semibold tracking-tight">
+      {children}
+    </h2>
+  )
+}
+
+const prose = "max-w-2xl leading-7 text-muted-foreground"
+const code = "font-mono text-sm text-foreground"
+
+export default function DocsPage() {
+  return (
+    <article className="flex max-w-3xl flex-col gap-14">
+      <header className="flex flex-col gap-4">
+        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Getting started</h1>
+        <p className="text-lg text-muted-foreground">
+          FreeUI is a library of animated React components and whole page blocks. All of it is free and MIT
+          licensed: no paid tier, no license key, no account.
+        </p>
+      </header>
+
+      <section className="flex flex-col gap-4">
+        <H2 id="how">How it works</H2>
+        <p className={prose}>
+          There is no package to install. Each item is a single TypeScript file that the{" "}
+          <a href="https://ui.shadcn.com/docs/cli" className="text-foreground underline underline-offset-4">
+            shadcn CLI
+          </a>{" "}
+          writes into your project, along with any npm dependency it needs (usually just{" "}
+          <code className={code}>motion</code>). After that the code is yours to read and change.
+        </p>
+        <p className={prose}>
+          Components are styled only with shadcn/ui theme tokens such as <code className={code}>bg-primary</code>{" "}
+          and <code className={code}>text-muted-foreground</code>, so they take on your colours, radius and dark
+          mode without edits.
+        </p>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <H2 id="install">Install</H2>
+        <p className={prose}>
+          You need a React project with Tailwind CSS v4 and shadcn/ui. Next.js (App Router) and Vite both work. If
+          you have not set up shadcn/ui yet:
+        </p>
+        <CodeBlock lang="bash" code="npx shadcn@latest init" />
+        <p className={prose}>Then add any component or block by its URL:</p>
+        <CodeBlock lang="bash" code={`npx shadcn@latest add ${registryItemUrl("shine-button")}`} />
+        <p className={prose}>
+          Installing many? Register the namespace once, then use short names:
+        </p>
+        <CodeBlock
+          lang="bash"
+          code={`npx shadcn@latest registry add ${siteConfig.namespace}=${siteConfig.url}/r/{name}.json\nnpx shadcn@latest add ${siteConfig.namespace}/shine-button ${siteConfig.namespace}/pricing-toggle`}
+        />
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <H2 id="ai">Use with AI agents</H2>
+        <p className={prose}>
+          FreeUI is written to be read by agents as much as by people. Every item carries a description and a
+          note on when to use it, and the whole catalogue is published in three machine-friendly forms.
+        </p>
+        <ul className="flex max-w-2xl flex-col gap-3 text-muted-foreground">
+          <li>
+            <span className="font-medium text-foreground">MCP.</span> The shadcn MCP server lets Claude Code,
+            Cursor, VS Code, Codex and OpenCode search and install registry items. Register the namespace as
+            above, then:
+          </li>
+        </ul>
+        <CodeBlock lang="bash" code="npx shadcn@latest mcp init --client claude" />
+        <ul className="flex max-w-2xl flex-col gap-3 text-muted-foreground">
+          <li>
+            <span className="font-medium text-foreground">llms.txt.</span>{" "}
+            <Link href="/llms.txt" className="text-foreground underline underline-offset-4">
+              /llms.txt
+            </Link>{" "}
+            lists every item with its install command and when to use it.{" "}
+            <Link href="/llms-full.txt" className="text-foreground underline underline-offset-4">
+              /llms-full.txt
+            </Link>{" "}
+            adds props, examples and full source in one file.
+          </li>
+          <li>
+            <span className="font-medium text-foreground">Prompts.</span> Every component page has a Copy prompt
+            button. Paste it into your agent and it has what it needs. To start a whole site:
+          </li>
+        </ul>
+        <div>
+          <CopyPromptButton prompt={sitePrompt} label="Copy site-building prompt" />
+        </div>
+        <p className={prose}>The rules we give agents, which are good rules for people too:</p>
+        <ul className="flex max-w-2xl list-disc flex-col gap-2 pl-5 text-muted-foreground marker:text-border">
+          {AGENT_RULES.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <H2 id="contributing">Contributing</H2>
+        <p className={prose}>
+          FreeUI is built in the open. New components, fixes and translations are welcome. Read the{" "}
+          <a href={`${siteConfig.github}/blob/main/CONTRIBUTING.md`} className="text-foreground underline underline-offset-4">
+            contributing guide
+          </a>{" "}
+          for the quality bar every item meets: theme tokens only, keyboard and screen reader support, reduced
+          motion, and one self-contained file.
+        </p>
+      </section>
+    </article>
+  )
+}

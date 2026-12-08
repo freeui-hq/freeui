@@ -1,0 +1,159 @@
+/**
+ * Builds the registry from registry/catalog.ts.
+ *
+ *   pnpm registry:build          → registry.json + __registry__/demos.tsx, then `shadcn build` → public/r/*.json
+ *   REGISTRY_URL=http://localhost:3000 pnpm registry:build   → dependency URLs point at a local server
+ *
+ * It also checks every entry before writing anything: files exist, npm imports are declared,
+ * and imports of other FreeUI items are listed in `uses`.
+ */
+import { existsSync } from "node:fs"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
+import path from "node:path"
+
+import { siteConfig } from "../config/site"
+import { registry, type RegistryEntry } from "../registry/catalog"
+
+const ROOT = process.cwd()
+const BASE_URL = (process.env.REGISTRY_URL ?? siteConfig.url).replace(/\/$/, "")
+
+// Packages every FreeUI user already has through React and shadcn/ui.
+const IMPLICIT_PACKAGES = new Set(["react", "react-dom", "clsx", "tailwind-merge"])
+
+const itemUrl = (name: string) => `${BASE_URL}/r/${name}.json`
+
+function importsOf(source: string) {
+  const specifiers = new Set<string>()
+  for (const match of source.matchAll(/(?:import|export)[^"']*?from\s*["']([^"']+)["']/g)) {
+    specifiers.add(match[1]!)
+  }
+  return [...specifiers]
+}
+
+function packageName(specifier: string) {
+  if (specifier.startsWith("@")) return specifier.split("/").slice(0, 2).join("/")
+  return specifier.split("/")[0]!
+}
+
+async function check(entry: RegistryEntry, names: Set<string>) {
+  const problems: string[] = []
+  for (const file of [entry.file, entry.example]) {
+    if (!existsSync(path.join(ROOT, file))) problems.push(`missing file ${file}`)
+  }
+  if (problems.length) return problems
+
+  const source = await readFile(path.join(ROOT, entry.file), "utf8")
+  const declared = new Set(entry.dependencies ?? [])
+  const uses = new Set(entry.uses ?? [])
+
+  for (const specifier of importsOf(source)) {
+    if (specifier.startsWith(".")) {
+      problems.push(`relative import "${specifier}" breaks after install; use an @/ alias`)
+      continue
+    }
+    if (specifier === "@/lib/utils") continue
+    const item = specifier.match(/^@\/registry\/freeui\/(?:ui|blocks)\/([a-z0-9-]+)$/)?.[1]
+    if (item) {
+      if (!names.has(item)) problems.push(`imports unknown item "${item}"`)
+      else if (!uses.has(item)) problems.push(`imports "${item}" but does not list it in uses`)
+      continue
+    }
+    if (specifier.startsWith("@/")) {
+      problems.push(`import "${specifier}" is not part of the registry`)
+      continue
+    }
+    const pkg = packageName(specifier)
+    if (!IMPLICIT_PACKAGES.has(pkg) && !declared.has(pkg)) {
+      problems.push(`imports "${pkg}" but does not list it in dependencies`)
+    }
+  }
+  for (const item of uses) {
+    if (!source.includes(`@/registry/freeui/ui/${item}"`) && !source.includes(`@/registry/freeui/blocks/${item}"`)) {
+      problems.push(`lists "${item}" in uses but never imports it`)
+    }
+  }
+  return problems
+}
+
+function toRegistryItems(entry: RegistryEntry) {
+  const docsPath = entry.kind === "block" ? "blocks" : "components"
+  return [
+    {
+      name: entry.name,
+      type: entry.kind === "block" ? "registry:block" : "registry:ui",
+      title: entry.title,
+      description: entry.description,
+      author: "FreeUI contributors",
+      dependencies: entry.dependencies ?? [],
+      registryDependencies: (entry.uses ?? []).map(itemUrl),
+      files: [{ path: entry.file, type: entry.kind === "block" ? "registry:component" : "registry:ui" }],
+      categories: [entry.category],
+      meta: {
+        kind: entry.kind,
+        whenToUse: entry.whenToUse,
+        tags: entry.tags ?? [],
+        docs: `${siteConfig.url}/${docsPath}/${entry.name}`,
+      },
+    },
+    {
+      name: `${entry.name}-demo`,
+      type: "registry:example",
+      title: `${entry.title} example`,
+      description: `How to use ${entry.title}.`,
+      registryDependencies: [itemUrl(entry.name)],
+      files: [{ path: entry.example, type: "registry:example" }],
+      categories: [entry.category],
+    },
+  ]
+}
+
+async function main() {
+  const names = new Set<string>()
+  for (const entry of registry) {
+    if (names.has(entry.name)) throw new Error(`Duplicate registry name "${entry.name}"`)
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(entry.name)) throw new Error(`"${entry.name}" is not kebab-case`)
+    names.add(entry.name)
+  }
+
+  const failures: string[] = []
+  for (const entry of registry) {
+    for (const problem of await check(entry, names)) failures.push(`  ${entry.name}: ${problem}`)
+  }
+  if (failures.length) {
+    console.error(`Registry check failed:\n${failures.join("\n")}`)
+    process.exit(1)
+  }
+
+  const manifest = {
+    $schema: "https://ui.shadcn.com/schema/registry.json",
+    name: "freeui",
+    homepage: siteConfig.url,
+    items: registry.flatMap(toRegistryItems),
+  }
+  await writeFile(path.join(ROOT, "registry.json"), `${JSON.stringify(manifest, null, 2)}\n`)
+
+  const demos = [
+    "// Generated by scripts/build-registry.ts. Do not edit by hand.",
+    'import dynamic from "next/dynamic"',
+    'import type { ComponentType } from "react"',
+    "",
+    "export const demos: Record<string, ComponentType> = {",
+    ...registry.map(
+      (entry) => `  "${entry.name}": dynamic(() => import("@/${entry.example.replace(/\.tsx$/, "")}")),`
+    ),
+    "}",
+    "",
+  ].join("\n")
+  await mkdir(path.join(ROOT, "__registry__"), { recursive: true })
+  await writeFile(path.join(ROOT, "__registry__/demos.tsx"), demos)
+
+  const counts = registry.reduce<Record<string, number>>((acc, e) => ({ ...acc, [e.kind]: (acc[e.kind] ?? 0) + 1 }), {})
+  console.log(
+    `registry.json: ${counts.component ?? 0} components, ${counts.block ?? 0} blocks (dependency base ${BASE_URL})`
+  )
+}
+
+main().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})

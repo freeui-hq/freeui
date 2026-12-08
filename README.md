@@ -1,0 +1,82 @@
+# FreeUI
+
+Free, open-source animated components and page blocks for React, Tailwind CSS and Motion. Made for people, and for the AI agents that now build websites with them.
+
+**Everything is MIT licensed:** components, blocks and every template to come. No paid tier, no license key, no account.
+
+[简体中文](./README.zh-CN.md)
+
+> Status: pre-release. `freeui.dev` and the `@freeui` namespace are placeholders until launch; change them in [`config/site.ts`](./config/site.ts).
+
+## Why another UI library?
+
+There are hundreds of component registries. The free ones mostly give you parts; the polished blocks and templates usually sit behind a paywall. FreeUI makes three commitments:
+
+1. **Everything free.** Including the blocks and templates other libraries charge for.
+2. **AI-native.** Every item carries a "when to use it" note and documented props, written so an agent can choose between items. The catalogue is published as [`llms.txt`](https://freeui.dev/llms.txt), as a shadcn registry (so the shadcn MCP server can search and install it), and every docs page has a copyable prompt.
+3. **One system.** Every piece is styled only with shadcn/ui theme tokens and shares one motion language, so pieces from different pages still look like one product, and they take on your theme without edits.
+
+## Quick start
+
+You need React 19, Tailwind CSS v4 and shadcn/ui (`npx shadcn@latest init`). Next.js and Vite both work.
+
+```bash
+npx shadcn@latest add https://freeui.dev/r/pricing-toggle.json
+```
+
+Installing several? Register the namespace once:
+
+```bash
+npx shadcn@latest registry add @freeui=https://freeui.dev/r/{name}.json
+npx shadcn@latest add @freeui/hero-grid @freeui/features-bento @freeui/pricing-toggle
+```
+
+The CLI writes plain TypeScript into `components/ui` (components) or `components` (blocks) and installs `motion` when needed. From then on it is your code.
+
+### With an AI agent
+
+- **MCP:** after registering the namespace, run `npx shadcn@latest mcp init --client claude` (or `cursor`, `vscode`, `codex`, `opencode`). Then ask for "a pricing section from @freeui".
+- **llms.txt:** point your agent at `https://freeui.dev/llms.txt` (catalogue) or `/llms-full.txt` (with props and full source).
+- **Prompts:** every component page has a **Copy prompt for AI** button.
+
+## What's inside
+
+| Components | Blocks |
+| --- | --- |
+| Shine Button, Copy Button | Hero with Grid |
+| Text Reveal, Number Ticker, Text Shimmer | Logo Marquee |
+| Aurora Background, Grid Background | Features Bento |
+| Spotlight Card | Testimonials Wall |
+| Reveal, Magnetic | Pricing with Toggle |
+| Segmented Control | Call to Action with Aurora |
+| Marquee | Footer with Columns |
+
+The seven blocks share one fictional product, so stacked in order they make a complete landing page.
+
+## Develop
+
+```bash
+pnpm install
+pnpm dev          # builds the registry, then starts the docs site
+pnpm build        # registry + production build
+pnpm typecheck
+```
+
+```
+registry/
+  catalog.ts              single source of truth: every item's metadata
+  freeui/ui/              component sources (installed to components/ui)
+  freeui/blocks/          block sources (installed to components)
+  freeui/examples/        live demos, also published as registry:example items
+scripts/build-registry.ts checks imports, writes registry.json and the demo index
+app/                      the docs site, llms.txt and llms-full.txt
+public/r/                 generated registry JSON served to the shadcn CLI
+```
+
+## Contributing
+
+New components, blocks, fixes and translations are welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) for the quality bar, and [ROADMAP.md](./ROADMAP.md) for what is planned.
+
+## License
+
+[MIT](./LICENSE). Use it in personal, client and commercial work.

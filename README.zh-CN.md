@@ -1,0 +1,73 @@
+# FreeUI
+
+完全免费、开源的 React 动画组件与页面区块（Tailwind CSS + Motion）。给人用，也给如今和人一起建站的 AI 用。
+
+**全部 MIT 协议**：组件、区块，以及以后的整站模板。没有付费层，没有激活码，不用注册账号。
+
+[English](./README.md)
+
+> 状态：发布前。`freeui.dev` 域名和 `@freeui` 命名空间暂为占位，正式发布前在 [`config/site.ts`](./config/site.ts) 统一修改。
+
+## 为什么还要再做一个 UI 库？
+
+shadcn 生态里已有几百个组件库。免费的大多只给“零件”，真正好用的整段区块和模板往往要付费。FreeUI 做三个承诺：
+
+1. **全部免费**：包括别人收费的区块和模板。
+2. **AI 原生**：每个组件都写明“什么时候用”和完整属性说明，方便 AI 在多个组件间做选择。整个目录同时以 [`llms.txt`](https://freeui.dev/llms.txt)、shadcn registry（shadcn MCP 可直接搜索和安装）两种形式发布，文档每页都有“复制给 AI 的提示词”按钮。
+3. **一套体系**：只用 shadcn/ui 主题变量，共用一套动效语言。不同页面拿来的组件放在一起，看起来仍是同一个产品，并且自动套用你的主题色、圆角和暗色模式。
+
+## 快速开始
+
+前提：React 19、Tailwind CSS v4，并已初始化 shadcn/ui（`npx shadcn@latest init`）。Next.js 和 Vite 都支持。
+
+```bash
+npx shadcn@latest add https://freeui.dev/r/pricing-toggle.json
+```
+
+要装多个？先注册一次命名空间：
+
+```bash
+npx shadcn@latest registry add @freeui=https://freeui.dev/r/{name}.json
+npx shadcn@latest add @freeui/hero-grid @freeui/features-bento @freeui/pricing-toggle
+```
+
+CLI 会把源码（普通 TypeScript 文件）写进 `components/ui`（组件）或 `components`（区块），需要时自动安装 `motion`。装完之后，代码就是你的。
+
+### 配合 AI 使用
+
+- **MCP**：注册命名空间后运行 `npx shadcn@latest mcp init --client claude`（也支持 `cursor`、`vscode`、`codex`、`opencode`），然后直接说“用 @freeui 加一个价格区块”。
+- **llms.txt**：把 `https://freeui.dev/llms.txt`（目录）或 `/llms-full.txt`（含属性和完整源码）发给 AI。
+- **提示词**：每个组件页都有 **Copy prompt for AI** 按钮。
+
+## 目前包含
+
+| 组件 | 区块 |
+| --- | --- |
+| Shine Button、Copy Button | Hero with Grid |
+| Text Reveal、Number Ticker、Text Shimmer | Logo Marquee |
+| Aurora Background、Grid Background | Features Bento |
+| Spotlight Card | Testimonials Wall |
+| Reveal、Magnetic | Pricing with Toggle |
+| Segmented Control | Call to Action with Aurora |
+| Marquee | Footer with Columns |
+
+7 个区块共用同一个虚构产品的文案，按顺序叠起来就是一个完整的落地页。
+
+## 本地开发
+
+```bash
+pnpm install
+pnpm dev          # 先生成 registry，再启动文档站
+pnpm build        # registry + 生产构建
+pnpm typecheck
+```
+
+目录说明见 [README.md](./README.md#develop)。
+
+## 参与贡献
+
+欢迎贡献新组件、新区块、修复和翻译。质量标准见 [CONTRIBUTING.md](./CONTRIBUTING.md)，规划见 [ROADMAP.md](./ROADMAP.md)。
+
+## 协议
+
+[MIT](./LICENSE)。个人、外包、商业项目都可以用。

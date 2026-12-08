@@ -1,0 +1,41 @@
+# Contributing to FreeUI
+
+Thanks for helping. FreeUI only works if every piece meets the same bar, so this guide is mostly that bar.
+
+## Add a component or block
+
+1. **Source.** Write `registry/freeui/ui/<name>.tsx` (component) or `registry/freeui/blocks/<name>.tsx` (block).
+2. **Demo.** Write `registry/freeui/examples/<name>-demo.tsx` with a default export showing realistic use.
+3. **Catalogue.** Add an entry to `registry/catalog.ts`: title, one-sentence description, category, `whenToUse`, props, npm `dependencies` and FreeUI items it `uses`.
+4. **Check.** `pnpm registry:build && pnpm typecheck && pnpm build`. The registry build fails if an import is undeclared, a relative import would break after install, or `uses` is out of date.
+5. **Look.** `pnpm dev`, open `/components/<name>` (or `/blocks/<name>`) in light, dark and at phone width.
+
+## The quality bar
+
+**One self-contained file.** Import only from `react`, `motion/react`, `@/lib/utils` and other FreeUI items through `@/registry/freeui/ui/...`. No relative imports: they break after `shadcn add`. Keep keyframes inside the file (see `marquee.tsx`: a React 19 `<style href precedence>` tag is hoisted and de-duplicated).
+
+**Theme tokens only.** Use `bg-background`, `text-foreground`, `bg-primary`, `text-muted-foreground`, `border-border`, `bg-muted`, `bg-accent`, `ring-ring`. In inline styles use `var(--primary)` and friends, or relative colours such as `oklch(from var(--primary) l c calc(h + 40))`. Pure `white`/`black` with alpha are fine for light effects. Hex colours are not.
+
+**Accessible.** Native elements first. Visible focus (`focus-visible:ring-[3px] focus-visible:ring-ring/50`). Icon-only buttons get an `aria-label`. Decorative layers get `aria-hidden` and `pointer-events-none`. Animated text keeps a screen-reader copy. Duplicated content (marquees) is `aria-hidden` and `inert`.
+
+**Reduced motion.** Every animation has a reduced-motion branch: `useReducedMotion()` from `motion/react`, or a `prefers-reduced-motion` media query for CSS animations.
+
+**One motion language.**
+- Entrances: ease `[0.22, 1, 0.36, 1]`, 0.4 to 0.7 s.
+- Interaction: springs around `stiffness 400, damping 32`; softer for cursor-following.
+- Loops only where looping is the point (marquee, shimmer, aurora), and calm.
+- Motion should answer an action or draw attention once. Never animate for its own sake.
+
+**Server-friendly.** Add `"use client"` only when the file uses hooks, refs or event handlers. Pure-CSS components (Shine Button, Marquee) stay usable in Server Components.
+
+**Composable.** Accept `className` and merge it last with `cn`. Spread remaining props onto the root element. Set `data-slot="<name>"` on the root. Buttons that may render as links support both `asChild` (Radix projects) and `render` (Base UI projects); the shadcn CLI rewrites one into the other.
+
+**Original work.** Common patterns (a marquee, a shine on hover) are fair game. Copying code, designs or copy from another library, especially a paid one, is not. Write it yourself.
+
+**Written for agents too.** `description` says what it is in one sentence. `whenToUse` says when to pick it, and when not to, so an agent can choose between similar items.
+
+## Pull requests
+
+- One item (or one fix) per pull request.
+- Include a short screen recording or screenshots in light and dark.
+- Say which browsers you checked. We support the last two versions of Chrome, Safari, Firefox and Edge.

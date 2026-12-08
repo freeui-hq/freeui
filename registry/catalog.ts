@@ -1,0 +1,491 @@
+/**
+ * The FreeUI catalogue: the single source of truth.
+ *
+ * `pnpm registry:build` turns this file into:
+ *   - registry.json        → `shadcn build` → public/r/<name>.json (CLI + MCP installs)
+ *   - __registry__/demos.tsx (live previews for the docs site)
+ * and the site renders /components, /blocks, /llms.txt and /llms-full.txt from it.
+ *
+ * Adding an item: write the source file, write `<name>-demo.tsx` in examples/, add an entry here.
+ * Keep it pure data (no imports) so scripts and the site can both read it.
+ */
+
+export type ItemKind = "component" | "block"
+
+export type PropDoc = {
+  name: string
+  type: string
+  default?: string
+  description: string
+}
+
+export type RegistryEntry = {
+  /** kebab-case, unique. Also the file name and the install name. */
+  name: string
+  kind: ItemKind
+  title: string
+  /** One sentence: what it is and what it does. */
+  description: string
+  category: string
+  /** Source file, relative to the repo root. */
+  file: string
+  /** Live example shown in the docs, relative to the repo root. */
+  example: string
+  /** npm packages the source imports. */
+  dependencies?: string[]
+  /** Other FreeUI items the source imports. */
+  uses?: string[]
+  /** When to reach for it, written for people and for AI agents choosing between items. */
+  whenToUse: string
+  props?: PropDoc[]
+  tags?: string[]
+  /** Preview stage height in px for the docs. Blocks render full width. */
+  previewHeight?: number
+}
+
+export const componentCategories = [
+  { id: "buttons", title: "Buttons" },
+  { id: "text", title: "Text" },
+  { id: "backgrounds", title: "Backgrounds" },
+  { id: "cards", title: "Cards" },
+  { id: "motion", title: "Motion" },
+  { id: "navigation", title: "Navigation" },
+  { id: "layout", title: "Layout" },
+] as const
+
+export const blockCategories = [
+  { id: "hero", title: "Hero" },
+  { id: "logos", title: "Logo clouds" },
+  { id: "features", title: "Features" },
+  { id: "testimonials", title: "Testimonials" },
+  { id: "pricing", title: "Pricing" },
+  { id: "cta", title: "Call to action" },
+  { id: "footer", title: "Footer" },
+] as const
+
+const ui = (name: string) => `registry/freeui/ui/${name}.tsx`
+const block = (name: string) => `registry/freeui/blocks/${name}.tsx`
+const example = (name: string) => `registry/freeui/examples/${name}-demo.tsx`
+
+const classNameProp: PropDoc = {
+  name: "className",
+  type: "string",
+  description: "Extra classes, merged last so they win.",
+}
+
+export const registry: RegistryEntry[] = [
+  // ─── Buttons ──────────────────────────────────────────────────────────────
+  {
+    name: "shine-button",
+    kind: "component",
+    title: "Shine Button",
+    description: "A primary call-to-action button with a band of light that sweeps across on hover.",
+    category: "buttons",
+    file: ui("shine-button"),
+    example: example("shine-button"),
+    whenToUse:
+      "The single most important action in a hero or pricing card. Use one per view; secondary actions should be plain or outline buttons. Pure CSS, so it also works in React Server Components.",
+    props: [
+      {
+        name: "asChild",
+        type: "boolean",
+        default: "false",
+        description: "Radix-style: apply the styles to the only child, e.g. a Next.js <Link>, instead of rendering a <button>.",
+      },
+      {
+        name: "render",
+        type: "ReactElement",
+        description:
+          "Base UI-style: render this element instead, e.g. render={<a href=\"/start\" />}. In Base UI projects the shadcn CLI rewrites asChild to render, so both work.",
+      },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'button'>", description: "Any native button attribute." },
+    ],
+    tags: ["cta", "hover", "css-only"],
+  },
+  {
+    name: "copy-button",
+    kind: "component",
+    title: "Copy Button",
+    description: "Copies text to the clipboard; the copy icon folds away and a check mark draws itself in.",
+    category: "buttons",
+    file: ui("copy-button"),
+    example: example("copy-button"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Next to install commands, API keys, coupon codes and share links. Icon-only by default; pass `label` for a text button.",
+    props: [
+      { name: "value", type: "string | (() => string)", description: "Text to copy, or a function returning it at click time." },
+      { name: "label", type: "ReactNode", description: "Visible label. Without it the button is icon-only with an aria-label." },
+      { name: "copiedLabel", type: "ReactNode", default: '"Copied"', description: "Label while in the copied state." },
+      { name: "timeout", type: "number", default: "1600", description: "Milliseconds the copied state lasts." },
+      { name: "onCopied", type: "(text: string) => void", description: "Called after the text reached the clipboard." },
+      classNameProp,
+    ],
+    tags: ["clipboard", "icon", "micro-interaction"],
+    previewHeight: 220,
+  },
+
+  // ─── Text ─────────────────────────────────────────────────────────────────
+  {
+    name: "text-reveal",
+    kind: "component",
+    title: "Text Reveal",
+    description: "Reveals a line of text word by word, or letter by letter, with a soft rise and de-blur.",
+    category: "text",
+    file: ui("text-reveal"),
+    example: example("text-reveal"),
+    dependencies: ["motion"],
+    whenToUse:
+      "The main headline of a page or section, once. Screen readers get the whole sentence. Avoid it for body copy and for text people need to read immediately.",
+    props: [
+      { name: "children", type: "string", description: "Plain text to reveal." },
+      { name: "as", type: '"h1" | "h2" | "h3" | "h4" | "p" | "span" | "div"', default: '"p"', description: "Element to render." },
+      { name: "by", type: '"word" | "character"', default: '"word"', description: "Reveal unit." },
+      { name: "delay", type: "number", default: "0", description: "Seconds before the first segment starts." },
+      { name: "stagger", type: "number", description: "Seconds between segments. Defaults to 0.06 (words) or 0.018 (characters)." },
+      { name: "trigger", type: '"inView" | "mount"', default: '"inView"', description: "Start when scrolled into view, or immediately." },
+      { name: "once", type: "boolean", default: "true", description: "Only play the first time." },
+      classNameProp,
+    ],
+    tags: ["headline", "entrance", "stagger"],
+  },
+  {
+    name: "number-ticker",
+    kind: "component",
+    title: "Number Ticker",
+    description: "An odometer-style number whose digits roll to each new value.",
+    category: "text",
+    file: ui("number-ticker"),
+    example: example("number-ticker"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Prices that change with a billing toggle, live counters, stats that count up when they scroll into view. Formats with Intl.NumberFormat, so currencies, percentages and separators just work.",
+    props: [
+      { name: "value", type: "number", description: "The number to show. Change it and the digits roll." },
+      { name: "from", type: "number", description: "Optional starting value; rolls to `value` once in view." },
+      { name: "delay", type: "number", default: "0", description: "Seconds to wait before rolling from `from`." },
+      { name: "format", type: "Intl.NumberFormatOptions", description: 'e.g. { style: "currency", currency: "USD" }.' },
+      { name: "locales", type: "Intl.LocalesArgument", default: '"en-US"', description: "Locale used for formatting." },
+      classNameProp,
+    ],
+    tags: ["counter", "odometer", "pricing", "stats"],
+  },
+  {
+    name: "text-shimmer",
+    kind: "component",
+    title: "Text Shimmer",
+    description: "Muted text with a band of light passing through it, for in-progress labels.",
+    category: "text",
+    file: ui("text-shimmer"),
+    example: example("text-shimmer"),
+    dependencies: ["motion"],
+    whenToUse:
+      'Loading and thinking states in AI interfaces: "Thinking…", "Searching the docs…". It signals work in progress without a spinner. Not for static headings.',
+    props: [
+      { name: "children", type: "ReactNode", description: "The label." },
+      { name: "as", type: '"span" | "p" | "div"', default: '"span"', description: "Element to render." },
+      { name: "duration", type: "number", default: "2.2", description: "Seconds per sweep." },
+      classNameProp,
+    ],
+    tags: ["ai", "loading", "status"],
+    previewHeight: 220,
+  },
+
+  // ─── Backgrounds ──────────────────────────────────────────────────────────
+  {
+    name: "aurora-background",
+    kind: "component",
+    title: "Aurora Background",
+    description: "Soft, slowly drifting light behind a section, derived from your theme colour.",
+    category: "backgrounds",
+    file: ui("aurora-background"),
+    example: example("aurora-background"),
+    whenToUse:
+      "Behind a hero or a closing call to action, inside a `relative` parent. One per page is plenty. CSS-only and paused for reduced motion.",
+    props: [
+      { name: "colors", type: "[string, string?, string?]", description: "Up to three CSS colours. Defaults derive from --primary." },
+      { name: "intensity", type: "number", default: "0.55", description: "Overall strength, 0 to 1." },
+      { name: "speed", type: "number", default: "18", description: "Seconds per drift cycle. Larger is calmer." },
+      classNameProp,
+    ],
+    tags: ["gradient", "decorative", "css-only"],
+  },
+  {
+    name: "grid-background",
+    kind: "component",
+    title: "Grid Background",
+    description: "A quiet grid or dot pattern that fades out toward the edges.",
+    category: "backgrounds",
+    file: ui("grid-background"),
+    example: example("grid-background"),
+    whenToUse:
+      "Gives a hero or a feature section structure without adding content. Pair with a strong headline; keep it faint.",
+    props: [
+      { name: "variant", type: '"lines" | "dots"', default: '"lines"', description: "Pattern style." },
+      { name: "size", type: "number", default: "40", description: "Cell size in px." },
+      { name: "fade", type: '"center" | "top" | "bottom" | "none"', default: '"top"', description: "Where the pattern stays visible." },
+      { name: "color", type: "string", description: "Pattern colour. Defaults to the theme border colour." },
+      classNameProp,
+    ],
+    tags: ["pattern", "decorative", "css-only"],
+  },
+
+  // ─── Cards ────────────────────────────────────────────────────────────────
+  {
+    name: "spotlight-card",
+    kind: "component",
+    title: "Spotlight Card",
+    description: "A card whose border and surface light up around the cursor.",
+    category: "cards",
+    file: ui("spotlight-card"),
+    example: example("spotlight-card"),
+    whenToUse:
+      "Feature grids and bento layouts where cards are interactive or link somewhere. The light follows the pointer through CSS variables, so it never re-renders React.",
+    props: [
+      { name: "radius", type: "number", default: "360", description: "Radius of the light in px." },
+      { name: "color", type: "string", default: '"var(--primary)"', description: "Any CSS colour." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute." },
+    ],
+    tags: ["hover", "bento", "feature"],
+    previewHeight: 360,
+  },
+
+  // ─── Motion ───────────────────────────────────────────────────────────────
+  {
+    name: "reveal",
+    kind: "component",
+    title: "Reveal",
+    description: "Rises and sharpens its content the first time it scrolls into view.",
+    category: "motion",
+    file: ui("reveal"),
+    example: example("reveal"),
+    dependencies: ["motion"],
+    whenToUse:
+      "One deliberate entrance per page, such as a product screenshot or a key stat. Revealing every section reads as generic; prefer stillness.",
+    props: [
+      { name: "delay", type: "number", default: "0", description: "Seconds before starting. Use it to stagger siblings." },
+      { name: "y", type: "number", default: "16", description: "Distance to rise from, in px." },
+      { name: "blur", type: "boolean", default: "true", description: "Start blurred and sharpen while rising." },
+      { name: "duration", type: "number", default: "0.7", description: "Seconds the reveal takes." },
+      { name: "once", type: "boolean", default: "true", description: "Only reveal the first time." },
+      { name: "amount", type: "number", default: "0.3", description: "Share of the element that must be visible, 0 to 1." },
+      classNameProp,
+    ],
+    tags: ["entrance", "scroll"],
+  },
+  {
+    name: "magnetic",
+    kind: "component",
+    title: "Magnetic",
+    description: "Wraps any element so it leans toward the cursor and springs back when the cursor leaves.",
+    category: "motion",
+    file: ui("magnetic"),
+    example: example("magnetic"),
+    dependencies: ["motion"],
+    whenToUse:
+      "A playful touch on one or two primary buttons or icons. Mouse only; touch and reduced-motion users get a static element.",
+    props: [
+      { name: "strength", type: "number", default: "0.3", description: "How far the content follows the cursor, as a fraction of its offset." },
+      classNameProp,
+    ],
+    tags: ["hover", "cursor", "spring"],
+  },
+
+  // ─── Navigation ───────────────────────────────────────────────────────────
+  {
+    name: "segmented-control",
+    kind: "component",
+    title: "Segmented Control",
+    description: "Mutually exclusive options with a pill that slides to the selection.",
+    category: "navigation",
+    file: ui("segmented-control"),
+    example: example("segmented-control"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Two to five options that switch a view in place: monthly or yearly pricing, list or grid, preview or code. Works as a radio group with full keyboard support.",
+    props: [
+      { name: "options", type: "{ value: string; label: ReactNode; hint?: ReactNode }[]", description: "The options. `hint` renders a small badge." },
+      { name: "value", type: "string", description: "Controlled value." },
+      { name: "defaultValue", type: "string", description: "Initial value when uncontrolled. Defaults to the first option." },
+      { name: "onValueChange", type: "(value: string) => void", description: "Called when the selection changes." },
+      { name: "size", type: '"sm" | "md"', default: '"md"', description: "Control height." },
+      classNameProp,
+    ],
+    tags: ["tabs", "toggle", "radio"],
+    previewHeight: 220,
+  },
+
+  // ─── Layout ───────────────────────────────────────────────────────────────
+  {
+    name: "marquee",
+    kind: "component",
+    title: "Marquee",
+    description: "An endless, seamless loop of content that scrolls horizontally or vertically.",
+    category: "layout",
+    file: ui("marquee"),
+    example: example("marquee"),
+    whenToUse:
+      "Logo clouds, testimonial walls and tag strips. Duplicated copies are hidden from screen readers and keyboard focus. CSS-only; pauses for reduced motion.",
+    props: [
+      { name: "reverse", type: "boolean", default: "false", description: "Scroll the other way." },
+      { name: "pauseOnHover", type: "boolean", default: "false", description: "Pause while hovered." },
+      { name: "vertical", type: "boolean", default: "false", description: "Scroll vertically." },
+      { name: "repeat", type: "number", default: "4", description: "Copies of the children. Raise it for short content." },
+      { name: "duration", type: "number", default: "40", description: "Seconds per loop." },
+      { name: "gap", type: "string", default: '"1rem"', description: "Space between items, any CSS length." },
+      { name: "fade", type: "boolean", default: "true", description: "Fade the edges into the background." },
+      classNameProp,
+    ],
+    tags: ["logos", "loop", "css-only"],
+    previewHeight: 260,
+  },
+
+  // ─── Blocks ───────────────────────────────────────────────────────────────
+  {
+    name: "hero-grid",
+    kind: "block",
+    title: "Hero with Grid",
+    description:
+      "A centred hero on a fading grid: announcement pill, a headline that reveals word by word, two actions and social proof.",
+    category: "hero",
+    file: block("hero-grid"),
+    example: example("hero-grid"),
+    uses: ["grid-background", "shine-button", "text-reveal"],
+    whenToUse:
+      "The top of a product or SaaS landing page. Keep the title under ten words and the description under thirty; set `proof` to null if you have no numbers to show yet.",
+    props: [
+      { name: "announcement", type: "{ label: string; href: string; badge?: string }", description: "Pill above the title." },
+      { name: "title", type: "string", description: "Headline, revealed word by word on load." },
+      { name: "description", type: "string", description: "One or two sentences under the headline." },
+      { name: "primaryAction", type: "{ label: string; href: string }", description: "Shine button." },
+      { name: "secondaryAction", type: "{ label: string; href: string }", description: "Outline button." },
+      { name: "proof", type: "string | null", description: "Social proof line next to avatars. null hides it." },
+    ],
+    tags: ["landing", "saas", "above-the-fold"],
+  },
+  {
+    name: "logo-marquee",
+    kind: "block",
+    title: "Logo Marquee",
+    description: "A quiet strip of customer logos that loops forever and pauses on hover.",
+    category: "logos",
+    file: block("logo-marquee"),
+    example: example("logo-marquee"),
+    uses: ["marquee"],
+    whenToUse:
+      "Directly under the hero, to show who already uses the product. Replace the placeholder glyphs with real logos (monochrome works best).",
+    props: [
+      { name: "title", type: "string", description: "Line above the logos." },
+      { name: "logos", type: "{ name: string; glyph: string }[]", description: "Name plus SVG path data in a 24×24 box." },
+    ],
+    tags: ["social-proof", "customers"],
+  },
+  {
+    name: "features-bento",
+    kind: "block",
+    title: "Features Bento",
+    description: "A bento grid of four features, each with a small live illustration built from FreeUI components.",
+    category: "features",
+    file: block("features-bento"),
+    example: example("features-bento"),
+    dependencies: ["motion"],
+    uses: ["marquee", "number-ticker", "spotlight-card", "text-shimmer"],
+    whenToUse:
+      "Explaining three to five capabilities after the hero. Edit the illustrations to show your product's real objects: tasks, numbers, messages, integrations.",
+    props: [
+      { name: "title", type: "string", description: "Section heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+    ],
+    tags: ["features", "bento", "grid"],
+  },
+  {
+    name: "testimonials-wall",
+    kind: "block",
+    title: "Testimonials Wall",
+    description: "Columns of testimonials drifting at different speeds, pausing on hover so people can read.",
+    category: "testimonials",
+    file: block("testimonials-wall"),
+    example: example("testimonials-wall"),
+    uses: ["marquee"],
+    whenToUse:
+      "When you have six or more short quotes. Fewer than that reads better as a static grid. Phones get a single column with every quote.",
+    props: [
+      { name: "title", type: "string", description: "Section heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      { name: "testimonials", type: "{ quote: string; name: string; role: string }[]", description: "The quotes." },
+    ],
+    tags: ["social-proof", "quotes", "marquee"],
+  },
+  {
+    name: "pricing-toggle",
+    kind: "block",
+    title: "Pricing with Toggle",
+    description: "Three pricing tiers with a monthly and yearly switch; prices roll like an odometer when the period changes.",
+    category: "pricing",
+    file: block("pricing-toggle"),
+    example: example("pricing-toggle"),
+    dependencies: ["motion"],
+    uses: ["number-ticker", "segmented-control", "shine-button"],
+    whenToUse:
+      "A pricing page or section with up to three plans. Highlight one tier at most. Prices are formatted with Intl.NumberFormat, so pass `currency` for anything other than USD.",
+    props: [
+      { name: "title", type: "string", description: "Section heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      {
+        name: "tiers",
+        type: "PricingTier[]",
+        description: "name, description, price { monthly, yearly }, unit, cta, features, highlighted, badge.",
+      },
+      { name: "yearlyHint", type: "string", default: '"−20%"', description: "Badge on the yearly option." },
+      { name: "currency", type: "string", default: '"USD"', description: "ISO currency code." },
+    ],
+    tags: ["pricing", "plans", "toggle"],
+  },
+  {
+    name: "cta-aurora",
+    kind: "block",
+    title: "Call to Action with Aurora",
+    description: "A closing call to action on soft drifting light, with a primary button that leans toward the cursor.",
+    category: "cta",
+    file: block("cta-aurora"),
+    example: example("cta-aurora"),
+    dependencies: ["motion"],
+    uses: ["aurora-background", "magnetic", "shine-button"],
+    whenToUse: "The last section before the footer, repeating the page's main action in one sentence.",
+    props: [
+      { name: "title", type: "string", description: "Heading." },
+      { name: "description", type: "string", description: "Supporting line." },
+      { name: "primaryAction", type: "{ label: string; href: string }", description: "Shine button." },
+      { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "Text link. null hides it." },
+    ],
+    tags: ["cta", "conversion"],
+  },
+  {
+    name: "footer-columns",
+    kind: "block",
+    title: "Footer with Columns",
+    description: "A footer with a brand column, three link columns and a legal line.",
+    category: "footer",
+    file: block("footer-columns"),
+    example: example("footer-columns"),
+    whenToUse: "The bottom of any marketing site. Keep columns to four or fewer, with short link labels.",
+    props: [
+      { name: "brand", type: "string", description: "Product name next to the mark." },
+      { name: "tagline", type: "string", description: "One line under the brand." },
+      { name: "columns", type: "{ title: string; links: { label: string; href: string }[] }[]", description: "Link columns." },
+      { name: "legal", type: "string", description: "Copyright line." },
+    ],
+    tags: ["footer", "navigation"],
+  },
+]
+
+export function getEntry(name: string) {
+  return registry.find((entry) => entry.name === name)
+}
+
+export function getEntries(kind: ItemKind) {
+  return registry.filter((entry) => entry.kind === kind)
+}
+
