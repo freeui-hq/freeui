@@ -79,7 +79,10 @@ export const blockCategories = [
   { id: "errors", title: "Error pages" },
 ] as const
 
-export const templateCategories = [{ id: "landing", title: "Landing pages" }] as const
+export const templateCategories = [
+  { id: "landing", title: "Landing pages" },
+  { id: "docs", title: "Docs and changelogs" },
+] as const
 
 /** Per kind: the docs path, the section label and its categories. */
 export const kinds = {
@@ -1172,6 +1175,21 @@ export const registry: RegistryEntry[] = [
     whenToUse:
       "Starting the site for an AI product or feature, where trying it is the pitch. The hero is a prompt box that types example requests and answers on its own until you give Hero Prompt an action URL (the request arrives as ?prompt=) or an onSubmit handler from a client component. One command writes app/page.tsx and app/not-found.tsx and installs every block. The FAQ starts with what people ask about AI first, such as training on their data and changes made without approval; keep the questions and write your own answers. For a product that is not AI-first, SaaS Landing Page leads with a product picture instead.",
     tags: ["landing", "ai", "template", "nextjs", "prompt"],
+  },
+  {
+    name: "changelog-page",
+    kind: "template",
+    title: "Changelog Page",
+    description:
+      "A changelog page for a product site: every release on a timeline, newest first, with release notes by email at the end.",
+    category: "docs",
+    file: templatePage("changelog-page", "page"),
+    pages: [{ path: templatePage("changelog-page", "page"), target: "app/changelog/page.tsx" }],
+    example: example("changelog-page"),
+    uses: ["navbar-floating", "changelog-timeline", "newsletter-signup", "footer-columns"],
+    whenToUse:
+      "Adding a changelog to a product site. One command writes app/changelog/page.tsx, so the home page stays as it is, and installs four blocks. Replace the releases with yours, newest first, written for customers. The timeline's subscribe link scrolls to the sign-up at the end; connect Newsletter Sign-up's onSubscribe to your mailing list. If your layout already has a header and footer, delete Floating Navbar and Footer with Columns from the page. For a short list of releases inside another page, use Changelog Timeline alone.",
+    tags: ["changelog", "releases", "template", "nextjs"],
   },
 ]
 

@@ -86,14 +86,15 @@ export const recipes: PageRecipe[] = [
     id: "blog",
     title: "Blog index",
     description: "A list of posts with their pictures, dates and authors.",
-    blocks: ["navbar-floating", "blog-cards", "cta-aurora", "footer-columns"],
-    notes: "Map your posts to Blog Cards' posts prop, newest first.",
+    blocks: ["navbar-floating", "blog-cards", "newsletter-signup", "footer-columns"],
+    notes: "Map your posts to Blog Cards' posts prop, newest first, and connect Newsletter Sign-up's onSubscribe to your mailing list.",
   },
   {
     id: "changelog",
     title: "Changelog page",
     description: "Every release in order, so customers can see the product move.",
-    blocks: ["navbar-floating", "changelog-timeline", "cta-aurora", "footer-columns"],
+    blocks: ["navbar-floating", "changelog-timeline", "newsletter-signup", "footer-columns"],
+    template: "changelog-page",
     notes: "Write each entry for customers: what they can do now, not what the code changed.",
   },
   {
