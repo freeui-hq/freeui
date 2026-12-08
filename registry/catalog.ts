@@ -1064,6 +1064,36 @@ export const registry: RegistryEntry[] = [
       "Starting a product site from nothing in a Next.js App Router project. One command writes app/page.tsx and app/not-found.tsx (the CLI asks before replacing your page) and installs every block into components/. Then replace Kite's copy section by section; the navigation already links to #features, #customers, #pricing and #faq.",
     tags: ["landing", "saas", "template", "nextjs"],
   },
+  {
+    name: "ai-product",
+    kind: "template",
+    title: "AI Product Page",
+    description:
+      "A landing page for an AI product built around a prompt box: features one tab at a time, results, pricing and a matching not-found page.",
+    category: "landing",
+    file: templatePage("ai-product", "page"),
+    pages: [
+      { path: templatePage("ai-product", "page"), target: "app/page.tsx" },
+      { path: templatePage("ai-product", "not-found"), target: "app/not-found.tsx" },
+    ],
+    example: example("ai-product"),
+    uses: [
+      "navbar-floating",
+      "hero-prompt",
+      "logo-marquee",
+      "features-tabs",
+      "stats-ticker",
+      "testimonials-wall",
+      "pricing-toggle",
+      "faq-accordion",
+      "cta-aurora",
+      "footer-columns",
+      "not-found-scramble",
+    ],
+    whenToUse:
+      "Starting the site for an AI product or feature, where trying it is the pitch. The hero is a prompt box that types example requests and answers on its own until you give Hero Prompt an action URL (the request arrives as ?prompt=) or an onSubmit handler from a client component. One command writes app/page.tsx and app/not-found.tsx and installs every block. The FAQ starts with what people ask about AI first, such as training on their data and changes made without approval; keep the questions and write your own answers. For a product that is not AI-first, SaaS Landing Page leads with a product picture instead.",
+    tags: ["landing", "ai", "template", "nextjs", "prompt"],
+  },
 ]
 
 export function getEntry(name: string) {
