@@ -260,6 +260,31 @@ export const registry: RegistryEntry[] = [
     tags: ["decode", "glitch", "hover"],
     previewHeight: 240,
   },
+  {
+    name: "typewriter-text",
+    kind: "component",
+    title: "Typewriter Text",
+    description: "Types phrases one after another, deletes them and moves on, with a blinking caret.",
+    category: "text",
+    file: ui("typewriter-text"),
+    example: example("typewriter-text"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Example prompts in an empty input, or a short rotating ending in a headline. Pass reserveWidth inside a sentence so the words around it stay put, and label=\"\" when it is decoration. The first phrase is in the server HTML, typing pauses off screen, and reduced motion shows the first phrase still. Not for anything people must read in full.",
+    props: [
+      { name: "phrases", type: "string[]", description: "Typed one after another, held, then deleted." },
+      { name: "typeSpeed", type: "number", default: "55", description: "Average milliseconds per typed character." },
+      { name: "deleteSpeed", type: "number", default: "28", description: "Milliseconds per deleted character." },
+      { name: "pause", type: "number", default: "1800", description: "Milliseconds a finished phrase stays." },
+      { name: "loop", type: "boolean", default: "true", description: "Start again after the last phrase." },
+      { name: "cursor", type: "boolean", default: "true", description: "Show a blinking caret." },
+      { name: "reserveWidth", type: "boolean", default: "false", description: "Keep the width of the longest phrase." },
+      { name: "label", type: "string", description: "What screen readers hear. Defaults to every phrase; \"\" hides it." },
+      classNameProp,
+    ],
+    tags: ["typing", "prompt", "headline"],
+    previewHeight: 260,
+  },
 
   // ─── Backgrounds ──────────────────────────────────────────────────────────
   {
@@ -526,6 +551,30 @@ export const registry: RegistryEntry[] = [
       { name: "children", type: "ReactNode", description: "What the window shows. Defaults to a sample timeline." },
     ],
     tags: ["landing", "saas", "screenshot", "scroll"],
+  },
+  {
+    name: "hero-prompt",
+    kind: "block",
+    title: "Hero with Prompt",
+    description:
+      "A hero built around a prompt box: the empty box types example requests, suggestions fill it in with one click, and Enter sends it.",
+    category: "hero",
+    file: block("hero-prompt"),
+    example: example("hero-prompt"),
+    uses: ["text-shimmer", "typewriter-text"],
+    whenToUse:
+      "AI products and anything that starts from a sentence: the first thing a visitor does is type. Pass action to send the text to a page as ?prompt=, or onSubmit to handle it yourself; with neither, it shows a demo status line. Enter sends, Shift+Enter adds a line, and an input method that is still composing (Chinese, Japanese) never sends early.",
+    props: [
+      { name: "title", type: "string", description: "Headline, ideally a question." },
+      { name: "description", type: "string", description: "One or two sentences under it." },
+      { name: "examples", type: "string[]", description: "Example prompts typed into the empty box." },
+      { name: "suggestions", type: "{ label: string; prompt: string }[]", description: "One-click starting points that fill the box." },
+      { name: "action", type: "string", description: "URL the form goes to, with the text as ?prompt=." },
+      { name: "onSubmit", type: "(prompt: string) => void", description: "Handle the text yourself instead." },
+      { name: "submitLabel", type: "string", default: '"Write the plan"', description: "Accessible name of the send button." },
+      { name: "note", type: "string", description: "Small print under the suggestions." },
+    ],
+    tags: ["ai", "prompt", "landing", "input"],
   },
   {
     name: "logo-marquee",
