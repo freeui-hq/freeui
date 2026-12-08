@@ -54,6 +54,7 @@ export const componentCategories = [
 ] as const
 
 export const blockCategories = [
+  { id: "navigation", title: "Navigation" },
   { id: "hero", title: "Hero" },
   { id: "logos", title: "Logo clouds" },
   { id: "features", title: "Features" },
@@ -369,6 +370,28 @@ export const registry: RegistryEntry[] = [
   },
 
   // ─── Blocks ───────────────────────────────────────────────────────────────
+  {
+    name: "navbar-floating",
+    kind: "block",
+    title: "Floating Navbar",
+    description:
+      "A full-width navigation bar that tucks into a floating pill once the page scrolls, with a menu panel on small screens.",
+    category: "navigation",
+    file: block("navbar-floating"),
+    example: example("navbar-floating"),
+    dependencies: ["motion"],
+    uses: ["shine-button"],
+    whenToUse:
+      "The top of a marketing site, above the hero. Keep it to five links or fewer plus one main action. It follows the window, or the nearest scrolling container if it sits inside one. The menu closes on Escape, on a click outside and when the screen widens.",
+    props: [
+      { name: "brand", type: "{ label: string; href: string }", description: "Name next to the mark; links home." },
+      { name: "links", type: "{ label: string; href: string }[]", description: "Main navigation links." },
+      { name: "signIn", type: "{ label: string; href: string } | null", description: "Quiet link before the main action. null hides it." },
+      { name: "cta", type: "{ label: string; href: string }", description: "Main action, a Shine Button." },
+      { name: "threshold", type: "number", default: "24", description: "Pixels scrolled before the bar floats." },
+    ],
+    tags: ["header", "navigation", "sticky", "mobile-menu"],
+  },
   {
     name: "hero-grid",
     kind: "block",
