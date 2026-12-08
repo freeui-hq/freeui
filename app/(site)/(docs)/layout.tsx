@@ -18,6 +18,7 @@ function sections(): SidebarSection[] {
         { href: "/components", label: "All components" },
         { href: "/blocks", label: "All blocks" },
         { href: "/templates", label: "All templates" },
+        { href: "/themes", label: "Themes" },
       ],
     },
     {

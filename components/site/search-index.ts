@@ -9,6 +9,7 @@ const pages: SearchEntry[] = [
   { href: "/components", title: "All components", description: "Buttons, text effects, backgrounds, cards, inputs and more.", group: "Pages", keywords: "ui list" },
   { href: "/blocks", title: "All blocks", description: "Page sections: heroes, features, pricing, forms and footers.", group: "Pages", keywords: "sections list" },
   { href: "/templates", title: "All templates", description: "Whole sites made of blocks.", group: "Pages", keywords: "site page list" },
+  { href: "/themes", title: "Themes", description: "Pick a colour, greys and corners, then copy the CSS variables.", group: "Pages", keywords: "theme colour color palette dark mode radius css variables" },
 ]
 
 /** Everything ⌘K can find: the docs pages, then every item in catalogue order. */

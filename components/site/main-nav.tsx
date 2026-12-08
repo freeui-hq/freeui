@@ -9,6 +9,7 @@ const links = [
   { href: "/components", label: "Components" },
   { href: "/blocks", label: "Blocks" },
   { href: "/templates", label: "Templates" },
+  { href: "/themes", label: "Themes" },
   { href: "/docs", label: "Docs" },
 ]
 

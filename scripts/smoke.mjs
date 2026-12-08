@@ -30,6 +30,7 @@ const PAGES = [
   "/components",
   "/blocks",
   "/docs",
+  "/themes",
   "/components/number-ticker",
   "/components/aurora-background",
   "/blocks/pricing-toggle",
