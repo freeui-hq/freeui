@@ -49,13 +49,13 @@ npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 
 ## 目前包含
 
-**模板**：SaaS Landing Page，一个完整的产品官网，附带配套的 404 页。
+**模板**：SaaS Landing Page、AI Product Page、Changelog Page。一条命令写好页面，并装好用到的全部区块。
 
-**区块**：Floating Navbar、Hero with Grid、Hero with Product Showcase、Hero with Prompt、Logo Marquee、Features Bento、Features with Tabs、Stats with Ticker、Testimonials Wall、Pricing with Toggle、FAQ with Accordion、Waitlist Sign-up、Contact Form、Changelog Timeline、Blog Cards、Team Grid、Call to Action with Aurora、Footer with Columns、Not Found with Scramble。
+**区块**：Floating Navbar、Hero with Grid、Hero with Product Showcase、Hero with Prompt、Logo Marquee、Features Bento、Features with Tabs、Stats with Ticker、Testimonials Wall、Pricing with Toggle、FAQ with Accordion、Waitlist Sign-up、Newsletter Sign-up、Contact Form、Changelog Timeline、Blog Cards、Team Grid、Call to Action with Aurora、Footer with Columns、Not Found with Scramble。
 
-**组件**：Shine Button、Copy Button、Async Button、Hold to Confirm Button、Text Reveal、Number Ticker、Text Shimmer、Scramble Text、Typewriter Text、Aurora Background、Grid Background、Spotlight Card、Tilt Card、Reveal、Magnetic、Segmented Control、Animated Tabs、Marquee、Animated Accordion。
+**组件**：Shine Button、Copy Button、Async Button、Hold to Confirm Button、Text Reveal、Number Ticker、Text Shimmer、Scramble Text、Typewriter Text、Aurora Background、Grid Background、Spotlight Card、Tilt Card、Image Compare、Reveal、Magnetic、Segmented Control、Animated Tabs、OTP Field、Animated Input、Animated Tooltip、Toast Stack、Marquee、Animated Accordion。
 
-所有区块都用同一个虚构产品 Kite 的文案，放在同一页上很协调；模板就是把它们拼成的那一页。
+所有区块都用同一个虚构产品 Kite 的文案，放在同一页上很协调；SaaS Landing Page 就是把它们拼成的那一页，其他模板用同样的区块拼出 AI 产品页、更新日志等页面。
 
 ## 本地开发
 
