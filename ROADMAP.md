@@ -16,24 +16,25 @@ FreeUI wins on three things: everything is free (blocks and templates included),
 - [x] Deploy: a static export on Cloudflare. CI runs the build, typecheck, `shadcn registry validate` and a WebKit and Firefox smoke test, then deploys from main.
 - [ ] List `@freeui` in the shadcn registry index so `npx shadcn add @freeui/x` works with no setup.
 - [x] Favicon and Open Graph image.
-- [ ] ⌘K search, Chinese docs.
+- [x] ⌘K search across every item and docs section, built on FreeUI's own Command Palette.
+- [ ] Chinese docs (on hold).
 - [x] New components so far: Async Button, Scramble Text, Animated Accordion, Animated Tabs, Typewriter Text, Hold to Confirm Button, Tilt Card.
-- [ ] About 10 more components: dock, toast, tooltip, flip card, image compare, beams and noise backgrounds, animated input, OTP field.
+- [x] Ten more components: Dock, Toast Stack, Animated Tooltip, Flip Card, Image Compare, Beams Background, Noise Background, Animated Input, OTP Field and Command Palette.
 - [x] New blocks so far: Floating Navbar, Hero with Product Showcase, Hero with Prompt, Features with Tabs, Stats with Ticker, FAQ with Accordion, Waitlist Sign-up, Contact Form, Changelog Timeline, Blog Cards, Team Grid, Not Found with Scramble.
-- [ ] More blocks: sign-in, comparison table, newsletter, bento gallery.
+- [x] More blocks: Sign-in Card, Comparison Table, Newsletter Sign-up, Bento Gallery and Docs Shell.
 - [x] The first template, pulled forward from v0.2: SaaS Landing Page. One command writes app/page.tsx and app/not-found.tsx and installs every block.
-- [ ] Visual regression tests (Playwright screenshots per demo, light and dark).
+- [x] Visual checks in CI: a screenshot of every preview page in light and dark against committed Linux baselines, and a reduced-motion check that every page settles where full motion does.
 
 ## Then: whole sites and deeper AI (v0.2)
 
-- [ ] More templates: AI product, portfolio, docs, changelog. One command, whole site, like SaaS Landing Page.
-- [ ] A FreeUI agent skill that teaches page composition (which blocks in which order for which kind of site) and the design rules.
-- [ ] Page recipes in `llms.txt`, e.g. "SaaS landing = hero, logos, features, testimonials, pricing, CTA, footer".
-- [ ] Theme builder: pick a brand colour, get shadcn tokens for light and dark.
+- [x] More templates: AI Product Page, Portfolio, Docs Site and Changelog Page. One command each, like SaaS Landing Page.
+- [x] A FreeUI agent skill for Claude Code, generated from the catalogue: every item with when to use it, the rules, and page recipes.
+- [x] Page recipes in `llms.txt`, the skill and the docs: which blocks make which page, in order, with one install command.
+- [x] Theme builder at /themes: pick a colour, greys and corners, preview real items in light and dark, copy the CSS.
 
 ## Later: community
 
-- [ ] Proposal and design-review process for new items.
+- [x] Proposal process: an issue form for new items, agreed before anyone builds them, and a pull request checklist.
 - [ ] Showcase of sites built with FreeUI.
 - [ ] Sponsorship (GitHub Sponsors or Open Collective) to keep everything free.
 - [ ] Community ports (Vue, Svelte) if there is demand.
