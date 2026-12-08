@@ -706,6 +706,34 @@ export const registry: RegistryEntry[] = [
     tags: ["toast", "notification", "snackbar", "feedback"],
     previewHeight: 260,
   },
+  {
+    name: "command-palette",
+    kind: "component",
+    title: "Command Palette",
+    description:
+      "A search dialog, opened with ⌘K or Ctrl+K, that ranks pages and actions as you type and goes to the page or runs the action you pick.",
+    category: "overlays",
+    file: ui("command-palette"),
+    example: example("command-palette"),
+    whenToUse:
+      "Apps and docs sites with more pages and actions than a header or sidebar can show. A palette suits people who know the name of what they want, because a few letters and Enter are faster than opening menus. With only a handful of pages, visible links are quicker. Keep the main links visible even with a palette. Put CommandPaletteTrigger inside it as children, for example in the header. The trigger shows ⌘K or Ctrl K for the platform and opens the palette. Items with an href are real links, so a modifier click opens a new tab. Enter and a plain click call onNavigate, which defaults to a full page load with window.location.assign. In Next.js, pass onNavigate={(href) => router.push(href)} to navigate on the client. Items with onSelect run an action instead. shadcn/ui's command is the cmdk list that you place in your own dialog. This one comes assembled: a native dialog with its shortcut, a trigger, ranking by label, keywords and description, grouped results, and a result count for screen readers, with no cmdk or Radix package. Named so it does not clash with shadcn's own command.",
+    props: [
+      { name: "items", type: "{ label: string; href?: string; onSelect?: () => void; group?: string; description?: string; keywords?: string; icon?: ReactNode; shortcut?: string }[]", description: "What the palette lists. Items that share a group sit under its heading. href makes an item a link, onSelect runs an action, keywords match without being shown, and shortcut is shown but not bound." },
+      { name: "open", type: "boolean", description: "Controlled open state." },
+      { name: "defaultOpen", type: "boolean", default: "false", description: "Open on first render when uncontrolled." },
+      { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the palette opens or closes, by any means." },
+      { name: "hotkey", type: "boolean", default: "true", description: "⌘K or Ctrl+K toggles the palette, and / opens it when focus is not in a text field. A keydown handler that called preventDefault first, such as an editor's own ⌘K, keeps the key." },
+      { name: "placeholder", type: "string", default: '"Type a command or search…"', description: "Placeholder and accessible name of the search input." },
+      { name: "emptyMessage", type: "ReactNode", default: '"No results found."', description: "Shown when nothing matches." },
+      { name: "onNavigate", type: "(href: string) => void", default: "window.location.assign", description: "Called with an item's href on Enter or a plain click. Pass the router's push in client-routed apps." },
+      { name: "children", type: "ReactNode", description: "Where the trigger goes. A CommandPaletteTrigger anywhere inside opens this palette." },
+      { ...classNameProp, description: "Extra classes for the dialog panel, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'dialog'>", description: "Other dialog attributes, such as aria-label (default \"Command palette\"), go to the dialog." },
+      { name: "Trigger label", type: "ReactNode", default: '"Search"', description: "CommandPaletteTrigger: the visible text. The shortcut beside it is chosen for the platform after mount and hidden on touch screens. Other button props go to the button." },
+    ],
+    tags: ["command", "search", "cmdk", "shortcut", "dialog"],
+    previewHeight: 260,
+  },
 
   // ─── Layout ───────────────────────────────────────────────────────────────
   {
