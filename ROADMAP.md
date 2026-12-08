@@ -17,10 +17,10 @@ FreeUI wins on three things: everything is free (blocks and templates included),
 - [ ] List `@freeui` in the shadcn registry index so `npx shadcn add @freeui/x` works with no setup.
 - [x] Favicon and Open Graph image.
 - [ ] ⌘K search, Chinese docs.
-- [x] First new components: Async Button, Scramble Text, Animated Accordion.
-- [ ] About 17 more components: typewriter text, hold-to-confirm button, animated tabs, dock, toast, tooltip, tilt and flip cards, image compare, beams and noise backgrounds, animated input and OTP field.
-- [x] First new blocks: Floating Navbar, Hero with Product Showcase, Stats with Ticker, FAQ with Accordion, Waitlist Sign-up, Not Found with Scramble.
-- [ ] About 9 more blocks: another hero, team, blog list, sign-in, contact, changelog, comparison table, newsletter, bento gallery.
+- [x] New components so far: Async Button, Scramble Text, Animated Accordion, Animated Tabs, Typewriter Text, Hold to Confirm Button, Tilt Card.
+- [ ] About 10 more components: dock, toast, tooltip, flip card, image compare, beams and noise backgrounds, animated input, OTP field.
+- [x] New blocks so far: Floating Navbar, Hero with Product Showcase, Hero with Prompt, Features with Tabs, Stats with Ticker, FAQ with Accordion, Waitlist Sign-up, Contact Form, Changelog Timeline, Blog Cards, Team Grid, Not Found with Scramble.
+- [ ] More blocks: sign-in, comparison table, newsletter, bento gallery.
 - [x] The first template, pulled forward from v0.2: SaaS Landing Page. One command writes app/page.tsx and app/not-found.tsx and installs every block.
 - [ ] Visual regression tests (Playwright screenshots per demo, light and dark).
 
