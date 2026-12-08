@@ -19,6 +19,7 @@ import path from "node:path"
 import { siteConfig } from "../config/site"
 import { agentSkill } from "../lib/llms"
 import { registry, type RegistryEntry } from "../registry/catalog"
+import { recipes } from "../registry/recipes"
 
 const ROOT = process.cwd()
 const BASE_URL = (process.env.REGISTRY_URL ?? siteConfig.url).replace(/\/$/, "")
@@ -141,6 +142,15 @@ async function main() {
   const failures: string[] = []
   for (const entry of registry) {
     for (const problem of await check(entry, names)) failures.push(`  ${entry.name}: ${problem}`)
+  }
+  const kindOf = (name: string) => registry.find((entry) => entry.name === name)?.kind
+  for (const recipe of recipes) {
+    for (const name of recipe.blocks) {
+      if (kindOf(name) !== "block") failures.push(`  recipe ${recipe.id}: "${name}" is not a block`)
+    }
+    if (recipe.template && kindOf(recipe.template) !== "template") {
+      failures.push(`  recipe ${recipe.id}: "${recipe.template}" is not a template`)
+    }
   }
   if (failures.length) {
     console.error(`Registry check failed:\n${failures.join("\n")}`)

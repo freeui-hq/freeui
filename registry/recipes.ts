@@ -1,0 +1,106 @@
+// Pages made of blocks, top to bottom. Rendered into llms.txt, the agent skill and /docs#recipes.
+// The registry build fails if a recipe names a block or template the catalogue does not have.
+
+export type PageRecipe = {
+  /** kebab-case; the anchor on /docs is recipe-<id>. */
+  id: string
+  title: string
+  /** What the page is for, in one sentence. */
+  description: string
+  /** Blocks by install name, top to bottom. */
+  blocks: string[]
+  /** A template that already is this page, when there is one. */
+  template?: string
+  /** What to change first. */
+  notes: string
+}
+
+export const recipes: PageRecipe[] = [
+  {
+    id: "product-landing",
+    title: "Product landing page",
+    description: "The home page of a software product: what it is, proof, pricing and answers.",
+    blocks: [
+      "navbar-floating",
+      "hero-showcase",
+      "logo-marquee",
+      "features-bento",
+      "stats-ticker",
+      "testimonials-wall",
+      "pricing-toggle",
+      "faq-accordion",
+      "cta-aurora",
+      "footer-columns",
+    ],
+    template: "saas-landing",
+    notes: "Start from the template. Put a screenshot of your product inside Hero Showcase (its children), then replace the copy section by section.",
+  },
+  {
+    id: "ai-product",
+    title: "AI product page",
+    description: "The home page of an AI product, where trying a prompt is the pitch.",
+    blocks: [
+      "navbar-floating",
+      "hero-prompt",
+      "logo-marquee",
+      "features-tabs",
+      "stats-ticker",
+      "testimonials-wall",
+      "pricing-toggle",
+      "faq-accordion",
+      "cta-aurora",
+      "footer-columns",
+    ],
+    template: "ai-product",
+    notes: "Give Hero Prompt an action URL or an onSubmit handler so the prompt reaches your product. Keep the FAQ's questions about data and approvals.",
+  },
+  {
+    id: "waitlist",
+    title: "Waitlist page",
+    description: "A page for a product that is not out yet: one promise and one email field.",
+    blocks: ["navbar-floating", "hero-grid", "waitlist-signup", "faq-accordion", "footer-columns"],
+    notes: "Point the hero's main action at the sign-up section and connect Waitlist Sign-up's onJoin to your mailing list. Drop navbar links to pages you do not have yet.",
+  },
+  {
+    id: "pricing",
+    title: "Pricing page",
+    description: "A page that answers what it costs and what each plan includes.",
+    blocks: ["navbar-floating", "pricing-toggle", "logo-marquee", "faq-accordion", "cta-aurora", "footer-columns"],
+    notes: "Write the FAQ about billing: trials, refunds, seats and invoices.",
+  },
+  {
+    id: "about",
+    title: "About page",
+    description: "Who is behind the product, and why they built it.",
+    blocks: ["navbar-floating", "hero-grid", "stats-ticker", "team-grid", "testimonials-wall", "cta-aurora", "footer-columns"],
+    notes: "Use the hero for the company's reason to exist, and put real photos of the team in Team Grid.",
+  },
+  {
+    id: "contact",
+    title: "Contact page",
+    description: "A form for questions, with the answers people need before they write.",
+    blocks: ["navbar-floating", "contact-form", "faq-accordion", "footer-columns"],
+    notes: "Connect Contact Form's onSend to your inbox or helpdesk from a client component, and use the FAQ for the questions that would otherwise arrive by email.",
+  },
+  {
+    id: "blog",
+    title: "Blog index",
+    description: "A list of posts with their pictures, dates and authors.",
+    blocks: ["navbar-floating", "blog-cards", "cta-aurora", "footer-columns"],
+    notes: "Map your posts to Blog Cards' posts prop, newest first.",
+  },
+  {
+    id: "changelog",
+    title: "Changelog page",
+    description: "Every release in order, so customers can see the product move.",
+    blocks: ["navbar-floating", "changelog-timeline", "cta-aurora", "footer-columns"],
+    notes: "Write each entry for customers: what they can do now, not what the code changed.",
+  },
+  {
+    id: "not-found",
+    title: "Not-found page",
+    description: "The page for a missing address, with a way back.",
+    blocks: ["navbar-floating", "not-found-scramble", "footer-columns"],
+    notes: "In Next.js this is app/not-found.tsx. List the pages people most often look for.",
+  },
+]

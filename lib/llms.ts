@@ -1,6 +1,7 @@
 import { registryItemUrl, siteConfig } from "@/config/site"
 import { readSource, toInstalledPaths } from "@/lib/source"
 import { kinds, registry, type RegistryEntry } from "@/registry/catalog"
+import { recipes } from "@/registry/recipes"
 
 const docsUrl = (entry: RegistryEntry) =>
   `${siteConfig.url}/${kinds[entry.kind].path}/${entry.name}`
@@ -32,6 +33,28 @@ function catalogue(kind: RegistryEntry["kind"]) {
       ].join("\n")
     })
     .filter(Boolean)
+    .join("\n\n")
+}
+
+const RECIPES_INTRO =
+  "Pages made of blocks, top to bottom. Install the blocks, put them in the page in this order, and change the copy through their props. When the navigation links to a section, wrap that block in an element with the id."
+
+function pageRecipes() {
+  return recipes
+    .map((recipe) =>
+      [
+        `### ${recipe.title}`,
+        "",
+        recipe.description,
+        "",
+        `- Blocks, top to bottom: ${recipe.blocks.map((name) => `\`${name}\``).join(", ")}`,
+        `- Install them: \`npx shadcn@latest add ${recipe.blocks.map(registryItemUrl).join(" ")}\``,
+        ...(recipe.template
+          ? [`- Or start from the \`${recipe.template}\` template: \`npx shadcn@latest add ${registryItemUrl(recipe.template)}\``]
+          : []),
+        `- First: ${recipe.notes}`,
+      ].join("\n")
+    )
     .join("\n\n")
 }
 
@@ -72,6 +95,12 @@ export function agentSkill() {
     "## Rules",
     "",
     ...AGENT_RULES.map((rule) => `- ${rule}`),
+    "",
+    "## Page recipes",
+    "",
+    RECIPES_INTRO,
+    "",
+    pageRecipes(),
     "",
     "## Templates",
     "",
@@ -114,6 +143,12 @@ export function llmsIndex() {
     "## Rules for agents",
     "",
     ...AGENT_RULES.map((rule) => `- ${rule}`),
+    "",
+    "## Page recipes",
+    "",
+    RECIPES_INTRO,
+    "",
+    pageRecipes(),
     "",
     "## Components",
     "",

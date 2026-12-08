@@ -1,10 +1,13 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 
 import { CodeBlock } from "@/components/site/code-block"
 import { CopyPromptButton } from "@/components/site/copy-prompt-button"
 import { registryItemUrl, siteConfig } from "@/config/site"
 import { AGENT_RULES } from "@/lib/llms"
 import { sitePrompt } from "@/lib/prompt"
+import { getEntry } from "@/registry/catalog"
+import { recipes } from "@/registry/recipes"
 
 export const metadata: Metadata = {
   title: "Getting started",
@@ -66,6 +69,47 @@ export default function DocsPage() {
           lang="bash"
           code={`npx shadcn@latest registry add ${siteConfig.namespace}=${siteConfig.url}/r/{name}.json\nnpx shadcn@latest add ${siteConfig.namespace}/shine-button ${siteConfig.namespace}/pricing-toggle`}
         />
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <H2 id="recipes">Page recipes</H2>
+        <p className={prose}>
+          The blocks that make a whole page, top to bottom. One command installs them all; put them in your page in
+          this order and change the copy through their props.
+        </p>
+        <div className="flex flex-col gap-10 pt-2">
+          {recipes.map((recipe) => (
+            <div key={recipe.id} id={`recipe-${recipe.id}`} className="flex scroll-mt-24 flex-col gap-3">
+              <h3 className="font-display text-lg font-semibold tracking-tight">{recipe.title}</h3>
+              <p className={prose}>
+                {recipe.description} {recipe.notes}
+              </p>
+              <ol className="flex flex-wrap gap-2 text-sm">
+                {recipe.blocks.map((name, index) => (
+                  <li key={name}>
+                    <Link
+                      href={`/blocks/${name}`}
+                      className="inline-flex items-center gap-2 rounded-full border px-3 py-1 transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    >
+                      <span className="text-muted-foreground tabular-nums">{index + 1}</span>
+                      {getEntry(name)?.title ?? name}
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              {recipe.template ? (
+                <p className="text-sm text-muted-foreground">
+                  Or start from the{" "}
+                  <Link href={`/templates/${recipe.template}`} className="text-foreground underline underline-offset-4">
+                    {getEntry(recipe.template)?.title}
+                  </Link>{" "}
+                  template, which is this page already.
+                </p>
+              ) : null}
+              <CodeBlock lang="bash" code={`npx shadcn@latest add ${recipe.blocks.map(registryItemUrl).join(" ")}`} />
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="flex flex-col gap-4">
