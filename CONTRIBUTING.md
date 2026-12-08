@@ -7,7 +7,7 @@ Thanks for helping. FreeUI only works if every piece meets the same bar, so this
 1. **Source.** Write `registry/freeui/ui/<name>.tsx` (component) or `registry/freeui/blocks/<name>.tsx` (block).
 2. **Demo.** Write `registry/freeui/examples/<name>-demo.tsx` with a default export showing realistic use.
 3. **Catalogue.** Add an entry to `registry/catalog.ts`: title, one-sentence description, category, `whenToUse`, props, npm `dependencies` and FreeUI items it `uses`.
-4. **Check.** `pnpm registry:build && pnpm typecheck && pnpm build`. The registry build fails if an import is undeclared, a relative import would break after install, or `uses` is out of date. If you touched layout or motion, also run `pnpm smoke`: it loads the built site in WebKit and Firefox and fails on errors or overflow (run `pnpm exec playwright install webkit firefox` once first). CI runs all of these on every pull request.
+4. **Check.** `pnpm registry:build && pnpm typecheck && pnpm build`. The registry build fails if an import is undeclared, a relative import would break after install, or `uses` is out of date. If you touched layout or motion, also run `pnpm smoke`: it loads the built site in WebKit and Firefox and fails on errors or overflow (run `pnpm exec playwright install webkit firefox` once first). Then run `pnpm visual` (Chromium, `pnpm exec playwright install chromium` once): it fails if a page with reduced motion settles somewhere different from full motion, or if a screenshot drifts from its committed baseline. CI runs all of these on every pull request.
 5. **Look.** `pnpm dev`, open `/components/<name>` (or `/blocks/<name>`) in light, dark and at phone width.
 6. **Install it for real** when you change how items install. Run `REGISTRY_URL=http://127.0.0.1:3311 pnpm registry:build`, serve `public/` on that port (`python3 -m http.server 3311 --directory public`), then in a fresh `create-next-app` project with shadcn/ui run `npx shadcn@latest add http://127.0.0.1:3311/r/<name>.json` and `next build`.
 
@@ -23,7 +23,7 @@ A template is a whole site made of blocks. Put its pages in `registry/freeui/tem
 
 **Accessible.** Native elements first. Visible focus (`focus-visible:ring-[3px] focus-visible:ring-ring/50`). Icon-only buttons get an `aria-label`. Decorative layers get `aria-hidden` and `pointer-events-none`. Animated text keeps a screen-reader copy. Duplicated content (marquees) is `aria-hidden` and `inert`.
 
-**Reduced motion.** Every animation has a reduced-motion branch: `useReducedMotion()` from `motion/react`, or a `prefers-reduced-motion` media query for CSS animations.
+**Reduced motion.** Every animation has a reduced-motion branch: `useReducedMotion()` from `motion/react`, or a `prefers-reduced-motion` media query for CSS animations. The static HTML is rendered before the preference is known, so it always shows the full-motion first frame. Give both branches the same `initial` state and change only the transition (see `text-reveal.tsx`), or the reduced branch leaves text blurred or shifted.
 
 **One motion language.**
 - Entrances: ease `[0.22, 1, 0.36, 1]`, 0.4 to 0.7 s.

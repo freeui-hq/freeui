@@ -1,0 +1,51 @@
+name: Visual baselines
+
+# Renders every preview page in Chromium on Linux, the way CI does, and commits the screenshots
+# that changed or were missing to tests/visual-baselines/linux. Run it after adding items or after
+# a change that is meant to look different. It commits nothing if the reduced-motion check fails.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visual-baselines
+
+jobs:
+  update:
+    name: Update visual baselines
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the registry and the site
+        run: pnpm build
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Render the pages and rewrite changed screenshots
+        run: pnpm visual --update-snapshots=changed
+
+      - name: Commit the baselines
+        run: |
+          git add tests/visual-baselines/linux
+          if git diff --cached --quiet; then
+            echo "Baselines are up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test: update visual baselines"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -12,3 +12,7 @@ next-env.d.ts
 /public/r
 /__registry__
 /smoke-shots
+/test-results
+/visual-report
+/tests/visual-baselines/darwin
+/tests/visual-baselines/win32

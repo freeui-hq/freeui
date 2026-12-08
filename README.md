@@ -65,6 +65,7 @@ pnpm dev          # builds the registry, then starts the docs site
 pnpm build        # registry + production build
 pnpm typecheck
 pnpm smoke        # loads the built site in WebKit and Firefox
+pnpm visual       # screenshots and reduced-motion check in Chromium
 ```
 
 ```

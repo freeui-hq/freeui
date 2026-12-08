@@ -3,7 +3,8 @@ name: CI
 # Every pull request and every push to main builds the registry and the site,
 # type-checks, validates the registry and smoke-tests the site in WebKit and Firefox.
 # Pushes to main then deploy to freeui.dev, once the CLOUDFLARE_API_TOKEN repository
-# secret exists (CLOUDFLARE_ACCOUNT_ID is optional).
+# secret exists (CLOUDFLARE_ACCOUNT_ID is optional). Last, every run compares screenshots
+# and checks reduced motion in Chromium.
 
 on:
   push:
@@ -45,8 +46,8 @@ jobs:
       - name: Validate the registry
         run: pnpm exec shadcn registry validate
 
-      - name: Install WebKit and Firefox
-        run: pnpm exec playwright install --with-deps webkit firefox
+      - name: Install WebKit, Firefox and Chromium
+        run: pnpm exec playwright install --with-deps webkit firefox chromium
 
       - name: Smoke test in WebKit and Firefox
         run: pnpm smoke webkit,firefox
@@ -70,3 +71,19 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # After the deploy on purpose: a screenshot that drifted turns the run red without holding
+      # back a release. Pages with no Linux baseline yet pass; the Visual baselines workflow adds them.
+      - name: Visual and reduced-motion check (Chromium)
+        run: pnpm visual
+
+      - name: Keep the visual report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-report
+          path: |
+            visual-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
