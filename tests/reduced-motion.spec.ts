@@ -6,7 +6,8 @@ import { expect, test, type Browser } from "@playwright/test"
 // The static HTML is rendered before the browser can report a reduced-motion preference, so every
 // page starts from its full-motion first frame. With reduced motion on, each preview page must
 // still settle where full motion settles: nothing left blurred, moved or faded that full motion
-// clears, and no errors.
+// clears. Neither mode may log an error. Each page is scrolled through first, so content that waits
+// to be in view is checked too.
 type Item = { name: string; type: string }
 type Leftover = { key: string; text: string }
 
@@ -22,6 +23,13 @@ async function settle(browser: Browser, url: string, reducedMotion: "reduce" | "
     if (message.type() === "error") errors.push(message.text())
   })
   await page.goto(url, { waitUntil: "networkidle" })
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) {
+      scrollTo(0, y)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    scrollTo(0, 0)
+  })
   await page.waitForTimeout(2500)
   // Motion writes inline styles, so whatever it left behind shows up in style attributes.
   const leftovers = await page.evaluate(() => {
@@ -55,6 +63,7 @@ for (const item of items) {
     const reduced = await settle(browser, url, "reduce")
     const settledByFullMotion = new Set(full.leftovers.map((leftover) => leftover.key))
 
+    expect(full.errors).toEqual([])
     expect(reduced.errors).toEqual([])
     expect(
       reduced.leftovers.filter((leftover) => !settledByFullMotion.has(leftover.key)).map((leftover) => `${leftover.key} "${leftover.text}"`),

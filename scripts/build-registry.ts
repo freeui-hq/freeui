@@ -70,6 +70,12 @@ async function check(entry: RegistryEntry, names: Set<string>) {
     }
     // Built into Node: never an npm dependency. Code samples in template pages mention them too.
     if (specifier === "@/lib/utils" || specifier.startsWith("node:")) continue
+    // The CLI rewrites a block path for templates only (see installCopy); anywhere else it would
+    // point at a file that does not exist after install.
+    if (entry.kind !== "template" && specifier.startsWith("@/registry/freeui/blocks/")) {
+      problems.push(`imports the block "${specifier}"; only templates may import blocks`)
+      continue
+    }
     const item = specifier.match(/^@\/registry\/freeui\/(?:ui|blocks)\/([a-z0-9-]+)$/)?.[1]
     if (item) {
       if (!names.has(item)) problems.push(`imports unknown item "${item}"`)
