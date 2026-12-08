@@ -47,13 +47,24 @@ export function SiteFooter() {
           <div key={column.title} className="flex flex-col gap-3 text-sm">
             <p className="font-medium">{column.title}</p>
             <ul className="flex flex-col gap-2">
-              {column.links.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-muted-foreground transition-colors hover:text-foreground">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+              {column.links.map((link) => {
+                const className = "text-muted-foreground transition-colors hover:text-foreground"
+                // Files (llms.txt, registry.json) and external URLs are not pages the router can prefetch.
+                const isPage = link.href.startsWith("/") && !/\.\w+$/.test(link.href.split("#")[0]!)
+                return (
+                  <li key={link.href}>
+                    {isPage ? (
+                      <Link href={link.href} className={className}>
+                        {link.label}
+                      </Link>
+                    ) : (
+                      <a href={link.href} className={className}>
+                        {link.label}
+                      </a>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           </div>
         ))}

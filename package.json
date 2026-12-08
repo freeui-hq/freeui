@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "pnpm registry:build && next dev",
     "build": "pnpm registry:build && next build",
-    "start": "next start",
+    "deploy:site": "pnpm build && wrangler deploy",
+    "preview": "wrangler dev",
     "registry:build": "tsx scripts/build-registry.ts && shadcn build --output public/r",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write ."
@@ -41,5 +42,6 @@
       "esbuild",
       "sharp"
     ]
-  }
+  },
+  "packageManager": "pnpm@10.17.1"
 }

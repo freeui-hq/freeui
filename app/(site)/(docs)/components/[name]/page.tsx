@@ -4,6 +4,9 @@ import { notFound } from "next/navigation"
 import { ItemPage } from "@/components/site/item-page"
 import { getEntries, getEntry } from "@/registry/catalog"
 
+// The site is a static export, so only names in the catalogue exist.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return getEntries("component").map((entry) => ({ name: entry.name }))
 }

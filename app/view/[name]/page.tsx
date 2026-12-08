@@ -7,6 +7,9 @@ import { getEntry, registry } from "@/registry/catalog"
 
 export const metadata: Metadata = { robots: { index: false } }
 
+// The site is a static export, so only names in the catalogue exist.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return registry.map((entry) => ({ name: entry.name }))
 }

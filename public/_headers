@@ -1,0 +1,13 @@
+# Registry JSON and llms.txt are read by the shadcn CLI, MCP servers and AI agents,
+# often from other origins, so they are served with open CORS and a short cache.
+/r/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/llms.txt
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/llms-full.txt
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300

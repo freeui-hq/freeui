@@ -1,0 +1,16 @@
+// Deploys the static export in out/ to Cloudflare as a Worker with static assets only.
+// Build first (`pnpm build`), then `wrangler deploy`, or run `pnpm deploy:site`.
+{
+  "name": "freeui",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./out",
+    // /components serves components.html and /components/ redirects to /components.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // Serve only on the custom domain: no *.workers.dev or preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "freeui.dev", "custom_domain": true }]
+}

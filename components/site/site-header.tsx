@@ -26,12 +26,13 @@ export function SiteHeader() {
         </Link>
         <MainNav className="hidden sm:flex" />
         <div className="ml-auto flex items-center gap-1">
-          <Link
+          {/* A plain link: llms.txt is a file, not a page the router can prefetch. */}
+          <a
             href="/llms.txt"
             className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
           >
             llms.txt
-          </Link>
+          </a>
           <a
             href={siteConfig.github}
             target="_blank"

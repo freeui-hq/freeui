@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 
 import { CodeBlock } from "@/components/site/code-block"
 import { CopyPromptButton } from "@/components/site/copy-prompt-button"
@@ -86,13 +85,13 @@ export default function DocsPage() {
         <ul className="flex max-w-2xl flex-col gap-3 text-muted-foreground">
           <li>
             <span className="font-medium text-foreground">llms.txt.</span>{" "}
-            <Link href="/llms.txt" className="text-foreground underline underline-offset-4">
+            <a href="/llms.txt" className="text-foreground underline underline-offset-4">
               /llms.txt
-            </Link>{" "}
+            </a>{" "}
             lists every item with its install command and when to use it.{" "}
-            <Link href="/llms-full.txt" className="text-foreground underline underline-offset-4">
+            <a href="/llms-full.txt" className="text-foreground underline underline-offset-4">
               /llms-full.txt
-            </Link>{" "}
+            </a>{" "}
             adds props, examples and full source in one file.
           </li>
           <li>
