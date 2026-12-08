@@ -55,6 +55,8 @@ export const componentCategories = [
   { id: "cards", title: "Cards" },
   { id: "motion", title: "Motion" },
   { id: "navigation", title: "Navigation" },
+  { id: "inputs", title: "Inputs" },
+  { id: "overlays", title: "Overlays" },
   { id: "layout", title: "Layout" },
 ] as const
 
@@ -68,8 +70,10 @@ export const blockCategories = [
   { id: "pricing", title: "Pricing" },
   { id: "faq", title: "FAQ" },
   { id: "forms", title: "Forms" },
+  { id: "auth", title: "Sign-in" },
   { id: "content", title: "Content" },
   { id: "team", title: "Team" },
+  { id: "gallery", title: "Gallery" },
   { id: "cta", title: "Call to action" },
   { id: "footer", title: "Footer" },
   { id: "errors", title: "Error pages" },
