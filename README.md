@@ -6,7 +6,7 @@ Free, open-source animated components and page blocks for React, Tailwind CSS an
 
 [简体中文](./README.zh-CN.md)
 
-> Status: pre-release. `freeui.dev` and the `@freeui` namespace are placeholders until launch; change them in [`config/site.ts`](./config/site.ts).
+> Status: early release. The site and the registry are live at [freeui.dev](https://freeui.dev). The `@freeui` namespace is not in the shadcn registry index yet, so install by URL or register the namespace yourself as shown below.
 
 ## Why another UI library?
 

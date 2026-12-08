@@ -6,7 +6,7 @@
 
 [English](./README.md)
 
-> 状态：发布前。`freeui.dev` 域名和 `@freeui` 命名空间暂为占位，正式发布前在 [`config/site.ts`](./config/site.ts) 统一修改。
+> 状态：早期版本。站点和组件仓库已在 [freeui.dev](https://freeui.dev) 上线。`@freeui` 命名空间还没收录进 shadcn 官方索引，目前请用网址安装，或按下文自己登记命名空间。
 
 ## 为什么还要再做一个 UI 库？
 
