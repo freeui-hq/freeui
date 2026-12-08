@@ -949,6 +949,29 @@ export const registry: RegistryEntry[] = [
     tags: ["pricing", "plans", "toggle"],
   },
   {
+    name: "comparison-table",
+    kind: "block",
+    title: "Comparison Table",
+    description:
+      "Plans side by side, feature by feature: a table with the plan row pinned while you scroll, and one plan at a time on phones.",
+    category: "pricing",
+    file: block("comparison-table"),
+    example: example("comparison-table"),
+    dependencies: ["motion"],
+    uses: ["segmented-control"],
+    whenToUse:
+      "Under Pricing with Toggle, or on a pricing page, when people need every difference between plans before they choose. true shows a check, false a dash, and a string is shown as written, so limits such as \"Up to 5\" fit in the same table. On wide screens it is a real table whose plan row stays pinned while you scroll; set stickyTop to the height of a sticky navbar. On phones a switch shows one plan at a time. For two or three headline differences, Pricing with Toggle alone is enough.",
+    props: [
+      { name: "title", type: "string", default: '"Compare plans"', description: "Heading." },
+      { name: "description", type: "string", description: "A line under the heading." },
+      { name: "plans", type: "{ id; name; price; unit?; cta?; highlighted?; badge? }[]", description: "Columns, in order. The highlighted plan is tinted and chosen first on phones." },
+      { name: "sections", type: "{ title; rows: { feature; hint?; values: Record<planId, boolean | string> }[] }[]", description: "Groups of rows. Each row has a value per plan id." },
+      { name: "stickyTop", type: "number", default: "0", description: "Pixels between the top of the window and the pinned plan row." },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
+    ],
+    tags: ["pricing", "plans", "table", "compare"],
+  },
+  {
     name: "faq-accordion",
     kind: "block",
     title: "FAQ with Accordion",

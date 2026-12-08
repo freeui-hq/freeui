@@ -65,8 +65,8 @@ export const recipes: PageRecipe[] = [
     id: "pricing",
     title: "Pricing page",
     description: "A page that answers what it costs and what each plan includes.",
-    blocks: ["navbar-floating", "pricing-toggle", "logo-marquee", "faq-accordion", "cta-aurora", "footer-columns"],
-    notes: "Write the FAQ about billing: trials, refunds, seats and invoices.",
+    blocks: ["navbar-floating", "pricing-toggle", "comparison-table", "logo-marquee", "faq-accordion", "cta-aurora", "footer-columns"],
+    notes: "Set Comparison Table's stickyTop to the navbar's height, and write the FAQ about billing: trials, refunds, seats and invoices.",
   },
   {
     id: "about",
