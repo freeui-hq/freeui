@@ -189,6 +189,8 @@ export function CommandPalette({
     if (open && !dialog.open) {
       dialog.showModal()
       inputRef.current?.focus()
+      // The list is kept between openings; start it from the top with the first result in view.
+      listRef.current?.scrollTo(0, 0)
     } else if (!open && dialog.open) {
       dialog.close()
     }
@@ -203,6 +205,9 @@ export function CommandPalette({
       const dialog = dialogRef.current
       // A handler that ran first, such as an editor's own ⌘K, keeps the key.
       if (!dialog || event.defaultPrevented || event.repeat || event.isComposing) return
+      // While another modal dialog is open, such as a second palette, the key is not ours.
+      const modal = document.querySelector("dialog:modal")
+      if (modal && modal !== dialog) return
       // Layouts without Latin letters report another character, so fall back to the key's position.
       const k =
         event.key.toLowerCase() === "k" || (event.code === "KeyK" && !/^[a-z]$/i.test(event.key))
