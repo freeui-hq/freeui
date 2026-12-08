@@ -513,6 +513,32 @@ export const registry: RegistryEntry[] = [
     tags: ["otp", "verification", "2fa", "form"],
     previewHeight: 220,
   },
+  {
+    name: "animated-input",
+    kind: "component",
+    title: "Animated Input",
+    description:
+      "A text field whose label sits inside the box like a placeholder and floats to the top edge on focus or once there is a value, with a hint or an error that slides in below.",
+    category: "inputs",
+    file: ui("animated-input"),
+    example: example("animated-input"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Sign-in, sign-up, checkout and newsletter forms where each field should keep its label in view without a separate line above it. Reach for it over a plain shadcn/ui Input when you want the label, hint, error and an end slot (a show-password button, a small submit button) handled in one piece. The float reads the input's own state in CSS, so autofill, password managers, uncontrolled fields and restored form state all lift the label. Validate in your form and pass the message as error: it sets aria-invalid, replaces the hint and is announced politely. Pairs with OTP Field for the code step after an email. For dates, files, long text or dense settings panels, use a plain Input with a label above it.",
+    props: [
+      { name: "label", type: "ReactNode", description: "The visible label, tied to the input with htmlFor. It rests inside the box and floats up on focus or once there is a value." },
+      { name: "description", type: "ReactNode", description: "A hint under the field, linked with aria-describedby." },
+      { name: "error", type: "ReactNode", description: "An error message. Turns the field destructive, sets aria-invalid, takes the description's place and is announced politely. Clear it to bring the description back." },
+      { name: "trailing", type: "ReactNode", description: "Content at the end of the box, such as a show-password button or a small submit button. The label and text stop before it." },
+      { name: "placeholder", type: "string", description: "An example value, such as you@company.com, that shows only once the label has floated." },
+      { name: "id", type: "string", default: "useId()", description: "The input's id. Generated when you leave it out." },
+      { name: "disabled", type: "boolean", default: "false", description: "Dims the box and blocks input. A disabled fieldset does the same." },
+      { ...classNameProp, description: "Extra classes for the wrapper, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'input'>", description: "Every other input prop, such as type, name, value, defaultValue, onChange, required, autoComplete or ref, goes to the input." },
+    ],
+    tags: ["input", "floating label", "text field", "form"],
+    previewHeight: 420,
+  },
 
   // ─── Overlays ─────────────────────────────────────────────────────────────
   {
