@@ -512,6 +512,30 @@ export const registry: RegistryEntry[] = [
     previewHeight: 340,
   },
 
+  // ─── Overlays ─────────────────────────────────────────────────────────────
+  {
+    name: "animated-tooltip",
+    kind: "component",
+    title: "Animated Tooltip",
+    description:
+      "A short label that grows out of its trigger on hover or keyboard focus, with an arrow pointing back at it, and flips to stay on screen.",
+    category: "overlays",
+    file: ui("animated-tooltip"),
+    example: example("animated-tooltip"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Naming icon-only buttons and adding a hint or keyboard shortcut to a control. It opens after a short rest on hover and at once on keyboard focus, closes on leave, blur and Escape, and screen readers hear it as the trigger's description. Moving along a row of triggers skips the delay, so a toolbar reads quickly. Keep it to a few words of plain text: nothing inside a tooltip can be clicked or focused, and a tap never opens it, so anything people must read or act on belongs on the page or in a popover. Wrap one focusable element. Named so it does not clash with shadcn's own tooltip.",
+    props: [
+      { name: "content", type: "ReactNode", description: "What the tooltip says: a few words, perhaps a shortcut. No links or buttons." },
+      { name: "side", type: '"top" | "bottom" | "left" | "right"', default: '"top"', description: "Preferred side. Flips to the opposite side when there is no room." },
+      { name: "delay", type: "number", default: "300", description: "Milliseconds the pointer rests on the trigger before it opens. Keyboard focus opens it at once." },
+      { name: "children", type: "ReactNode", description: "One focusable element, such as an icon button. Text is wrapped in a focusable span." },
+      { name: "className", type: "string", description: "Extra classes for the tooltip, merged last so they win." },
+    ],
+    tags: ["tooltip", "hint", "hover", "shortcut"],
+    previewHeight: 260,
+  },
+
   // ─── Layout ───────────────────────────────────────────────────────────────
   {
     name: "marquee",
