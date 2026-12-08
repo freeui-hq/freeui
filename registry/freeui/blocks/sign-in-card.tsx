@@ -140,10 +140,13 @@ export function SignInCard({
       setCode("")
       setCodeError(undefined)
       setResendIn(resendAfter)
+      // A new code on the code step: the field is empty again and ready for it.
+      if (step === "code") contentRef.current?.querySelector("input")?.focus()
       go("code")
     } catch {
       setSending("error")
-      setEmailError("We could not send a code. Check the address and try again.")
+      if (step === "code") setCodeError("We could not send a new code. Try again in a minute.")
+      else setEmailError("We could not send a code. Check the address and try again.")
     }
   }
 
@@ -272,11 +275,14 @@ export function SignInCard({
                   </p>
                 </div>
                 <div className="mt-4 flex flex-col items-center gap-2 text-sm">
+                  {/* aria-disabled rather than disabled, so the button keeps focus while it waits. */}
                   <button
                     type="button"
-                    disabled={resendIn > 0 || sending === "pending"}
-                    onClick={() => sendCode(email)}
-                    className="rounded-md font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-muted-foreground disabled:no-underline"
+                    aria-disabled={resendIn > 0 || sending === "pending"}
+                    onClick={() => {
+                      if (resendIn <= 0 && sending !== "pending") sendCode(email)
+                    }}
+                    className="rounded-md font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-disabled:cursor-default aria-disabled:text-muted-foreground aria-disabled:no-underline"
                   >
                     {sending === "pending" ? "Sending…" : resendIn > 0 ? `Send a new code in ${minutes}` : "Send a new code"}
                   </button>
