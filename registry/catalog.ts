@@ -511,6 +511,35 @@ export const registry: RegistryEntry[] = [
     tags: ["tabs", "navigation", "panels"],
     previewHeight: 340,
   },
+  {
+    name: "dock",
+    kind: "component",
+    title: "Dock",
+    description:
+      "A row of icon tiles on a translucent panel that grow as the cursor moves along them, with a label above the tile under the cursor.",
+    category: "navigation",
+    file: ui("dock"),
+    example: example("dock"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Four to six destinations or tools that people know by their icons: the main sections of an app, a portfolio's links, a toolbar pinned to the bottom of the screen. Tiles near the cursor grow and the one under it shows its label. Keyboard focus grows the focused tile and shows its label too. Touch and reduced motion keep every tile still. Each label is also the tile's accessible name. Tiles grow upward out of the panel and the panel widens around them, so its height never changes. Pin it with className, for example fixed bottom-4 left-1/2 -translate-x-1/2, and it stays centred as it widens. For text links and a main action at the top of a marketing site, use the Floating Navbar block. For switching between panels of content in place, use Animated Tabs. A DockItem with an href renders a link and one with an onClick renders a button.",
+    props: [
+      { name: "size", type: "number", default: "44", description: "Width and height of a tile at rest, in px." },
+      { name: "magnification", type: "number", default: "64", description: "Size of the tile under the cursor, in px. Its neighbours grow less." },
+      { name: "distance", type: "number", default: "140", description: "How far from the cursor tiles still grow, in px." },
+      { name: "aria-label", type: "string", default: '"Dock"', description: "Name of the navigation landmark." },
+      { ...classNameProp, description: "Extra classes for the panel, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'nav'>", description: "Any native nav attribute." },
+      { name: "DockItem label", type: "string", description: "Required. The tile's accessible name, shown above it on hover and keyboard focus." },
+      { name: "DockItem href", type: "string", description: "Renders the tile as a link." },
+      { name: "DockItem onClick", type: "(event) => void", description: "Without an href the tile is a button, and this runs when it is pressed." },
+      { name: "DockItem active", type: "boolean", default: "false", description: 'The current page or view: a dot under the tile, and aria-current="page" on a link or "true" on a button.' },
+      { name: "DockItem children", type: "ReactNode", description: "The icon, such as an SVG drawn with currentColor. It fills half the tile and grows with it." },
+      { name: "DockItem ...props", type: "ComponentProps<'a' | 'button'>", description: "Other link or button attributes, such as target, or className for the tile." },
+    ],
+    tags: ["dock", "magnify", "cursor", "toolbar", "icons"],
+    previewHeight: 260,
+  },
 
   // ─── Inputs ───────────────────────────────────────────────────────────────
   {
