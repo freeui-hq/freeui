@@ -4,7 +4,7 @@ import Link from "next/link"
 import { CodeBlock } from "@/components/site/code-block"
 import { CopyPromptButton } from "@/components/site/copy-prompt-button"
 import { registryItemUrl, siteConfig } from "@/config/site"
-import { AGENT_RULES } from "@/lib/llms"
+import { agentRules } from "@/lib/llms"
 import { sitePrompt } from "@/lib/prompt"
 import { getEntry } from "@/registry/catalog"
 import { recipes } from "@/registry/recipes"
@@ -156,7 +156,7 @@ export default function DocsPage() {
         </div>
         <p className={prose}>The rules we give agents, which are good rules for people too:</p>
         <ul className="flex max-w-2xl list-disc flex-col gap-2 pl-5 text-muted-foreground marker:text-border">
-          {AGENT_RULES.map((rule) => (
+          {agentRules().map((rule) => (
             <li key={rule}>{rule}</li>
           ))}
         </ul>

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs"
+import path from "node:path"
+
 import { registryItemUrl, siteConfig } from "@/config/site"
 import { readSource, toInstalledPaths } from "@/lib/source"
 import { kinds, registry, type RegistryEntry } from "@/registry/catalog"
@@ -8,15 +11,32 @@ const docsUrl = (entry: RegistryEntry) =>
 
 const install = (entry: RegistryEntry) => `npx shadcn@latest add ${registryItemUrl(entry.name)}`
 
-export const AGENT_RULES = [
+const RULES = [
   "Every item is one TypeScript file written into the project (components/ui/<name>.tsx, blocks in components/<name>.tsx). Edit it freely after install.",
   "Templates write whole pages into a Next.js App Router project (app/page.tsx, app/not-found.tsx) and install every block they use. The CLI asks before replacing an existing page.",
   "Items are styled only with shadcn/ui theme tokens (bg-background, text-foreground, bg-primary, text-muted-foreground, border-border). Keep them; never hardcode colours, so the project's theme keeps working.",
   "For a new site, start from a template and replace its copy. Otherwise prefer a block for a whole section, then replace its copy. Use components inside your own layouts.",
   "Keep motion restrained: one orchestrated moment per page (for example a Text Reveal headline), plus motion that answers user actions. Do not wrap every section in Reveal.",
   "Reduced motion is handled inside each component. Do not remove those branches.",
-  "Shine Button, Marquee, Aurora Background and Grid Background have no client hooks and work in React Server Components. The rest start with \"use client\".",
 ]
+
+/** Items whose file has no "use client", read from the files so the list stays true as items are added. */
+function serverItems() {
+  return registry
+    .filter((entry) => entry.kind !== "template")
+    .filter((entry) => !readFileSync(path.join(process.cwd(), entry.file), "utf8").trimStart().startsWith('"use client"'))
+    .map((entry) => entry.title)
+}
+
+const list = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : items.join(""))
+
+/** The rules agents get in llms.txt, the skill and the docs. */
+export function agentRules() {
+  return [
+    ...RULES,
+    `${list(serverItems())} work in React Server Components as they are. Everything else starts with "use client", so from a Server Component pass it only props that can be serialized, not functions.`,
+  ]
+}
 
 function catalogue(kind: RegistryEntry["kind"]) {
   const categories = kinds[kind].categories
@@ -37,7 +57,7 @@ function catalogue(kind: RegistryEntry["kind"]) {
 }
 
 const RECIPES_INTRO =
-  "Pages made of blocks, top to bottom. Install the blocks, put them in the page in this order, and change the copy through their props. When the navigation links to a section, wrap that block in an element with the id."
+  "Pages made of blocks, top to bottom. Install the blocks, put them in the page in this order, and change the copy through their props. When the navigation links to a section, wrap that block in an element with the id. A page is a Server Component, so functions such as onSubscribe or onVerify come from a client component that renders the block, or are Server Actions."
 
 function pageRecipes() {
   return recipes
@@ -94,7 +114,7 @@ export function agentSkill() {
     "",
     "## Rules",
     "",
-    ...AGENT_RULES.map((rule) => `- ${rule}`),
+    ...agentRules().map((rule) => `- ${rule}`),
     "",
     "## Page recipes",
     "",
@@ -142,7 +162,7 @@ export function llmsIndex() {
     "",
     "## Rules for agents",
     "",
-    ...AGENT_RULES.map((rule) => `- ${rule}`),
+    ...agentRules().map((rule) => `- ${rule}`),
     "",
     "## Page recipes",
     "",
