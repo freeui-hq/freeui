@@ -1,0 +1,44 @@
+name: Propose a component, block or template
+description: Suggest something FreeUI should have. We agree on it here before anyone builds it.
+labels: ["proposal"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Component
+        - Block
+        - Template
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Suggested install name
+      placeholder: image-compare
+  - type: textarea
+    id: job
+    attributes:
+      label: What it does
+      description: One or two sentences, as they would read at the top of its page.
+    validations:
+      required: true
+  - type: textarea
+    id: when
+    attributes:
+      label: When someone would reach for it
+      description: The situation it is for, and which FreeUI item it should not be confused with.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Sites that use the pattern
+      description: Links only. FreeUI is original work, so we never copy code or designs from other libraries.
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I would like to build it myself, following CONTRIBUTING.md.

@@ -2,6 +2,10 @@
 
 Thanks for helping. FreeUI only works if every piece meets the same bar, so this guide is mostly that bar.
 
+## Propose an item
+
+Open an issue with the "Propose a component, block or template" form. Describe the job it does and when someone would reach for it, rather than how it looks somewhere else. Once a maintainer agrees, build it as described below and link the issue from your pull request. Fixes and small improvements need no proposal.
+
 ## Add a component or block
 
 1. **Source.** Write `registry/freeui/ui/<name>.tsx` (component) or `registry/freeui/blocks/<name>.tsx` (block).
@@ -43,6 +47,6 @@ A template is a whole site made of blocks. Put its pages in `registry/freeui/tem
 
 ## Pull requests
 
-- One item (or one fix) per pull request.
+- One item (or one fix) per pull request. The template lists the checks.
 - Include a short screen recording or screenshots in light and dark.
 - Say which browsers you checked. We support the last two versions of Chrome, Safari, Firefox and Edge.

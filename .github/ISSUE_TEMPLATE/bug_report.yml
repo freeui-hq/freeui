@@ -1,0 +1,34 @@
+name: Bug report
+description: Something in a component, block, template or the site does not work as it should.
+labels: ["bug"]
+body:
+  - type: input
+    id: item
+    attributes:
+      label: Which item or page?
+      description: The install name, for example `pricing-toggle`, or the address on freeui.dev.
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did and what you saw. A screenshot or a short recording helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Safari 19 on macOS, Chrome on Android
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your project, if it happened after installing
+      description: Next.js, React, Tailwind CSS and shadcn versions, and anything you changed in the installed file.
