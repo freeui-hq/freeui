@@ -98,12 +98,23 @@ export function OtpField({
   const reduce = useReducedMotion()
   const { chars, inputMode, autoCapitalize } = MODES[mode]
   const keep = (text: string) => text.replace(new RegExp(`[^${chars}]`, "g"), "")
+  // After a deletion the caret stays between characters until the next move, so typing inserts
+  // there rather than overwriting the character that slid into the slot.
+  const between = React.useRef<number | null>(null)
+
+  /** Where the next key lands: the caret left by a deletion, or the settled slot. */
+  function place(input: HTMLInputElement): Span {
+    const at = between.current
+    if (at !== null && input.selectionStart === at && input.selectionEnd === at) return [at, at]
+    between.current = null
+    return settle(input, length)
+  }
 
   // Typing, paste, autofill and the parent all change the value; once it is in the DOM, read
   // the caret again.
   React.useLayoutEffect(() => {
     const input = rootRef.current?.querySelector("input")
-    if (input && input === document.activeElement) setSpan(settle(input, length))
+    if (input && input === document.activeElement) setSpan(place(input))
   }, [value, length])
 
   function commit(next: string) {
@@ -127,6 +138,7 @@ export function OtpField({
     if (input.selectionStart === input.selectionEnd) return
     event.preventDefault()
     const at = Math.max(0, (input.selectionStart ?? 0) - 1)
+    between.current = null
     input.setSelectionRange(at, at)
     setSpan(settle(input, length))
   }
@@ -154,8 +166,18 @@ export function OtpField({
     const box = input.getBoundingClientRect()
     const slot = Math.floor(((event.clientX - box.left) / box.width) * length)
     const at = Math.max(0, Math.min(slot, input.value.length))
-    input.setSelectionRange(at, at)
-    setSpan(settle(input, length))
+    const pick = () => {
+      between.current = null
+      input.setSelectionRange(at, at)
+      setSpan(settle(input, length))
+    }
+    pick()
+    // Safari places its own caret after the click when the press lands in the current selection,
+    // so pick the slot again once it has, unless typing has already moved on.
+    const typed = input.value
+    requestAnimationFrame(() => {
+      if (document.activeElement === input && input.value === typed) pick()
+    })
   }
 
   const [start, end] = span ?? [-1, -1]
@@ -200,7 +222,11 @@ export function OtpField({
               ) : null}
             </AnimatePresence>
             {active && start === end ? (
-              <span data-fui-otp-caret className="bg-foreground h-[1.1em] w-0.5 rounded-full" />
+              // Before a character, the caret sits at the slot's left edge: typing inserts there.
+              <span
+                data-fui-otp-caret
+                className={cn("bg-foreground h-[1.1em] w-0.5 rounded-full", char && "absolute top-1/2 left-1 -translate-y-1/2")}
+              />
             ) : null}
           </div>
         )
@@ -218,17 +244,21 @@ export function OtpField({
         {...props}
         aria-label={ariaLabel}
         value={value}
-        onChange={(event) => commit(keep(event.target.value).slice(0, length))}
+        onChange={(event) => {
+          const deleted = (event.nativeEvent as InputEvent).inputType?.startsWith("delete")
+          between.current = deleted ? event.target.selectionStart : null
+          commit(keep(event.target.value).slice(0, length))
+        }}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
         onSelect={(event) => {
           onSelect?.(event)
-          setSpan(settle(event.currentTarget, length))
+          setSpan(place(event.currentTarget))
         }}
         onClick={handleClick}
         onFocus={(event) => {
           onFocus?.(event)
-          setSpan(settle(event.currentTarget, length))
+          setSpan(place(event.currentTarget))
         }}
         onBlur={(event) => {
           onBlur?.(event)
