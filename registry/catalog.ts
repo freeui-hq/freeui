@@ -749,6 +749,29 @@ export const registry: RegistryEntry[] = [
     tags: ["waitlist", "email", "beta", "form"],
   },
   {
+    name: "contact-form",
+    kind: "block",
+    title: "Contact Form",
+    description:
+      "A contact section: ways to reach the team beside a short form whose button shows its progress, and a confirmation in place of the form once the message is sent.",
+    category: "forms",
+    file: block("contact-form"),
+    example: example("contact-form"),
+    dependencies: ["motion"],
+    uses: ["async-button"],
+    whenToUse:
+      "A contact or sales page. Pass onSend to deliver the message (an API route, a server action or a form service) and reject to show the error line; the default only pretends, for demos. Labels are always visible, optional fields say so, and validation is the browser's own.",
+    props: [
+      { name: "title", type: "string", description: "Heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      { name: "onSend", type: "(message: { name; email; company; topic; message }) => Promise<unknown>", description: "Sends the message. Reject to show the error line." },
+      { name: "channels", type: "{ label: string; value: string; href?: string }[]", description: "Other ways to reach you, beside the form." },
+      { name: "topics", type: "string[]", description: "Options for the topic field." },
+      { name: "note", type: "string", description: "Small print next to the button." },
+    ],
+    tags: ["contact", "form", "sales", "support"],
+  },
+  {
     name: "cta-aurora",
     kind: "block",
     title: "Call to Action with Aurora",
