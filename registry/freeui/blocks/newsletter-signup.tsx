@@ -86,7 +86,12 @@ export function NewsletterSignup({
 
   return (
     <section data-slot="newsletter-signup" aria-labelledby={headingId} className={cn("py-24", className)}>
-      <div className="mx-auto grid max-w-5xl gap-12 px-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center">
+      <div
+        className={cn(
+          "mx-auto grid gap-12 px-6",
+          issues?.length ? "max-w-5xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-center" : "max-w-4xl"
+        )}
+      >
         <div>
           <h2 id={headingId} className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             {title}
