@@ -27,14 +27,19 @@ export interface TextRevealProps {
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
+// The static HTML is rendered before the reduced-motion preference is known, so both variant sets
+// start from the same hidden state. With reduced motion, the blur and offset clear at once.
+const hidden = { opacity: 0, y: "0.35em", filter: "blur(8px)" }
+const shown = { opacity: 1, y: 0, filter: "blur(0px)" }
+
 const segment: Variants = {
-  hidden: { opacity: 0, y: "0.35em", filter: "blur(8px)" },
-  visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.65, ease: EASE } },
+  hidden,
+  visible: { ...shown, transition: { duration: 0.65, ease: EASE } },
 }
 
 const segmentReduced: Variants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.2 } },
+  hidden,
+  visible: { ...shown, transition: { duration: 0.2, y: { duration: 0 }, filter: { duration: 0 } } },
 }
 
 /**
