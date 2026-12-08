@@ -930,6 +930,33 @@ export const registry: RegistryEntry[] = [
     tags: ["waitlist", "email", "beta", "form"],
   },
   {
+    name: "newsletter-signup",
+    kind: "block",
+    title: "Newsletter Sign-up",
+    description:
+      "A newsletter section: an email field with the button inside it, small print, recent issues beside it, and a confirmation that replaces the form.",
+    category: "forms",
+    file: block("newsletter-signup"),
+    example: example("newsletter-signup"),
+    dependencies: ["motion"],
+    uses: ["animated-input", "async-button"],
+    whenToUse:
+      "Asking for an email address for something that keeps coming: a newsletter, release notes, a blog digest. Recent issues show what people sign up for; pass null to hide them. Connect onSubscribe to your mailing list; reject it to show an error in the field. For a product that is not out yet, Waitlist Sign-up fits better: it counts the people waiting and promises one email. For a whole page of release notes, put this under Changelog Timeline.",
+    props: [
+      { name: "title", type: "string", description: "Heading." },
+      { name: "description", type: "string", description: "What subscribers get, in a sentence or two." },
+      { name: "label", type: "string", default: '"Email"', description: "The field's label, inside the field until it has focus." },
+      { name: "buttonLabel", type: "string", default: '"Subscribe"', description: "The button inside the field." },
+      { name: "successTitle", type: "string", default: '"You\'re subscribed"', description: "Shown in place of the form once the address is in." },
+      { name: "successDescription", type: "string", description: "A line under the success title, such as when the next issue arrives." },
+      { name: "note", type: "string", description: "Small print under the field." },
+      { name: "issues", type: "{ title; date; dateTime; href }[] | null", description: "Recent issues beside the form, newest first. null hides them." },
+      { name: "onSubscribe", type: "(email: string) => Promise<unknown>", description: "Send the address to your mailing list. Reject to show an error. The default only pretends." },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
+    ],
+    tags: ["newsletter", "email", "subscribe", "form"],
+  },
+  {
     name: "contact-form",
     kind: "block",
     title: "Contact Form",
