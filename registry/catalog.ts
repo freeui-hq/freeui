@@ -69,6 +69,7 @@ export const blockCategories = [
   { id: "faq", title: "FAQ" },
   { id: "forms", title: "Forms" },
   { id: "content", title: "Content" },
+  { id: "team", title: "Team" },
   { id: "cta", title: "Call to action" },
   { id: "footer", title: "Footer" },
   { id: "errors", title: "Error pages" },
@@ -795,6 +796,51 @@ export const registry: RegistryEntry[] = [
       { name: "older", type: "{ label: string; href: string } | null", description: "Link under the last entry. null hides it." },
     ],
     tags: ["changelog", "releases", "timeline"],
+  },
+  {
+    name: "blog-cards",
+    kind: "block",
+    title: "Blog Cards",
+    description:
+      "The latest posts as cards: a cover, the category, the date and reading time, the title, a short excerpt and the author.",
+    category: "content",
+    file: block("blog-cards"),
+    example: example("blog-cards"),
+    whenToUse:
+      "A blog index, or the three latest posts on a landing page. Pass cover images when you have them; without one, a cover is drawn from your theme colour so the grid never looks broken. Whole cards are links, so keep titles short and specific.",
+    props: [
+      { name: "title", type: "string", description: "Heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      {
+        name: "posts",
+        type: "{ title; excerpt; category; date; dateTime; readingTime; author; href; cover? }[]",
+        description: "The posts. Three fill a row on wide screens.",
+      },
+      { name: "all", type: "{ label: string; href: string } | null", description: "Link to every post. null hides it." },
+    ],
+    tags: ["blog", "articles", "cards"],
+  },
+  {
+    name: "team-grid",
+    kind: "block",
+    title: "Team Grid",
+    description: "The people behind the product: a portrait or initials, a name, a role and a line each, ending with a tile for open roles.",
+    category: "team",
+    file: block("team-grid"),
+    example: example("team-grid"),
+    whenToUse:
+      "An about or careers page. Pass image for real portraits; without one, each person gets their initials on a tint of your theme colour. A line about what each person does beats a list of past employers. Hide the hiring tile with hiring={null} when there are no open roles.",
+    props: [
+      { name: "title", type: "string", description: "Heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      { name: "members", type: "{ name; role; bio?; location?; image?; href? }[]", description: "The people, in the order you want them." },
+      {
+        name: "hiring",
+        type: "{ title; description; label; href } | null",
+        description: "A last tile for open roles. null hides it.",
+      },
+    ],
+    tags: ["team", "about", "careers"],
   },
   {
     name: "cta-aurora",
