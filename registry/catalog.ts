@@ -1231,6 +1231,37 @@ export const registry: RegistryEntry[] = [
     tags: ["sign in", "auth", "otp", "passwordless", "form"],
   },
   {
+    name: "voice-mode",
+    kind: "block",
+    title: "Voice Mode",
+    description:
+      "The screen of a voice assistant: a large orb that shows it listening, thinking or speaking, live captions of the last few lines, and buttons to mute and to end.",
+    category: "ai",
+    file: block("voice-mode"),
+    example: example("voice-mode"),
+    dependencies: ["motion"],
+    uses: ["voice-orb"],
+    whenToUse:
+      "Voice mode in an AI product: a full-screen view, a sheet over a chat, or a call with an agent. Pass state and level from your speech pipeline (level from an AnalyserNode on the microphone or on the reply audio) and lines from its transcripts, updating the newest line's text as words arrive. The last three lines show as captions, the newest in full colour and older ones fading back. Screen readers hear each change of state and each finished reply, not every word; a reply counts as finished once another line follows it or the state leaves speaking. Mute is a toggle button: muted, the orb rests and the status says Muted. Leave muted out and the block keeps track of it. End calls onEnd, where you stop the session and close the view. Set the height with className, such as min-h-dvh for a full screen. With reduced motion, captions appear without moving and the orb holds still. For the orb alone, use Voice Orb.",
+    props: [
+      { name: "state", type: '"idle" | "listening" | "thinking" | "speaking"', default: '"listening"', description: "What the assistant is doing, shown by the orb and the status line. Idle reads Ready." },
+      { name: "level", type: "number", description: "Loudness of the voice being heard or spoken, from 0 to 1, passed to the orb. Leave it out and the orb moves gently on its own." },
+      {
+        name: "lines",
+        type: '{ id: string; speaker: "user" | "assistant"; text: string }[]',
+        default: "[]",
+        description: "What has been said, oldest first. The last three show as captions.",
+      },
+      { name: "muted", type: "boolean", description: "Controlled: whether the microphone is muted. Leave it out and the block keeps track itself." },
+      { name: "onMutedChange", type: "(muted: boolean) => void", description: "Called with the new value when the mute button is pressed." },
+      { name: "onEnd", type: "() => void", description: "Called when the End button is pressed." },
+      { name: "title", type: "string", default: '"Talk to Kite"', description: "Heading at the top, which also names the section." },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win. Set the height here." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, such as ref or tabIndex." },
+    ],
+    tags: ["ai", "voice", "assistant", "captions", "speech"],
+  },
+  {
     name: "prompt-composer",
     kind: "block",
     title: "Prompt Composer",
