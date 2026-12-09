@@ -1930,6 +1930,24 @@ export const registry: RegistryEntry[] = [
     tags: ["changelog", "releases", "template", "nextjs"],
   },
   {
+    name: "blog",
+    kind: "template",
+    title: "Blog",
+    description:
+      "A blog for a product site: an index with every post as a card, and a post page with a table of contents, a reading progress bar, more posts and a newsletter sign-up.",
+    category: "docs",
+    file: templatePage("blog", "page"),
+    pages: [
+      { path: templatePage("blog", "page"), target: "app/blog/page.tsx" },
+      { path: templatePage("blog", "how-we-launch-kite"), target: "app/blog/how-we-launch-kite/page.tsx" },
+    ],
+    example: example("blog"),
+    uses: ["navbar-floating", "blog-cards", "article", "scroll-progress", "newsletter-signup", "footer-columns"],
+    whenToUse:
+      "Adding a blog to a product site. One command writes app/blog/page.tsx, the index, and app/blog/how-we-launch-kite/page.tsx, one post, so the home page stays as it is, and installs five blocks and Scroll Progress. The post page shows Article's sample post. For each new post, copy its folder, name it after the post, pass Article the title, author, date and cover, and write the body as children in plain HTML or MDX; the table of contents builds itself from the h2 and h3 headings. Then add the post's card to POSTS in the index, newest first. Cards for posts without a page lead back to the index. If your layout already has a header and footer, delete Floating Navbar and Footer with Columns from both pages. Connect Newsletter Sign-up's onSubscribe to your mailing list. For the latest posts on a landing page, use Blog Cards alone.",
+    tags: ["blog", "posts", "articles", "template", "nextjs"],
+  },
+  {
     name: "docs-site",
     kind: "template",
     title: "Docs Site",
