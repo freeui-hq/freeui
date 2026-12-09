@@ -96,7 +96,7 @@ export function StatCards({ stats, currency = "USD", locale = "en-US", className
   return (
     <section data-slot="stat-cards" className={cn("@container", className)} {...props}>
       <dl className="grid grid-cols-1 gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
-        {stats.map((stat, index) => {
+        {stats.map((stat) => {
           const change = changeOf(stat.change, locale)
           const direction = change?.direction ?? trendDirection(stat.trend ?? [])
           const tone: Tone = direction === "flat" ? "neutral" : direction === (stat.goodWhen ?? "up") ? "good" : "bad"
@@ -111,8 +111,6 @@ export function StatCards({ stats, currency = "USD", locale = "en-US", className
               <dd className="mt-1.5 text-2xl font-semibold tracking-tight">
                 <NumberTicker
                   value={stat.value}
-                  from={0}
-                  delay={index * 0.08}
                   format={FORMATS[stat.format ?? "currency"](stat.value, currency)}
                   locales={locale}
                 />
