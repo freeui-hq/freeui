@@ -52,7 +52,7 @@ export default function RevealDemo() {
         </button>
       </div>
       <p className="text-sm text-muted-foreground">
-        <code className="font-mono text-foreground">preset="{preset}"</code> {revealPresets[preset].description}
+        <code className="font-mono text-foreground">preset=&quot;{preset}&quot;</code> {revealPresets[preset].description}
       </p>
 
       <div key={`${preset}-${run}`} className="flex flex-col gap-3">

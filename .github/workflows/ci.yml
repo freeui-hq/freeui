@@ -1,6 +1,6 @@
 name: CI
 
-# Every pull request and every push to main builds the registry and the site,
+# Every pull request and every push to main lints the registry, builds the registry and the site,
 # type-checks, validates the registry and smoke-tests the site in WebKit and Firefox.
 # Pushes to main then deploy to freeui.dev, once the CLOUDFLARE_API_TOKEN repository
 # secret exists (CLOUDFLARE_ACCOUNT_ID is optional). Last, every run compares screenshots
@@ -36,6 +36,10 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+
+      # The files users install, against the ESLint config a fresh Next.js app ships with.
+      - name: Lint the registry
+        run: pnpm lint
 
       - name: Build the registry and the site
         run: pnpm build

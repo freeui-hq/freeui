@@ -181,19 +181,21 @@ export function Toaster({ position = "bottom-right", hotkey = true, className, .
   }, [])
 
   const frontHeight = newest ? heights[newest.id] : undefined
+  const slots: Slot[] = []
   let offset = 0
   let listHeight = 0
-  const slots = items.map((item, index): Slot => {
+  for (const [index, item] of items.entries()) {
     const height = heights[item.id]
     const depth = Math.min(index, VISIBLE)
     const state = index >= VISIBLE ? "hidden" : expanded || index === 0 ? "shown" : "stacked"
-    const slot: Slot = expanded
-      ? { y: grow * offset, scale: 1, height, state }
-      : { y: grow * depth * PEEK, scale: 1 - depth * 0.05, height: index === 0 ? height : frontHeight, state }
+    slots.push(
+      expanded
+        ? { y: grow * offset, scale: 1, height, state }
+        : { y: grow * depth * PEEK, scale: 1 - depth * 0.05, height: index === 0 ? height : frontHeight, state }
+    )
     if (index < VISIBLE) listHeight = expanded ? offset + (height ?? 0) : (frontHeight ?? 0) + depth * PEEK
     offset += (height ?? 0) + GAP
-    return slot
-  })
+  }
 
   const announcement = announced ? (
     <div key={announced.id}>

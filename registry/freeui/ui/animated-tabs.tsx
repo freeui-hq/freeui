@@ -13,7 +13,7 @@ type TabsContextValue = {
   orientation: "horizontal" | "vertical"
   variant: "pill" | "underline"
   baseId: string
-  /** False during the first render, so the first panel does not animate in. */
+  /** False until the value first changes, so the first panel does not animate in. */
   ready: boolean
 }
 
@@ -54,11 +54,12 @@ export function AnimatedTabs({
   ...props
 }: AnimatedTabsProps) {
   const [internal, setInternal] = React.useState(defaultValue)
-  const [ready, setReady] = React.useState(false)
   const baseId = React.useId()
   const current = value ?? internal
 
-  React.useEffect(() => setReady(true), [])
+  const [first] = React.useState(current)
+  const [ready, setReady] = React.useState(false)
+  if (!ready && current !== first) setReady(true)
 
   const select = React.useCallback(
     (next: string) => {

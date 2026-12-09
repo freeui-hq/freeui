@@ -41,7 +41,9 @@ export function ScrambleText({
   const ref = React.useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.6 })
   const reduce = useReducedMotion()
-  const [display, setDisplay] = React.useState(text)
+  // The letters of a scramble, kept with the text they scramble. A new text shows as itself at once.
+  const [scramble, setScramble] = React.useState<{ text: string; letters: string } | null>(null)
+  const display = scramble?.text === text ? scramble.letters : text
   const frame = React.useRef(0)
   const running = React.useRef(false)
 
@@ -58,30 +60,32 @@ export function ScrambleText({
         lastChurn = now
         const settled = now < start ? 0 : Math.floor((now - start) / speed)
         if (settled >= chars.length) {
-          setDisplay(text)
+          setScramble(null)
           running.current = false
           return
         }
-        setDisplay(
-          chars
+        setScramble({
+          text,
+          letters: chars
             .map((char, index) =>
               index < settled || /\s/.test(char) ? char : glyphs[Math.floor(Math.random() * glyphs.length)]
             )
-            .join("")
-        )
+            .join(""),
+        })
       }
       frame.current = requestAnimationFrame(tick)
     }
     frame.current = requestAnimationFrame(tick)
   }, [text, delay, speed, glyphs, reduce])
 
-  React.useEffect(() => {
-    setDisplay(text)
-    return () => {
+  // A new text stops the scramble of the old one.
+  React.useEffect(
+    () => () => {
       cancelAnimationFrame(frame.current)
       running.current = false
-    }
-  }, [text])
+    },
+    [text]
+  )
 
   React.useEffect(() => {
     if (trigger === "mount" || (trigger === "inView" && inView)) run()

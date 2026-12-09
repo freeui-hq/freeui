@@ -64,9 +64,6 @@ export function NumberTicker({
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" })
   const reduce = useReducedMotion() ?? false
   const [started, setStarted] = React.useState(from === undefined)
-  // Columns that exist on first render sit still; columns added later roll up from 0.
-  const [mounted, setMounted] = React.useState(false)
-  React.useEffect(() => setMounted(true), [])
 
   React.useEffect(() => {
     if (started || !inView) return
@@ -92,6 +89,8 @@ export function NumberTicker({
     >
       <span className="sr-only">{text}</span>
       <span aria-hidden className="inline-flex">
+        {/* Columns that exist on first render sit still, digits included, because initial={false}
+            reaches every motion element inside. Columns added later roll up from 0. */}
         <AnimatePresence initial={false}>
           {glyphs.map((glyph) => (
             <motion.span
@@ -112,7 +111,7 @@ export function NumberTicker({
                   <span className="invisible inline-block before:content-['0']" />
                   <motion.span
                     className="absolute inset-x-0 top-0 flex flex-col"
-                    initial={mounted && !reduce ? { y: "0%" } : false}
+                    initial={reduce ? false : { y: "0%" }}
                     animate={{ y: `${-glyph.digit * 10}%` }}
                     transition={
                       reduce

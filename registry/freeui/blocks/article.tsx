@@ -91,7 +91,7 @@ const BODY = (
     </ol>
     <p>
       Work that is not ready by the freeze still merges, behind a feature flag. The code keeps moving with everyone
-      else's, and the flag turns on in a later release, once its owner says it is done.
+      else&apos;s, and the flag turns on in a later release, once its owner says it is done.
     </p>
 
     <h3>Launch day</h3>

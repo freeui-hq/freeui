@@ -39,6 +39,8 @@ A template is a whole site made of blocks. Put its pages in `registry/freeui/tem
 
 **Deterministic render.** No `new Date()`, `Math.random()` or other values that change between renders while rendering; read them in effects or event handlers. New Next.js apps prerender with Cache Components, which rejects them and fails the build.
 
+**Lint clean.** Installed files must pass the user's own `pnpm lint`, so `pnpm lint` runs the ESLint config a new Next.js app ships with over `registry/freeui`. Derive values during render, or adjust state during render when a prop changes, instead of setting state in an effect. Read refs only in effects and event handlers.
+
 **Server-friendly.** Add `"use client"` only when the file uses hooks, refs or event handlers. Pure-CSS components (Shine Button, Marquee) stay usable in Server Components.
 
 **Composable.** Accept `className` and merge it last with `cn`. Spread remaining props onto the root element. Set `data-slot="<name>"` on the root. Buttons that may render as links support both `asChild` (Radix projects) and `render` (Base UI projects); the shadcn CLI rewrites one into the other.
