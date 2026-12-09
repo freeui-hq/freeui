@@ -894,10 +894,17 @@ export const registry: RegistryEntry[] = [
     file: ui("streaming-text"),
     example: example("streaming-text"),
     whenToUse:
-      "Chat replies and AI answers that arrive in chunks. Pass everything received so far as text and keep streaming true until the stream ends; only the appended part animates, and replaced text renders without animation. It understands paragraphs, line breaks, bullet and numbered lists, inline code, bold and fenced code blocks, and renders everything as text, so model output cannot inject HTML. No links, headings or tables: use a full Markdown renderer for documents. To turn citation markers such as [2] into links to sources, pass renderCitation, as AI Answer does. It has no live region; announce the start and end of an answer from the parent.",
+      "Chat replies and AI answers that arrive in chunks. Pass everything received so far as text and keep streaming true until the stream ends; only the appended part animates, and replaced text renders without animation. If Stop cuts the reply short, set stopped instead, so bold or code left open keeps its look. A finished reply renders as written, so an unmatched ** or backtick shows as text. It understands paragraphs, line breaks, bullet and numbered lists, inline code, bold and fenced code blocks, and renders everything as text, so model output cannot inject HTML. No links, headings or tables: use a full Markdown renderer for documents. To turn citation markers such as [2] into links to sources, pass renderCitation, as AI Answer does. It has no live region; announce the start and end of an answer from the parent.",
     props: [
       { name: "text", type: "string", description: "Everything received so far. Append each chunk to it; only the new part fades in." },
       { name: "streaming", type: "boolean", default: "false", description: "More text may still come. Shows a caret after the last character and sets aria-busy." },
+      {
+        name: "stopped",
+        type: "boolean",
+        default: "false",
+        description:
+          "The reply was cut off before it finished, as by a Stop button. It keeps the look it had while streaming, so bold or code left open still shows as bold or code, not as ** or a backtick. Without it, a finished reply renders as written.",
+      },
       {
         name: "renderCitation",
         type: "(id: string) => ReactNode",
@@ -1397,12 +1404,13 @@ export const registry: RegistryEntry[] = [
     dependencies: ["motion"],
     uses: ["copy-button", "streaming-text", "text-shimmer"],
     whenToUse:
-      "The message list of an AI chat, above a prompt composer. It fills the height its parent gives it and scrolls on its own, so put it in a flex column or grid row that has a height. Pass every message, with streaming true on the reply that is still arriving, and thinking while you wait for the first token; end thinking in the same update that adds the reply, so the reply takes the Thinking row's place. While the reader is at the end it follows new text; once they scroll up it stays put and Jump to latest takes them back. Replies render with Streaming Text (paragraphs, lists, bold, inline and fenced code); user messages show as typed. Copy appears on finished replies, Regenerate and Retry only when you pass their handlers. A polite live region says when the assistant is thinking, when a reply finishes and when something fails, and never reads tokens. For one AI answer without a conversation around it, use Streaming Text on its own.",
+      "The message list of an AI chat, above a prompt composer. It fills the height its parent gives it and scrolls on its own, so put it in a flex column or grid row that has a height. Pass every message, with streaming true on the reply that is still arriving, and thinking while you wait for the first token; end thinking in the same update that adds the reply, so the reply takes the Thinking row's place. Set stopped on a reply that Stop cut short. While the reader is at the end it follows new text; once they scroll up it stays put and Jump to latest takes them back. Replies render with Streaming Text (paragraphs, lists, bold, inline and fenced code); user messages show as typed. Copy appears on finished replies, Regenerate and Retry only when you pass their handlers. A polite live region says when the assistant is thinking, when a reply finishes and when something fails, and never reads tokens. For one AI answer without a conversation around it, use Streaming Text on its own.",
     props: [
       {
         name: "messages",
-        type: '{ id: string; role: "user" | "assistant"; content: string; streaming?: boolean; error?: string }[]',
-        description: "The conversation, oldest first. Keep ids stable: a message renders and animates once per id.",
+        type: '{ id: string; role: "user" | "assistant"; content: string; streaming?: boolean; stopped?: boolean; error?: string }[]',
+        description:
+          "The conversation, oldest first. Keep ids stable: a message renders and animates once per id. Mark a reply that Stop cut short with stopped, so bold or code left open keeps its look.",
       },
       { name: "thinking", type: "boolean", default: "false", description: "The assistant is preparing a reply: a Thinking row follows the last message." },
       { name: "onRegenerate", type: "(id: string) => void", description: "Adds Regenerate to finished replies, called with the reply's id." },
@@ -2010,7 +2018,7 @@ export const registry: RegistryEntry[] = [
     example: example("ai-chat"),
     uses: ["chat-thread", "prompt-composer", "model-picker"],
     whenToUse:
-      "An AI assistant inside a Next.js App Router app. One command writes app/chat/page.tsx, so the home page stays as it is, and installs Chat Thread, Prompt Composer and Model Picker. It answers at once with canned replies about launches. To use your model, replace answer() in the page with a call that yields each chunk of text as it arrives and passes the AbortSignal on to fetch. Stop, Regenerate and opening another chat abort the call and keep what arrived. Chats live in the page's state; load and save them from your own store. The page fills the viewport, so give its route a layout without a site header and footer. For the message list alone, use Chat Thread; for the input alone, Prompt Composer.",
+      "An AI assistant inside a Next.js App Router app. One command writes app/chat/page.tsx, so the home page stays as it is, and installs Chat Thread, Prompt Composer and Model Picker. It answers at once with canned replies about launches. To use your model, replace answer() in the page with a call that yields each chunk of text as it arrives and passes the AbortSignal on to fetch. Stop and opening another chat abort the call and keep what arrived as a stopped reply, which keeps the look it had while streaming. Regenerate aborts the call and asks again. Chats live in the page's state; load and save them from your own store. The page fills the viewport, so give its route a layout without a site header and footer. For the message list alone, use Chat Thread; for the input alone, Prompt Composer.",
     tags: ["ai", "chat", "assistant", "llm", "template", "nextjs"],
   },
 ]

@@ -15,6 +15,8 @@ export type ChatMessage = {
   content: string
   /** More of the reply is still arriving. */
   streaming?: boolean
+  /** The reply was cut off before it finished, as by Stop. It keeps the look it had then. */
+  stopped?: boolean
   /** Why the message failed. Shown under it, with Retry when onRetry is set. */
   error?: string
 }
@@ -286,7 +288,11 @@ function Message({
         className="flex min-w-0 flex-col gap-2"
       >
         {message.content || message.streaming ? (
-          <StreamingText text={message.content} streaming={message.streaming} />
+          <StreamingText
+            text={message.content}
+            streaming={message.streaming}
+            stopped={message.stopped}
+          />
         ) : null}
         {error ? (
           <Failure error={error} onRetry={retry} lost={lost} id={id} />
