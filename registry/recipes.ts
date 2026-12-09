@@ -55,6 +55,24 @@ export const recipes: PageRecipe[] = [
     notes: "Give Hero Prompt an action URL or an onSubmit handler so the prompt reaches your product. Keep the FAQ's questions about data and approvals.",
   },
   {
+    id: "mobile-app",
+    title: "Mobile app",
+    description: "The site of an iPhone and Android app, where the next step is installing it.",
+    blocks: [
+      "navbar-floating",
+      "app-showcase",
+      "scroll-story",
+      "features-tabs",
+      "testimonials-wall",
+      "faq-accordion",
+      "cta-aurora",
+      "footer-columns",
+    ],
+    template: "mobile-app",
+    notes:
+      "Start from the template and put your store links in APP_STORE and GOOGLE_PLAY at the top of app/page.tsx; the hero and the closing call to action share them. The phone screens and feature pictures are drawn in code, so swap each for a screenshot of your app. Scroll Story carries the five features with a pinned picture beside each; Features with Tabs fits three tabs on a phone, so it holds the setup steps.",
+  },
+  {
     id: "event",
     title: "Event or conference",
     description: "The site of a conference or launch event: who speaks, when and where, and how to get a ticket.",
