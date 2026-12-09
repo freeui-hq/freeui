@@ -56,6 +56,7 @@ export const componentCategories = [
   { id: "motion", title: "Motion" },
   { id: "navigation", title: "Navigation" },
   { id: "inputs", title: "Inputs" },
+  { id: "ai", title: "AI" },
   { id: "overlays", title: "Overlays" },
   { id: "layout", title: "Layout" },
 ] as const
@@ -71,6 +72,7 @@ export const blockCategories = [
   { id: "faq", title: "FAQ" },
   { id: "forms", title: "Forms" },
   { id: "auth", title: "Sign-in" },
+  { id: "ai", title: "AI" },
   { id: "content", title: "Content" },
   { id: "team", title: "Team" },
   { id: "gallery", title: "Gallery" },
@@ -81,6 +83,7 @@ export const blockCategories = [
 
 export const templateCategories = [
   { id: "landing", title: "Landing pages" },
+  { id: "apps", title: "Apps" },
   { id: "docs", title: "Docs and changelogs" },
 ] as const
 
@@ -785,6 +788,8 @@ export const registry: RegistryEntry[] = [
     tags: ["faq", "disclosure", "collapsible"],
     previewHeight: 380,
   },
+
+  // ─── AI ───────────────────────────────────────────────────────────────────
 
   // ─── Blocks ───────────────────────────────────────────────────────────────
   {
