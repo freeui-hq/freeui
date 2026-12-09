@@ -209,7 +209,7 @@ export function SpendingBreakdown({
                   <span
                     className={cn(
                       "inline-flex items-center justify-end gap-1 text-xs tabular-nums @min-[21rem]:text-sm",
-                      row.change.direction === "up" ? "text-destructive" : "text-muted-foreground"
+                      row.change.direction === "up" ? "text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]" : "text-muted-foreground"
                     )}
                   >
                     {row.change.direction === "up" || row.change.direction === "down" ? (
