@@ -614,7 +614,7 @@ export const registry: RegistryEntry[] = [
       "Long reading pages, such as an article, a changelog or a guide, where people want to know how much is left. Without a container, the bar is fixed to the top or bottom edge of the viewport and tracks the page. To track a scrolling element instead, pass its ref as container and render the bar inside that element, as its first child for the top edge or its last child for the bottom edge. The bar then sticks to that edge while the content scrolls under it. A spring smooths the fill, and reduced motion follows the scroll directly. Screen readers get a progressbar named Reading progress with a value from 0 to 100. Use className to recolour, thicken or move the bar, such as bg-foreground, h-1.5 or top-16 below a sticky header. Skip it on short pages, where the scrollbar says enough. For progress through a task, such as an upload, use a progress bar driven by that task instead.",
     props: [
       { name: "container", type: "RefObject<HTMLElement | null>", description: "A scrolling element to track instead of the page. Render the bar inside it, first for the top edge or last for the bottom edge." },
-      { name: "target", type: "string", description: "The id of an element to measure instead of the whole page, such as an article: the bar is empty when its top reaches the top of the window and full when its bottom reaches the bottom." },
+      { name: "target", type: "string", description: "The id of an element to measure instead of the whole page, such as an article: the bar is empty when its top reaches the top of the window and full when its bottom reaches the bottom. One no taller than the window fills as it comes into full view instead. The element may arrive later, such as from a Suspense boundary, or be replaced; until one has the id, the bar stays empty." },
       { name: "position", type: '"top" | "bottom"', default: '"top"', description: "The edge the bar runs along." },
       { ...classNameProp, description: "Extra classes, merged last so they win. Use them to recolour, thicken or move the bar, such as bg-foreground, h-1.5 or top-16." },
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, such as aria-label to rename the progressbar." },
@@ -655,7 +655,7 @@ export const registry: RegistryEntry[] = [
     example: example("animated-tabs"),
     dependencies: ["motion"],
     whenToUse:
-      "Switching between related panels of content: feature tours, settings sections, code samples. For a value that only changes something else on the page (monthly or yearly pricing), use Segmented Control instead. Inactive panels stay in the HTML, hidden, so their text is still indexed. Compose AnimatedTabsList, AnimatedTabsTrigger and AnimatedTabsContent inside it. Named so it does not clash with shadcn's own tabs.",
+      "Switching between related panels of content: feature tours, settings sections, code samples. For a value that only changes something else on the page (monthly or yearly pricing), use Segmented Control instead. Inactive panels stay in the HTML, hidden, so their text is still indexed. Compose AnimatedTabsList, AnimatedTabsTrigger and AnimatedTabsContent inside it. A row of tabs that may not fit, such as on a phone, can scroll sideways: give AnimatedTabsList max-w-full overflow-x-auto, and it fades the edge where tabs are hidden. Named so it does not clash with shadcn's own tabs.",
     props: [
       { name: "defaultValue", type: "string", description: "The tab shown first when uncontrolled." },
       { name: "value", type: "string", description: "Controlled value." },
@@ -1127,7 +1127,7 @@ export const registry: RegistryEntry[] = [
     example: example("features-tabs"),
     uses: ["animated-tabs"],
     whenToUse:
-      "When each feature needs a sentence, a few points and a picture, and showing them all at once would be too much. Three to five tabs with one-word labels. Pass your screenshots as `visual`; the sample pictures are built from plain elements so they theme with your site. Prefer Features Bento for a quick overview.",
+      "When each feature needs a sentence, a few points and a picture, and showing them all at once would be too much. Three to five tabs with one-word labels. On a phone three fit in a row. Four fit from about 380px wide and five from about 470px, so on narrower screens the row scrolls sideways and fades at the edge where tabs are hidden. Pass your screenshots as `visual`; the sample pictures are built from plain elements so they theme with your site. Prefer Features Bento for a quick overview.",
     props: [
       { name: "title", type: "string", description: "Section heading." },
       { name: "description", type: "string", description: "Line under the heading." },
@@ -1427,7 +1427,7 @@ export const registry: RegistryEntry[] = [
     dependencies: ["motion"],
     uses: ["model-picker"],
     whenToUse:
-      "The input at the bottom of a chat or assistant screen, where people write, attach files and pick a model before they send. Enter sends, Shift+Enter adds a line, and an input method that is still composing (Chinese, Japanese) never sends early. onSubmit gets { text, files, model } and the box clears at once; reject the promise and the message comes back. Set status to \"streaming\" while the answer arrives and pass onStop. The send button then becomes Stop, and Escape stops too. Images show a thumbnail, and accept and maxFiles hold for dropped and pasted files as well as chosen ones. Omit models to hide the picker. For a landing page hero that starts from a sentence, use Hero with Prompt.",
+      "The input at the bottom of a chat or assistant screen, where people write, attach files and pick a model before they send. Enter sends, Shift+Enter adds a line, and an input method that is still composing (Chinese, Japanese) never sends early. onSubmit gets { text, files, model } and the box clears at once; reject the promise and the message comes back. Set status to \"streaming\" while the answer arrives and pass onStop. The send button then becomes Stop, and Escape stops too. Images show a thumbnail, and accept and maxFiles hold for dropped and pasted files as well as chosen ones. Pasting a screenshot or a copied image attaches it; pasting from Word, Excel or a web page pastes the text, even when the clipboard also holds a picture of it. Omit models to hide the picker. For a landing page hero that starts from a sentence, use Hero with Prompt.",
     props: [
       {
         name: "onSubmit",

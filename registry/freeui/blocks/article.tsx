@@ -159,6 +159,10 @@ const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring
 // reaches far above the screen, so a heading stays reached after it scrolls out of view.
 const READING_BAND = "100000px 0px -70% 0px"
 
+// Going to a section scrolls only the nearest scroller, so a page in a frame leaves the page around
+// it where it is. TypeScript's DOM types do not list container yet.
+const TO_SECTION = { block: "start", container: "nearest" } as ScrollIntoViewOptions
+
 // The body is plain HTML, styled without a typography plugin. Every rule sits in :where(), so a class
 // on an element in the body wins over it. Blocks keep their space below them and headings above, so
 // the first element needs no reset and adjacent margins collapse.
@@ -211,10 +215,16 @@ function scrollParent(node: Element): HTMLElement | null {
   return null
 }
 
-/** Keeps the chosen entry highlighted until the scroll it started has been still for a moment. */
-function hold(timer: React.RefObject<number>) {
+/**
+ * Keeps the chosen entry highlighted until the scroll it started has been still for a moment, then
+ * runs `then`, which marks the section on screen in case the scroll stopped short.
+ */
+function hold(timer: React.RefObject<number>, then?: () => void) {
   window.clearTimeout(timer.current)
-  timer.current = window.setTimeout(() => (timer.current = 0), 150)
+  timer.current = window.setTimeout(() => {
+    timer.current = 0
+    then?.()
+  }, 150)
 }
 
 const pageLink = () => window.location.href.replace(/#.*$/, "")
@@ -323,6 +333,8 @@ export function Article({
     const end = endRef.current
     if (!body || !end) return
     const scroller = scrollParent(body)
+    // With no root, a page in a same-origin frame is measured against the top window, not its own.
+    const root = scroller ?? document
     let headings: HTMLElement[] = []
     let signature = ""
     let first = true
@@ -342,14 +354,14 @@ export function Article({
         }
         update()
       },
-      { root: scroller, rootMargin: READING_BAND }
+      { root, rootMargin: READING_BAND }
     )
     const bottom = new IntersectionObserver(
       (records) => {
         ended = records[records.length - 1]!.isIntersecting
         update()
       },
-      { root: scroller }
+      { root }
     )
     bottom.observe(end)
 
@@ -371,10 +383,11 @@ export function Article({
           level: heading.tagName === "H3" ? 3 : 2,
         }))
       )
-      // The browser looked for the link's heading before it had an id, so go there now.
-      if (first) {
+      // The browser looked for the link's heading before it had an id, so go there now, unless it
+      // already put the reader back where they were, as on a reload or Back.
+      if (first && (scroller?.scrollTop ?? window.scrollY) === 0) {
         const target = named.find((heading) => `#${encodeURIComponent(heading.id)}` === window.location.hash)
-        target?.scrollIntoView({ block: "start" })
+        target?.scrollIntoView(TO_SECTION)
       }
       first = false
     }
@@ -385,7 +398,7 @@ export function Article({
     const target = scroller ?? window
     // While a jump holds the highlight, every scroll event extends the hold.
     const onScroll = () => {
-      if (holding.current) hold(holding)
+      if (holding.current) hold(holding, update)
     }
     target.addEventListener("scroll", onScroll, { passive: true })
     return () => {
@@ -401,13 +414,14 @@ export function Article({
     const heading = document.getElementById(target)
     if (!heading || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    // The heading lands its small scroll margin below the page's scroll-padding-top. A sticky header
-    // should set that on html to clear itself, as Floating Navbar does.
-    heading.scrollIntoView({ behavior: reduce ? "instant" : "smooth", block: "start" })
-    hold(holding)
-    setActive(target)
+    // The entry is added before the page moves, so the one Back returns to keeps the reader's place.
     const hash = `#${encodeURIComponent(target)}`
     if (window.location.hash !== hash) window.history.pushState(null, "", hash)
+    // The heading lands its small scroll margin below the page's scroll-padding-top. A sticky header
+    // should set that on html to clear itself, as Floating Navbar does.
+    heading.scrollIntoView({ ...TO_SECTION, behavior: reduce ? "instant" : "smooth" })
+    hold(holding)
+    setActive(target)
     // Like a native anchor, the next Tab continues from the section.
     if (!heading.hasAttribute("tabindex")) {
       heading.setAttribute("tabindex", "-1")
