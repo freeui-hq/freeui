@@ -26,13 +26,13 @@ export function SiteHeader() {
           <LogoMark />
           {siteConfig.name}
         </Link>
-        <MainNav className="hidden md:flex" />
+        <MainNav className="hidden lg:flex" />
         <div className="ml-auto flex items-center gap-1">
           <SiteSearch entries={searchEntries} />
           {/* A plain link: llms.txt is a file, not a page the router can prefetch. */}
           <a
             href="/llms.txt"
-            className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground lg:inline-flex"
+            className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground xl:inline-flex"
           >
             llms.txt
           </a>
@@ -48,7 +48,7 @@ export function SiteHeader() {
           <ThemeToggle />
         </div>
       </div>
-      <MainNav className="mx-auto max-w-7xl overflow-x-auto px-3 pb-2 md:hidden" />
+      <MainNav className="mx-auto max-w-7xl overflow-x-auto px-3 pb-2 lg:hidden" />
     </header>
   )
 }

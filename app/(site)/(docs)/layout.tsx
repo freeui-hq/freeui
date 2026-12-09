@@ -19,6 +19,7 @@ function sections(): SidebarSection[] {
         { href: "/blocks", label: "All blocks" },
         { href: "/templates", label: "All templates" },
         { href: "/themes", label: "Themes" },
+        { href: "/motion", label: "Motion" },
       ],
     },
     {
