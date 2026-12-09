@@ -1873,6 +1873,36 @@ export const registry: RegistryEntry[] = [
     tags: ["dashboard", "kpi", "stats", "metrics", "finance", "sparkline"],
   },
   {
+    name: "watchlist",
+    kind: "block",
+    title: "Watchlist",
+    description:
+      "A card of symbols to keep an eye on, each row with its name, a sparkline of recent prices, the last price and the change on the day, sorted by symbol, price or change from a small control.",
+    category: "dashboard",
+    file: block("watchlist"),
+    example: example("watchlist"),
+    dependencies: ["motion"],
+    uses: ["number-ticker", "segmented-control", "sparkline"],
+    whenToUse:
+      "Stocks, funds or coins someone follows, beside a portfolio or on an investing dashboard. Pass each symbol's last price, its change on the day as a fraction and its recent closes, oldest first. The badge and the sparkline take the colour of the day's change, so each row reads up or down at a glance, and an arrow and a sign carry it without colour. The control sorts by symbol from A to Z, by price from highest, or by change from the biggest gain; rows slide to their new places, and screen readers hear the new order. Give a row href to make it a link to the symbol's page; rows without one are plain. Prices are Number Tickers, so new prices roll their digits, and a list sorted by price or change moves its rows. The columns have fixed widths, so prices and badges line up and nothing shifts while digits roll; on narrow cards the name is cut short with an ellipsis. For positions with shares, value and weight, use a table, and for one symbol over time use Area Chart.",
+    props: [
+      {
+        name: "items",
+        type: "{ symbol: string; name: string; price: number; change: number; history: number[]; href?: string }[]",
+        description:
+          "The symbols, each with a unique symbol. change is the change on the day as a fraction, -0.0086 for -0.86%. history is recent prices, oldest first.",
+      },
+      { name: "title", type: "string", default: '"Watchlist"', description: "Heading of the card, which also names the section." },
+      { name: "description", type: "string", description: "Line under the heading, such as what the prices and lines cover." },
+      { name: "defaultSort", type: '"symbol" | "price" | "change"', default: '"symbol"', description: "The order shown first." },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency of the prices." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of every number." },
+      { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["dashboard", "watchlist", "stocks", "investing", "finance", "sparkline"],
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
