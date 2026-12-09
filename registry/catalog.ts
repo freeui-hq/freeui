@@ -395,6 +395,30 @@ export const registry: RegistryEntry[] = [
     ],
     tags: ["light", "beams", "hero", "decorative", "css-only"],
   },
+  {
+    name: "mesh-gradient",
+    kind: "component",
+    title: "Mesh Gradient",
+    description: "A slow, flowing gradient of soft colour glows behind your content, drawn with WebGL in your theme colours.",
+    category: "backgrounds",
+    file: ui("mesh-gradient"),
+    example: example("mesh-gradient"),
+    whenToUse:
+      "A rich, moving backdrop for one hero or call-to-action panel per page. Wrap the content in it and keep text on a calm area or on a soft scrim of the background colour. The server renders the same colours as a CSS gradient, and that gradient stays where WebGL is missing. The flow pauses off screen and holds still for visitors who prefer reduced motion. Pass two to five colours to leave the theme palette. For a CSS-only wash that also works in Server Components, use Aurora Background.",
+    props: [
+      {
+        name: "colors",
+        type: "string[]",
+        description: "Two to five CSS colours. The first fills the box and the rest glow over it. Defaults derive from --accent and --primary.",
+      },
+      { name: "speed", type: "number", default: "1", description: "How fast the colours flow. 0 holds them still." },
+      { name: "grain", type: "boolean", default: "true", description: "A subtle film grain over the colours." },
+      classNameProp,
+      { name: "children", type: "ReactNode", description: "Content shown above the gradient." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
+    ],
+    tags: ["gradient", "webgl", "shader", "hero", "decorative"],
+  },
 
   // ─── Cards ────────────────────────────────────────────────────────────────
   {
