@@ -794,6 +794,40 @@ export const registry: RegistryEntry[] = [
     tags: ["chart", "bar chart", "dashboard", "finance", "data"],
     previewHeight: 520,
   },
+  {
+    name: "donut-chart",
+    kind: "component",
+    title: "Donut Chart",
+    description:
+      "A ring of slices with small gaps that sweeps in once on first view, with the total in the hole and a legend of values and shares, where hovering or focusing a slice dims the others and shows it in the hole.",
+    category: "charts",
+    file: ui("donut-chart"),
+    example: example("donut-chart"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Showing how one total splits into a handful of parts, such as this month's spending by category or a portfolio by asset class. Keep it to about eight slices and fold the rest into Other. Slices too small to see are drawn at a minimum width so they stay visible, and the legend gives each exact value and share. It needs no chart library: the ring is an SVG with a fixed viewBox and every label is HTML, so the server HTML is already right at any size. The legend is the accessible list, one tab stop with the arrow keys between rows, and touch users tap a slice or a row. Colours come from --chart-1 to --chart-5, then tints and shades of them, with fallbacks for themes that lack them. To compare values across periods use Bar Chart, and for a trend over time use Area Chart.",
+    props: [
+      {
+        name: "data",
+        type: "Slice[]",
+        description: "The parts, clockwise from 12 o'clock: { id, label, value, color? }. Zero and negative values are listed but get no slice.",
+      },
+      { name: "label", type: "string", description: "Accessible name of the chart." },
+      { name: "centerLabel", type: "ReactNode", description: "What the hole shows while no slice is highlighted. Defaults to the formatted total." },
+      {
+        name: "formatValue",
+        type: "(value: number) => string",
+        description: "Formats values in the legend and the hole. Defaults to currency. Functions can only be passed from a client component; currency and locale work anywhere.",
+      },
+      { name: "size", type: "number", default: "200", description: "Width of the donut in px. It shrinks to fit a narrower container." },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency of the default format." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the default format and the shares." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'figure'>", description: "Any native figure attribute, on the root." },
+    ],
+    tags: ["chart", "donut chart", "pie chart", "dashboard", "finance", "data"],
+    previewHeight: 420,
+  },
 
   // ─── Overlays ─────────────────────────────────────────────────────────────
   {
