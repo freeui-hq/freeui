@@ -1231,6 +1231,36 @@ export const registry: RegistryEntry[] = [
     tags: ["sign in", "auth", "otp", "passwordless", "form"],
   },
   {
+    name: "chat-thread",
+    kind: "block",
+    title: "Chat Thread",
+    description:
+      "The conversation view of an AI chat app: the user's messages as bubbles, the assistant's replies streamed in with copy and regenerate, a Thinking row while a reply is prepared, and a Jump to latest button once the reader scrolls up.",
+    category: "ai",
+    file: block("chat-thread"),
+    example: example("chat-thread"),
+    dependencies: ["motion"],
+    uses: ["copy-button", "streaming-text", "text-shimmer"],
+    whenToUse:
+      "The message list of an AI chat, above a prompt composer. It fills the height its parent gives it and scrolls on its own, so put it in a flex column or grid row that has a height. Pass every message, with streaming true on the reply that is still arriving, and thinking while you wait for the first token; end thinking in the same update that adds the reply, so the reply takes the Thinking row's place. While the reader is at the end it follows new text; once they scroll up it stays put and Jump to latest takes them back. Replies render with Streaming Text (paragraphs, lists, bold, inline and fenced code); user messages show as typed. Copy appears on finished replies, Regenerate and Retry only when you pass their handlers. A polite live region says when the assistant is thinking, when a reply finishes and when something fails, and never reads tokens. For one AI answer without a conversation around it, use Streaming Text on its own.",
+    props: [
+      {
+        name: "messages",
+        type: '{ id: string; role: "user" | "assistant"; content: string; streaming?: boolean; error?: string }[]',
+        description: "The conversation, oldest first. Keep ids stable: a message renders and animates once per id.",
+      },
+      { name: "thinking", type: "boolean", default: "false", description: "The assistant is preparing a reply: a Thinking row follows the last message." },
+      { name: "onRegenerate", type: "(id: string) => void", description: "Adds Regenerate to finished replies, called with the reply's id." },
+      { name: "onRetry", type: "(id: string) => void", description: "Adds Retry to messages with an error, called with the message's id." },
+      { name: "assistantName", type: "string", default: '"Kite"', description: "Shown next to the assistant's mark and used in announcements." },
+      { name: "userName", type: "string", default: '"You"', description: "Names the user's messages for screen readers and gives the avatar its initials." },
+      { name: "userImage", type: "string", description: "Photo URL for an avatar beside the user's messages. The initials show while it loads or if it fails; without it there is no avatar." },
+      { ...classNameProp, description: "Extra classes for the root, merged last so they win. It is h-full by default." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the root." },
+    ],
+    tags: ["ai", "chat", "conversation", "messages", "streaming", "llm"],
+  },
+  {
     name: "voice-mode",
     kind: "block",
     title: "Voice Mode",
