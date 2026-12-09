@@ -1050,6 +1050,32 @@ export const registry: RegistryEntry[] = [
     tags: ["features", "tabs", "product-tour"],
   },
   {
+    name: "scroll-story",
+    kind: "block",
+    title: "Scroll Story",
+    description:
+      "The steps of a feature story pass by on one side as the page scrolls, while a pinned picture beside them changes to match the step being read.",
+    category: "features",
+    file: block("scroll-story"),
+    example: example("scroll-story"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Walking people through how a product works, one step at a time, on a landing page with other sections around it. Use three to five steps, each with a short title and a sentence or two. Pass screenshots, short muted videos or drawn UI as `visual`. The pinned stage is half the page wide and 24rem to 34rem tall depending on the screen, so keep pictures under about 20rem tall. The sample pictures are built from plain elements so they theme with your site. The stage stays pinned only while the page itself scrolls, so an ancestor with overflow hidden stops it. Use overflow-x clip there instead. Phones get one column with each picture above its step. Prefer Features with Tabs when people should pick the feature they care about, and Features Bento for a quick overview.",
+    props: [
+      { name: "title", type: "string", description: "Section heading." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      {
+        name: "steps",
+        type: "{ id: string; title: string; description: string; visual: ReactNode }[]",
+        description:
+          "The story, in order. The step at the middle of the screen is the one being read, and its visual is the one pinned beside the steps. Screen readers get each visual after its step.",
+      },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["features", "scroll", "sticky", "product-tour", "storytelling"],
+  },
+  {
     name: "stats-ticker",
     kind: "block",
     title: "Stats with Ticker",
