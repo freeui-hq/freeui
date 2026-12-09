@@ -2069,6 +2069,33 @@ export const registry: RegistryEntry[] = [
     tags: ["dashboard", "finance", "investing", "portfolio", "allocation", "chart"],
   },
   {
+    name: "holdings-table",
+    kind: "block",
+    title: "Holdings",
+    description:
+      "A dashboard card of a portfolio's positions: the market value, today's change and the total gain above a sortable table of each holding's shares, price, day change, value, gain against cost and weight.",
+    category: "dashboard",
+    file: block("holdings-table"),
+    example: example("holdings-table"),
+    uses: ["data-table", "number-ticker", "sparkline"],
+    whenToUse:
+      "The investments page of a brokerage or personal finance app, under the portfolio's value, to show what is in it. Pass each position's shares, latest price and today's change as a fraction, and its cost for the gain. A value is shares times price, rounded to the currency's smallest unit, so the market value is the sum of the rows as they read, and a weight is a value's share of it, drawn as a thin bar. The table starts sorted by value, high to low, and every column but the sparkline sorts from its header. A holding without a cost reads Unknown and goes last when sorting by gain, in either direction. A gain or a loss always carries a sign and an arrow. Losses take the destructive colour mixed toward the text colour and gains keep the text colour, so both stay readable on dark cards. On phones the table scrolls sideways inside the card with the holding column pinned, and the sparkline column hides below md. Numbers are formatted with Intl with locale and currency, so every prop can come from a server page. For the value over time and the split by asset class use Portfolio Performance, and for symbols someone follows without owning them, Watchlist.",
+    props: [
+      {
+        name: "holdings",
+        type: "{ symbol: string; name: string; shares: number; price: number; dayChange: number; cost?: number; history?: number[] }[]",
+        description: "Positions in any order, one per symbol. dayChange is today's change in the price as a fraction: 0.0124 is up 1.24%. cost is the total paid, for the gain. history is recent prices, oldest first, for a sparkline.",
+      },
+      { name: "title", type: "string", default: '"Holdings"', description: "Heading of the card, which also names the table for screen readers." },
+      { name: "description", type: "string", description: "A line under the heading, such as which account it is." },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the numbers and the sort order of names." },
+      { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["dashboard", "finance", "investing", "holdings", "positions", "table"],
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
