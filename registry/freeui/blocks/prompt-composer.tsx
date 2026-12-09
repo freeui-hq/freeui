@@ -68,6 +68,10 @@ function accepts(file: File, accept: string | undefined) {
 
 const carriesFiles = (event: React.DragEvent) => event.dataTransfer.types.includes("Files")
 
+/** Whether copied HTML holds any words, not only images. The parsed document loads nothing. */
+const hasText = (html: string) =>
+  Boolean(html && new DOMParser().parseFromString(html, "text/html").body.textContent?.trim())
+
 /** The extension shown on a file without a thumbnail, such as PDF. */
 function fileLabel(name: string) {
   const extension = name.includes(".") ? name.split(".").pop()! : ""
@@ -312,8 +316,9 @@ export function PromptComposer({
           }}
           onPaste={(event) => {
             const files = Array.from(event.clipboardData.files)
-            // Cells copied from a spreadsheet bring a picture of themselves too. Their text is what people want.
-            if (!files.length || event.clipboardData.getData("text/html").includes("<table")) return
+            // Word and Excel copy a picture of the selection along with its text, and people want the
+            // text. A screenshot or a copied image has no text, so its picture attaches.
+            if (!files.length || hasText(event.clipboardData.getData("text/html"))) return
             event.preventDefault()
             addFiles(files)
           }}

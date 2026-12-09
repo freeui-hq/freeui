@@ -2,7 +2,10 @@
 
 import * as React from "react"
 
-/** Inside a preview iframe: tell the parent page how tall the content is. */
+/**
+ * Inside a preview iframe: tell the parent page how tall the content is. That is the box plus
+ * anything drawn past its bottom, such as a glow. Without it the frame is too short and scrolls.
+ */
 export function FrameHeight({ children }: { children: React.ReactNode }) {
   const ref = React.useRef<HTMLDivElement>(null)
 
@@ -11,7 +14,11 @@ export function FrameHeight({ children }: { children: React.ReactNode }) {
     if (!el || window.parent === window) return
     const send = () =>
       window.parent.postMessage(
-        { type: "freeui:height", height: el.getBoundingClientRect().height, path: window.location.pathname },
+        {
+          type: "freeui:height",
+          height: Math.max(el.getBoundingClientRect().height, el.scrollHeight),
+          path: window.location.pathname,
+        },
         window.location.origin
       )
     const observer = new ResizeObserver(send)

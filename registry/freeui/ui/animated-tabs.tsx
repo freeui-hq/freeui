@@ -83,8 +83,63 @@ export function AnimatedTabs({
   )
 }
 
-export function AnimatedTabsList({ className, children, onKeyDown, ...props }: React.ComponentProps<"div">) {
+/** The edges of a sideways-scrolling list that have tabs hidden past them, or null when none do. */
+function hiddenEdges(list: HTMLElement) {
+  const { overflowX, direction } = getComputedStyle(list)
+  const room = list.scrollWidth - list.clientWidth
+  if (!/auto|scroll/.test(overflowX) || room < 1) return null
+  // scrollLeft counts from the start edge, negative in right-to-left, so the distance works for both.
+  const scrolled = Math.abs(list.scrollLeft)
+  const start = scrolled > 1
+  const end = scrolled < room - 1
+  const [left, right] = direction === "rtl" ? [end, start] : [start, end]
+  return left && right ? "both" : left ? "left" : right ? "right" : null
+}
+
+const FADE = "2rem"
+const MASKS = {
+  left: `linear-gradient(to right, transparent, black ${FADE})`,
+  right: `linear-gradient(to left, transparent, black ${FADE})`,
+  both: `linear-gradient(to right, transparent, black ${FADE}, black calc(100% - ${FADE}), transparent)`,
+}
+
+export function AnimatedTabsList({
+  className,
+  children,
+  onKeyDown,
+  style,
+  ref,
+  ...props
+}: React.ComponentProps<"div">) {
   const { orientation, variant } = useTabs()
+  const list = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => list.current!, [])
+  // A row given overflow-x auto that is too narrow for its tabs scrolls, and fades the edges tabs
+  // are hidden past, so people can tell there are more.
+  const [edges, setEdges] = React.useState<keyof typeof MASKS | null>(null)
+  const fade = orientation === "horizontal" && edges ? MASKS[edges] : undefined
+
+  React.useEffect(() => {
+    const element = list.current
+    if (!element || orientation === "vertical") return
+    const update = () => setEdges(hiddenEdges(element))
+    // Each tab is watched as well as the row: a label that changes, a font that loads or a tab that
+    // comes or goes can change what fits while the row keeps its size.
+    const resizes = new ResizeObserver(update)
+    const observe = () => [element, ...element.children].forEach((node) => resizes.observe(node))
+    const mutations = new MutationObserver(() => {
+      observe()
+      update()
+    })
+    observe()
+    mutations.observe(element, { childList: true })
+    element.addEventListener("scroll", update, { passive: true })
+    return () => {
+      resizes.disconnect()
+      mutations.disconnect()
+      element.removeEventListener("scroll", update)
+    }
+  }, [orientation])
 
   // Arrow keys, Home and End move between tabs and select them, as in the WAI-ARIA tabs pattern.
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -105,10 +160,12 @@ export function AnimatedTabsList({ className, children, onKeyDown, ...props }: R
 
   return (
     <div
+      ref={list}
       role="tablist"
       aria-orientation={orientation}
       data-slot="animated-tabs-list"
       onKeyDown={handleKeyDown}
+      style={fade ? { ...style, maskImage: fade } : style}
       className={cn(
         variant === "pill" ? "inline-flex w-fit items-center gap-1 rounded-full bg-muted p-1" : "flex gap-6 border-b",
         orientation === "vertical" &&

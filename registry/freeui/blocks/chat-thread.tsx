@@ -96,35 +96,46 @@ function Speaker({ name }: { name: string }) {
   )
 }
 
-type Thread = React.RefObject<HTMLDivElement | null>
+/** The message whose row took keyboard focus away with it, until the thread gives focus back. */
+type LostFocus = React.RefObject<string | null>
 
 /**
- * Retry and Regenerate restart a reply, which takes the focused button away with its row. Focus
- * then moves to the thread instead of falling back to the page.
+ * Retry and Regenerate restart a reply, which takes the focused button away with its row. The row
+ * notes its message, so the thread can give focus back there instead of the page getting it.
  */
-function useFocusFallback(thread: Thread) {
+function useFocusFallback(lost: LostFocus, id: string) {
   const ref = React.useRef<HTMLDivElement>(null)
   React.useLayoutEffect(() => {
     const row = ref.current
     return () => {
-      if (row?.contains(document.activeElement)) thread.current?.focus({ preventScroll: true })
+      if (row?.contains(document.activeElement)) lost.current = id
     }
-  }, [thread])
+  }, [lost, id])
   return ref
+}
+
+/** Focuses a message without scrolling, or the thread itself when the message is not there. */
+function focusMessage(thread: HTMLElement | null, id: string | undefined) {
+  const message = id
+    ? thread?.querySelector<HTMLElement>(`[data-message="${CSS.escape(id)}"]`)
+    : null
+  ;(message ?? thread)?.focus({ preventScroll: true })
 }
 
 function Failure({
   error,
   onRetry,
-  thread,
+  lost,
+  id,
   className,
 }: {
   error: string
   onRetry?: () => void
-  thread: Thread
+  lost: LostFocus
+  id: string
   className?: string
 }) {
-  const ref = useFocusFallback(thread)
+  const ref = useFocusFallback(lost, id)
   return (
     <div ref={ref} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 text-sm", className)}>
       <p className="flex min-w-0 items-start gap-1.5 text-destructive">
@@ -163,13 +174,15 @@ const actionsRow = "-ml-2 flex h-8 items-center gap-0.5"
 function Actions({
   content,
   onRegenerate,
-  thread,
+  lost,
+  id,
 }: {
   content: string
   onRegenerate?: () => void
-  thread: Thread
+  lost: LostFocus
+  id: string
 }) {
-  const ref = useFocusFallback(thread)
+  const ref = useFocusFallback(lost, id)
   return (
     <div
       ref={ref}
@@ -197,7 +210,7 @@ type MessageProps = {
   message: ChatMessage
   entrance: Entrance
   reduce: boolean
-  thread: Thread
+  lost: LostFocus
   assistantName: string
   userName: string
   userImage?: string
@@ -209,7 +222,7 @@ function Message({
   message,
   entrance: entranceNow,
   reduce,
-  thread,
+  lost,
   assistantName,
   userName,
   userImage,
@@ -224,10 +237,12 @@ function Message({
   if (message.role === "user") {
     return (
       <motion.li
+        tabIndex={-1}
+        data-message={id}
         initial={entrance === "none" ? false : hidden}
         animate={shown}
         transition={enter(reduce)}
-        className="flex justify-end gap-3"
+        className="flex justify-end gap-3 outline-none"
       >
         <div className="flex max-w-[85%] min-w-0 flex-col items-end gap-2">
           <p className="rounded-2xl rounded-tr-md bg-muted px-4 py-2.5 leading-relaxed whitespace-pre-wrap wrap-anywhere">
@@ -235,7 +250,7 @@ function Message({
             {message.content}
           </p>
           {error ? (
-            <Failure error={error} onRetry={retry} thread={thread} className="justify-end" />
+            <Failure error={error} onRetry={retry} lost={lost} id={id} className="justify-end" />
           ) : null}
         </div>
         {userImage ? (
@@ -256,10 +271,12 @@ function Message({
 
   return (
     <motion.li
+      tabIndex={-1}
+      data-message={id}
       initial={entrance === "message" ? hidden : false}
       animate={shown}
       transition={enter(reduce)}
-      className="group/message flex flex-col gap-2"
+      className="group/message flex flex-col gap-2 outline-none"
     >
       <Speaker name={assistantName} />
       <motion.div
@@ -272,14 +289,15 @@ function Message({
           <StreamingText text={message.content} streaming={message.streaming} />
         ) : null}
         {error ? (
-          <Failure error={error} onRetry={retry} thread={thread} />
+          <Failure error={error} onRetry={retry} lost={lost} id={id} />
         ) : message.streaming ? (
           <div aria-hidden className={actionsRow} />
         ) : (
           <Actions
             content={message.content}
             onRegenerate={onRegenerate ? () => onRegenerate(id) : undefined}
-            thread={thread}
+            lost={lost}
+            id={id}
           />
         )}
       </motion.div>
@@ -336,12 +354,10 @@ function useFollow() {
     }
   }, [])
 
-  function jump(refocus: boolean) {
+  function jump() {
     const view = scroller.current
     if (!view) return
     follow.current = "jumping"
-    // The button disappears at the end, so keyboard focus moves to the thread instead of the page.
-    if (refocus) view.focus({ preventScroll: true })
     view.scrollTo({ top: view.scrollHeight, behavior: reducedMotion() ? "instant" : "smooth" })
   }
 
@@ -393,6 +409,21 @@ export function ChatThread({
   const reduce = useReducedMotion() ?? false
   const { scroller, content, behind, jump } = useFollow()
   const announcement = useAnnouncement(messages, thinking, assistantName)
+  const lost = React.useRef<string | null>(null)
+  const rendered = React.useRef(messages)
+
+  // A row that took focus with it gives it back to its message, or to the nearest message before
+  // it when the message itself was taken out, so the next Tab carries on from the reader's place.
+  React.useLayoutEffect(() => {
+    const before = rendered.current
+    rendered.current = messages
+    const id = lost.current
+    if (id === null) return
+    lost.current = null
+    const kept = new Set(messages.map((message) => message.id))
+    const upToIt = before.slice(0, before.findIndex((message) => message.id === id) + 1)
+    focusMessage(scroller.current, upToIt.findLast((message) => kept.has(message.id))?.id)
+  }, [messages, scroller])
 
   // Messages on screen at mount never animate. A reply that arrives in the same update that ends
   // thinking takes the Thinking row's place: the shared mark and name stay put, the body fades in.
@@ -429,7 +460,7 @@ export function ChatThread({
                 first ? "none" : message.role === "assistant" && wasThinking ? "body" : "message"
               }
               reduce={reduce}
-              thread={scroller}
+              lost={lost}
               assistantName={assistantName}
               userName={userName}
               userImage={userImage}
@@ -459,7 +490,13 @@ export function ChatThread({
             type="button"
             // A click leaves focus where it was, such as in the composer below the thread.
             onMouseDown={(event) => event.preventDefault()}
-            onClick={(event) => jump(event.currentTarget === document.activeElement)}
+            onClick={(event) => {
+              // A key press moves focus to the newest message, since the button leaves at the end.
+              if (event.currentTarget === document.activeElement) {
+                focusMessage(scroller.current, messages.at(-1)?.id)
+              }
+              jump()
+            }}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}

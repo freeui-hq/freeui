@@ -1,7 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "motion/react"
+import {
+  motion,
+  scroll,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useSpring,
+} from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -20,6 +27,8 @@ export interface ScrollProgressProps extends DivProps {
   /**
    * The id of an element to measure instead of the whole page, such as an article: the bar starts
    * filling when its top reaches the top of the window and is full when its bottom reaches the bottom.
+   * One no taller than the window fills as it comes into full view instead. The element may appear
+   * later or be replaced; until one has the id, the bar stays empty.
    */
   target?: string
   /** The edge the bar runs along. */
@@ -27,7 +36,32 @@ export interface ScrollProgressProps extends DivProps {
 }
 
 const SPRING = { stiffness: 400, damping: 40 }
+// Empty when the target's top reaches the top of the window, full when its bottom meets the bottom.
 const THROUGH_TARGET: ["start start", "end end"] = ["start start", "end end"]
+// A target no taller than the window never scrolls through it, so it fills as it comes into full
+// view instead: empty when its top enters at the bottom, full when its bottom does.
+const INTO_VIEW: ["start end", "end end"] = ["start end", "end end"]
+
+/**
+ * The element with this id, looked up again whenever the document changes, so one that streams in,
+ * renders later or replaces another is found. null while there is none.
+ */
+function useElementById(id: string | undefined) {
+  const subscribe = React.useCallback(
+    (onChange: () => void) => {
+      if (!id) return () => {}
+      const observer = new MutationObserver(onChange)
+      observer.observe(document, { childList: true, subtree: true, attributeFilter: ["id"] })
+      return () => observer.disconnect()
+    },
+    [id]
+  )
+  return React.useSyncExternalStore(
+    subscribe,
+    () => (id ? document.getElementById(id) : null),
+    () => null
+  )
+}
 
 /**
  * A thin bar that fills as the reader scrolls the page or a container. It is fixed to the viewport
@@ -42,19 +76,48 @@ export function ScrollProgress({
   ...props
 }: ScrollProgressProps) {
   const reduce = useReducedMotion()
-  // An id keeps the prop usable from a server component; the element is found once mounted.
-  const targetRef = React.useRef<HTMLElement | null>(null)
-  React.useLayoutEffect(() => {
-    targetRef.current = target ? document.getElementById(target) : null
-  }, [target])
-  const { scrollYProgress } = useScroll(
-    target ? { container, target: targetRef, offset: THROUGH_TARGET } : { container }
-  )
-  const smooth = useSpring(scrollYProgress, SPRING)
+  // An id keeps the prop usable from a server component. Until an element has it, nothing is
+  // measured and the bar stays empty, so once the element appears the bar fills from empty to
+  // where the reader is, never from the page's own progress.
+  const element = useElementById(target)
+  const progress = useMotionValue(0)
+  React.useEffect(() => {
+    if (target && !element) {
+      progress.set(0)
+      return
+    }
+    const view = container?.current ?? undefined
+    const track = (offset?: typeof THROUGH_TARGET | typeof INTO_VIEW) =>
+      scroll((value: number) => progress.set(value), {
+        container: view,
+        target: element ?? undefined,
+        offset,
+      })
+    if (!element) return track()
+    // Whether the target fits in the window is checked again whenever either changes size.
+    let fitted: boolean | undefined
+    let stop = () => {}
+    const fit = () => {
+      const fits = element.clientHeight <= (view ?? document.documentElement).clientHeight
+      if (fits === fitted) return
+      fitted = fits
+      stop()
+      stop = track(fits ? INTO_VIEW : THROUGH_TARGET)
+    }
+    fit()
+    const resizes = new ResizeObserver(fit)
+    resizes.observe(element)
+    if (view) resizes.observe(view)
+    window.addEventListener("resize", fit)
+    return () => {
+      resizes.disconnect()
+      window.removeEventListener("resize", fit)
+      stop()
+    }
+  }, [container, target, element, progress])
+  const smooth = useSpring(progress, SPRING)
   const [percent, setPercent] = React.useState(0)
-  useMotionValueEvent(scrollYProgress, "change", (progress) =>
-    setPercent(Math.round(progress * 100))
-  )
+  useMotionValueEvent(progress, "change", (value) => setPercent(Math.round(value * 100)))
 
   return (
     <motion.div
@@ -70,7 +133,7 @@ export function ScrollProgress({
         position === "top" ? "top-0" : "bottom-0",
         className
       )}
-      style={{ ...style, scaleX: reduce ? scrollYProgress : smooth }}
+      style={{ ...style, scaleX: reduce ? progress : smooth }}
       {...props}
     />
   )

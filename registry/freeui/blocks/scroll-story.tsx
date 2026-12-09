@@ -39,8 +39,8 @@ const fade: Variants = {
 
 // The root reaches from far above the page down to the middle of the viewport. A step is inside it
 // once its top has passed the middle, so the last step inside is the one being read, and the share
-// of the list inside is how far through the story the reader is. In a same-origin frame the root
-// is the top page's viewport, so this keeps working when the page around the frame scrolls.
+// of the list inside is how far through the story the reader is. The root is the document's own
+// viewport, also in a same-origin frame, where leaving it out would mean the top page's window.
 const ABOVE_THE_MIDDLE = "100000px 0px -50% 0px"
 const PROGRESS = Array.from({ length: 1001 }, (_, i) => i / 1000)
 
@@ -393,14 +393,14 @@ export function ScrollStory({
         for (const entry of entries) passed[items.indexOf(entry.target)] = entry.isIntersecting
         setReading(Math.max(0, passed.lastIndexOf(true)))
       },
-      { rootMargin: ABOVE_THE_MIDDLE }
+      { root: document, rootMargin: ABOVE_THE_MIDDLE }
     )
     const progressObserver = new IntersectionObserver(
       (entries) => {
         const latest = entries[entries.length - 1]
         if (latest) progress.set(latest.intersectionRatio)
       },
-      { rootMargin: ABOVE_THE_MIDDLE, threshold: PROGRESS }
+      { root: document, rootMargin: ABOVE_THE_MIDDLE, threshold: PROGRESS }
     )
     items.forEach((item) => stepObserver.observe(item))
     progressObserver.observe(element)
