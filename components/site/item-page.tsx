@@ -28,6 +28,16 @@ const Code = ({ children }: { children: React.ReactNode }) => (
 /** Template previews scroll inside the frame, so the navbar and scroll effects work as on a real page. */
 const TEMPLATE_FRAME_HEIGHT = 820
 
+/** Where a template's parts land: blocks in components/, components in components/ui/. */
+function installTargets(parts: RegistryEntry[]) {
+  const blocks = parts.filter((part) => part.kind === "block").length
+  const components = parts.length - blocks
+  return [
+    { count: blocks, noun: blocks === 1 ? "block" : "blocks", dir: "components/" },
+    { count: components, noun: components === 1 ? "component" : "components", dir: "components/ui/" },
+  ].filter((target) => target.count > 0)
+}
+
 export async function ItemPage({ entry }: { entry: RegistryEntry }) {
   const Demo = demos[entry.name]
   const isTemplate = entry.kind === "template"
@@ -90,8 +100,14 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
                 <Code>{file.target}</Code>
               </span>
             ))}
-            , asking before it replaces a file you already have, and installs the {parts.length} blocks below into{" "}
-            <Code>components/</Code>.
+            , asking before it replaces a file you already have, and installs what it uses, listed below:{" "}
+            {installTargets(parts).map(({ count, noun, dir }, i) => (
+              <span key={dir}>
+                {i > 0 ? " and " : null}
+                {count} {noun} into <Code>{dir}</Code>
+              </span>
+            ))}
+            .
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">

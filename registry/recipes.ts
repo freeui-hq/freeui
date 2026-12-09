@@ -55,6 +55,15 @@ export const recipes: PageRecipe[] = [
     notes: "Give Hero Prompt an action URL or an onSubmit handler so the prompt reaches your product. Keep the FAQ's questions about data and approvals.",
   },
   {
+    id: "ai-chat-app",
+    title: "AI chat app",
+    description: "The working screen of an AI assistant: past chats, the conversation and the box for the next question.",
+    blocks: ["chat-thread", "prompt-composer"],
+    template: "ai-chat",
+    notes:
+      "Start from the template, which writes app/chat/page.tsx and keeps your home page. Replace its answer() generator with a call to your model that yields text as it streams, and end thinking in the same update that adds the reply. For one answer with sources instead of a conversation, use AI Answer; for an agent's progress, Agent Steps.",
+  },
+  {
     id: "portfolio",
     title: "Portfolio",
     description: "A personal or studio site that shows the work and starts a conversation.",

@@ -54,11 +54,11 @@ Blocks and templates that show people or photos come with sample images. They ar
 
 ## What's inside
 
-**Templates:** SaaS Landing Page, AI Product Page, Portfolio, Changelog Page, Docs Site. One command writes the pages and installs every block they use.
+**Templates:** SaaS Landing Page, AI Product Page, Portfolio, Changelog Page, Docs Site, AI Chat App. One command writes the pages and installs every block they use.
 
-**Blocks:** Floating Navbar, Hero with Grid, Hero with Product Showcase, Hero with Prompt, Logo Marquee, Features Bento, Features with Tabs, Stats with Ticker, Testimonials Wall, Pricing with Toggle, Comparison Table, FAQ with Accordion, Waitlist Sign-up, Newsletter Sign-up, Contact Form, Sign-in Card, Changelog Timeline, Blog Cards, Docs Shell, Team Grid, Bento Gallery, Call to Action with Aurora, Footer with Columns, Not Found with Scramble.
+**Blocks:** Floating Navbar, Hero with Grid, Hero with Product Showcase, Hero with Prompt, Logo Marquee, Features Bento, Features with Tabs, Stats with Ticker, Testimonials Wall, Pricing with Toggle, Comparison Table, FAQ with Accordion, Waitlist Sign-up, Newsletter Sign-up, Contact Form, Sign-in Card, Chat Thread, Prompt Composer, AI Answer, Agent Steps, Voice Mode, Changelog Timeline, Blog Cards, Docs Shell, Team Grid, Bento Gallery, Call to Action with Aurora, Footer with Columns, Not Found with Scramble.
 
-**Components:** Shine Button, Copy Button, Async Button, Hold to Confirm Button, Text Reveal, Number Ticker, Text Shimmer, Scramble Text, Typewriter Text, Aurora Background, Grid Background, Noise Background, Beams Background, Spotlight Card, Tilt Card, Image Compare, Flip Card, Reveal, Magnetic, Segmented Control, Animated Tabs, Dock, OTP Field, Animated Input, Animated Tooltip, Toast Stack, Command Palette, Marquee, Animated Accordion.
+**Components:** Shine Button, Copy Button, Async Button, Hold to Confirm Button, Text Reveal, Number Ticker, Text Shimmer, Scramble Text, Typewriter Text, Aurora Background, Grid Background, Noise Background, Beams Background, Spotlight Card, Tilt Card, Image Compare, Flip Card, Reveal, Magnetic, Segmented Control, Animated Tabs, Dock, OTP Field, Animated Input, Animated Tooltip, Toast Stack, Command Palette, Marquee, Animated Accordion, Streaming Text, Model Picker, Voice Orb.
 
 The blocks share one fictional product, Kite, so they sit together on one page. SaaS Landing Page is that page; the other templates show the same blocks as an AI product, a changelog and more.
 
