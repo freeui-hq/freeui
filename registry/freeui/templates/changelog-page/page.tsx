@@ -114,7 +114,7 @@ export default function ChangelogPage() {
           subscribe={{ label: "Get release notes by email", href: "#subscribe" }}
           older={null}
         />
-        <div id="subscribe" className="scroll-mt-20">
+        <div id="subscribe">
           <NewsletterSignup
             title="Release notes in your inbox"
             description="One short email when a release ships: what changed, and what it means for your next launch."

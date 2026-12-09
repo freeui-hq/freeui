@@ -34,17 +34,17 @@ export default function Page() {
       <main>
         <HeroShowcase primaryAction={{ label: "Start for free", href: "#pricing" }} />
         <LogoMarquee />
-        <div id="features" className="scroll-mt-20">
+        <div id="features">
           <FeaturesBento />
         </div>
         <StatsTicker />
-        <div id="customers" className="scroll-mt-20">
+        <div id="customers">
           <TestimonialsWall />
         </div>
-        <div id="pricing" className="scroll-mt-20">
+        <div id="pricing">
           <PricingToggle />
         </div>
-        <div id="faq" className="scroll-mt-20">
+        <div id="faq">
           <FaqAccordion />
         </div>
         <CtaAurora primaryAction={{ label: "Start for free", href: "#pricing" }} />

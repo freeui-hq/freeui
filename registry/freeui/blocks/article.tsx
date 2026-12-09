@@ -165,7 +165,7 @@ const READING_BAND = "100000px 0px -70% 0px"
 const bodyClass = [
   "leading-[1.75] break-words sm:leading-[1.7] [:where(&)_p]:text-pretty",
   "[:where(&)_:is(p,ul,ol)]:mb-[1.25em]",
-  "[:where(&)_:is(h2,h3)]:mb-[0.5em] [:where(&)_:is(h2,h3)]:scroll-mt-24 [:where(&)_:is(h2,h3)]:font-semibold [:where(&)_:is(h2,h3)]:tracking-tight [:where(&)_:is(h2,h3)]:text-balance [:where(&)_:is(h2,h3)]:outline-none",
+  "[:where(&)_:is(h2,h3)]:mb-[0.5em] [:where(&)_:is(h2,h3)]:scroll-mt-4 [:where(&)_:is(h2,h3)]:font-semibold [:where(&)_:is(h2,h3)]:tracking-tight [:where(&)_:is(h2,h3)]:text-balance [:where(&)_:is(h2,h3)]:outline-none",
   "[:where(&)_h2]:mt-[2em] [:where(&)_h2]:text-2xl [:where(&)_h2]:leading-tight sm:[:where(&)_h2]:text-[1.75rem]",
   "[:where(&)_h3]:mt-[1.6em] [:where(&)_h3]:text-xl [:where(&)_h3]:leading-snug",
   "[:where(&)_ul]:list-disc [:where(&)_ol]:list-decimal [:where(&)_:is(ul,ol)]:pl-[1.5em]",
@@ -401,7 +401,8 @@ export function Article({
     const heading = document.getElementById(target)
     if (!heading || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    // Headings carry a 6rem scroll margin, the contents list's sticky offset, so they land below a sticky navbar.
+    // The heading lands its small scroll margin below the page's scroll-padding-top. A sticky header
+    // should set that on html to clear itself, as Floating Navbar does.
     heading.scrollIntoView({ behavior: reduce ? "instant" : "smooth", block: "start" })
     hold(holding)
     setActive(target)

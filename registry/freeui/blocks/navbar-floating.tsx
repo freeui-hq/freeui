@@ -67,7 +67,8 @@ export function NavbarFloating({
     return () => target.removeEventListener("scroll", read)
   }, [threshold])
 
-  // The menu closes on Escape, on a click outside the bar, and when the screen grows past it.
+  // The menu closes on Escape, on a click or focus outside the bar, and when the screen grows past it.
+  // Left open, it would cover the page that Tab moves on to.
   React.useEffect(() => {
     if (!open) return
     const onKeyDown = (event: KeyboardEvent) => {
@@ -75,17 +76,19 @@ export function NavbarFloating({
       setOpen(false)
       toggleRef.current?.focus()
     }
-    const onPointerDown = (event: PointerEvent) => {
+    const onOutside = (event: Event) => {
       if (!ref.current?.contains(event.target as Node)) setOpen(false)
     }
     const wide = window.matchMedia("(min-width: 768px)")
     const onWide = () => wide.matches && setOpen(false)
     document.addEventListener("keydown", onKeyDown)
-    document.addEventListener("pointerdown", onPointerDown)
+    document.addEventListener("pointerdown", onOutside)
+    document.addEventListener("focusin", onOutside)
     wide.addEventListener("change", onWide)
     return () => {
       document.removeEventListener("keydown", onKeyDown)
-      document.removeEventListener("pointerdown", onPointerDown)
+      document.removeEventListener("pointerdown", onOutside)
+      document.removeEventListener("focusin", onOutside)
       wide.removeEventListener("change", onWide)
     }
   }, [open])
@@ -93,11 +96,13 @@ export function NavbarFloating({
   const floating = scrolled || open
 
   return (
+    // html gets scroll padding of the bar's 68px height plus a gap, so anchor jumps and keyboard
+    // focus land below the bar instead of under it.
     <header
       ref={ref}
       data-slot="navbar-floating"
       data-floating={floating}
-      className="sticky top-0 z-50 px-3 pt-3 sm:px-4"
+      className="sticky top-0 z-50 px-3 pt-3 sm:px-4 [html:has(&)]:scroll-pt-20"
     >
       <div
         className={cn(

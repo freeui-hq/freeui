@@ -238,7 +238,7 @@ export default function Page() {
           note="Free while in beta. Your plans stay private to your team."
         />
         <LogoMarquee title="Planning launches at teams like these" />
-        <div id="how" className="scroll-mt-20">
+        <div id="how">
           <FeaturesTabs
             title="From one sentence to a launch your team can run"
             description="The assistant drafts and your team decides. Every step stays editable."
@@ -250,21 +250,21 @@ export default function Page() {
           description="From teams who planned their last quarter with the assistant."
           stats={STATS}
         />
-        <div id="customers" className="scroll-mt-20">
+        <div id="customers">
           <TestimonialsWall
             title="Teams that plan in a sentence"
             description="Product, engineering and marketing on what changed."
             testimonials={TESTIMONIALS}
           />
         </div>
-        <div id="pricing" className="scroll-mt-20">
+        <div id="pricing">
           <PricingToggle
             title="Start free, pay when it earns its place"
             description="Every plan includes the assistant. Upgrade when your team launches every week."
             tiers={TIERS}
           />
         </div>
-        <div id="faq" className="scroll-mt-20">
+        <div id="faq">
           <FaqAccordion
             title="Questions about the assistant"
             description="What it does with your data, and what it never does without you."

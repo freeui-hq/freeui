@@ -763,35 +763,35 @@ export default function Page() {
           stores={STORES}
           rating={{ value: "4.8", label: "from 2,000 reviews" }}
         />
-        <div id="features" className="scroll-mt-20">
+        <div id="features">
           <ScrollStory
             title="Made for launch day away from your desk"
             description="Use it between meetings, on the train and at the venue, even when the signal drops."
             steps={FEATURES}
           />
         </div>
-        <div id="how" className="scroll-mt-20">
+        <div id="how">
           <FeaturesTabs
             title="Ready for launch day in three steps"
             description="The app is the same Kite your team plans in, so there is nothing to set up twice."
             features={SETUP}
           />
         </div>
-        <div id="reviews" className="scroll-mt-20">
+        <div id="reviews">
           <TestimonialsWall
             title="Launch days, run from a phone"
             description="Product, marketing and support people on what changed once Kite was on their phones."
             testimonials={TESTIMONIALS}
           />
         </div>
-        <div id="faq" className="scroll-mt-20">
+        <div id="faq">
           <FaqAccordion
             title="Questions about the app"
             description="What people ask before they install it."
             items={QUESTIONS}
           />
         </div>
-        <div id="download" className="scroll-mt-20">
+        <div id="download">
           <CtaAurora
             title="Take your next launch with you"
             description="The app is free with every Kite plan, on iOS and Android. Sign in, and your launches are already there."

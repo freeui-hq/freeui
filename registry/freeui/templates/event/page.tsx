@@ -449,7 +449,7 @@ export default function Page() {
           description="Talks for product, engineering and marketing, with the keynotes and the breaks shared by everyone."
           stats={STATS}
         />
-        <div id="speakers" className="scroll-mt-20">
+        <div id="speakers">
           <TeamGrid
             title="Speakers"
             description="People who plan launches for a living, from Kite and from the teams that use it."
@@ -462,14 +462,14 @@ export default function Page() {
             }}
           />
         </div>
-        <div id="schedule" className="scroll-mt-20">
+        <div id="schedule">
           <EventSchedule
             title="Schedule"
             description="Kite Launch Summit runs May 13 and 14 at the Ropeworks in Wrenhaven. All times are local. Open a session for the details."
             days={DAYS}
           />
         </div>
-        <div id="tickets" className="scroll-mt-20">
+        <div id="tickets">
           {/* stickyTop is the navbar's height, so the row of tickets pins just below it. */}
           <ComparisonTable
             title="Tickets"
@@ -479,7 +479,7 @@ export default function Page() {
             stickyTop={68}
           />
         </div>
-        <div id="faq" className="scroll-mt-20">
+        <div id="faq">
           <FaqAccordion
             title="Questions"
             description="The venue, getting there, refunds, recordings and access."
