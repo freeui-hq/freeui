@@ -37,7 +37,7 @@ export default function ComponentsPage() {
                     key={entry.name}
                     className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-md"
                   >
-                    <div className="relative isolate flex h-72 items-center justify-center overflow-hidden border-b px-6">
+                    <div className="relative isolate flex min-h-72 flex-1 items-center justify-center overflow-hidden border-b px-6 py-6">
                       {Demo ? <Demo /> : null}
                     </div>
                     <Link

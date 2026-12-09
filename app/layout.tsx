@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
 
 import { ThemeProvider } from "@/components/site/theme-provider"
 import { siteConfig } from "@/config/site"
@@ -7,19 +7,8 @@ import { cn } from "@/lib/utils"
 
 import "./globals.css"
 
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--ff-display",
-  axes: ["opsz", "wdth"],
-  display: "swap",
-})
-const text = Instrument_Sans({
-  subsets: ["latin"],
-  variable: "--ff-text",
-  axes: ["wdth"],
-  display: "swap",
-})
-const code = JetBrains_Mono({ subsets: ["latin"], variable: "--ff-code", display: "swap" })
+const text = Geist({ subsets: ["latin"], variable: "--ff-text", display: "swap" })
+const code = Geist_Mono({ subsets: ["latin"], variable: "--ff-code", display: "swap" })
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -47,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn(display.variable, text.variable, code.variable)}
+      className={cn(text.variable, code.variable)}
     >
       <body className="min-h-dvh font-sans">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
