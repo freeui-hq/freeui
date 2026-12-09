@@ -28,13 +28,23 @@ const tint = (shift: number) => ({
   background: `oklch(from var(--primary) calc(l + 0.24) calc(c * 0.4) calc(h + ${shift}))`,
 })
 
+const FACES: Record<string, string> = {
+  AM: "/images/people/amara-mensah.webp",
+  JT: "/images/people/jonas-tamm.webp",
+  RS: "/images/people/rhea-sato.webp",
+  KL: "/images/people/kofi-larbi.webp",
+  ID: "/images/people/ines-duarte.webp",
+}
+
 function Avatar({ initials, shift = 0 }: { initials: string; shift?: number }) {
+  const face = FACES[initials]
   return (
     <span
-      className="grid size-6 shrink-0 place-items-center rounded-full text-[0.625rem] font-semibold text-foreground"
+      className="relative grid size-6 shrink-0 place-items-center overflow-hidden rounded-full text-[0.625rem] font-semibold text-foreground"
       style={tint(shift)}
     >
       {initials}
+      {face ? <span className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${face}")` }} /> : null}
     </span>
   )
 }

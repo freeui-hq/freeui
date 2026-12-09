@@ -158,12 +158,12 @@ const STATS = [
 ]
 
 const TESTIMONIALS = [
-  { quote: "I described the launch in one sentence and had a plan the team agreed on before lunch.", name: "Amara Mensah", role: "Head of Product, Fernhill" },
-  { quote: "It remembered that legal needs two days. None of us had written that down anywhere.", name: "Jonas Tamm", role: "PM, Northpeak" },
-  { quote: "The changelog, the blog post and the customer email finally say the same thing.", name: "Rhea Sato", role: "COO, Lumio" },
-  { quote: "We approve every change and it shows exactly what it did. That is why the team trusts it.", name: "Kofi Larbi", role: "Engineering Manager, Kestrel" },
-  { quote: "Our launch checklist used to be a copied spreadsheet. Now it writes itself and we fix two lines.", name: "Lena Brandt", role: "Operations Lead, Brightline" },
-  { quote: "Six hours back on every launch is the number I show our CFO.", name: "Tomás Rivera", role: "VP Product, Tidewater" },
+  { quote: "I described the launch in one sentence and had a plan the team agreed on before lunch.", name: "Amara Mensah", role: "Head of Product, Fernhill", image: "/images/people/amara-mensah.webp" },
+  { quote: "It remembered that legal needs two days. None of us had written that down anywhere.", name: "Jonas Tamm", role: "PM, Northpeak", image: "/images/people/jonas-tamm.webp" },
+  { quote: "The changelog, the blog post and the customer email finally say the same thing.", name: "Rhea Sato", role: "COO, Lumio", image: "/images/people/rhea-sato.webp" },
+  { quote: "We approve every change and it shows exactly what it did. That is why the team trusts it.", name: "Kofi Larbi", role: "Engineering Manager, Kestrel", image: "/images/people/kofi-larbi.webp" },
+  { quote: "Our launch checklist used to be a copied spreadsheet. Now it writes itself and we fix two lines.", name: "Lena Brandt", role: "Operations Lead, Brightline", image: "/images/people/lena-brandt.webp" },
+  { quote: "Six hours back on every launch is the number I show our CFO.", name: "Tomás Rivera", role: "VP Product, Tidewater", image: "/images/people/tomas-rivera.webp" },
 ]
 
 const TIERS: PricingTier[] = [

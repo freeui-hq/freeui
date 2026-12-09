@@ -8,8 +8,10 @@ export type BlogPost = {
   dateTime: string
   readingTime: string
   author: string
+  /** Photo of the author. Without one, or while it loads, the initials are shown. */
+  authorImage?: string
   href: string
-  /** Cover image URL. Without one, a cover is drawn from the theme colour. */
+  /** Cover image URL. Without one, or while it loads, a cover is drawn from the theme colour. */
   cover?: string
 }
 
@@ -30,7 +32,9 @@ const POSTS: BlogPost[] = [
     dateTime: "2026-12-01",
     readingTime: "6 min read",
     author: "Nina Petrova",
+    authorImage: "/images/people/nina-petrova.webp",
     href: "#",
+    cover: "/images/covers/kite-fabric.webp",
   },
   {
     title: "The launch checklist we wish we had in 2019",
@@ -40,7 +44,9 @@ const POSTS: BlogPost[] = [
     dateTime: "2026-11-20",
     readingTime: "9 min read",
     author: "Lena Okafor",
+    authorImage: "/images/people/lena-okafor.webp",
     href: "#",
+    cover: "/images/covers/index-cards.webp",
   },
   {
     title: "Writing a changelog people actually read",
@@ -50,7 +56,9 @@ const POSTS: BlogPost[] = [
     dateTime: "2026-11-12",
     readingTime: "5 min read",
     author: "Hana Kim",
+    authorImage: "/images/people/hana-kim.webp",
     href: "#",
+    cover: "/images/covers/notebook.webp",
   },
 ]
 
@@ -123,11 +131,10 @@ export function BlogCards({
               >
                 <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border">
                   <div className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none">
+                    <DrawnCover index={index} />
                     {post.cover ? (
-                      <img src={post.cover} alt="" className="size-full object-cover" />
-                    ) : (
-                      <DrawnCover index={index} />
-                    )}
+                      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${post.cover}")` }} />
+                    ) : null}
                   </div>
                   <span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium shadow-xs backdrop-blur">
                     {post.category}
@@ -144,10 +151,13 @@ export function BlogCards({
                 <div className="mt-auto flex items-center gap-2 pt-5 text-sm">
                   <span
                     aria-hidden
-                    className="grid size-7 place-items-center rounded-full text-[0.625rem] font-semibold"
+                    className="relative grid size-7 place-items-center overflow-hidden rounded-full text-[0.625rem] font-semibold"
                     style={{ background: `oklch(from var(--primary) calc(l + 0.26) calc(c * 0.38) calc(h + ${(index * 70) % 360}))` }}
                   >
                     {initials(post.author)}
+                    {post.authorImage ? (
+                      <span className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${post.authorImage}")` }} />
+                    ) : null}
                   </span>
                   {post.author}
                 </div>

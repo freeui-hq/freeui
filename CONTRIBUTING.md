@@ -25,6 +25,8 @@ A template is a whole site made of blocks. Put its pages in `registry/freeui/tem
 
 **Theme tokens only.** Use `bg-background`, `text-foreground`, `bg-primary`, `text-muted-foreground`, `border-border`, `bg-muted`, `bg-accent`, `ring-ring`. In inline styles use `var(--primary)` and friends, or relative colours such as `oklch(from var(--primary) l c calc(h + 40))`. Pure `white`/`black` with alpha are fine for light effects. Hex colours are not.
 
+**Sample photos.** Icons and decorative backgrounds stay code, so they follow the theme. People and covers can be photos: a WebP in `public/images/people` (256×256) or `public/images/covers` (long edge 1600 or less), referenced from the root as `/images/...`. `pnpm registry:build` points installed copies at freeui.dev. Put the photo on a layer above a fallback, such as initials under an avatar, as a CSS background: if it fails to load, the fallback shows instead of a broken-image icon.
+
 **Accessible.** Native elements first. Visible focus (`focus-visible:ring-[3px] focus-visible:ring-ring/50`). Icon-only buttons get an `aria-label`. Decorative layers get `aria-hidden` and `pointer-events-none`. Animated text keeps a screen-reader copy. Duplicated content (marquees) is `aria-hidden` and `inert`.
 
 **Reduced motion.** Every animation has a reduced-motion branch: `useReducedMotion()` from `motion/react`, or a `prefers-reduced-motion` media query for CSS animations. The static HTML is rendered before the preference is known, so it always shows the full-motion first frame. Give both branches the same `initial` state and change only the transition (see `text-reveal.tsx`), or the reduced branch leaves text blurred or shifted.

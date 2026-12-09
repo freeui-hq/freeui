@@ -22,10 +22,10 @@ export interface WaitlistSignupProps {
 }
 
 const AVATARS = [
-  { initials: "MO", hue: 0 },
-  { initials: "SK", hue: 70 },
-  { initials: "DL", hue: -60 },
-  { initials: "AP", hue: 140 },
+  { initials: "WH", image: "/images/people/wen-hao.webp", hue: 0 },
+  { initials: "SL", image: "/images/people/sara-lindqvist.webp", hue: 70 },
+  { initials: "DO", image: "/images/people/daniel-okafor.webp", hue: -60 },
+  { initials: "PR", image: "/images/people/priya-raman.webp", hue: 140 },
 ]
 
 const pretendToJoin = () => new Promise((resolve) => setTimeout(resolve, 1200))
@@ -106,10 +106,11 @@ export function WaitlistSignup({
             {AVATARS.map((avatar) => (
               <span
                 key={avatar.initials}
-                className="grid size-7 place-items-center rounded-full text-[0.625rem] font-semibold text-foreground ring-2 ring-background"
+                className="relative grid size-7 place-items-center overflow-hidden rounded-full text-[0.625rem] font-semibold text-foreground ring-2 ring-background"
                 style={{ background: `oklch(from var(--primary) calc(l + 0.24) calc(c * 0.4) calc(h + ${avatar.hue}))` }}
               >
                 {avatar.initials}
+                <span className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${avatar.image}")` }} />
               </span>
             ))}
           </div>
