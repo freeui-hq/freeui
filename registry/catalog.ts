@@ -600,6 +600,25 @@ export const registry: RegistryEntry[] = [
     ],
     tags: ["scroll", "depth", "layers", "hero", "image"],
   },
+  {
+    name: "scroll-progress",
+    kind: "component",
+    title: "Scroll Progress",
+    description: "A thin bar in the primary colour that fills as the reader scrolls the page or a scrolling container.",
+    category: "motion",
+    file: ui("scroll-progress"),
+    example: example("scroll-progress"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Long reading pages, such as an article, a changelog or a guide, where people want to know how much is left. Without a container, the bar is fixed to the top or bottom edge of the viewport and tracks the page. To track a scrolling element instead, pass its ref as container and render the bar inside that element, as its first child for the top edge or its last child for the bottom edge. The bar then sticks to that edge while the content scrolls under it. A spring smooths the fill, and reduced motion follows the scroll directly. Screen readers get a progressbar named Reading progress with a value from 0 to 100. Use className to recolour, thicken or move the bar, such as bg-foreground, h-1.5 or top-16 below a sticky header. Skip it on short pages, where the scrollbar says enough. For progress through a task, such as an upload, use a progress bar driven by that task instead.",
+    props: [
+      { name: "container", type: "RefObject<HTMLElement | null>", description: "A scrolling element to track instead of the page. Render the bar inside it, first for the top edge or last for the bottom edge." },
+      { name: "position", type: '"top" | "bottom"', default: '"top"', description: "The edge the bar runs along." },
+      { ...classNameProp, description: "Extra classes, merged last so they win. Use them to recolour, thicken or move the bar, such as bg-foreground, h-1.5 or top-16." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, such as aria-label to rename the progressbar." },
+    ],
+    tags: ["scroll", "progress", "reading", "article", "spring"],
+  },
 
   // ─── Navigation ───────────────────────────────────────────────────────────
   {
