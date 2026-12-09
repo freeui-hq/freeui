@@ -19,6 +19,7 @@ const pages: SearchEntry[] = [
   { href: "/blocks", title: "All blocks", description: "Page sections: heroes, features, pricing, forms and footers.", group: "Pages", keywords: "sections list" },
   { href: "/templates", title: "All templates", description: "Whole sites made of blocks.", group: "Pages", keywords: "site page list" },
   { href: "/themes", title: "Themes", description: "Pick a colour, greys and corners, then copy the CSS variables.", group: "Pages", keywords: "theme colour color palette dark mode radius css variables" },
+  { href: "/motion", title: "Motion", description: "Try the Reveal presets, then see the ease, durations and spring every item shares.", group: "Pages", keywords: "motion animation animate transition ease easing curve cubic-bezier spring duration delay stagger presets reveal entrance reduced motion" },
 ]
 
 /** Everything ⌘K can find: the docs pages, then every item in catalogue order. */
