@@ -89,7 +89,11 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
-    /* Below lg the header wraps to two rows (105px), so anchors need more room. */
+  }
+  /* Room for the sticky site header when jumping to an anchor; below lg it wraps to two rows
+     (105px). Previews under /view have no site header, so their anchors land where they would in
+     an installed copy. */
+  html:has([data-site-header]) {
     scroll-padding-top: 7.5rem;
     @media (width >= 64rem) {
       scroll-padding-top: 5rem;
