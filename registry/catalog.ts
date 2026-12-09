@@ -819,6 +819,28 @@ export const registry: RegistryEntry[] = [
     tags: ["ai", "select", "dropdown", "listbox", "llm"],
     previewHeight: 380,
   },
+  {
+    name: "voice-orb",
+    kind: "component",
+    title: "Voice Orb",
+    description:
+      "A glowing orb in the theme's colours that shows what a voice assistant is doing: it breathes when idle, swells and sends out rings when listening, swirls inside an orbiting arc when thinking, and pulses when speaking.",
+    category: "ai",
+    file: ui("voice-orb"),
+    example: example("voice-orb"),
+    whenToUse:
+      "The presence of a voice assistant: voice mode in a chat app, a call with an AI agent, the open state of a dictation button. Pass state from your speech pipeline, and level from an AnalyserNode on the microphone while listening or on the reply audio while speaking. The orb eases between values, so a level updated every frame or every 100 ms looks smooth. Without level it moves gently on its own. A new state blends in rather than jumping. It is role=\"img\" with a label that names the state. The label follows the state but is not announced. If people need to hear state changes, show the state as text in a polite live region, and pass aria-hidden to the orb when visible text already says the state. Visitors who prefer reduced motion see a still orb whose colour and ring show the state. CSS-only, so it works in Server Components. For progress on an ordinary click, use Async Button.",
+    props: [
+      { name: "state", type: '"idle" | "listening" | "thinking" | "speaking"', description: "What the assistant is doing. A new state blends in over about 0.7 s." },
+      { name: "level", type: "number", description: "Loudness of the voice being heard or spoken, from 0 to 1. Drives the swell while listening and the pulse while speaking. Leave it out and the orb moves gently on its own." },
+      { name: "size", type: "number", default: "160", description: "Diameter of the orb in px. The glow and the listening rings reach up to about half of size past each edge, so leave that much room around it." },
+      { name: "label", type: "string", description: 'What screen readers hear. Defaults to the state, such as "Assistant is listening".' },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, such as aria-hidden when visible text already says the state." },
+    ],
+    tags: ["voice", "assistant", "audio", "speech", "css-only"],
+    previewHeight: 440,
+  },
 
   // ─── Blocks ───────────────────────────────────────────────────────────────
   {
