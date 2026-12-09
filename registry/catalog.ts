@@ -42,7 +42,7 @@ export type RegistryEntry = {
   whenToUse: string
   props?: PropDoc[]
   tags?: string[]
-  /** Preview stage height in px for the docs. Blocks render full width. */
+  /** Preview stage height in px for the docs. A block with one previews in a frame of that height and scrolls inside it, for blocks that pin or follow the scroll. */
   previewHeight?: number
   /** Templates only: every page file and where it lands in a Next.js app. `file` is the first. */
   pages?: TemplatePage[]
@@ -1134,6 +1134,7 @@ export const registry: RegistryEntry[] = [
       { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
     ],
     tags: ["features", "scroll", "sticky", "product-tour", "storytelling"],
+    previewHeight: 800,
   },
   {
     name: "stats-ticker",
