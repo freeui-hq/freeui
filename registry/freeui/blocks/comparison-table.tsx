@@ -114,7 +114,7 @@ function PlanAction({ plan, className }: { plan: ComparisonPlan; className?: str
     <a
       href={plan.cta.href}
       className={cn(
-        "inline-flex h-9 items-center justify-center rounded-full px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "inline-flex h-9 shrink-0 items-center justify-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         plan.highlighted ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border bg-background hover:bg-muted",
         className
       )}
@@ -142,7 +142,7 @@ export function ComparisonTable({
 
   return (
     <section data-slot="comparison-table" aria-labelledby={headingId} className={cn("py-24", className)}>
-      <div className="mx-auto max-w-5xl px-6">
+      <div className="mx-auto max-w-6xl px-6">
         <h2 id={headingId} className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           {title}
         </h2>
