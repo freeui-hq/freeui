@@ -829,6 +829,37 @@ export const registry: RegistryEntry[] = [
     previewHeight: 420,
   },
 
+  // ─── Charts and data ──────────────────────────────────────────────────────
+  {
+    name: "area-chart",
+    kind: "component",
+    title: "Area Chart",
+    description:
+      "A responsive chart for one or more series over time, drawn as soft areas or lines, with a crosshair tooltip that lists every series at a date, by pointer or arrow keys.",
+    category: "charts",
+    file: ui("area-chart"),
+    example: example("area-chart"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Balances, portfolio value, revenue or usage over time, where the shape of the change matters. Areas fill down to zero, so their axis starts at zero and compares sizes; pick variant=\"line\" for a series far from zero, such as a balance over a month, or for three or more series that would cover each other. It renders finished on the server at any width: round value ticks, as many dates as fit without touching, no measuring first. Hover or tab to it for the crosshair; arrow keys, Home and End move it, screen readers hear each date, and the data is also in a hidden table. Values default to compact dollars on the axis and whole dollars in the tooltip, so pass formatValue for anything that is not money. Colours come from --chart-1 to --chart-5 with fallbacks for themes without them. For a small trend in a table row or a stat card, use Sparkline; for amounts side by side by month or category, use a bar chart.",
+    props: [
+      { name: "series", type: "{ id: string; label: string; points: { date: string; value: number }[]; color?: string }[]", description: "One or more series, drawn in order. Dates are ISO strings such as 2026-11-03, read as UTC, in any order. A series with no reading on a date skips it. color is any CSS colour and defaults to --chart-N." },
+      { name: "label", type: "string", description: "What the chart shows, such as \"Portfolio value, last 12 months\". Screen readers hear it, and it captions the hidden data table." },
+      { name: "variant", type: '"area" | "line"', default: '"area"', description: "Soft areas filled down to zero, with an axis that starts at zero, or lines with an axis that fits the data." },
+      { name: "formatValue", type: "(value: number) => string", description: "Formats values on the axis, in the tooltip and in the table. Defaults to compact currency on the axis ($40K) and whole currency elsewhere ($41,250), or cents when the data has them." },
+      { name: "formatDate", type: "(date: string) => string", description: "Formats the ISO dates on the axis, in the tooltip and in the table. Defaults to a format picked from the spacing of the dates (months, days or hours), in UTC." },
+      { name: "height", type: "number", default: "240", description: "Height in px, date labels included. The legend adds to it." },
+      { name: "yAxis", type: "boolean", default: "true", description: "Value labels on the left." },
+      { name: "grid", type: "boolean", default: "true", description: "Horizontal grid lines at each value label. Zero gets a stronger line." },
+      { name: "legend", type: "boolean", description: "A legend above the chart. Shown by default for two or more series." },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency for the default value format." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale for the default value and date formats." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'div'>", description: "Other attributes go to the root element." },
+    ],
+    tags: ["chart", "time series", "line chart", "dashboard", "finance"],
+  },
+
   // ─── Overlays ─────────────────────────────────────────────────────────────
   {
     name: "animated-tooltip",
