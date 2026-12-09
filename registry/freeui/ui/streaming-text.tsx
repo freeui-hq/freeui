@@ -54,10 +54,11 @@ function settle(text: string, cite: boolean) {
 }
 
 /**
- * Paragraphs, lists and code blocks, line by line. `open` marks the last line as unfinished, and
- * `cite` turns markers such as [2] into citations.
+ * Paragraphs, lists and code blocks, line by line. `cite` turns markers such as [2] into citations.
+ * The last line is treated as unfinished whether or not the stream goes on, so a reply that is
+ * stopped inside bold or code keeps the look it had while streaming instead of showing markers.
  */
-function parse(text: string, open: boolean, cite: boolean) {
+function parse(text: string, cite: boolean) {
   const blocks: Block[] = []
   const lines = text.split("\n")
   let block: Block | undefined
@@ -91,7 +92,7 @@ function parse(text: string, open: boolean, cite: boolean) {
     const item = ITEM.exec(line)
     const content = {
       at,
-      inlines: inline(text, at + (item?.[0]?.length ?? 0), end, open && index === lines.length - 1, cite),
+      inlines: inline(text, at + (item?.[0]?.length ?? 0), end, index === lines.length - 1, cite),
     }
     if (item) {
       const ordered = item[2] !== undefined
@@ -116,8 +117,8 @@ function parse(text: string, open: boolean, cite: boolean) {
 }
 
 /**
- * Bold, inline code and citations within one line. On the line still being written, an unclosed
- * bold or code marker runs to its end.
+ * Bold, inline code and citations within one line. On the last line, an unclosed bold or code
+ * marker runs to its end.
  */
 function inline(text: string, start: number, end: number, open: boolean, cite: boolean): Inline[] {
   const nodes: Inline[] = []
@@ -191,7 +192,7 @@ export function StreamingText({
 }: StreamingTextProps) {
   const cite = renderCitation !== undefined
   const shown = streaming ? settle(text, cite) : text
-  const blocks = React.useMemo(() => parse(shown, streaming, cite), [shown, streaming, cite])
+  const blocks = React.useMemo(() => parse(shown, cite), [shown, cite])
 
   // Where each update's new text began (marks) and where the newest began (fresh). Text is cut into
   // pieces at the marks, so each piece keeps its node; pieces from fresh on fade in. Text that was
