@@ -17,7 +17,7 @@ Open an issue with the "Propose a component, block or template" form. Describe t
 
 ## Add a template
 
-A template is a whole site made of blocks. Put its pages in `registry/freeui/templates/<name>/` (`page.tsx`, and `not-found.tsx` if it has one), importing blocks as `@/registry/freeui/blocks/<name>`. In the catalogue, give it `kind: "template"`, list each page with the path it lands at in the app (`pages: [{ path, target: "app/page.tsx" }]`), and list every block in `uses`. The registry build writes install-ready copies whose imports point at the installed blocks. Templates use the blocks' props for their copy; if a template needs a layout a block cannot do, improve the block.
+A template is a whole site made of blocks. Put its pages in `registry/freeui/templates/<name>/` (`page.tsx`, and `not-found.tsx` if it has one), importing blocks as `@/registry/freeui/blocks/<name>`. In the catalogue, give it `kind: "template"`, list each page with the path it lands at in the app (`pages: [{ path, target: "app/page.tsx" }]`), and list every block in `uses`. The registry build writes install-ready copies whose imports point at the installed blocks. To share a module such as sample data between a template's files, list it in `pages` with its target (`app/dashboard/data.ts`) and import it as `@/registry/freeui/templates/<name>/data`. The copies import it from its target as `@/app/dashboard/data`, and the build rejects imports of another template's files. Templates use the blocks' props for their copy; if a template needs a layout a block cannot do, improve the block.
 
 ## The quality bar
 
