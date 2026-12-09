@@ -859,6 +859,28 @@ export const registry: RegistryEntry[] = [
     ],
     tags: ["chart", "time series", "line chart", "dashboard", "finance"],
   },
+  {
+    name: "sparkline",
+    kind: "component",
+    title: "Sparkline",
+    description:
+      "A tiny trend line with no axes that fills the box you size it to, coloured by whether the values went up, went down or stayed flat.",
+    category: "charts",
+    file: ui("sparkline"),
+    example: example("sparkline"),
+    whenToUse:
+      "Beside a number in a stat card, a table row or a watchlist, to show which way it has been going. Size it with classes, such as h-8 w-24, or w-full in a card. The colour follows the last value against the first: --primary for up, --destructive for down and --muted-foreground for flat. Set trend when the number beside it covers another period, and color when up is bad news, such as spending. With a label it is an image whose name says the direction in words; without one it is hidden from screen readers, so keep the number and its change in text nearby. It has no axes, hover or keyboard, so for values people need to read, use Area Chart. It uses no hooks, so it renders in React Server Components.",
+    props: [
+      { name: "values", type: "number[]", description: "The readings, oldest first. Values that are not finite numbers are skipped." },
+      { name: "variant", type: '"line" | "area"', default: '"line"', description: "A line, or a line over a fill that fades downward." },
+      { name: "trend", type: '"auto" | "up" | "down" | "flat"', default: '"auto"', description: "The direction it shows, which picks the colour and the words screen readers hear. auto compares the last value with the first." },
+      { name: "color", type: "string", description: "Any CSS colour, in place of the trend's: var(--destructive) for a figure where up is bad, such as spending." },
+      { name: "label", type: "string", description: "What it shows, such as \"Cash balance, last 12 weeks\". Screen readers hear it with the direction. Leave it out when the sparkline is decoration." },
+      { ...classNameProp, description: "Size and extra classes, merged last so they win. Defaults to h-8 w-full." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Other attributes go to the root element." },
+    ],
+    tags: ["sparkline", "trend", "kpi", "dashboard", "finance"],
+  },
 
   // ─── Overlays ─────────────────────────────────────────────────────────────
   {
