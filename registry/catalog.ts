@@ -579,6 +579,27 @@ export const registry: RegistryEntry[] = [
     ],
     tags: ["hover", "cursor", "spring"],
   },
+  {
+    name: "parallax",
+    kind: "component",
+    title: "Parallax",
+    description: "Moves its content at a different pace from the scroll, so pictures and layers seem nearer or farther than the page.",
+    category: "motion",
+    file: ui("parallax"),
+    example: example("parallax"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Depth on a marketing page: a hero photo that moves slower than the page, or the layers of a scene moving at different speeds. The content rests where the layout put it while the box is centred in the scrollport. Over the box's whole pass through the scrollport, the content moves speed times its own size, half of it each way, so the default 0.2 shifts it at most a tenth of its size either way. Positive speeds lag behind the scroll, so the content seems farther away. Negative speeds run ahead of it, so it seems nearer. The box itself never moves and clips nothing. To keep a photo inside a frame, give the Parallax overflow-hidden and let the photo overhang the box by half the speed on each side, such as absolute inset-x-0 -inset-y-[10%] at the default speed. To follow a scrolling element instead of the page, pass its ref as container and give that element a position, such as relative. Use axis=\"x\" for an element that scrolls sideways. Reduced motion holds the content still. Use it on one or two scenes per page, never on text people read. For content that should arrive once as it scrolls into view, use Reveal.",
+    props: [
+      { name: "speed", type: "number", default: "0.2", description: "How far the content moves over its whole pass through the scrollport, as a share of its own size, half of it each way from rest. Negative moves it the other way." },
+      { name: "axis", type: '"y" | "x"', default: '"y"', description: "The scroll direction to follow, which is also the way the content moves. x suits a container that scrolls sideways." },
+      { name: "container", type: "RefObject<HTMLElement | null>", description: "A scrolling element to follow instead of the page. Give it a position, such as relative." },
+      { ...classNameProp, description: "Classes for the box, which stays put. Add overflow-hidden here to clip the moving content to it." },
+      { name: "children", type: "ReactNode", description: "The content that moves." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the box." },
+    ],
+    tags: ["scroll", "depth", "layers", "hero", "image"],
+  },
 
   // ─── Navigation ───────────────────────────────────────────────────────────
   {
