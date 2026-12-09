@@ -33,8 +33,11 @@ const itemUrl = (name: string) => `${BASE_URL}/r/${name}.json`
 
 function importsOf(source: string) {
   const specifiers = new Set<string>()
-  // Imports and re-exports with from, imports for side effects, and dynamic imports.
-  const pattern = /(?:import|export)[^"']*?from\s*["']([^"']+)["']|import\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g
+  // Imports and re-exports with from, and imports for side effects, start a line; dynamic imports
+  // can sit anywhere. The anchors keep words in copy and code samples, such as "nothing to import",
+  // from reading as imports.
+  const pattern =
+    /^\s*(?:import|export)\b[^"']*?from\s*["']([^"']+)["']|^\s*import\s*["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/gm
   for (const match of source.matchAll(pattern)) {
     specifiers.add((match[1] ?? match[2] ?? match[3])!)
   }
