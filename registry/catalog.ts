@@ -790,6 +790,35 @@ export const registry: RegistryEntry[] = [
   },
 
   // ─── AI ───────────────────────────────────────────────────────────────────
+  {
+    name: "model-picker",
+    kind: "component",
+    title: "Model Picker",
+    description:
+      "A compact button that names the AI model answering and opens a list of models, each with a short description and an optional badge, with a check on the chosen one.",
+    category: "ai",
+    file: ui("model-picker"),
+    example: example("model-picker"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Choosing which AI model answers, in a chat composer's toolbar or a settings row. The list grows out of the button, opens above it when there is no room below (as at the bottom of a chat screen), and sits in the top layer, so no overflow container or modal dialog clips it. Arrows, Home, End and typing a name move through it, Enter or Space chooses, Escape and Tab close, and focus returns to the button. Works controlled or uncontrolled. For two to five options that switch a view in place, use Segmented Control; to search pages and actions, use Command Palette.",
+    props: [
+      {
+        name: "models",
+        type: "{ id: string; name: string; description?: string; badge?: string }[]",
+        description: "The models, in list order. `description` is a muted line under the name; `badge` is a small pill after it.",
+      },
+      { name: "value", type: "string", description: "Controlled: the id of the chosen model." },
+      { name: "defaultValue", type: "string", description: "Uncontrolled: the model chosen at first. Defaults to the first model." },
+      { name: "onValueChange", type: "(id: string) => void", description: "Called with the id of a newly chosen model." },
+      { name: "label", type: "string", default: '"Model"', description: "Accessible name of the button and its list. The button reads as \"Model: Kite\"." },
+      { name: "disabled", type: "boolean", default: "false", description: "Stops the list from opening." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'button'>", description: "Any other button attribute, on the trigger." },
+    ],
+    tags: ["ai", "select", "dropdown", "listbox", "llm"],
+    previewHeight: 380,
+  },
 
   // ─── Blocks ───────────────────────────────────────────────────────────────
   {
