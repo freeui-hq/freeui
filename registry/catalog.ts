@@ -75,6 +75,7 @@ export const blockCategories = [
   { id: "ai", title: "AI" },
   { id: "content", title: "Content" },
   { id: "team", title: "Team" },
+  { id: "events", title: "Events" },
   { id: "gallery", title: "Gallery" },
   { id: "cta", title: "Call to action" },
   { id: "footer", title: "Footer" },
@@ -84,7 +85,7 @@ export const blockCategories = [
 export const templateCategories = [
   { id: "landing", title: "Landing pages" },
   { id: "apps", title: "Apps" },
-  { id: "docs", title: "Docs and changelogs" },
+  { id: "docs", title: "Docs, blogs and changelogs" },
 ] as const
 
 /** Per kind: the docs path, the section label and its categories. */
