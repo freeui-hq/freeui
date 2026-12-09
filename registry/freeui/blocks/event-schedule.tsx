@@ -682,7 +682,9 @@ export function EventSchedule({
                           value={option ?? ""}
                           checked={option === shownTrack}
                           onChange={() => setTrack(option)}
-                          className="sr-only"
+                          // The radio is a pixel inside its pill; the margin keeps the whole pill
+                          // clear of a sticky header when focus scrolls to it.
+                          className="sr-only scroll-my-4"
                         />
                         {option ? (
                           <span

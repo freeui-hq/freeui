@@ -83,7 +83,7 @@ export default function DocsPage() {
         </p>
         <div className="flex flex-col gap-10 pt-2">
           {recipes.map((recipe) => (
-            <div key={recipe.id} id={`recipe-${recipe.id}`} className="flex scroll-mt-24 flex-col gap-3">
+            <div key={recipe.id} id={`recipe-${recipe.id}`} className="flex flex-col gap-3">
               <h3 className="font-display text-lg font-semibold tracking-tight">{recipe.title}</h3>
               <p className={prose}>
                 {recipe.description} {recipe.notes}
