@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { ExternalLink } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { SegmentedControl } from "@/registry/freeui/ui/segmented-control"
@@ -53,19 +54,30 @@ export function BlockFrame({
             { value: "code", label: "Code" },
           ]}
         />
-        {tab === "preview" ? (
-          <SegmentedControl
-            aria-label="Preview width"
-            size="sm"
-            value={width}
-            onValueChange={(v) => setWidth(v as keyof typeof widths)}
-            options={[
-              { value: "desktop", label: "Desktop" },
-              { value: "tablet", label: "Tablet" },
-              { value: "phone", label: "Phone" },
-            ]}
-          />
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {tab === "preview" ? (
+            <SegmentedControl
+              aria-label="Preview width"
+              size="sm"
+              value={width}
+              onValueChange={(v) => setWidth(v as keyof typeof widths)}
+              options={[
+                { value: "desktop", label: "Desktop" },
+                { value: "tablet", label: "Tablet" },
+                { value: "phone", label: "Phone" },
+              ]}
+            />
+          ) : null}
+          <a
+            href={`/view/${name}`}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:px-3.5"
+          >
+            <ExternalLink aria-hidden className="size-3.5" />
+            <span className="sr-only sm:not-sr-only">Open in new tab</span>
+          </a>
+        </div>
       </div>
       {tab === "preview" ? (
         <div className="overflow-hidden rounded-2xl border bg-muted/40 p-0 sm:p-2">
