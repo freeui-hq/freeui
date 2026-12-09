@@ -1231,6 +1231,41 @@ export const registry: RegistryEntry[] = [
     tags: ["sign in", "auth", "otp", "passwordless", "form"],
   },
   {
+    name: "prompt-composer",
+    kind: "block",
+    title: "Prompt Composer",
+    description:
+      "The message box of an AI chat app: a text box that grows with the message, files attached by button, drop or paste and shown as chips, a model picker, and a send button that turns into Stop while the answer streams.",
+    category: "ai",
+    file: block("prompt-composer"),
+    example: example("prompt-composer"),
+    dependencies: ["motion"],
+    uses: ["model-picker"],
+    whenToUse:
+      "The input at the bottom of a chat or assistant screen, where people write, attach files and pick a model before they send. Enter sends, Shift+Enter adds a line, and an input method that is still composing (Chinese, Japanese) never sends early. onSubmit gets { text, files, model } and the box clears at once; reject the promise and the message comes back. Set status to \"streaming\" while the answer arrives and pass onStop. The send button then becomes Stop, and Escape stops too. Images show a thumbnail, and accept and maxFiles hold for dropped and pasted files as well as chosen ones. Omit models to hide the picker. For a landing page hero that starts from a sentence, use Hero with Prompt.",
+    props: [
+      {
+        name: "onSubmit",
+        type: "(value: { text: string; files: File[]; model: string }) => void | Promise<void>",
+        description: "Called on send, with the trimmed text, the attached files and the chosen model id. If the promise rejects, the message comes back.",
+      },
+      { name: "status", type: '"idle" | "streaming"', default: '"idle"', description: "While streaming, the send button becomes Stop and Escape stops." },
+      { name: "onStop", type: "() => void", description: "Called by Stop and by Escape while streaming." },
+      {
+        name: "models",
+        type: "{ id: string; name: string; description?: string; badge?: string }[]",
+        description: "Models for the picker in the toolbar, as in Model Picker. Omit to hide the picker.",
+      },
+      { name: "defaultModel", type: "string", description: "The model chosen until someone picks another. Defaults to the first model." },
+      { name: "placeholder", type: "string", default: '"Message Kite"', description: "Hint in the empty box." },
+      { name: "maxFiles", type: "number", default: "10", description: "Most files one message can carry. Past it, a short line says so." },
+      { name: "accept", type: "string", description: 'File types, as in a file input\'s accept attribute, such as "image/*,.pdf".' },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'form'>", description: "Any other form attribute, on the root." },
+    ],
+    tags: ["ai", "chat", "prompt", "composer", "attachments", "upload"],
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
