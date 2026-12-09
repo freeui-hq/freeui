@@ -191,28 +191,30 @@ export function StreamingText({
   ...props
 }: StreamingTextProps) {
   const cite = renderCitation !== undefined
-  const shown = streaming ? settle(text, cite) : text
+  // Windows line endings (\r\n) and old Mac ones (\r) read as \n, so fences and lists still parse.
+  const lf = text.replace(/\r\n?/g, "\n")
+  const shown = streaming ? settle(lf, cite) : lf
   const blocks = React.useMemo(() => parse(shown, cite), [shown, cite])
 
   // Where each update's new text began (marks) and where the newest began (fresh). Text is cut into
   // pieces at the marks, so each piece keeps its node; pieces from fresh on fade in. Text that was
   // replaced rather than appended has no marks and nothing fresh, so it renders without animation.
   const [log, setLog] = React.useState(() => ({
-    text,
+    text: lf,
     length: shown.length,
     marks: [] as number[],
     fresh: shown.length,
   }))
   let { marks, fresh } = log
-  if (text !== log.text || shown.length !== log.length) {
-    if (!text.startsWith(log.text)) {
+  if (lf !== log.text || shown.length !== log.length) {
+    if (!lf.startsWith(log.text)) {
       marks = []
       fresh = shown.length
     } else if (shown.length > log.length) {
       marks = [...marks.filter((mark) => mark < log.length), log.length]
       fresh = log.length
     }
-    setLog({ text, length: shown.length, marks, fresh })
+    setLog({ text: lf, length: shown.length, marks, fresh })
   }
 
   const enter = (at: number) => (at >= fresh ? fadeIn : undefined)
