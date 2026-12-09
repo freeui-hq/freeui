@@ -96,11 +96,12 @@ function hiddenEdges(list: HTMLElement) {
   return left && right ? "both" : left ? "left" : right ? "right" : null
 }
 
-const FADE = "2rem"
+/** Width of a faded edge, in rem. */
+const FADE = 2
 const MASKS = {
-  left: `linear-gradient(to right, transparent, black ${FADE})`,
-  right: `linear-gradient(to left, transparent, black ${FADE})`,
-  both: `linear-gradient(to right, transparent, black ${FADE}, black calc(100% - ${FADE}), transparent)`,
+  left: `linear-gradient(to right, transparent, black ${FADE}rem)`,
+  right: `linear-gradient(to left, transparent, black ${FADE}rem)`,
+  both: `linear-gradient(to right, transparent, black ${FADE}rem, black calc(100% - ${FADE}rem), transparent)`,
 }
 
 export function AnimatedTabsList({
@@ -111,7 +112,8 @@ export function AnimatedTabsList({
   ref,
   ...props
 }: React.ComponentProps<"div">) {
-  const { orientation, variant } = useTabs()
+  const { value, orientation, variant, ready } = useTabs()
+  const reduce = useReducedMotion()
   const list = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => list.current!, [])
   // A row given overflow-x auto that is too narrow for its tabs scrolls, and fades the edges tabs
@@ -131,15 +133,34 @@ export function AnimatedTabsList({
       observe()
       update()
     })
+    // A dir changed anywhere on the page swaps the sides of the row without a resize or a scroll.
+    const directions = new MutationObserver(update)
     observe()
     mutations.observe(element, { childList: true })
+    directions.observe(document.documentElement, { subtree: true, attributeFilter: ["dir"] })
     element.addEventListener("scroll", update, { passive: true })
     return () => {
       resizes.disconnect()
       mutations.disconnect()
+      directions.disconnect()
       element.removeEventListener("scroll", update)
     }
   }, [orientation])
+
+  // The selected tab scrolls fully into view, clear of the faded edges. Focus does not scroll a tab
+  // that is only partly hidden, so one chosen by keyboard could stay half under the fade.
+  React.useEffect(() => {
+    const element = list.current
+    const tab = element?.querySelector('[role="tab"][aria-selected="true"]')
+    if (!element || !tab || orientation === "vertical" || !hiddenEdges(element)) return
+    const inset = FADE * parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const row = element.getBoundingClientRect()
+    const start = row.left + element.clientLeft + inset
+    const end = row.left + element.clientLeft + element.clientWidth - inset
+    const { left, right } = tab.getBoundingClientRect()
+    const by = left < start ? left - start : right > end ? right - end : 0
+    if (by) element.scrollBy({ left: by, behavior: ready && !reduce ? "smooth" : "instant" })
+  }, [value, orientation, ready, reduce])
 
   // Arrow keys, Home and End move between tabs and select them, as in the WAI-ARIA tabs pattern.
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {

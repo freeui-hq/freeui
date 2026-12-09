@@ -17,7 +17,15 @@ export function GitHubIcon({ className }: { className?: string }) {
 
 export function SiteHeader() {
   return (
-    <header data-site-header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+    // html:has([data-site-header]) in globals.css gets 7.5rem of scroll padding, 5rem from lg, so
+    // anchors and focus land below the header. The header's own links and buttons sit inside that
+    // padding but never move, so focusing one must not scroll the page. Their scroll margins move
+    // the area the browser brings into view 7.5rem down, past the padding at every width. The
+    // search dialog keeps its own.
+    <header
+      data-site-header
+      className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 [&_:is(a,button):not(dialog_*)]:-scroll-mt-30 [&_:is(a,button):not(dialog_*)]:scroll-mb-30"
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:gap-8 sm:px-6">
         <Link
           href="/"

@@ -41,8 +41,10 @@ export function ScrambleText({
   const ref = React.useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.6 })
   const reduce = useReducedMotion()
-  // The letters of a scramble, kept with the text they scramble. A new text shows as itself at once.
+  // The letters of a scramble, kept with the text they scramble. A new text shows as itself at once,
+  // and the scramble of the old one is dropped, so it cannot come back if that text returns.
   const [scramble, setScramble] = React.useState<{ text: string; letters: string } | null>(null)
+  if (scramble && scramble.text !== text) setScramble(null)
   const display = scramble?.text === text ? scramble.letters : text
   const frame = React.useRef(0)
   const running = React.useRef(false)

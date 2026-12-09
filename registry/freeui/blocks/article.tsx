@@ -229,6 +229,16 @@ function hold(timer: React.RefObject<number>, then?: () => void) {
 
 const pageLink = () => window.location.href.replace(/#.*$/, "")
 
+/**
+ * Whether the page is still the one the document was loaded with, as after a reload or a Back that
+ * loads it. Only there can the browser have put the reader back where they were. After a
+ * client-side navigation the scroll is whatever the page before left.
+ */
+function onLoadedPage() {
+  const [load] = performance.getEntriesByType("navigation")
+  return !load || load.name.replace(/#.*$/, "") === pageLink()
+}
+
 function Avatar({ author, className }: { author: ArticleAuthor; className?: string }) {
   return (
     <span
@@ -385,7 +395,7 @@ export function Article({
       )
       // The browser looked for the link's heading before it had an id, so go there now, unless it
       // already put the reader back where they were, as on a reload or Back.
-      if (first && (scroller?.scrollTop ?? window.scrollY) === 0) {
+      if (first && (!onLoadedPage() || (scroller?.scrollTop ?? window.scrollY) === 0)) {
         const target = named.find((heading) => `#${encodeURIComponent(heading.id)}` === window.location.hash)
         target?.scrollIntoView(TO_SECTION)
       }

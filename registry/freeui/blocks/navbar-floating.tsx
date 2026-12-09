@@ -104,9 +104,13 @@ export function NavbarFloating({
       data-floating={floating}
       className="sticky top-0 z-50 px-3 pt-3 sm:px-4 [html:has(&)]:scroll-pt-20"
     >
+      {/* The bar's links and buttons sit inside that padding but never move, so focusing one must
+          not scroll the page. Their scroll margins move the area the browser brings into view
+          5rem down, past the padding. */}
       <div
         className={cn(
           "mx-auto flex h-14 max-w-6xl items-center gap-2 rounded-full border border-transparent pr-2 pl-4 sm:pl-5",
+          "[&_:is(a,button)]:-scroll-mt-20 [&_:is(a,button)]:scroll-mb-20",
           "transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           floating && "max-w-3xl border-border bg-background/80 shadow-lg shadow-black/5 backdrop-blur-md"
         )}
