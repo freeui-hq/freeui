@@ -1547,6 +1547,65 @@ export const registry: RegistryEntry[] = [
     tags: ["ai", "voice", "assistant", "captions", "speech"],
   },
   {
+    name: "dashboard-shell",
+    kind: "block",
+    title: "Dashboard Shell",
+    description:
+      "The frame of an app's dashboard: a sidebar of grouped links that collapses to icons, a sticky top bar with search, notifications and the account menu, and the page beside them. On phones the sidebar opens as a drawer.",
+    category: "dashboard",
+    file: block("dashboard-shell"),
+    example: example("dashboard-shell"),
+    uses: ["animated-tooltip", "command-palette"],
+    whenToUse:
+      "The frame around every page of a dashboard, an admin panel or another signed-in app. In Next.js render it once, in a client component in the app's layout.tsx, with current={usePathname()} and onNavigate={router.push}, so the sidebar and top bar stay put while pages change. Links stay plain anchors, so middle clicks and new tabs still work. current matches an href exactly, so on a nested page pass the href of its section. Give every nav item a 16px icon. The button at the left of the top bar collapses the sidebar to those icons, with each label in a tooltip, and the choice holds in memory until the page reloads. Below lg the sidebar is a drawer opened from the menu button. Focus moves to the current page and stays inside, and Escape, a click outside or a link closes it and returns focus to the button. Search opens a Command Palette over the nav and search.items, from the button, ⌘K or /. notifications adds a bell, marked with a dot while any are unread, that opens a panel of them. The shell is a whole page. The sidebar is as tall as the window and the page scrolls under the sticky top bar, so render it at the root of the layout, not inside a scrolling panel. The bar sets scroll-padding-top on html to 5rem, its height plus a gap, so anchor links, Skip to content and keyboard focus land below it. For a marketing site use Floating Navbar, and for documentation Docs Shell.",
+    props: [
+      {
+        name: "brand",
+        type: "{ label: string; href: string; logo?: ReactNode }",
+        description: "Name and mark at the top of the sidebar, and in the top bar below lg. It links home. Without a logo, the first letter shows on the primary colour.",
+      },
+      {
+        name: "nav",
+        type: "{ label?: string; items: { label: string; href: string; icon?: ReactNode; badge?: string }[] }[]",
+        description: "Groups of links in the sidebar, the drawer and search. badge is a short count or word after the label. While the sidebar is collapsed, a dot stands in for it.",
+      },
+      { name: "current", type: "string", description: "The href of the page shown. The link with exactly this href gets aria-current=\"page\" and the active style." },
+      {
+        name: "user",
+        type: "{ name: string; email?: string; image?: string }",
+        description: "At the foot of the sidebar and in the account menu. image is a photo URL. Without one, the initials show.",
+      },
+      {
+        name: "userMenu",
+        type: "{ label: string; href?: string; onSelect?: () => void }[]",
+        default: "[]",
+        description: "Links and actions in the account menu, under the name.",
+      },
+      {
+        name: "search",
+        type: "{ label?: string; items?: CommandPaletteItem[] } | null",
+        default: "{}",
+        description: "The search button and its Command Palette, which lists every nav link, then items. label defaults to \"Search\". null hides both, and the shortcuts.",
+      },
+      {
+        name: "notifications",
+        type: "{ id: string; title: string; description?: string; time?: string; href?: string; unread?: boolean }[]",
+        description: "A bell in the top bar, marked with a dot while any are unread, that opens a panel of these, newest first. time is shown as given, such as \"2h ago\". Leave it out to hide the bell.",
+      },
+      { name: "actions", type: "ReactNode", description: "More controls in the top bar, before the bell, such as the main action." },
+      {
+        name: "onNavigate",
+        type: "(href: string) => void",
+        description: "Called with the href when a link in the shell or a search result is chosen with a plain click or Enter. Pass router.push to stay on the client. Without it, links load the page.",
+      },
+      { name: "children", type: "ReactNode", description: "The page, in a main element with padding and a width of at most 80rem." },
+      { ...classNameProp, description: "Extra classes for the root, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any other div attribute, on the root, such as onClickCapture." },
+    ],
+    tags: ["dashboard", "app-shell", "sidebar", "layout", "navigation", "admin"],
+    previewHeight: 760,
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
