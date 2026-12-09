@@ -1054,6 +1054,34 @@ export const registry: RegistryEntry[] = [
     tags: ["ai", "prompt", "landing", "input"],
   },
   {
+    name: "app-showcase",
+    kind: "block",
+    title: "App Showcase",
+    description:
+      "The first screen of a mobile app's site: headline, download buttons for iOS and Android, a store rating, and three phones with app screens drawn in code.",
+    category: "hero",
+    file: block("app-showcase"),
+    example: example("app-showcase"),
+    dependencies: ["motion"],
+    uses: ["reveal"],
+    whenToUse:
+      "The top of a landing page for a mobile app, when the next step is installing it. Point each button at your App Store or Google Play listing. The buttons draw a generic phone icon, not the stores' official badges; use the official badge artwork instead if you need it. The phones show sample Kite screens built from plain elements, so they follow your theme; edit them in the source to show your own app. The copy and phones rise into place once, and the phones lean toward a mouse; touch and reduced motion get still phones. Below 1024px wide the phones sit under the copy. Prefer Hero with Product Showcase for a web or desktop app.",
+    props: [
+      { name: "badge", type: "{ label: string; href?: string } | null", description: "Pill above the title, a link when href is set. null hides it." },
+      { name: "title", type: "string", description: "Headline." },
+      { name: "description", type: "string", description: "One or two sentences under the headline." },
+      {
+        name: "stores",
+        type: '{ label: string; sublabel?: string; href: string; platform: "ios" | "android" }[]',
+        description: "Download buttons. The label is the small first line and the sublabel, usually the store's name, sits below it. Defaults to iOS and Android.",
+      },
+      { name: "rating", type: "{ value: string; label: string } | null", description: "Store rating out of 5 under the buttons, with stars. null hides it." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["mobile", "app", "download", "phone", "landing", "above-the-fold"],
+  },
+  {
     name: "logo-marquee",
     kind: "block",
     title: "Logo Marquee",
