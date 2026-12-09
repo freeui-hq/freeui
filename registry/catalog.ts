@@ -1583,6 +1583,43 @@ export const registry: RegistryEntry[] = [
     tags: ["blog", "articles", "cards"],
   },
   {
+    name: "article",
+    kind: "block",
+    title: "Article",
+    description:
+      "One blog post: a header with the author, date and reading time, a wide cover, the body set for reading, an author card at the end, and a table of contents that marks the section being read.",
+    category: "content",
+    file: block("article"),
+    example: example("article"),
+    dependencies: ["motion"],
+    uses: ["copy-button"],
+    whenToUse:
+      "The page for a single blog post, the counterpart of Blog Cards. Pass the body as children, in plain HTML or MDX. Headings, paragraphs, lists, quotes, code and figures get reading styles without a typography plugin, and a class on any element overrides them. After the page loads, the table of contents is built from the h2 and h3 elements, and a heading without an id gets one from its text. From lg up it sticks beside the body; on smaller screens it folds into a disclosure above it. Choosing an entry scrolls to the heading, instantly with reduced motion, and moves focus there. If your site has a sticky header, set scroll-padding-top on html to its height so headings land below it. The cover loads first, as it is likely the largest image on the page. Its alt text is read out, so describe the picture. Copy link copies the page address without the section anchor. For documentation with a sidebar, use Docs Shell.",
+    props: [
+      { name: "category", type: "string", description: "Short label above the title." },
+      { name: "title", type: "string", description: "The post's title, the page's h1." },
+      { name: "excerpt", type: "string", description: "A sentence or two under the title." },
+      {
+        name: "author",
+        type: "{ name: string; role?: string; image?: string }",
+        description: "Shown under the title and in the card at the end. image is a photo URL; without one, the initials are shown.",
+      },
+      { name: "date", type: "string", description: "As people read it, e.g. \"Dec 1, 2026\"." },
+      { name: "dateTime", type: "string", description: "Machine-readable, e.g. \"2026-12-01\", for the time element." },
+      { name: "readingTime", type: "string", description: "e.g. \"6 min read\"." },
+      {
+        name: "cover",
+        type: "{ src: string; alt: string } | null",
+        description: "A wide image under the header, preloaded with high priority. alt is read out, so describe the picture. While the photo loads, or if it fails, a cover drawn from your theme colour shows. null hides it.",
+      },
+      { name: "backHref", type: "string", default: "\"#\"", description: "Where the Back to blog links at the top and in the author card lead." },
+      { name: "children", type: "ReactNode", description: "The body. Plain HTML gets reading styles, and a class on any element overrides them." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'article'>", description: "Any native article attribute, on the root." },
+    ],
+    tags: ["blog", "article", "post", "table-of-contents", "typography", "reading"],
+  },
+  {
     name: "docs-shell",
     kind: "block",
     title: "Docs Shell",
