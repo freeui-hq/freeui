@@ -1770,6 +1770,45 @@ export const registry: RegistryEntry[] = [
     previewHeight: 760,
   },
   {
+    name: "cash-flow-chart",
+    kind: "block",
+    title: "Cash Flow",
+    description:
+      "A dashboard card of income against spending by month, with a 3, 6 or 12 month range and the totals for it: income, spending and the net saved with its share of income, which roll to their new values when the range changes.",
+    category: "dashboard",
+    file: block("cash-flow-chart"),
+    example: example("cash-flow-chart"),
+    uses: ["bar-chart", "number-ticker", "segmented-control"],
+    whenToUse:
+      "The overview page of a personal finance, budgeting or bookkeeping app, wherever people ask whether more came in than went out. Pass every month you have, oldest first; the range control picks how many of the latest months the card shows, and the totals follow it. Spending counts the same whether you store it as a negative or a positive number. Months and money are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. The card fills its column, so place it straight into a grid. Changing the range is announced with the new totals, and the bars are a keyboard stop of their own with a table for screen readers. For one month's spending split by category, use Donut Chart; for the bars alone, Bar Chart.",
+    props: [
+      {
+        name: "months",
+        type: "{ month: string; income: number; spending: number }[]",
+        description: 'Months, oldest first. month is "2026-06". spending may be negative or positive.',
+      },
+      { name: "title", type: "string", default: '"Cash flow"', description: "Heading of the card, which also names it for screen readers." },
+      { name: "description", type: "string", description: "A line under the heading, such as which accounts are counted." },
+      {
+        name: "ranges",
+        type: "(3 | 6 | 12)[]",
+        default: "[3, 6, 12]",
+        description: "The choices in the range control, in months. With one choice or none, the control is hidden.",
+      },
+      {
+        name: "defaultRange",
+        type: "3 | 6 | 12",
+        default: "6",
+        description: "The range shown first. When ranges leaves it out, the longest range is shown.",
+      },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the numbers and month names." },
+      { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["dashboard", "finance", "cash flow", "income", "spending", "chart"],
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
