@@ -1933,6 +1933,41 @@ export const registry: RegistryEntry[] = [
     previewHeight: 900,
   },
   {
+    name: "accounts-overview",
+    kind: "block",
+    title: "Accounts Overview",
+    description:
+      "A dashboard card of every account grouped as cash, credit and investments, each group with its total and the net worth at the top, with how much of a credit limit is used and payment cards drawn in code.",
+    category: "dashboard",
+    file: block("accounts-overview"),
+    example: example("accounts-overview"),
+    uses: ["number-ticker"],
+    whenToUse:
+      "The accounts page of a personal finance or banking app, or a column of its overview: what each account holds and what it all adds up to. Checking and savings count as cash, credit as money owed and brokerage as investments; credit balances count against the net worth whichever sign you store them with. Give a credit account limit and it shows a bar of how much is used, with the percentage and what is still available; past the limit the overage turns destructive beyond a notch and says so in words. change is a fraction against the previous period, shown as a badge with an arrow and a sign; owing more on credit reads as bad news. Say what the changes compare with in description. cards are drawn from theme tokens with a chip, the last four digits, the holder and the expiry, and no card network marks: debit in the foreground colour, credit in the primary colour, and a frozen card in grey with a Frozen tag. Screen readers hear each card as one sentence. Figures are Number Tickers that show their values from the first paint and roll when they change. From 48rem of its own width the cards sit in a column beside the accounts, and below that under them. The block uses no hook but useId, so it renders in Server Components. For headline figures alone use Stat Cards, and for an account's history use Area Chart.",
+    props: [
+      {
+        name: "accounts",
+        type: '{ id: string; name: string; kind: "checking" | "savings" | "credit" | "brokerage"; balance: number; last4?: string; limit?: number; change?: number }[]',
+        description:
+          "The accounts, in order within their groups. For credit, balance is what is owed and either sign works. limit draws the credit used as a bar. change is a fraction, 0.033 for 3.3%.",
+      },
+      {
+        name: "cards",
+        type: '{ id: string; name: string; last4: string; holder: string; expires: string; kind: "debit" | "credit"; accountId?: string; frozen?: boolean }[]',
+        default: "[]",
+        description: 'Payment cards to draw. expires is printed as given, such as "08/29". accountId names the linked account under the card. frozen greys the card out and tags it Frozen.',
+      },
+      { name: "title", type: "string", default: '"Accounts"', description: "Heading of the card, which also names the section." },
+      { name: "description", type: "string", description: "Line under the heading, such as what the changes compare with." },
+      { name: "actions", type: "ReactNode", description: "Controls at the top right, such as a link to add an account." },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of every number and date." },
+      { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["dashboard", "finance", "accounts", "banking", "credit card", "net worth"],
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
