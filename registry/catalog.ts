@@ -1851,13 +1851,13 @@ export const registry: RegistryEntry[] = [
     kind: "block",
     title: "Stat Cards",
     description:
-      "A row of KPI cards for the top of a dashboard, each with a label, a value that rolls into place, its change against the last period as a badge with an arrow and a sign, and a sparkline of its trend.",
+      "A row of KPI cards for the top of a dashboard, each with a label, its value, its change against the last period as a badge with an arrow and a sign, and a sparkline of its trend.",
     category: "dashboard",
     file: block("stat-cards"),
     example: example("stat-cards"),
     uses: ["number-ticker", "sparkline"],
     whenToUse:
-      "The headline figures at the top of a dashboard's overview: balances, revenue, active users, spend. Four cards suit most pages. The grid follows its own width, not the window's: one column, two from 32rem and four from 56rem, so it fits beside a sidebar as well as across a page. Pass change as a fraction against the previous period with changeLabel naming it, such as \"vs last month\", and set goodWhen to \"down\" for figures where less is better, such as spending or churn. The badge and the sparkline then take the good or the bad colour together, and an arrow and a sign carry the direction for anyone who cannot tell the colours apart. Values roll up from zero the first time the cards come into view, and roll again when they change, each on its own line so nothing around them moves. Whole amounts of currency drop the cents. Screen readers hear each label, value and change in words, and the direction of the sparkline. It uses no hooks, so it renders in React Server Components. For a figure people need to read over time use Area Chart, and for proof numbers on a marketing page use Stats with Ticker.",
+      "The headline figures at the top of a dashboard's overview: balances, revenue, active users, spend. Four cards suit most pages. The grid follows its own width, not the window's: one column, two from 32rem and four from 56rem, so it fits beside a sidebar as well as across a page. Pass change as a fraction against the previous period with changeLabel naming it, such as \"vs last month\", and set goodWhen to \"down\" for figures where less is better, such as spending or churn. The badge and the sparkline then take the good or the bad colour together, and an arrow and a sign carry the direction for anyone who cannot tell the colours apart. Values show as they are from the first paint, so a dashboard never flashes $0, and roll when they change, each on its own line so nothing around them moves. Whole amounts of currency drop the cents. Screen readers hear each label, value and change in words, and the direction of the sparkline. It uses no hooks, so it renders in React Server Components. For a figure people need to read over time use Area Chart, and for proof numbers on a marketing page use Stats with Ticker.",
     props: [
       {
         name: "stats",
