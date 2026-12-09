@@ -2026,6 +2026,49 @@ export const registry: RegistryEntry[] = [
     tags: ["dashboard", "finance", "bills", "payments", "due dates", "reminders"],
   },
   {
+    name: "portfolio-performance",
+    kind: "block",
+    title: "Portfolio Performance",
+    description:
+      "A dashboard card of a portfolio's value: the value now, its change over 1W, 1M, 3M, 1Y or all of its history, a line of the value over that range, and the split by asset class as a donut.",
+    category: "dashboard",
+    file: block("portfolio-performance"),
+    example: example("portfolio-performance"),
+    uses: ["area-chart", "donut-chart", "number-ticker", "segmented-control"],
+    whenToUse:
+      "The investments or overview page of a personal finance or brokerage app, where people ask what their portfolio is worth and how it has moved. Pass the value by day, oldest first, and what each asset class is worth now. Ranges count back from the latest reading, never the clock, and the change compares it with the last reading on or before the range's start. A range longer than the history shows all of it and says since when. The line fits the data instead of starting at zero, so a week's small moves stay visible, and it takes the destructive colour when the range lost money. The change always carries a sign and an arrow, and gains keep the text colour, which stays readable on dark cards. Values and dates are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. A new range is announced with the change and the value. The line is a keyboard stop with the arrow keys between days, and the allocation's legend is another. For the positions behind the value use Holdings, and for the line alone, Area Chart.",
+    props: [
+      {
+        name: "history",
+        type: "{ date: string; value: number }[]",
+        description: "The value by day, oldest first, with ISO dates such as 2026-12-09. The latest reading is the value shown.",
+      },
+      {
+        name: "allocation",
+        type: "{ id: string; label: string; value: number }[]",
+        description: "What each asset class is worth now, in the currency, drawn clockwise in this order. The donut's hole shows their total. An empty list leaves the donut out.",
+      },
+      {
+        name: "ranges",
+        type: '("1W" | "1M" | "3M" | "1Y" | "ALL")[]',
+        default: '["1W", "1M", "3M", "1Y", "ALL"]',
+        description: "The choices in the range control. With one choice or none, the control is hidden.",
+      },
+      {
+        name: "defaultRange",
+        type: '"1W" | "1M" | "3M" | "1Y" | "ALL"',
+        default: '"1Y"',
+        description: "The range shown first. When ranges leaves it out, the longest range is shown.",
+      },
+      { name: "title", type: "string", default: '"Portfolio"', description: "Heading of the card, which also names it for screen readers." },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the numbers and dates." },
+      { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["dashboard", "finance", "investing", "portfolio", "allocation", "chart"],
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
