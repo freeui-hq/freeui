@@ -10,7 +10,9 @@
  * Templates import blocks as `@/registry/freeui/blocks/<name>`, like the demos do. Blocks install
  * to `components/<name>.tsx`, so the files a template writes into the app are copies in
  * __registry__/templates/ whose imports read `@/registry/freeui/components/<name>`, which the
- * shadcn CLI rewrites to the project's components alias.
+ * shadcn CLI rewrites to the project's components alias. A template's files may also import each
+ * other as `@/registry/freeui/templates/<template>/<file>`. The copies import the file's target
+ * instead, such as `@/app/dashboard/data`.
  */
 import { existsSync, readFileSync } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
@@ -18,6 +20,7 @@ import path from "node:path"
 
 import { siteConfig } from "../config/site"
 import { agentSkill } from "../lib/llms"
+import { importPath, withTemplateImports } from "../lib/source"
 import { registry, type RegistryEntry } from "../registry/catalog"
 import { recipes } from "../registry/recipes"
 
@@ -87,6 +90,12 @@ async function check(entry: RegistryEntry, names: Set<string>) {
     // point at a file that does not exist after install.
     if (entry.kind !== "template" && specifier.startsWith("@/registry/freeui/blocks/")) {
       problems.push(`imports the block "${specifier}"; only templates may import blocks`)
+      continue
+    }
+    if (specifier.startsWith("@/registry/freeui/templates/")) {
+      if (!entry.pages?.some((page) => importPath(page.path) === specifier)) {
+        problems.push(`imports "${specifier}"; templates may import only files listed in their own pages`)
+      }
       continue
     }
     const item = specifier.match(/^@\/registry\/freeui\/(?:ui|blocks)\/([a-z0-9-]+)$/)?.[1]
@@ -191,7 +200,10 @@ async function main() {
       const source = await readFile(path.join(ROOT, page.path), "utf8")
       const copy = path.join(ROOT, installCopy(entry, page.path))
       await mkdir(path.dirname(copy), { recursive: true })
-      await writeFile(copy, source.replaceAll("@/registry/freeui/blocks/", "@/registry/freeui/components/"))
+      await writeFile(
+        copy,
+        withTemplateImports(source).replaceAll("@/registry/freeui/blocks/", "@/registry/freeui/components/")
+      )
     }
   }
 
