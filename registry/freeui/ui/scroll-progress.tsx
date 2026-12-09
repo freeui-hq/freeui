@@ -17,11 +17,17 @@ export interface ScrollProgressProps extends DivProps {
    * edge or last for the bottom edge.
    */
   container?: React.RefObject<HTMLElement | null>
+  /**
+   * The id of an element to measure instead of the whole page, such as an article: the bar starts
+   * filling when its top reaches the top of the window and is full when its bottom reaches the bottom.
+   */
+  target?: string
   /** The edge the bar runs along. */
   position?: "top" | "bottom"
 }
 
 const SPRING = { stiffness: 400, damping: 40 }
+const THROUGH_TARGET: ["start start", "end end"] = ["start start", "end end"]
 
 /**
  * A thin bar that fills as the reader scrolls the page or a container. It is fixed to the viewport
@@ -29,13 +35,21 @@ const SPRING = { stiffness: 400, damping: 40 }
  */
 export function ScrollProgress({
   container,
+  target,
   position = "top",
   className,
   style,
   ...props
 }: ScrollProgressProps) {
   const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ container })
+  // An id keeps the prop usable from a server component; the element is found once mounted.
+  const targetRef = React.useRef<HTMLElement | null>(null)
+  React.useLayoutEffect(() => {
+    targetRef.current = target ? document.getElementById(target) : null
+  }, [target])
+  const { scrollYProgress } = useScroll(
+    target ? { container, target: targetRef, offset: THROUGH_TARGET } : { container }
+  )
   const smooth = useSpring(scrollYProgress, SPRING)
   const [percent, setPercent] = React.useState(0)
   useMotionValueEvent(scrollYProgress, "change", (progress) =>

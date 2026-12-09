@@ -77,9 +77,9 @@ export default function BlogPostPage() {
         cta={{ label: "Start for free", href: "/#pricing" }}
       />
       {/* Runs along the top edge, in the gap above the navbar's pill. */}
-      <ScrollProgress />
+      <ScrollProgress target="post" />
       <main>
-        <Article backHref="/blog" />
+        <Article id="post" backHref="/blog" />
         <BlogCards
           title="Keep reading"
           description="More on planning launches, writing about them and shipping our own."
