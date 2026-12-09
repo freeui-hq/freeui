@@ -101,6 +101,27 @@ export const recipes: PageRecipe[] = [
       "Start from the template, which writes app/chat/page.tsx and keeps your home page. Replace its answer() generator with a call to your model that yields text as it streams, and end thinking in the same update that adds the reply. For one answer with sources instead of a conversation, use AI Answer; for an agent's progress, Agent Steps.",
   },
   {
+    id: "finance-dashboard",
+    title: "Finance dashboard",
+    description: "A signed-in app for one person's money: balances, cash flow, spending, budgets, bills and investments.",
+    blocks: [
+      "dashboard-shell",
+      "stat-cards",
+      "cash-flow-chart",
+      "spending-breakdown",
+      "transactions-table",
+      "upcoming-bills",
+      "budget-progress",
+      "watchlist",
+      "accounts-overview",
+      "portfolio-performance",
+      "holdings-table",
+    ],
+    template: "finance-dashboard",
+    notes:
+      "Start from the template, which writes its pages under app/dashboard with the shell in the layout and every figure in app/dashboard/data.ts. Replace that module with calls to your API, keeping its shapes, and work totals out from the transactions as it does, so the overview, budgets and transactions agree. Pass currency and locale to the blocks for money that is not US dollars.",
+  },
+  {
     id: "portfolio",
     title: "Portfolio",
     description: "A personal or studio site that shows the work and starts a conversation.",
