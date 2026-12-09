@@ -1231,6 +1231,32 @@ export const registry: RegistryEntry[] = [
     tags: ["sign in", "auth", "otp", "passwordless", "form"],
   },
   {
+    name: "agent-steps",
+    kind: "block",
+    title: "Agent Steps",
+    description:
+      "The live view of an AI agent working through a task: a progress bar over a timeline of steps, each with a spinner while it runs, a check drawn when it is done and its output behind a disclosure, and Retry on a step that failed.",
+    category: "ai",
+    file: block("agent-steps"),
+    example: example("agent-steps"),
+    dependencies: ["motion"],
+    uses: ["text-shimmer"],
+    whenToUse:
+      "Showing what a coding, research or automation agent is doing while it works through a plan. Pass every step with a stable id and its status, and a new array each time the agent moves on. The running step's title shimmers, the check draws in when a step finishes, and the progress bar grows with the steps done. detail and output wait behind a disclosure under the title, output in a monospace block. A failed step shows its detail in the open and, with onRetry, a Retry button, and focus stays on the step when Retry goes away. Screen readers hear each step that finishes or fails, never the running ones. With reduced motion nothing spins or draws, and the running step shows a still ring around a dot. For one action with a pending state, use Async Button; for an answer streaming in, use Streaming Text.",
+    props: [
+      {
+        name: "steps",
+        type: '{ id: string; title: string; status: "pending" | "running" | "done" | "failed"; detail?: string; duration?: string; output?: string }[]',
+        description: "Every step, in order. duration is shown as given, such as \"2.4s\". On a failed step, detail says why.",
+      },
+      { name: "title", type: "string", default: '"Working on it"', description: "Heading at the top, which also names the section and the progress bar." },
+      { name: "onRetry", type: "(id: string) => void", description: "Called with the step's id when its Retry button is pressed. Without it, failed steps offer no Retry." },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["ai", "agent", "steps", "progress", "timeline", "tasks"],
+  },
+  {
     name: "chat-thread",
     kind: "block",
     title: "Chat Thread",
