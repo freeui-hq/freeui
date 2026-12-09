@@ -182,16 +182,18 @@ function fits(indices: number[], columns: Column[], width: number, size: number)
  */
 function axisLabels(columns: Column[], size: number) {
   const n = columns.length
-  const every = (step: number) => {
+  const every = (step: number, width: number) => {
     const picked: number[] = []
     for (let i = n - 1; i >= 0; i -= step) picked.unshift(i)
+    // A label that would hang off the left edge is left out, rather than the whole tier.
+    while (picked.length > 1 && columns[picked[0]!]!.x > 0 && columns[picked[0]!]!.x * width < size / 2) picked.shift()
     return picked
   }
   const shownFrom = new Map<number, string>()
   for (const tier of TIERS) {
     let step = 1
-    while (step < n && !fits(every(step), columns, tier.width, size)) step *= 2
-    const picked = every(step)
+    while (step < n && !fits(every(step, tier.width), columns, tier.width, size)) step *= 2
+    const picked = every(step, tier.width)
     if (!fits(picked, columns, tier.width, size)) continue
     for (const i of picked) if (!shownFrom.has(i)) shownFrom.set(i, tier.show)
   }
