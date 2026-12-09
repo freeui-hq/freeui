@@ -396,10 +396,12 @@ export function ChatThread({
 
   // Messages on screen at mount never animate. A reply that arrives in the same update that ends
   // thinking takes the Thinking row's place: the shared mark and name stay put, the body fades in.
-  const [mounted, setMounted] = React.useState(false)
-  React.useEffect(() => setMounted(true), [])
-  const [wasThinking, setWasThinking] = React.useState(thinking)
-  React.useEffect(() => setWasThinking(thinking), [thinking])
+  // So the thread keeps the last update it showed, and whether thinking was on in the one before.
+  const [last, setLast] = React.useState({ messages, thinking, first: true, wasThinking: thinking })
+  if (messages !== last.messages || thinking !== last.thinking) {
+    setLast({ messages, thinking, first: false, wasThinking: last.thinking })
+  }
+  const { first, wasThinking } = last
 
   return (
     <div
@@ -424,7 +426,7 @@ export function ChatThread({
               key={message.id}
               message={message}
               entrance={
-                !mounted ? "none" : message.role === "assistant" && wasThinking ? "body" : "message"
+                first ? "none" : message.role === "assistant" && wasThinking ? "body" : "message"
               }
               reduce={reduce}
               thread={scroller}
@@ -437,7 +439,7 @@ export function ChatThread({
           ))}
           {thinking ? (
             <motion.li
-              initial={mounted ? hidden : false}
+              initial={first ? false : hidden}
               animate={shown}
               transition={enter(reduce)}
               className="flex flex-col gap-2"

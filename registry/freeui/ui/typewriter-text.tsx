@@ -50,19 +50,18 @@ export function TypewriterText({
   const inView = useInView(ref, { amount: 0.4 })
   const reduce = useReducedMotion()
 
-  // Callers often pass a new array literal each render; key the phrases by their content.
-  const key = phrasesProp.join("\u0000")
-  const phrases = React.useMemo(() => phrasesProp, [key]) // eslint-disable-line react-hooks/exhaustive-deps
-
+  // Callers often pass a new array literal each render, so the phrases are kept until their content
+  // changes. New phrases start again from the first, shown in full.
+  const [phrases, setPhrases] = React.useState(phrasesProp)
   const [index, setIndex] = React.useState(0)
-  const [length, setLength] = React.useState(phrases[0]?.length ?? 0)
+  const [length, setLength] = React.useState(phrasesProp[0]?.length ?? 0)
   const [phase, setPhase] = React.useState<Phase>("holding")
-
-  React.useEffect(() => {
+  if (phrasesProp.join("\u0000") !== phrases.join("\u0000")) {
+    setPhrases(phrasesProp)
     setIndex(0)
-    setLength(phrases[0]?.length ?? 0)
+    setLength(phrasesProp[0]?.length ?? 0)
     setPhase("holding")
-  }, [phrases])
+  }
 
   React.useEffect(() => {
     if (!inView || reduce || phrases.length === 0) return

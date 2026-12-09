@@ -259,6 +259,9 @@ export function AnimatedTooltip({
 
   return (
     <>
+      {/* cloneElement only attaches these handlers. They read the timer ref when they run, never
+          during render. */}
+      {/* eslint-disable-next-line react-hooks/refs */}
       {React.cloneElement(trigger, {
         "aria-describedby": [own["aria-describedby"], anchor && id].filter(Boolean).join(" ") || undefined,
         onPointerEnter: (event) => {

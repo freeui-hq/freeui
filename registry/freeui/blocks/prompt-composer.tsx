@@ -90,13 +90,15 @@ function PaperclipIcon({ className }: { className?: string }) {
 
 function AttachmentChip({ id, file, onRemove }: { id: number; file: File; onRemove: () => void }) {
   const reduce = useReducedMotion()
-  const [thumbnail, setThumbnail] = React.useState<string>()
+  const image = file.type.startsWith("image/")
+  const thumbnailRef = React.useRef<HTMLSpanElement>(null)
 
   // The object URL lives as long as the chip. Removing the chip, sending the message or unmounting revokes it.
   React.useEffect(() => {
-    if (!file.type.startsWith("image/")) return
+    const thumbnail = thumbnailRef.current
+    if (!thumbnail) return
     const url = URL.createObjectURL(file)
-    setThumbnail(url)
+    thumbnail.style.backgroundImage = `url("${url}")`
     return () => URL.revokeObjectURL(url)
   }, [file])
 
@@ -121,9 +123,7 @@ function AttachmentChip({ id, file, onRemove }: { id: number; file: File; onRemo
         className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg border bg-background text-[0.625rem] font-semibold tracking-wide text-muted-foreground"
       >
         {fileLabel(file.name)}
-        {thumbnail ? (
-          <span className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${thumbnail}")` }} />
-        ) : null}
+        {image ? <span ref={thumbnailRef} className="absolute inset-0 bg-cover bg-center" /> : null}
       </span>
       <span className="min-w-0 flex-1">
         <span title={file.name} className="block truncate text-sm leading-5 font-medium">

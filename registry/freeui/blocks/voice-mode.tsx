@@ -136,16 +136,14 @@ export function VoiceMode({
   // screen when the block mounts is not news.
   const finished = lastFinished(lines, state)
   const [announcement, setAnnouncement] = React.useState("")
-  const seen = React.useRef<{ status: Status; line?: string } | null>(null)
-  React.useEffect(() => {
-    const before = seen.current
-    seen.current = { status, line: finished?.id }
-    if (!before) return
+  const [seen, setSeen] = React.useState({ status, line: finished?.id })
+  if (status !== seen.status || finished?.id !== seen.line) {
+    setSeen({ status, line: finished?.id })
     const news: string[] = []
-    if (finished && finished.id !== before.line) news.push(sentence(finished.text))
-    if (status !== before.status) news.push(STATUS[status])
+    if (finished && finished.id !== seen.line) news.push(sentence(finished.text))
+    if (status !== seen.status) news.push(STATUS[status])
     if (news.length) setAnnouncement(news.join(" "))
-  }, [status, finished])
+  }
 
   function toggleMuted() {
     if (muted === undefined) setOwnMuted(!isMuted)
