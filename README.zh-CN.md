@@ -54,9 +54,9 @@ npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 
 ## 目前包含
 
-**模板**：SaaS Landing Page、AI Product Page、Portfolio、Changelog Page、Docs Site、AI Chat App。一条命令写好页面，并装好用到的全部区块。
+**模板**：SaaS Landing Page、AI Product Page、Event、Mobile App、Portfolio、Changelog Page、Blog、Docs Site、AI Chat App。一条命令写好页面，并装好用到的全部区块。
 
-**区块**：Floating Navbar、Hero with Grid、Hero with Product Showcase、Hero with Prompt、Logo Marquee、Features Bento、Features with Tabs、Scroll Story、Stats with Ticker、Testimonials Wall、Pricing with Toggle、Comparison Table、FAQ with Accordion、Waitlist Sign-up、Newsletter Sign-up、Contact Form、Sign-in Card、Chat Thread、Prompt Composer、AI Answer、Agent Steps、Voice Mode、Changelog Timeline、Blog Cards、Docs Shell、Team Grid、Bento Gallery、Call to Action with Aurora、Footer with Columns、Not Found with Scramble。
+**区块**：Floating Navbar、Hero with Grid、Hero with Product Showcase、Hero with Prompt、App Showcase、Logo Marquee、Features Bento、Features with Tabs、Scroll Story、Stats with Ticker、Testimonials Wall、Pricing with Toggle、Comparison Table、FAQ with Accordion、Waitlist Sign-up、Newsletter Sign-up、Contact Form、Sign-in Card、Chat Thread、Prompt Composer、AI Answer、Agent Steps、Voice Mode、Changelog Timeline、Blog Cards、Article、Docs Shell、Team Grid、Event Schedule、Bento Gallery、Call to Action with Aurora、Footer with Columns、Not Found with Scramble。
 
 **组件**：Shine Button、Copy Button、Async Button、Hold to Confirm Button、Text Reveal、Number Ticker、Text Shimmer、Scramble Text、Typewriter Text、Aurora Background、Grid Background、Noise Background、Beams Background、Mesh Gradient、Dither Background、Spotlight Card、Tilt Card、Image Compare、Flip Card、Reveal、Magnetic、Parallax、Scroll Progress、Segmented Control、Animated Tabs、Dock、OTP Field、Animated Input、Animated Tooltip、Toast Stack、Command Palette、Marquee、Animated Accordion、Streaming Text、Model Picker、Voice Orb。
 

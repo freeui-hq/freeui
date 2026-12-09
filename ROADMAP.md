@@ -32,6 +32,14 @@ FreeUI wins on three things: everything is free (blocks and templates included),
 - [x] Page recipes in `llms.txt`, the skill and the docs: which blocks make which page, in order, with one install command.
 - [x] Theme builder at /themes: pick a colour, greys and corners, preview real items in light and dark, copy the CSS.
 
+## Done: AI, motion and more templates (1.1)
+
+- [x] AI pack: Streaming Text, Model Picker and Voice Orb; Chat Thread, Prompt Composer, AI Answer with sources, Agent Steps and Voice Mode; the AI Chat App template.
+- [x] Motion library: seven Reveal presets and RevealGroup for staggers, Parallax, Scroll Progress, Mesh Gradient and Dither Background (WebGL, with a CSS first paint and fallback), and the Scroll Story block.
+- [x] /motion: a playground for the Reveal presets, and the house motion tokens shown working.
+- [x] Three more templates with the blocks they are built from: Event (Event Schedule), Mobile App (App Showcase) and Blog (Article).
+- [x] Block previews in the docs render Desktop at the lg breakpoint, scaled to fit, so blocks show their desktop layout.
+
 ## Later: community
 
 - [x] Proposal process: an issue form for new items, agreed before anyone builds them, and a pull request checklist.
