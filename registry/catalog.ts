@@ -800,10 +800,16 @@ export const registry: RegistryEntry[] = [
     file: ui("streaming-text"),
     example: example("streaming-text"),
     whenToUse:
-      "Chat replies and AI answers that arrive in chunks. Pass everything received so far as text and keep streaming true until the stream ends; only the appended part animates, and replaced text renders without animation. It understands paragraphs, line breaks, bullet and numbered lists, inline code, bold and fenced code blocks, and renders everything as text, so model output cannot inject HTML. No links, headings or tables: use a full Markdown renderer for documents. It has no live region; announce the start and end of an answer from the parent.",
+      "Chat replies and AI answers that arrive in chunks. Pass everything received so far as text and keep streaming true until the stream ends; only the appended part animates, and replaced text renders without animation. It understands paragraphs, line breaks, bullet and numbered lists, inline code, bold and fenced code blocks, and renders everything as text, so model output cannot inject HTML. No links, headings or tables: use a full Markdown renderer for documents. To turn citation markers such as [2] into links to sources, pass renderCitation, as AI Answer does. It has no live region; announce the start and end of an answer from the parent.",
     props: [
       { name: "text", type: "string", description: "Everything received so far. Append each chunk to it; only the new part fades in." },
       { name: "streaming", type: "boolean", default: "false", description: "More text may still come. Shows a caret after the last character and sets aria-busy." },
+      {
+        name: "renderCitation",
+        type: "(id: string) => ReactNode",
+        description:
+          "Renders each citation marker such as [2] outside code, given the number inside it, for example as a link to the source. While streaming, a marker appears only once its closing bracket arrives. Without it, markers stay plain text.",
+      },
       classNameProp,
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute." },
     ],
@@ -1316,6 +1322,35 @@ export const registry: RegistryEntry[] = [
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, such as ref or tabIndex." },
     ],
     tags: ["ai", "voice", "assistant", "captions", "speech"],
+  },
+  {
+    name: "ai-answer",
+    kind: "block",
+    title: "AI Answer",
+    description:
+      "An answer in the style of an AI search engine: the question, the sources as cards, the answer streaming in with numbered citations that preview their source, then a copy button and follow-up questions.",
+    category: "ai",
+    file: block("ai-answer"),
+    example: example("ai-answer"),
+    dependencies: ["motion"],
+    uses: ["animated-tooltip", "copy-button", "streaming-text"],
+    whenToUse:
+      "An AI answer that cites its sources: a search results page, a help center assistant, a research panel. Pass the sources first, then everything received so far as answer, with streaming true until the stream ends. A marker such as [2] cites the source whose id is \"2\" and renders as a small numbered link: hovering or focusing it shows the source's title, site and snippet, and a click opens it in a new tab. A marker with no matching source stays text. The source cards scroll sideways and snap when they do not fit, as on a phone. Copy and the follow-up chips appear once the answer is complete. Copy puts it on the clipboard as plain text, with markers as [n] and the sources listed under it. A polite live region says when the answer is ready. Picking a follow-up calls onFollowUp, and when the chips go away focus moves to the question heading. For the answer text alone, use Streaming Text.",
+    props: [
+      { name: "question", type: "string", description: "The question, shown as the heading." },
+      { name: "answer", type: "string", description: "The answer so far, in the light Markdown Streaming Text reads, with markers such as [2] that cite a source by id." },
+      {
+        name: "sources",
+        type: "{ id: string; title: string; url: string; site: string; snippet?: string }[]",
+        description: "The pages the answer draws on, as cards in this order. Cards and markers are numbered by position. site gives the letter badge; snippet shows in the citation tooltip.",
+      },
+      { name: "streaming", type: "boolean", default: "false", description: "More of the answer may still come. Shows a caret and holds back Copy and the follow-ups." },
+      { name: "followUps", type: "string[]", description: "Questions to ask next. They appear as chips, one after another, once the answer is complete." },
+      { name: "onFollowUp", type: "(question: string) => void", description: "Called with the follow-up someone picked, usually to ask it." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute, on the root." },
+    ],
+    tags: ["ai", "search", "answer", "citations", "sources", "streaming"],
   },
   {
     name: "prompt-composer",
