@@ -1968,6 +1968,33 @@ export const registry: RegistryEntry[] = [
     tags: ["dashboard", "finance", "accounts", "banking", "credit card", "net worth"],
   },
   {
+    name: "budget-progress",
+    kind: "block",
+    title: "Budget Progress",
+    description:
+      "A dashboard card of a period's budgets: the total spent against the total budget at the top, then each category with a bar, what it spent of its limit, and what is left or how far it went over.",
+    category: "dashboard",
+    file: block("budget-progress"),
+    example: example("budget-progress"),
+    uses: ["number-ticker"],
+    whenToUse:
+      "The budgets page of a personal finance app, or a column of its overview: how each category stands against its limit this month. Pass each category's limit and what it has spent, in the order to show them; spending counts the same as a negative or a positive number. Under the limit a row says what is left. Over it, the row says how far over in words, with a warning icon and the destructive colour, and its bar keeps the budget in the primary colour up to a notch at the limit with the overage beyond it, so how far over shows at a glance. The summary names every category over budget. Each bar is a meter for screen readers, named by its category, with the amounts as its value text. The total spent and what is left are Number Tickers that show their values from the first paint and roll when they change, and bars ease to new values, or move at once with reduced motion. From 42rem of its own width the categories sit in two columns. The block uses no hook but useId, so it renders in Server Components. For where the money went, without limits, use Spending Breakdown.",
+    props: [
+      {
+        name: "budgets",
+        type: "{ category: string; limit: number; spent: number }[]",
+        description: "The categories, in the order to show them, each with a unique category. spent may be negative or positive.",
+      },
+      { name: "period", type: "string", description: 'The period, such as "November", beside the heading and in the name of the total\'s meter.' },
+      { name: "title", type: "string", default: '"Budgets"', description: "Heading of the card, which also names the section." },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of every number." },
+      { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["dashboard", "finance", "budget", "spending", "progress", "meter"],
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
