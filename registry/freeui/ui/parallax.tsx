@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+  animate,
   motion,
   useMotionValue,
   useMotionValueEvent,
@@ -10,6 +11,10 @@ import {
 } from "motion/react"
 
 import { cn } from "@/lib/utils"
+
+const EASE = [0.22, 1, 0.36, 1] as const
+/** For this long after the first scroll reading, the content glides to each new place. */
+const SETTLE_MS = 600
 
 export interface ParallaxProps extends React.ComponentProps<"div"> {
   /**
@@ -46,10 +51,21 @@ export function Parallax({
     offset: ["start end", "end start"],
   })
   // At rest until the first scroll reading, so the server's frame matches the first client render.
-  // Under reduced motion it stays at rest.
+  // The page may have loaded part-way down, so from that reading the content glides into place for
+  // a moment instead of jumping, then follows the scroll exactly. Under reduced motion it stays at rest.
   const shift = useMotionValue("0%")
+  const firstReading = React.useRef<number | null>(null)
   useMotionValueEvent(axis === "x" ? scrollXProgress : scrollYProgress, "change", (progress) => {
-    if (!reduce) shift.set(`${(progress - 0.5) * speed * 100}%`)
+    if (reduce) return
+    const place = `${(progress - 0.5) * speed * 100}%`
+    const now = performance.now()
+    firstReading.current ??= now
+    if (now - firstReading.current < SETTLE_MS) {
+      animate(shift, place, { duration: 0.5, ease: EASE })
+    } else {
+      shift.stop()
+      shift.set(place)
+    }
   })
 
   return (
