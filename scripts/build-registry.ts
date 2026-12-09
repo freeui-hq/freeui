@@ -142,15 +142,21 @@ function toRegistryItems(entry: RegistryEntry) {
         docs: `${siteConfig.url}/${docsPath}/${entry.name}`,
       },
     },
-    {
-      name: `${entry.name}-demo`,
-      type: "registry:example",
-      title: `${entry.title} example`,
-      description: `How to use ${entry.title}.`,
-      registryDependencies: exampleDependencies(entry),
-      files: [{ path: entry.example, type: "registry:example" }],
-      categories: [entry.category],
-    },
+    // A template's example renders its pages, which an install writes as routes, so its imports
+    // cannot resolve in an app. Installing the template is the example; the docs still show it.
+    ...(entry.kind === "template"
+      ? []
+      : [
+          {
+            name: `${entry.name}-demo`,
+            type: "registry:example",
+            title: `${entry.title} example`,
+            description: `How to use ${entry.title}.`,
+            registryDependencies: exampleDependencies(entry),
+            files: [{ path: entry.example, type: "registry:example" }],
+            categories: [entry.category],
+          },
+        ]),
   ]
 }
 
