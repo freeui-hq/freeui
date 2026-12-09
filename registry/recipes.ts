@@ -55,6 +55,25 @@ export const recipes: PageRecipe[] = [
     notes: "Give Hero Prompt an action URL or an onSubmit handler so the prompt reaches your product. Keep the FAQ's questions about data and approvals.",
   },
   {
+    id: "event",
+    title: "Event or conference",
+    description: "The site of a conference or launch event: who speaks, when and where, and how to get a ticket.",
+    blocks: [
+      "navbar-floating",
+      "hero-grid",
+      "stats-ticker",
+      "team-grid",
+      "event-schedule",
+      "comparison-table",
+      "faq-accordion",
+      "cta-aurora",
+      "footer-columns",
+    ],
+    template: "event",
+    notes:
+      "Start from the template. Its sessions live in one list of days at the top of app/page.tsx, and the speakers and the numbers are worked out from that list, so edit the sessions first. Tickets use Comparison Table so each tier lists what it includes; point the ticket links at your checkout. Dither Background sits behind the hero; take it out for a plain one.",
+  },
+  {
     id: "ai-chat-app",
     title: "AI chat app",
     description: "The working screen of an AI assistant: past chats, the conversation and the box for the next question.",
@@ -122,7 +141,17 @@ export const recipes: PageRecipe[] = [
     title: "Blog index",
     description: "A list of posts with their pictures, dates and authors.",
     blocks: ["navbar-floating", "blog-cards", "newsletter-signup", "footer-columns"],
-    notes: "Map your posts to Blog Cards' posts prop, newest first, and connect Newsletter Sign-up's onSubscribe to your mailing list.",
+    template: "blog",
+    notes: "Map your posts to Blog Cards' posts prop, newest first, and connect Newsletter Sign-up's onSubscribe to your mailing list. The Blog template writes this page and a post page.",
+  },
+  {
+    id: "blog-post",
+    title: "Blog post",
+    description: "One post with reading typography, a table of contents that follows the reader, and more posts after it.",
+    blocks: ["navbar-floating", "article", "blog-cards", "newsletter-signup", "footer-columns"],
+    template: "blog",
+    notes:
+      "Pass the post's body to Article as children, plain HTML or MDX; the contents list is built from its h2 and h3 headings. Give Article an id and pass the same id to Scroll Progress as target, so the reading bar fills through the article rather than the whole page. Blog Cards with the other posts goes under it.",
   },
   {
     id: "changelog",
