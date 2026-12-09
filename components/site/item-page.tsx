@@ -28,10 +28,26 @@ const Code = ({ children }: { children: React.ReactNode }) => (
 /** Template previews scroll inside the frame, so the navbar and scroll effects work as on a real page. */
 const TEMPLATE_FRAME_HEIGHT = 820
 
-/** Where a template's parts land: blocks in components/, components in components/ui/. */
+/** Every FreeUI item an install writes: the parts, and through their uses everything they import. */
+function installedItems(parts: RegistryEntry[]) {
+  const seen = new Map<string, RegistryEntry>()
+  const visit = (item: RegistryEntry) => {
+    if (seen.has(item.name)) return
+    seen.set(item.name, item)
+    for (const name of item.uses ?? []) {
+      const next = getEntry(name)
+      if (next) visit(next)
+    }
+  }
+  parts.forEach(visit)
+  return [...seen.values()]
+}
+
+/** Where a template's install lands: blocks in components/, components in components/ui/. */
 function installTargets(parts: RegistryEntry[]) {
-  const blocks = parts.filter((part) => part.kind === "block").length
-  const components = parts.length - blocks
+  const items = installedItems(parts)
+  const blocks = items.filter((item) => item.kind === "block").length
+  const components = items.length - blocks
   return [
     { count: blocks, noun: blocks === 1 ? "block" : "blocks", dir: "components/" },
     { count: components, noun: components === 1 ? "component" : "components", dir: "components/ui/" },

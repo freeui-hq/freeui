@@ -155,16 +155,27 @@ export function ModelPicker({
       const target = event.target as Node | null
       if (!list.contains(target) && !trigger.contains(target)) setActive(null)
     }
+    // Escape closes the list and nothing else. The window sees a key first, while it is capturing,
+    // ahead of dialogs such as Radix's that listen on the document.
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      event.preventDefault()
+      event.stopPropagation()
+      setActive(null)
+      trigger.focus()
+    }
     const observer = new ResizeObserver(update)
     observer.observe(list)
     window.addEventListener("scroll", update, { capture: true, passive: true })
     window.addEventListener("resize", update)
+    window.addEventListener("keydown", onEscape, true)
     document.addEventListener("pointerdown", onOutside, true)
     document.addEventListener("focusin", onOutside)
     return () => {
       observer.disconnect()
       window.removeEventListener("scroll", update, { capture: true })
       window.removeEventListener("resize", update)
+      window.removeEventListener("keydown", onEscape, true)
       document.removeEventListener("pointerdown", onOutside, true)
       document.removeEventListener("focusin", onOutside)
     }
@@ -189,8 +200,7 @@ export function ModelPicker({
     if (next !== undefined) move(next)
     else if (event.key === "Enter") {
       if (!event.repeat) choose(active)
-    } else if (event.key === "Escape") close()
-    else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
       const typing = event.timeStamp - typed.current.at < TYPEAHEAD_MS
       const text = (typing ? typed.current.text : "") + event.key.toLowerCase()
       const match = findMatch(models, text, active)
