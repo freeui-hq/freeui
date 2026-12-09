@@ -756,6 +756,44 @@ export const registry: RegistryEntry[] = [
     tags: ["input", "floating label", "text field", "form"],
     previewHeight: 420,
   },
+  {
+    name: "bar-chart",
+    kind: "component",
+    title: "Bar Chart",
+    description:
+      "Grouped bars, one group per period and one bar per series, that grow in once on first view, with round axis ticks, a legend, a tooltip per group and arrow keys to step through the groups.",
+    category: "charts",
+    file: ui("bar-chart"),
+    example: example("bar-chart"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Comparing a few series across periods or categories, such as income against spending per month or sign-ups per plan per quarter. Negative values hang below a zero line. It needs no chart library: bars are HTML sized in percentages, so the server HTML is already right at any width, and period labels thin out on narrow screens through container queries. Keyboard users tab to the plot and step through the groups with the arrow keys, Home and End, and each group is announced; screen readers also get the numbers as a table. Colours come from --chart-1 to --chart-5, with fallbacks for themes that lack them. For a trend over many dates use Area Chart, for the parts of one whole use Donut Chart, and for a small trend inside a table row use Sparkline.",
+    props: [
+      {
+        name: "data",
+        type: "BarGroup[]",
+        description: "Groups from left to right, such as months: { label, values }, where values maps each key's id to a number.",
+      },
+      {
+        name: "keys",
+        type: "BarKey[]",
+        description: "The bars in each group, in order: { id, label, color? }. Colours default to --chart-1, --chart-2 and on. A key missing from a group counts as 0.",
+      },
+      { name: "label", type: "string", description: "Accessible name of the chart, also the caption of the table screen readers get." },
+      {
+        name: "formatValue",
+        type: "(value: number) => string",
+        description: "Formats values in the tooltip, the table and on the axis. Defaults to currency, compact on the axis. Functions can only be passed from a client component; currency and locale work anywhere.",
+      },
+      { name: "height", type: "number", default: "240", description: "Height of the plot in px." },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency of the default format." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the default format." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the root." },
+    ],
+    tags: ["chart", "bar chart", "dashboard", "finance", "data"],
+    previewHeight: 520,
+  },
 
   // ─── Overlays ─────────────────────────────────────────────────────────────
   {
