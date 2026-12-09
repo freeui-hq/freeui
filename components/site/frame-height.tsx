@@ -11,7 +11,7 @@ export function FrameHeight({ children }: { children: React.ReactNode }) {
     if (!el || window.parent === window) return
     const send = () =>
       window.parent.postMessage(
-        { type: "freeui:height", height: el.getBoundingClientRect().height },
+        { type: "freeui:height", height: el.getBoundingClientRect().height, path: window.location.pathname },
         window.location.origin
       )
     const observer = new ResizeObserver(send)
