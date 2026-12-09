@@ -1847,6 +1847,32 @@ export const registry: RegistryEntry[] = [
     tags: ["dashboard", "finance", "spending", "categories", "budget", "chart"],
   },
   {
+    name: "stat-cards",
+    kind: "block",
+    title: "Stat Cards",
+    description:
+      "A row of KPI cards for the top of a dashboard, each with a label, a value that rolls into place, its change against the last period as a badge with an arrow and a sign, and a sparkline of its trend.",
+    category: "dashboard",
+    file: block("stat-cards"),
+    example: example("stat-cards"),
+    uses: ["number-ticker", "sparkline"],
+    whenToUse:
+      "The headline figures at the top of a dashboard's overview: balances, revenue, active users, spend. Four cards suit most pages. The grid follows its own width, not the window's: one column, two from 32rem and four from 56rem, so it fits beside a sidebar as well as across a page. Pass change as a fraction against the previous period with changeLabel naming it, such as \"vs last month\", and set goodWhen to \"down\" for figures where less is better, such as spending or churn. The badge and the sparkline then take the good or the bad colour together, and an arrow and a sign carry the direction for anyone who cannot tell the colours apart. Values roll up from zero the first time the cards come into view, and roll again when they change, each on its own line so nothing around them moves. Whole amounts of currency drop the cents. Screen readers hear each label, value and change in words, and the direction of the sparkline. It uses no hooks, so it renders in React Server Components. For a figure people need to read over time use Area Chart, and for proof numbers on a marketing page use Stats with Ticker.",
+    props: [
+      {
+        name: "stats",
+        type: '{ id: string; label: string; value: number; format?: "currency" | "number" | "percent"; change?: number; changeLabel?: string; trend?: number[]; goodWhen?: "up" | "down" }[]',
+        description:
+          "The cards, in order. format defaults to currency. change is a fraction, 0.024 for 2.4%; one that rounds to zero shows as flat. trend is the recent values, oldest first. goodWhen defaults to \"up\".",
+      },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency of values formatted as currency." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of every number." },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, such as aria-label to name the row." },
+    ],
+    tags: ["dashboard", "kpi", "stats", "metrics", "finance", "sparkline"],
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
