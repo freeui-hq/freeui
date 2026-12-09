@@ -22,23 +22,19 @@ export interface ScrollStoryProps extends Omit<React.ComponentProps<"section">, 
 const EASE = [0.22, 1, 0.36, 1] as const
 
 const shown = { opacity: 1, scale: 1, filter: "blur(0px)" }
+const hidden = { opacity: 0, scale: 0.96, filter: "blur(8px)" }
 
 const crossfade: Variants = {
-  hidden: {
-    opacity: 0,
-    scale: 0.96,
-    filter: "blur(8px)",
-    transition: { duration: 0.35, ease: EASE },
-  },
+  hidden: { ...hidden, transition: { duration: 0.35, ease: EASE } },
   shown: { ...shown, transition: { duration: 0.6, ease: EASE } },
 }
 
-// The static HTML is the full-motion frame, so the waiting visuals arrive small and blurred. With
-// reduced motion their scale and blur clear at once and only the opacity fades.
-const opacityOnly = { duration: 0.25, scale: { duration: 0 }, filter: { duration: 0 } }
+// Reduced motion keeps the same frames, so the static HTML matches either way, and changes only
+// the transition: the opacity fades while scale and blur jump, and a visual on its way out takes
+// its scale and blur back only once it has faded.
 const fade: Variants = {
-  hidden: { ...shown, opacity: 0, transition: opacityOnly },
-  shown: { ...shown, transition: opacityOnly },
+  hidden: { ...hidden, transition: { duration: 0.25, scale: { duration: 0, delay: 0.25 }, filter: { duration: 0, delay: 0.25 } } },
+  shown: { ...shown, transition: { duration: 0.25, scale: { duration: 0 }, filter: { duration: 0 } } },
 }
 
 // The root reaches from far above the page down to the middle of the viewport. A step is inside it

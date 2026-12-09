@@ -94,7 +94,7 @@ export function ModelPicker({
 }: ModelPickerProps) {
   const id = React.useId()
   const reduce = useReducedMotion()
-  const [internal, setInternal] = React.useState(defaultValue ?? models[0]?.id)
+  const [internal, setInternal] = React.useState(defaultValue)
   // The highlighted option while the list is open, null while it is closed.
   const [active, setActive] = React.useState<number | null>(null)
   // Disabling the picker, or taking away the active model, closes the list.
@@ -105,7 +105,8 @@ export function ModelPicker({
   const spacePressed = React.useRef(false)
   const pointer = React.useRef("")
 
-  const current = value ?? internal
+  // Read at render time, so models that load after mount still start on the first one.
+  const current = value ?? internal ?? models[0]?.id
   const selectedIndex = models.findIndex((model) => model.id === current)
   const selected = models[selectedIndex]
   const open = active !== null

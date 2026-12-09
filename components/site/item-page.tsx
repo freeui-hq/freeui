@@ -84,7 +84,7 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
           name={entry.name}
           title={entry.title}
           code={code}
-          fixedHeight={isTemplate ? TEMPLATE_FRAME_HEIGHT : undefined}
+          fixedHeight={isTemplate ? TEMPLATE_FRAME_HEIGHT : entry.previewHeight}
         />
       )}
 
