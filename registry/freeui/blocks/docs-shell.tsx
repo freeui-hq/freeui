@@ -360,8 +360,11 @@ export function DocsShell({
       </a>
 
       {/* html gets scroll padding of the header's height plus 1.5rem, so anchor jumps, Skip to
-          content and keyboard focus land below the header instead of under it. */}
-      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md [html:has(&)]:scroll-pt-20">
+          content and keyboard focus land below the header instead of under it. The header's own
+          links and buttons sit inside that padding but never move, so focusing one must not scroll
+          the page. Their scroll margins move the area the browser brings into view 5rem down, past
+          the padding. A dialog or popover opened from search keeps its own. */}
+      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md [html:has(&)]:scroll-pt-20 [&_:is(a,button):not(dialog_*,[popover]_*)]:-scroll-mt-20 [&_:is(a,button):not(dialog_*,[popover]_*)]:scroll-mb-20">
         <div className="mx-auto flex h-(--docs-header) max-w-7xl items-center gap-2 px-4 sm:px-6">
           <button
             ref={menuButtonRef}
@@ -466,7 +469,9 @@ export function DocsShell({
           toc !== null && "xl:grid-cols-[15rem_minmax(0,1fr)_13rem]"
         )}
       >
-        <aside className="sticky top-(--docs-header) -ml-3 hidden max-h-[calc(100dvh-var(--docs-header))] self-start overflow-y-auto py-10 lg:block">
+        {/* Each sidebar keeps a focused link 2.5rem inside its edges. There the link sits below the
+            page's scroll padding, so Tab and Shift+Tab through a long sidebar never move the page. */}
+        <aside className="sticky top-(--docs-header) -ml-3 hidden max-h-[calc(100dvh-var(--docs-header))] scroll-py-10 self-start overflow-y-auto py-10 lg:block">
           <SectionLinks nav={nav} current={current} />
         </aside>
 
@@ -485,7 +490,7 @@ export function DocsShell({
         </main>
 
         {toc !== null ? (
-          <aside className="sticky top-(--docs-header) hidden max-h-[calc(100dvh-var(--docs-header))] self-start overflow-y-auto py-10 xl:block">
+          <aside className="sticky top-(--docs-header) hidden max-h-[calc(100dvh-var(--docs-header))] scroll-py-10 self-start overflow-y-auto py-10 xl:block">
             {entries.length ? (
               <nav aria-labelledby={`${id}toc`}>
                 <p id={`${id}toc`} className="text-sm font-medium">

@@ -170,7 +170,8 @@ function Failure({
 }
 
 // The actions row and the space kept for it while a reply streams, so the reply does not grow when
-// it ends. Hidden until hover or focus, except on touch screens, which have no hover.
+// it ends. Hidden until hover or keyboard focus, except on touch screens, which have no hover. A
+// click on the text focuses the message too, but that alone does not keep the row shown.
 const actionsRow = "-ml-2 flex h-8 items-center gap-0.5"
 
 function Actions({
@@ -190,7 +191,7 @@ function Actions({
       ref={ref}
       className={cn(
         actionsRow,
-        "opacity-0 transition-opacity duration-200 group-focus-within/message:opacity-100 group-hover/message:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100"
+        "opacity-0 transition-opacity duration-200 group-hover/message:opacity-100 group-focus-visible/message:opacity-100 group-has-focus-visible/message:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100"
       )}
     >
       <CopyButton value={content} />

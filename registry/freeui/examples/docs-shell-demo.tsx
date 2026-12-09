@@ -1,9 +1,12 @@
 import { DocsShell } from "@/registry/freeui/blocks/docs-shell"
 
-/** A scrolling frame, so the header and sidebars stay put while the page moves under them. */
+/**
+ * A scrolling frame, so the header and sidebars stay put while the page moves under them. Its
+ * scroll-pt-20 does for the frame what the header does for html, so headings land below the header.
+ */
 export default function DocsShellDemo() {
   return (
-    <div className="h-[760px] overflow-y-auto bg-background">
+    <div className="h-[760px] scroll-pt-20 overflow-y-auto bg-background">
       <DocsShell
         current="#quickstart"
         search={
