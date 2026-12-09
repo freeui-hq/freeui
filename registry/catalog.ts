@@ -1903,6 +1903,36 @@ export const registry: RegistryEntry[] = [
     tags: ["dashboard", "watchlist", "stocks", "investing", "finance", "sparkline"],
   },
   {
+    name: "transactions-table",
+    kind: "block",
+    title: "Transactions Table",
+    description:
+      "Every transaction in one place: search, filters for category, account, money in or out and status, and a date range above a sortable, paginated table, with a receipt for each row and a CSV export of what matches.",
+    category: "dashboard",
+    file: block("transactions-table"),
+    example: example("transactions-table"),
+    uses: ["data-table", "number-ticker", "segmented-control"],
+    whenToUse:
+      "The transactions page of a personal finance, banking or expense app, where people find a payment, see what they spent on something and export it. Pass the transactions as plain data with ISO dates and signed amounts, negative for money out. The block filters, sorts and pages them in the browser, so for tens of thousands of rows filter on the server and pass what comes back. Search matches the description, merchant and note, ignoring case and accents. The range counts back from today, which defaults to the newest transaction's date so the page prerenders without a clock; pass today to pin it. The category and account choices come from the data. Where the block is narrower than 36rem, the four filters fold behind a Filters button, and on phones the date, category and status move under each description so the table fits a 360px screen. The count of matches and the money in and out update as the filters change, and screen readers hear the count. A new filter returns to the first page and keeps the sort. A header sorts one way, then the other, and a third press returns to newest first. Enter on a row's description, or a click on the row, opens its receipt in a native modal dialog with every field and the note. Escape, the close button or a click outside closes it, and focus returns to the row. Export CSV downloads the matching rows in the table's order, with ISO dates and amounts as plain numbers; text a spreadsheet would run as a formula starts with an apostrophe. For a short list of recent transactions on an overview page, use Data Table on its own.",
+    props: [
+      {
+        name: "transactions",
+        type: '{ id; date; description; merchant?; category; account; amount; status: "posted" | "pending"; note? }[]',
+        description: "Every transaction, in any order. date is an ISO date, amount is in major units and negative for money out, and account is the name people know it by. merchant's initials mark the row.",
+      },
+      { name: "title", type: "string", default: '"Transactions"', description: "Heading above the toolbar, and the table's name for screen readers." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      { name: "today", type: "string", description: "ISO date the ranges count back from: the last 30 or 90 days, or since January 1. Defaults to the newest transaction's date, never the clock." },
+      { name: "pageSize", type: "number", default: "10", description: "Rows per page." },
+      { name: "currency", type: "string", default: '"USD"', description: "ISO currency code for every amount." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale for numbers, dates and sorting. Dates are shown in UTC." },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, on the root." },
+    ],
+    tags: ["transactions", "table", "filters", "search", "csv", "finance", "banking", "dashboard"],
+    previewHeight: 900,
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
