@@ -23,6 +23,12 @@ export interface DonutChartProps extends Omit<React.ComponentProps<"figure">, "c
   currency?: string
   /** Locale of the default format and the shares. */
   locale?: string
+  /** Show the list of slices beside the ring. Turn it off when the page lists the slices itself. */
+  legend?: boolean
+  /** The highlighted slice, to control it from outside, such as from a list of your own. null highlights none. */
+  active?: string | null
+  /** Called when hovering, focusing or tapping in the chart asks to highlight a slice, and with null when that ends. */
+  onActiveChange?: (id: string | null) => void
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -118,6 +124,7 @@ const fit = (text: string) => `min(1.75rem, ${Math.round(700 / Math.max(text.len
  * share. Hovering a slice or a legend row, focusing a row or tapping either highlights that slice,
  * dims the rest and shows it in the hole. The legend is the accessible list: one tab stop, with
  * arrow keys, Home and End between rows. The ring sweeps in once, the first time it is in view.
+ * With `legend={false}`, `active` and `onActiveChange`, a list of your own takes the legend's place.
  */
 export function DonutChart({
   data,
@@ -127,6 +134,9 @@ export function DonutChart({
   size = 200,
   currency = "USD",
   locale = "en-US",
+  legend = true,
+  active,
+  onActiveChange,
   className,
   ...props
 }: DonutChartProps) {
@@ -172,8 +182,8 @@ export function DonutChart({
     amount: format(slice.value),
     share: share(parts[i]!),
   }))
-  const activeId = hovered ?? focused ?? pinned
-  const active = slices.find((slice) => slice.id === activeId)
+  const activeId = active === undefined ? (hovered ?? focused ?? pinned) : active
+  const highlighted = slices.find((slice) => slice.id === activeId)
   const tabStop = clamp(stop, 0, Math.max(0, slices.length - 1))
   const totalText = format(total)
 
@@ -181,23 +191,32 @@ export function DonutChart({
   React.useEffect(() => {
     if (pinned === null) return
     function onPointerDown(event: PointerEvent) {
-      if (!bodyRef.current?.contains(event.target as Node)) setPinned(null)
+      if (bodyRef.current?.contains(event.target as Node)) return
+      setPinned(null)
+      onActiveChange?.(null)
     }
     document.addEventListener("pointerdown", onPointerDown)
     return () => document.removeEventListener("pointerdown", onPointerDown)
-  }, [pinned])
+  }, [pinned, onActiveChange])
 
   // Mouse and pen hover, touch taps to pin. A tap also fires enter and leave, which are ignored.
   const pointer = (id: string) => ({
     onPointerEnter: (event: React.PointerEvent) => {
-      if (event.pointerType !== "touch") setHovered(id)
+      if (event.pointerType === "touch") return
+      setHovered(id)
+      onActiveChange?.(id)
     },
     onPointerDown: (event: React.PointerEvent) => {
-      if (event.pointerType === "touch") setPinned((current) => (current === id ? null : id))
+      if (event.pointerType !== "touch") return
+      const next = pinned === id ? null : id
+      setPinned(next)
+      onActiveChange?.(next)
     },
   })
   const leave = (event: React.PointerEvent) => {
-    if (event.pointerType !== "touch") setHovered(null)
+    if (event.pointerType === "touch") return
+    setHovered(null)
+    onActiveChange?.(null)
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLUListElement>) {
@@ -219,7 +238,7 @@ export function DonutChart({
 
   return (
     <figure data-slot="donut-chart" aria-label={label} className={cn("@container w-full", className)} {...props}>
-      <div ref={bodyRef} className="flex flex-col items-center gap-6 @md:flex-row @md:gap-8">
+      <div ref={bodyRef} className={cn("flex flex-col items-center gap-6", legend && "@md:flex-row @md:gap-8")}>
         <div ref={ringRef} className="@container relative aspect-square max-w-full shrink-0" style={{ width: size }}>
           <svg viewBox="0 0 100 100" aria-hidden className="block size-full overflow-visible" onPointerLeave={leave}>
             <mask id={maskId} maskUnits="userSpaceOnUse" x="-2" y="-2" width="104" height="104">
@@ -257,7 +276,7 @@ export function DonutChart({
                     fill={slice.color}
                     className={cn(
                       "transition-opacity duration-200 motion-reduce:transition-none",
-                      active && active.id !== slice.id && "opacity-30"
+                      highlighted && highlighted.id !== slice.id && "opacity-30"
                     )}
                     {...pointer(slice.id)}
                   />
@@ -269,7 +288,7 @@ export function DonutChart({
             <div
               className={cn(
                 "col-start-1 row-start-1 flex max-w-full flex-col items-center gap-0.5 transition-opacity duration-150 motion-reduce:transition-none",
-                active && "opacity-0"
+                highlighted && "opacity-0"
               )}
             >
               {centerLabel ?? (
@@ -281,43 +300,51 @@ export function DonutChart({
                 </>
               )}
             </div>
-            {active ? (
+            {highlighted ? (
               <div
                 aria-hidden
                 className="col-start-1 row-start-1 flex max-w-full flex-col items-center gap-0.5 transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none"
               >
-                <span className="max-w-full truncate text-xs text-muted-foreground">{active.label}</span>
-                <span className="font-semibold tracking-tight tabular-nums" style={{ fontSize: fit(active.amount) }}>
-                  {active.amount}
+                <span className="max-w-full truncate text-xs text-muted-foreground">{highlighted.label}</span>
+                <span className="font-semibold tracking-tight tabular-nums" style={{ fontSize: fit(highlighted.amount) }}>
+                  {highlighted.amount}
                 </span>
-                <span className="text-xs text-muted-foreground tabular-nums">{active.share}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{highlighted.share}</span>
               </div>
             ) : null}
           </div>
         </div>
 
-        <ul className="flex w-full min-w-0 flex-col gap-0.5 text-sm" onKeyDown={handleKeyDown} onPointerLeave={leave}>
-          {slices.map((slice, i) => (
-            <li
-              key={slice.id}
-              tabIndex={i === tabStop ? 0 : -1}
-              aria-label={`${slice.label}, ${slice.amount}, ${slice.share}`}
-              data-active={active?.id === slice.id || undefined}
-              onFocus={(event) => {
-                setStop(i)
-                if (event.currentTarget.matches(":focus-visible")) setFocused(slice.id)
-              }}
-              onBlur={() => setFocused(null)}
-              {...pointer(slice.id)}
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.75rem] items-center gap-x-3 rounded-md px-2 py-1.5 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-muted"
-            >
-              <span aria-hidden className="size-2.5 rounded-full" style={{ background: slice.color }} />
-              <span className="truncate">{slice.label}</span>
-              <span className="tabular-nums">{slice.amount}</span>
-              <span className="text-right text-muted-foreground tabular-nums">{slice.share}</span>
-            </li>
-          ))}
-        </ul>
+        {legend ? (
+          <ul className="flex w-full min-w-0 flex-col gap-0.5 text-sm" onKeyDown={handleKeyDown} onPointerLeave={leave}>
+            {slices.map((slice, i) => (
+              <li
+                key={slice.id}
+                tabIndex={i === tabStop ? 0 : -1}
+                aria-label={`${slice.label}, ${slice.amount}, ${slice.share}`}
+                data-active={highlighted?.id === slice.id || undefined}
+                onFocus={(event) => {
+                  setStop(i)
+                  if (!event.currentTarget.matches(":focus-visible")) return
+                  setFocused(slice.id)
+                  onActiveChange?.(slice.id)
+                }}
+                onBlur={() => {
+                  if (focused === null) return
+                  setFocused(null)
+                  onActiveChange?.(null)
+                }}
+                {...pointer(slice.id)}
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.75rem] items-center gap-x-3 rounded-md px-2 py-1.5 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-muted"
+              >
+                <span aria-hidden className="size-2.5 rounded-full" style={{ background: slice.color }} />
+                <span className="truncate">{slice.label}</span>
+                <span className="tabular-nums">{slice.amount}</span>
+                <span className="text-right text-muted-foreground tabular-nums">{slice.share}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </figure>
   )

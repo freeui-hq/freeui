@@ -807,7 +807,7 @@ export const registry: RegistryEntry[] = [
     example: example("donut-chart"),
     dependencies: ["motion"],
     whenToUse:
-      "Showing how one total splits into a handful of parts, such as this month's spending by category or a portfolio by asset class. Keep it to about eight slices and fold the rest into Other. Slices too small to see are drawn at a minimum width so they stay visible, and the legend gives each exact value and share. It needs no chart library: the ring is an SVG with a fixed viewBox and every label is HTML, so the server HTML is already right at any size. The legend is the accessible list, one tab stop with the arrow keys between rows, and touch users tap a slice or a row. Colours come from --chart-1 to --chart-5, then tints and shades of them, with fallbacks for themes that lack them. To compare values across periods use Bar Chart, and for a trend over time use Area Chart.",
+      "Showing how one total splits into a handful of parts, such as this month's spending by category or a portfolio by asset class. Keep it to about eight slices and fold the rest into Other. Slices too small to see are drawn at a minimum width so they stay visible, and the legend gives each exact value and share. It needs no chart library: the ring is an SVG with a fixed viewBox and every label is HTML, so the server HTML is already right at any size. The legend is the accessible list, one tab stop with the arrow keys between rows, and touch users tap a slice or a row. Colours come from --chart-1 to --chart-5, then tints and shades of them, with fallbacks for themes that lack them. To list the slices your own way, such as with a change against last month, set legend to false, pass active from your list's hover and focus, and hear the ring's own hover and taps through onActiveChange, as Spending Breakdown does. To compare values across periods use Bar Chart, and for a trend over time use Area Chart.",
     props: [
       {
         name: "data",
@@ -824,6 +824,17 @@ export const registry: RegistryEntry[] = [
       { name: "size", type: "number", default: "200", description: "Width of the donut in px. It shrinks to fit a narrower container." },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of the default format." },
       { name: "locale", type: "string", default: '"en-US"', description: "Locale of the default format and the shares." },
+      { name: "legend", type: "boolean", default: "true", description: "Show the list of slices beside the ring. Turn it off when the page lists the slices itself." },
+      {
+        name: "active",
+        type: "string | null",
+        description: "Controlled: the id of the highlighted slice, or null for none. Leave it out and the chart keeps track itself.",
+      },
+      {
+        name: "onActiveChange",
+        type: "(id: string | null) => void",
+        description: "Called when hovering, focusing or tapping in the chart asks to highlight a slice, and with null when that ends.",
+      },
       classNameProp,
       { name: "...props", type: "ComponentProps<'figure'>", description: "Any native figure attribute, on the root." },
     ],
@@ -1780,7 +1791,7 @@ export const registry: RegistryEntry[] = [
     example: example("cash-flow-chart"),
     uses: ["bar-chart", "number-ticker", "segmented-control"],
     whenToUse:
-      "The overview page of a personal finance, budgeting or bookkeeping app, wherever people ask whether more came in than went out. Pass every month you have, oldest first; the range control picks how many of the latest months the card shows, and the totals follow it. Spending counts the same whether you store it as a negative or a positive number. Months and money are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. The card fills its column, so place it straight into a grid. Changing the range is announced with the new totals, and the bars are a keyboard stop of their own with a table for screen readers. For one month's spending split by category, use Donut Chart; for the bars alone, Bar Chart.",
+      "The overview page of a personal finance, budgeting or bookkeeping app, wherever people ask whether more came in than went out. Pass every month you have, oldest first; the range control picks how many of the latest months the card shows, and the totals follow it. Spending counts the same whether you store it as a negative or a positive number. Months and money are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. The card fills its column, so place it straight into a grid. Changing the range is announced with the new totals, and the bars are a keyboard stop of their own with a table for screen readers. For one month's spending split by category, use Spending Breakdown; for the bars alone, Bar Chart.",
     props: [
       {
         name: "months",
@@ -1807,6 +1818,33 @@ export const registry: RegistryEntry[] = [
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
     ],
     tags: ["dashboard", "finance", "cash flow", "income", "spending", "chart"],
+  },
+  {
+    name: "spending-breakdown",
+    kind: "block",
+    title: "Spending Breakdown",
+    description:
+      "A dashboard card of one period's spending by category: a donut beside a list ranked largest first with each amount, share and change against the period before, where a row and its slice highlight each other.",
+    category: "dashboard",
+    file: block("spending-breakdown"),
+    example: example("spending-breakdown"),
+    uses: ["donut-chart"],
+    whenToUse:
+      "The overview or budgets page of a personal finance app, to show where a month's money went and what changed since the month before. Pass each category's amount and, for the change, previous; the card ranks them itself. Amounts count the same whether you store spending as negative or positive numbers. A rise shows ▲ in the destructive colour and a fall ▼ in a quiet one, because less spending is the good direction, and the arrow carries the direction so it never rests on colour alone. Keep it to about eight categories and fold the rest into Other. Hovering, focusing or tapping a row highlights its slice and shows it in the donut's hole, and hovering or tapping a slice highlights its row. The list is one tab stop with the arrow keys, Home and End between rows, and each row reads its amount, share and change. Every prop can come from a server page. For income against spending over months use Cash Flow, and for a split without changes, such as a portfolio by asset class, Donut Chart alone.",
+    props: [
+      {
+        name: "categories",
+        type: "{ id: string; label: string; amount: number; previous?: number }[]",
+        description: "The categories, in any order; the list ranks them, largest first. amount may be negative or positive. previous is the amount in the period before, for the change.",
+      },
+      { name: "period", type: "string", description: 'The period shown, such as "November", beside the heading and in the chart\'s name.' },
+      { name: "title", type: "string", default: '"Spending by category"', description: "Heading of the card, which also names it for screen readers." },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the amounts and shares." },
+      { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["dashboard", "finance", "spending", "categories", "budget", "chart"],
   },
   {
     name: "changelog-timeline",
