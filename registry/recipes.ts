@@ -169,7 +169,7 @@ export const recipes: PageRecipe[] = [
     blocks: ["navbar-floating", "article", "blog-cards", "newsletter-signup", "footer-columns"],
     template: "blog",
     notes:
-      "Pass the post's body to Article as children, plain HTML or MDX; the contents list is built from its h2 and h3 headings. Give Article an id and pass the same id to Scroll Progress as target, so the reading bar fills through the article rather than the whole page. Blog Cards with the other posts goes under it.",
+      "Pass the post's body to Article as children, plain HTML or MDX; the contents list is built from its h2 and h3 headings. For a reading bar, also install `scroll-progress`, give Article an id and pass that id to Scroll Progress as target, so the bar fills through the article rather than the whole page. Blog Cards with the other posts goes under it.",
   },
   {
     id: "changelog",
