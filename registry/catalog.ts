@@ -791,6 +791,26 @@ export const registry: RegistryEntry[] = [
 
   // ─── AI ───────────────────────────────────────────────────────────────────
   {
+    name: "streaming-text",
+    kind: "component",
+    title: "Streaming Text",
+    description:
+      "Renders an AI answer as it streams in: each new chunk fades in after the text already shown, with light Markdown and a caret while more is coming.",
+    category: "ai",
+    file: ui("streaming-text"),
+    example: example("streaming-text"),
+    whenToUse:
+      "Chat replies and AI answers that arrive in chunks. Pass everything received so far as text and keep streaming true until the stream ends; only the appended part animates, and replaced text renders without animation. It understands paragraphs, line breaks, bullet and numbered lists, inline code, bold and fenced code blocks, and renders everything as text, so model output cannot inject HTML. No links, headings or tables: use a full Markdown renderer for documents. It has no live region; announce the start and end of an answer from the parent.",
+    props: [
+      { name: "text", type: "string", description: "Everything received so far. Append each chunk to it; only the new part fades in." },
+      { name: "streaming", type: "boolean", default: "false", description: "More text may still come. Shows a caret after the last character and sets aria-busy." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute." },
+    ],
+    tags: ["ai", "chat", "markdown", "streaming"],
+    previewHeight: 400,
+  },
+  {
     name: "model-picker",
     kind: "component",
     title: "Model Picker",
