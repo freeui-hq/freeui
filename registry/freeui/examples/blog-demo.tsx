@@ -6,14 +6,13 @@ import Post from "@/registry/freeui/templates/blog/how-we-launch-kite"
 import Index from "@/registry/freeui/templates/blog/page"
 
 // The template's two pages, shown in one frame. In an app, each is its own route.
-const PAGES = new Map<string, React.ComponentType>([
-  ["/blog", Index],
-  ["/blog/how-we-launch-kite", Post],
+const PAGES = new Map<string, React.ReactNode>([
+  ["/blog", <Index key="index" />],
+  ["/blog/how-we-launch-kite", <Post key="post" />],
 ])
 
 export default function BlogDemo() {
   const [path, setPath] = React.useState("/blog")
-  const Page = PAGES.get(path)!
 
   return (
     <div
@@ -26,7 +25,7 @@ export default function BlogDemo() {
         window.scrollTo(0, 0)
       }}
     >
-      <Page />
+      {PAGES.get(path)}
     </div>
   )
 }
