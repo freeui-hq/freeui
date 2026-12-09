@@ -32,6 +32,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -60,6 +65,12 @@
   --border: oklch(0.926 0.011 274.9);
   --input: oklch(0.926 0.011 274.9);
   --ring: oklch(0.499 0.272 268.9);
+  /* Charts: indigo, teal, amber, rose and sky, kept inside sRGB. */
+  --chart-1: oklch(0.52 0.21 270);
+  --chart-2: oklch(0.65 0.11 185);
+  --chart-3: oklch(0.77 0.15 75);
+  --chart-4: oklch(0.63 0.19 15);
+  --chart-5: oklch(0.66 0.12 235);
 }
 
 .dark {
@@ -81,6 +92,11 @@
   --border: oklch(0.284 0.03 273.5);
   --input: oklch(0.284 0.03 273.5);
   --ring: oklch(0.566 0.239 272.7);
+  --chart-1: oklch(0.66 0.18 272);
+  --chart-2: oklch(0.74 0.11 185);
+  --chart-3: oklch(0.82 0.14 80);
+  --chart-4: oklch(0.71 0.17 15);
+  --chart-5: oklch(0.74 0.11 235);
 }
 
 @layer base {
