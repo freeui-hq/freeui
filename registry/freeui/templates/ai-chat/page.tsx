@@ -191,16 +191,16 @@ type State = {
 type Action =
   | { type: "send"; text: string }
   | { type: "write"; id: string; text: string }
-  | { type: "end"; id: string }
+  | { type: "end"; id: string; stopped: boolean }
   | { type: "regenerate"; id: string }
   | { type: "open"; id: string }
   | { type: "new" }
 
-/** Ends the reply where it is. Whatever arrived stays in the chat as a finished message. */
-function settle(state: State): State {
+/** Ends the reply where it is. Whatever arrived stays in the chat, marked stopped if cut off. */
+function settle(state: State, stopped: boolean): State {
   const { reply } = state
   if (!reply) return state
-  const message: ChatMessage = { id: reply.id, role: "assistant", content: reply.content }
+  const message: ChatMessage = { id: reply.id, role: "assistant", content: reply.content, stopped }
   return {
     ...state,
     reply: null,
@@ -236,7 +236,7 @@ function reducer(state: State, action: Action): State {
       return { ...state, reply: { ...reply, content: reply.content + action.text } }
     }
     case "end":
-      return state.reply?.id === action.id ? settle(state) : state
+      return state.reply?.id === action.id ? settle(state, action.stopped) : state
     case "regenerate": {
       // The answer is asked for again, from the conversation up to it. Anything after it goes.
       const chat = state.chats.find((item) => item.id === state.open)
@@ -251,10 +251,10 @@ function reducer(state: State, action: Action): State {
       }
     }
     case "open":
-      return action.id === state.open ? state : { ...settle(state), open: action.id }
+      return action.id === state.open ? state : { ...settle(state, true), open: action.id }
     case "new":
       if (!state.chats.some((chat) => chat.id === state.open)) return state
-      return { ...settle(state), open: `c${state.count}`, count: state.count + 1 }
+      return { ...settle(state, true), open: `c${state.count}`, count: state.count + 1 }
   }
 }
 
@@ -429,7 +429,7 @@ export default function ChatPage() {
   const composer = React.useRef<HTMLFormElement>(null)
 
   // Streams the reply. Stop, opening another chat, leaving the page and unmounting all abort the
-  // stream, which clears its timer. The reply keeps what arrived.
+  // stream, which clears its timer. The reply keeps what arrived, marked stopped if it was aborted.
   const replyId = reply?.id
   const request = reply?.history
   React.useEffect(() => {
@@ -444,7 +444,7 @@ export default function ChatPage() {
       .catch((error) => {
         if (!controller.signal.aborted) console.error(error)
       })
-      .finally(() => dispatch({ type: "end", id: replyId }))
+      .finally(() => dispatch({ type: "end", id: replyId, stopped: controller.signal.aborted }))
     return () => controller.abort()
   }, [replyId, request])
 
@@ -566,7 +566,7 @@ export default function ChatPage() {
               defaultModel="kite"
               status={reply ? "streaming" : "idle"}
               onSubmit={submit}
-              onStop={() => reply && dispatch({ type: "end", id: reply.id })}
+              onStop={() => reply && dispatch({ type: "end", id: reply.id, stopped: true })}
             />
             <p className="py-2.5 text-center text-xs text-muted-foreground">
               Kite can make mistakes. Check dates before you share them.

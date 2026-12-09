@@ -13,6 +13,11 @@ export interface StreamingTextProps extends Omit<React.ComponentProps<"div">, "c
   text: string
   /** More text may still come: shows a caret after the last character and sets aria-busy. */
   streaming?: boolean
+  /**
+   * The reply was cut off before it finished, as by a Stop button. It keeps the look it had while
+   * streaming, so bold or code left open still shows as bold or code instead of its marker.
+   */
+  stopped?: boolean
   /** Renders each citation marker such as [2], given the number inside it. Without it, markers stay text. */
   renderCitation?: (id: string) => React.ReactNode
 }
@@ -39,7 +44,8 @@ const FENCE_END = /^[ \t]*`{3,}[ \t]*$/
 // While streaming, a tail whose meaning is still open waits for the next chunk, so nothing shows as
 // one thing and then turns into another: line breaks at the end, * and ` that may open or close
 // bold and code, and a line that may still become a list item or a code fence. With citations on,
-// so does a [ or [2 that may still become a citation marker.
+// so does a [ or [2 that may still become a citation marker. A stopped reply keeps that tail
+// hidden, so Stop changes nothing on screen.
 const OPEN_TAIL = /(?:\n\s*|[*`]+|(?:^|\n)[ \t]*(?:\d{1,9}\.?|-|`{3}[^\n]*))$/
 const OPEN_CITATION = /\[\d*$/
 const CITATION = /^\[(\d+)\]/
@@ -54,11 +60,10 @@ function settle(text: string, cite: boolean) {
 }
 
 /**
- * Paragraphs, lists and code blocks, line by line. `cite` turns markers such as [2] into citations.
- * The last line is treated as unfinished whether or not the stream goes on, so a reply that is
- * stopped inside bold or code keeps the look it had while streaming instead of showing markers.
+ * Paragraphs, lists and code blocks, line by line. `open` marks the last line as unfinished, and
+ * `cite` turns markers such as [2] into citations.
  */
-function parse(text: string, cite: boolean) {
+function parse(text: string, open: boolean, cite: boolean) {
   const blocks: Block[] = []
   const lines = text.split("\n")
   let block: Block | undefined
@@ -90,9 +95,10 @@ function parse(text: string, cite: boolean) {
       continue
     }
     const item = ITEM.exec(line)
+    const unfinished = open && index === lines.length - 1
     const content = {
       at,
-      inlines: inline(text, at + (item?.[0]?.length ?? 0), end, index === lines.length - 1, cite),
+      inlines: inline(text, at + (item?.[0]?.length ?? 0), end, unfinished, cite),
     }
     if (item) {
       const ordered = item[2] !== undefined
@@ -117,8 +123,8 @@ function parse(text: string, cite: boolean) {
 }
 
 /**
- * Bold, inline code and citations within one line. On the last line, an unclosed bold or code
- * marker runs to its end.
+ * Bold, inline code and citations within one line. On an unfinished line, an unclosed bold or code
+ * marker runs to the end of the line. Otherwise the marker is text, as in Markdown.
  */
 function inline(text: string, start: number, end: number, open: boolean, cite: boolean): Inline[] {
   const nodes: Inline[] = []
@@ -186,6 +192,7 @@ function fadeIn(node: HTMLElement | null) {
 export function StreamingText({
   text,
   streaming = false,
+  stopped = false,
   renderCitation,
   className,
   ...props
@@ -193,8 +200,10 @@ export function StreamingText({
   const cite = renderCitation !== undefined
   // Windows line endings (\r\n) and old Mac ones (\r) read as \n, so fences and lists still parse.
   const lf = text.replace(/\r\n?/g, "\n")
-  const shown = streaming ? settle(lf, cite) : lf
-  const blocks = React.useMemo(() => parse(shown, cite), [shown, cite])
+  // A reply still arriving or cut off is unfinished. Only a finished one renders as written.
+  const unfinished = streaming || stopped
+  const shown = unfinished ? settle(lf, cite) : lf
+  const blocks = React.useMemo(() => parse(shown, unfinished, cite), [shown, unfinished, cite])
 
   // Where each update's new text began (marks) and where the newest began (fresh). Text is cut into
   // pieces at the marks, so each piece keeps its node; pieces from fresh on fade in. Text that was
