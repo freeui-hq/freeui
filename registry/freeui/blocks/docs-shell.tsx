@@ -65,11 +65,9 @@ const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const
 const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 // Plain HTML from the page, styled without a typography plugin. Every rule sits in :where(), so a
-// class on an element in the content wins over it. Anything in the content lands below the header
-// when scrolled to.
+// class on an element in the content wins over it.
 const contentClass = [
   "text-[0.9375rem] leading-7 break-words",
-  "scroll-mt-[calc(var(--docs-header)+1.5rem)] [:where(&)_*]:scroll-mt-[calc(var(--docs-header)+1.5rem)]",
   "[:where(&)_h1]:text-3xl [:where(&)_h1]:font-semibold [:where(&)_h1]:tracking-tight [:where(&)_h1]:text-balance sm:[:where(&)_h1]:text-4xl",
   "[:where(&)_h1+p]:mt-3 [:where(&)_h1+p]:text-lg [:where(&)_h1+p]:text-muted-foreground",
   "[:where(&)_h2]:mt-12 [:where(&)_h2]:text-2xl [:where(&)_h2]:font-semibold [:where(&)_h2]:tracking-tight [:where(&)_h2]:outline-none",
@@ -361,7 +359,9 @@ export function DocsShell({
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
+      {/* html gets scroll padding of the header's height plus 1.5rem, so anchor jumps, Skip to
+          content and keyboard focus land below the header instead of under it. */}
+      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md [html:has(&)]:scroll-pt-20">
         <div className="mx-auto flex h-(--docs-header) max-w-7xl items-center gap-2 px-4 sm:px-6">
           <button
             ref={menuButtonRef}

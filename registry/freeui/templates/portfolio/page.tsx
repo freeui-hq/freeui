@@ -167,14 +167,14 @@ export default function Page() {
           proof="Previously design lead at Kite"
         />
         <LogoMarquee title="Teams I have designed for" />
-        <div id="work" className="scroll-mt-20">
+        <div id="work">
           <BentoGallery
             title="Selected work"
             description="Product design, design systems and the odd brand, from the last five years."
             items={PROJECTS}
           />
         </div>
-        <div id="about" className="scroll-mt-20">
+        <div id="about">
           <StatsTicker title="Ten years in numbers" description="Mostly B2B software, some consumer, all of it shipped." stats={STATS} />
           <TestimonialsWall title="Kind words" description="From the people I have worked with." testimonials={TESTIMONIALS} />
           <FaqAccordion
@@ -184,10 +184,10 @@ export default function Page() {
             contact={{ prompt: "Something else?", label: "Ask me", href: "#contact" }}
           />
         </div>
-        <div id="writing" className="scroll-mt-20">
+        <div id="writing">
           <BlogCards title="Writing" description="Notes on product design, systems and calm software." posts={POSTS} all={null} />
         </div>
-        <div id="contact" className="scroll-mt-20">
+        <div id="contact">
           <ContactForm
             title="Let's work together"
             description="Tell me about the product and where it is stuck. I reply within two working days."
