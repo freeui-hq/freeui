@@ -756,6 +756,8 @@ export const registry: RegistryEntry[] = [
     tags: ["input", "floating label", "text field", "form"],
     previewHeight: 420,
   },
+
+  // ─── Charts and data ──────────────────────────────────────────────────────
   {
     name: "bar-chart",
     kind: "component",
@@ -828,8 +830,6 @@ export const registry: RegistryEntry[] = [
     tags: ["chart", "donut chart", "pie chart", "dashboard", "finance", "data"],
     previewHeight: 420,
   },
-
-  // ─── Charts and data ──────────────────────────────────────────────────────
   {
     name: "area-chart",
     kind: "component",
