@@ -13,6 +13,8 @@ export interface StreamingTextProps extends Omit<React.ComponentProps<"div">, "c
   text: string
   /** More text may still come: shows a caret after the last character and sets aria-busy. */
   streaming?: boolean
+  /** Renders each citation marker such as [2], given the number inside it. Without it, markers stay text. */
+  renderCitation?: (id: string) => React.ReactNode
 }
 
 // Every node is named by the offset in the text where it starts. The offset is also its React key,
@@ -21,6 +23,7 @@ type Inline =
   | { type: "text"; start: number; end: number }
   | { type: "code"; at: number; start: number; end: number }
   | { type: "strong"; at: number; children: Inline[] }
+  | { type: "citation"; at: number; id: string }
 type Line = { at: number; inlines: Inline[] }
 /** A paragraph or a list item: lines joined by line breaks. */
 type Lines = { at: number; lines: Line[] }
@@ -35,18 +38,26 @@ const FENCE = /^[ \t]*`{3,}(.*)$/
 const FENCE_END = /^[ \t]*`{3,}[ \t]*$/
 // While streaming, a tail whose meaning is still open waits for the next chunk, so nothing shows as
 // one thing and then turns into another: line breaks at the end, * and ` that may open or close
-// bold and code, and a line that may still become a list item or a code fence.
+// bold and code, and a line that may still become a list item or a code fence. With citations on,
+// so does a [ or [2 that may still become a citation marker.
 const OPEN_TAIL = /(?:\n\s*|[*`]+|(?:^|\n)[ \t]*(?:\d{1,9}\.?|-|`{3}[^\n]*))$/
+const OPEN_CITATION = /\[\d*$/
+const CITATION = /^\[(\d+)\]/
 
-function settle(text: string) {
+function settle(text: string, cite: boolean) {
   let shown = text
   let tail: RegExpExecArray | null
-  while ((tail = OPEN_TAIL.exec(shown))) shown = shown.slice(0, tail.index)
+  while ((tail = OPEN_TAIL.exec(shown) ?? (cite ? OPEN_CITATION.exec(shown) : null))) {
+    shown = shown.slice(0, tail.index)
+  }
   return shown
 }
 
-/** Paragraphs, lists and code blocks, line by line. `open` marks the last line as unfinished. */
-function parse(text: string, open: boolean) {
+/**
+ * Paragraphs, lists and code blocks, line by line. `open` marks the last line as unfinished, and
+ * `cite` turns markers such as [2] into citations.
+ */
+function parse(text: string, open: boolean, cite: boolean) {
   const blocks: Block[] = []
   const lines = text.split("\n")
   let block: Block | undefined
@@ -80,7 +91,7 @@ function parse(text: string, open: boolean) {
     const item = ITEM.exec(line)
     const content = {
       at,
-      inlines: inline(text, at + (item?.[0]?.length ?? 0), end, open && index === lines.length - 1),
+      inlines: inline(text, at + (item?.[0]?.length ?? 0), end, open && index === lines.length - 1, cite),
     }
     if (item) {
       const ordered = item[2] !== undefined
@@ -105,13 +116,20 @@ function parse(text: string, open: boolean) {
 }
 
 /**
- * Bold and inline code within one line. On the line still being written, an unclosed marker runs
- * to its end.
+ * Bold, inline code and citations within one line. On the line still being written, an unclosed
+ * bold or code marker runs to its end.
  */
-function inline(text: string, start: number, end: number, open: boolean): Inline[] {
+function inline(text: string, start: number, end: number, open: boolean, cite: boolean): Inline[] {
   const nodes: Inline[] = []
   let from = start
   for (let i = start; i < end;) {
+    const id = cite && text[i] === "[" ? CITATION.exec(text.slice(i, end))?.[1] : undefined
+    if (id !== undefined) {
+      if (from < i) nodes.push({ type: "text", start: from, end: i })
+      nodes.push({ type: "citation", at: i, id })
+      i = from = i + id.length + 2
+      continue
+    }
     const code = text[i] === "`"
     if (!code && !text.startsWith("**", i)) {
       i++
@@ -129,7 +147,7 @@ function inline(text: string, start: number, end: number, open: boolean): Inline
     nodes.push(
       code
         ? { type: "code", at: i, start: i + marker, end: stop }
-        : { type: "strong", at: i, children: inline(text, i + marker, stop, !closed) }
+        : { type: "strong", at: i, children: inline(text, i + marker, stop, !closed, cite) }
     )
     i = from = closed ? stop + marker : end
   }
@@ -162,15 +180,18 @@ function fadeIn(node: HTMLElement | null) {
  * Renders AI output that arrives in chunks. Only the newly appended part fades in; text already
  * on screen keeps its nodes. It understands paragraphs, line breaks, - and 1. lists, `code`,
  * **bold** and fenced code blocks, and renders everything as text, so output cannot inject HTML.
+ * With renderCitation, markers such as [2] in the text render through it.
  */
 export function StreamingText({
   text,
   streaming = false,
+  renderCitation,
   className,
   ...props
 }: StreamingTextProps) {
-  const shown = streaming ? settle(text) : text
-  const blocks = React.useMemo(() => parse(shown, streaming), [shown, streaming])
+  const cite = renderCitation !== undefined
+  const shown = streaming ? settle(text, cite) : text
+  const blocks = React.useMemo(() => parse(shown, streaming, cite), [shown, streaming, cite])
 
   // Where each update's new text began (marks) and where the newest began (fresh). Text is cut into
   // pieces at the marks, so each piece keeps its node; pieces from fresh on fade in. Text that was
@@ -208,6 +229,13 @@ export function StreamingText({
   const inlines = (nodes: Inline[]): React.ReactNode[] =>
     nodes.flatMap((node) => {
       if (node.type === "text") return pieces(node.start, node.end)
+      if (node.type === "citation") {
+        return (
+          <span key={`r${node.at}`} ref={enter(node.at)}>
+            {renderCitation?.(node.id)}
+          </span>
+        )
+      }
       if (node.type === "code") {
         return (
           <code
