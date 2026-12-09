@@ -390,29 +390,33 @@ export function BarChart({
           Left and right arrow keys move from {data[0]!.label} to {data[count - 1]!.label}.
         </p>
       ) : null}
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <td />
-            {keys.map((key) => (
-              <th key={key.id} scope="col">
-                {key.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((group, i) => (
-            <tr key={i}>
-              <th scope="row">{group.label}</th>
+      {/* A table shrinks to its content, so sr-only on the table itself lets a long caption
+          widen the page. The wrapper is the 1px box. */}
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <td />
               {keys.map((key) => (
-                <td key={key.id}>{format(valueOf(group, key))}</td>
+                <th key={key.id} scope="col">
+                  {key.label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((group, i) => (
+              <tr key={i}>
+                <th scope="row">{group.label}</th>
+                {keys.map((key) => (
+                  <td key={key.id}>{format(valueOf(group, key))}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
       </p>
