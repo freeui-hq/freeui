@@ -1995,6 +1995,37 @@ export const registry: RegistryEntry[] = [
     tags: ["dashboard", "finance", "budget", "spending", "progress", "meter"],
   },
   {
+    name: "upcoming-bills",
+    kind: "block",
+    title: "Upcoming Bills",
+    description:
+      "A dashboard card of bills in due-date order, each with a date tile, its amount and how it stands counted from today, such as due in 3 days, 2 days overdue or paid, under the total due in the next 30 days.",
+    category: "dashboard",
+    file: block("upcoming-bills"),
+    example: example("upcoming-bills"),
+    uses: ["number-ticker"],
+    whenToUse:
+      "The overview or bills page of a personal finance app: what has to be paid soon, and what slipped. Pass due dates as ISO strings and today as the date the page is about, such as the date of the data. The wording counts whole days from it in UTC, so the server and every browser agree, and nothing reads the clock. Without today it counts from the first of the month of the earliest unpaid bill. The card sorts the bills by due date. Each reads Due today, Due tomorrow, Due in 3 days, 3 days overdue or Paid; overdue bills warn in words, with an icon and the destructive colour, and scheduled ones carry a Scheduled tag. The total at the top counts every unpaid bill due within 30 days, overdue ones included, and names how much of it is overdue. Give a bill href and its row is a link whose name reads the bill, how it stands, its due date and its amount; rows without one are plain. Amounts count the same as negative or positive numbers. The block uses no hook but useId, so it renders in Server Components.",
+    props: [
+      {
+        name: "bills",
+        type: '{ id: string; name: string; amount: number; due: string; status?: "paid" | "scheduled"; href?: string }[]',
+        description: 'The bills, in any order; the card sorts them by due date. due is an ISO date, "2026-12-11". amount may be negative or positive.',
+      },
+      {
+        name: "today",
+        type: "string",
+        description: "The ISO date the wording counts from. Defaults to the first of the month of the earliest unpaid bill, never the clock.",
+      },
+      { name: "title", type: "string", default: '"Upcoming bills"', description: "Heading of the card, which also names the section." },
+      { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of every number and date." },
+      { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["dashboard", "finance", "bills", "payments", "due dates", "reminders"],
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
