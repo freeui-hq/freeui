@@ -1855,6 +1855,36 @@ export const registry: RegistryEntry[] = [
     tags: ["landing", "ai", "template", "nextjs", "prompt"],
   },
   {
+    name: "event",
+    kind: "template",
+    title: "Event",
+    description:
+      "The site of a conference or launch event: a hero on a dither field, the speakers, a schedule by day and track, tickets side by side, questions and a matching not-found page.",
+    category: "landing",
+    file: templatePage("event", "page"),
+    pages: [
+      { path: templatePage("event", "page"), target: "app/page.tsx" },
+      { path: templatePage("event", "not-found"), target: "app/not-found.tsx" },
+    ],
+    example: example("event"),
+    uses: [
+      "navbar-floating",
+      "dither-background",
+      "hero-grid",
+      "stats-ticker",
+      "team-grid",
+      "event-schedule",
+      "comparison-table",
+      "faq-accordion",
+      "cta-aurora",
+      "footer-columns",
+      "not-found-scramble",
+    ],
+    whenToUse:
+      "The site for a conference, a summit or a launch event with talks over one or more days. One command writes app/page.tsx and app/not-found.tsx and installs ten blocks and Dither Background. The programme lives in DAYS at the top of the page. The speaker grid, the speaker count and the session and track numbers are read from it, so a change to the schedule shows up everywhere. Tickets compare what each one includes, with one ticket at a time on phones; point each cta at your checkout. The navigation links to #speakers, #schedule, #tickets and #faq. For a single talk or a webinar, a hero and Waitlist Sign-up are enough.",
+    tags: ["event", "conference", "summit", "schedule", "tickets", "template", "nextjs"],
+  },
+  {
     name: "portfolio",
     kind: "template",
     title: "Portfolio",
