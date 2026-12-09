@@ -12,7 +12,7 @@
  * __registry__/templates/ whose imports read `@/registry/freeui/components/<name>`, which the
  * shadcn CLI rewrites to the project's components alias.
  */
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 
@@ -44,6 +44,14 @@ function importsOf(source: string) {
 function packageName(specifier: string) {
   if (specifier.startsWith("@")) return specifier.split("/").slice(0, 2).join("/")
   return specifier.split("/")[0]!
+}
+
+/** What an example installs with it: its own item and every other FreeUI item it imports. */
+function exampleDependencies(entry: RegistryEntry) {
+  const imported = importsOf(readFileSync(path.join(ROOT, entry.example), "utf8"))
+    .map((specifier) => specifier.match(/^@\/registry\/freeui\/(?:ui|blocks)\/([a-z0-9-]+)$/)?.[1])
+    .filter((name) => name !== undefined)
+  return [...new Set([entry.name, ...imported])].map(itemUrl)
 }
 
 const sourceFiles = (entry: RegistryEntry) => entry.pages?.map((page) => page.path) ?? [entry.file]
@@ -136,7 +144,7 @@ function toRegistryItems(entry: RegistryEntry) {
       type: "registry:example",
       title: `${entry.title} example`,
       description: `How to use ${entry.title}.`,
-      registryDependencies: [itemUrl(entry.name)],
+      registryDependencies: exampleDependencies(entry),
       files: [{ path: entry.example, type: "registry:example" }],
       categories: [entry.category],
     },
