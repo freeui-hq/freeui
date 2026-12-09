@@ -1708,6 +1708,21 @@ export const registry: RegistryEntry[] = [
       "Documentation for an API, an SDK or a product, inside an existing Next.js App Router site. One command writes app/docs/layout.tsx and four pages under /docs, so the home page stays as it is, and installs Docs Shell and Command Palette. Pages are plain JSX: write h2 and h3 headings with ids and the shell lists them and marks the one being read. To add a page, add its file and a link in NAV in the layout; previous, next and search follow. Links inside the docs move through the Next.js router, so the shell stays in place between pages.",
     tags: ["docs", "documentation", "api", "template", "nextjs"],
   },
+  {
+    name: "ai-chat",
+    kind: "template",
+    title: "AI Chat App",
+    description:
+      "The screen of an AI chat app: past chats in a sidebar, answers that think and then stream in with Stop and Regenerate, a composer with a model picker, and the sidebar as a sheet on phones.",
+    category: "apps",
+    file: templatePage("ai-chat", "page"),
+    pages: [{ path: templatePage("ai-chat", "page"), target: "app/chat/page.tsx" }],
+    example: example("ai-chat"),
+    uses: ["chat-thread", "prompt-composer", "model-picker"],
+    whenToUse:
+      "An AI assistant inside a Next.js App Router app. One command writes app/chat/page.tsx, so the home page stays as it is, and installs Chat Thread, Prompt Composer and Model Picker. It answers at once with canned replies about launches. To use your model, replace answer() in the page with a call that yields each chunk of text as it arrives and passes the AbortSignal on to fetch. Stop, Regenerate and opening another chat abort the call and keep what arrived. Chats live in the page's state; load and save them from your own store. The page fills the viewport, so give its route a layout without a site header and footer. For the message list alone, use Chat Thread; for the input alone, Prompt Composer.",
+    tags: ["ai", "chat", "assistant", "llm", "template", "nextjs"],
+  },
 ]
 
 export function getEntry(name: string) {
