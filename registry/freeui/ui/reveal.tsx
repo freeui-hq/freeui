@@ -109,7 +109,11 @@ export function Reveal({
   if (y !== undefined) from.y = y
   if (blur === true) from.filter ??= "blur(8px)"
   if (blur === false && from.filter) from.filter = "blur(0px)"
-  const to = Object.fromEntries(Object.keys(from).map((key) => [key, shown[key as keyof RevealFrom]])) as RevealFrom
+  // Motion reads initial once, at mount. If the preset changes before the reveal, such as one picked
+  // by screen width, the keys the first one set must still come back to rest.
+  const [first] = React.useState(from)
+  const keys = [...new Set([...Object.keys(first), ...Object.keys(from)])] as (keyof RevealFrom)[]
+  const to = Object.fromEntries(keys.map((key) => [key, shown[key]])) as RevealFrom
 
   // The static HTML is rendered before the reduced-motion preference is known, so both branches
   // start from the same hidden state. Reduced motion skips the duration and delay instead.
@@ -117,9 +121,9 @@ export function Reveal({
     <motion.div
       data-slot="reveal"
       className={cn(className)}
-      initial={from}
+      initial={first}
       // A finished wipe drops its mask, which hides shadows and focus rings outside the box.
-      whileInView={{ ...to, transitionEnd: from.maskImage ? { maskImage: "none" } : undefined }}
+      whileInView={{ ...to, transitionEnd: keys.includes("maskImage") ? { maskImage: "none" } : undefined }}
       viewport={{ once, amount }}
       transition={reduce ? { duration: 0 } : { duration, delay: delay ?? group?.delay ?? 0, ease: EASE }}
       {...props}
