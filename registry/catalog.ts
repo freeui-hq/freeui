@@ -1612,6 +1612,33 @@ export const registry: RegistryEntry[] = [
     tags: ["team", "about", "careers"],
   },
   {
+    name: "event-schedule",
+    kind: "block",
+    title: "Event Schedule",
+    description:
+      "The agenda of a conference or launch event: a tab for each day, a filter by track, and expandable sessions in time order with their room, track and speakers.",
+    category: "events",
+    file: block("event-schedule"),
+    example: example("event-schedule"),
+    dependencies: ["motion"],
+    uses: ["animated-tabs"],
+    whenToUse:
+      "The schedule section of a conference, meetup or launch event, with talks in one or more parallel tracks. Pass each day with its sessions in time order. Tracks come from the sessions, and each track gets its own tint of your theme colour. The filter offers All plus every track on the chosen day, and is hidden on a day with fewer than two tracks. Sessions without a track, such as the keynote and the breaks, are for everyone and stay in every track view. A chosen track stays chosen when people switch days, and a day without that track shows in full. Rows grow in and shrink away as the filter changes, or swap at once with reduced motion. A polite status reads how many sessions are shown, and breaks do not count. A session with a description or speaker roles opens in place to show them. Write times as 09:30 or 9:30 AM so that each time element gets a datetime. Every day stays in the HTML, so search engines see the whole schedule. For a grid of speakers with bios, use Team Grid.",
+    props: [
+      { name: "title", type: "string", default: '"Schedule"', description: "Section heading." },
+      { name: "description", type: "string", description: "Line under the heading, a good place for the venue and the time zone." },
+      {
+        name: "days",
+        type: '{ id; label; date; dateTime; sessions: { id; time; endTime?; title; description?; track?; room?; speakers?: { name; role?; image? }[]; kind?: "talk" | "workshop" | "break" | "keynote" }[] }[]',
+        description:
+          "One tab per day, the first open. label is the short name on the tab, date the date as people read it and dateTime the date as 2027-05-13. Sessions show in the order given, and their ids must be unique within the day.",
+      },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["events", "schedule", "agenda", "conference", "tabs", "filter"],
+  },
+  {
     name: "bento-gallery",
     kind: "block",
     title: "Bento Gallery",
