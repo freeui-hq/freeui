@@ -419,6 +419,26 @@ export const registry: RegistryEntry[] = [
     ],
     tags: ["gradient", "webgl", "shader", "hero", "decorative"],
   },
+  {
+    name: "dither-background",
+    kind: "component",
+    title: "Dither Background",
+    description: "A slowly shifting field of crisp, ordered-dither dots behind your content, drawn with WebGL in a tint of your theme colour.",
+    category: "backgrounds",
+    file: ui("dither-background"),
+    example: example("dither-background"),
+    whenToUse:
+      "A retro, print-like texture behind one hero or section break per page, the crisp counterpart to Mesh Gradient. Wrap the content in it. The dots are a light tint of --primary over --background, so foreground text stays readable on top. Each cell is pixelSize CSS pixels, snapped to whole device pixels, so it stays a sharp square at any pixel ratio or zoom. The server renders an even pattern of the same dots in CSS, and that pattern stays where WebGL is missing. The field pauses off screen and holds still for visitors who prefer reduced motion. For soft, flowing colour use Mesh Gradient; for a static dot grid that works in Server Components, use Grid Background.",
+    props: [
+      { name: "pixelSize", type: "number", default: "3", description: "CSS pixels per dither cell. Cells snap to whole device pixels, so they stay square and sharp." },
+      { name: "speed", type: "number", default: "1", description: "How fast the field moves. 0 holds it still." },
+      { name: "pattern", type: '"waves" | "noise"', default: '"waves"', description: "Slow interfering waves, or drifting value noise." },
+      classNameProp,
+      { name: "children", type: "ReactNode", description: "Content shown above the field." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
+    ],
+    tags: ["dither", "pixel", "retro", "webgl", "shader", "hero", "decorative"],
+  },
 
   // ─── Cards ────────────────────────────────────────────────────────────────
   {
