@@ -1887,6 +1887,34 @@ export const registry: RegistryEntry[] = [
     tags: ["event", "conference", "summit", "schedule", "tickets", "template", "nextjs"],
   },
   {
+    name: "mobile-app",
+    kind: "template",
+    title: "Mobile App",
+    description:
+      "The site of a mobile app: phones and store buttons up top, five features beside a pinned picture, setup in three tabs with a phone screen each, reviews, questions and a matching not-found page.",
+    category: "landing",
+    file: templatePage("mobile-app", "page"),
+    pages: [
+      { path: templatePage("mobile-app", "page"), target: "app/page.tsx" },
+      { path: templatePage("mobile-app", "not-found"), target: "app/not-found.tsx" },
+    ],
+    example: example("mobile-app"),
+    uses: [
+      "navbar-floating",
+      "app-showcase",
+      "scroll-story",
+      "features-tabs",
+      "testimonials-wall",
+      "faq-accordion",
+      "cta-aurora",
+      "footer-columns",
+      "not-found-scramble",
+    ],
+    whenToUse:
+      "The site for an iPhone and Android app, where the next step is installing it. One command writes app/page.tsx and app/not-found.tsx and installs nine blocks. Put your App Store and Google Play links in APP_STORE and GOOGLE_PLAY at the top of the page; the hero's store buttons and the download section at the end both use them. The download section is Call to Action with Aurora, so iOS gets the main button and Android the link beside it; swap them if most of your people use Android. The phones and the pictures for each feature and setup step are drawn from plain elements, so they follow your theme; replace them with screenshots of your own app. The features are a Scroll Story, so any number of them fits a phone screen; their picture stays pinned while the page scrolls, which stops under a layout with overflow hidden, so use overflow-x clip there instead. Setup uses Features with Tabs, whose tab row fits three short labels on a phone. The navigation links to #features, #how, #reviews and #faq, and Get the app goes to #download. For a web or desktop product, start from SaaS Landing Page.",
+    tags: ["landing", "mobile", "app", "ios", "android", "template", "nextjs"],
+  },
+  {
     name: "portfolio",
     kind: "template",
     title: "Portfolio",
