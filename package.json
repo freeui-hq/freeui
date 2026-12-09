@@ -11,7 +11,7 @@
     "preview": "wrangler dev",
     "smoke": "node scripts/smoke.mjs",
     "visual": "playwright test",
-    "registry:build": "tsx scripts/build-registry.ts && shadcn build --output public/r",
+    "registry:build": "tsx scripts/build-registry.ts && shadcn build --output public/r && tsx scripts/registry-images.ts",
     "readme": "tsx scripts/readme.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write ."

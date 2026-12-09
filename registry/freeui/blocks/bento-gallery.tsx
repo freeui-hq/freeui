@@ -42,32 +42,9 @@ const spans = {
   large: "sm:col-span-2 sm:row-span-2",
 } as const
 
-/** A cover drawn from the theme: a gradient from primary to accent and a few simple shapes. */
-function Cover({
-  hue,
-  angle,
-  viewBox = "0 0 400 300",
-  children,
-}: {
-  hue: number
-  angle: number
-  viewBox?: string
-  children: React.ReactNode
-}) {
-  return (
-    <svg
-      viewBox={viewBox}
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden
-      className="block size-full"
-      style={{
-        background: `linear-gradient(${angle}deg, oklch(from var(--primary) l c calc(h + ${hue})), var(--accent))`,
-      }}
-    >
-      {children}
-    </svg>
-  )
-}
+const photo = (name: string, alt: string) => (
+  <img src={`/images/covers/${name}.webp`} alt={alt} loading="lazy" decoding="async" className="block size-full object-cover" />
+)
 
 const ITEMS: BentoGalleryItem[] = [
   {
@@ -76,122 +53,45 @@ const ITEMS: BentoGalleryItem[] = [
     description:
       "Six teams shipped a new app, a pricing change and a press launch on the same morning.",
     span: "large",
-    media: (
-      <Cover hue={0} angle={140}>
-        <circle cx="60" cy="40" r="150" className="fill-white/10" />
-        <g transform="rotate(-8 200 150)">
-          <rect x="146" y="44" width="108" height="212" rx="22" className="fill-background" />
-          <rect x="160" y="64" width="80" height="54" rx="10" className="fill-primary" />
-          <rect x="160" y="132" width="80" height="8" rx="4" className="fill-muted" />
-          <rect x="160" y="148" width="56" height="8" rx="4" className="fill-muted" />
-          <rect x="160" y="222" width="80" height="20" rx="10" className="fill-primary/80" />
-        </g>
-      </Cover>
-    ),
+    media: photo("ferns", "Young fern fronds unfurling in soft morning light"),
   },
   {
     id: "northpeak",
     title: "Northpeak's first waitlist",
     description: "Two founders, one checklist and 4,000 sign-ups before the doors opened.",
     span: "wide",
-    media: (
-      <Cover hue={30} angle={160} viewBox="0 0 440 160">
-        <circle cx="272" cy="60" r="28" className="fill-white/85" />
-        <path d="M0 160 110 56l70 62 70-80 110 122Z" className="fill-white/30" />
-        <path d="M120 160 230 80l70 50 60-34 80 64Z" className="fill-white/45" />
-      </Cover>
-    ),
+    media: photo("mountain-ridge", "A mountain ridge above a sea of cloud at dawn"),
   },
   {
     id: "lumio",
     title: "Lumio for Android",
     description: "A staged rollout to twelve countries, planned one week at a time.",
-    media: (
-      <Cover hue={-30} angle={120}>
-        <circle cx="200" cy="150" r="112" strokeWidth="18" className="fill-none stroke-white/20" />
-        <circle cx="200" cy="150" r="72" strokeWidth="18" className="fill-none stroke-white/35" />
-        <circle cx="200" cy="150" r="30" className="fill-white/90" />
-      </Cover>
-    ),
+    media: photo("frosted-sphere", "Warm light glowing through a frosted glass sphere"),
   },
   {
     id: "kestrel",
     title: "Kestrel developer docs",
     description: "New docs, a changelog and an internal launch for 300 engineers.",
     span: "tall",
-    media: (
-      <Cover hue={55} angle={180} viewBox="0 0 200 300">
-        <rect
-          x="46"
-          y="74"
-          width="108"
-          height="150"
-          rx="12"
-          transform="rotate(-9 100 150)"
-          className="fill-white/25"
-        />
-        <rect
-          x="46"
-          y="74"
-          width="108"
-          height="150"
-          rx="12"
-          transform="rotate(5 100 150)"
-          className="fill-white/40"
-        />
-        <rect x="46" y="74" width="108" height="150" rx="12" className="fill-background" />
-        <rect x="60" y="90" width="48" height="10" rx="5" className="fill-primary" />
-        <rect x="60" y="114" width="80" height="6" rx="3" className="fill-muted" />
-        <rect x="60" y="128" width="80" height="6" rx="3" className="fill-muted" />
-        <rect x="60" y="142" width="60" height="6" rx="3" className="fill-muted" />
-        <rect x="60" y="164" width="80" height="36" rx="6" className="fill-muted" />
-      </Cover>
-    ),
+    media: photo("kestrel-feathers", "Close-up of rust and cream kestrel feathers"),
   },
   {
     id: "brightline",
     title: "Brightline pricing",
     description: "New plans went live with every email, page and help article ready on the day.",
-    media: (
-      <Cover hue={85} angle={135}>
-        <rect x="94" y="126" width="62" height="114" rx="12" className="fill-white/30" />
-        <rect x="169" y="76" width="62" height="164" rx="12" className="fill-background" />
-        <rect x="244" y="106" width="62" height="134" rx="12" className="fill-white/30" />
-        <circle cx="200" cy="104" r="11" className="fill-primary" />
-      </Cover>
-    ),
+    media: photo("light-lines", "Sunlight falling through blinds in bright lines on a pale wall"),
   },
   {
     id: "tidewater",
     title: "Tidewater status page",
     description: "A public launch page that halved support tickets on launch day.",
-    media: (
-      <Cover hue={-60} angle={200}>
-        <path
-          d="M0 186c50-26 100 26 150 0s100-26 150 0 70 18 100 0v114H0Z"
-          className="fill-white/25"
-        />
-        <path
-          d="M0 226c50-22 100 22 150 0s100-22 150 0 70 16 100 0v74H0Z"
-          className="fill-white/40"
-        />
-        <rect x="128" y="86" width="144" height="40" rx="20" className="fill-background" />
-        <circle cx="152" cy="106" r="8" className="fill-primary" />
-        <rect x="170" y="102" width="82" height="8" rx="4" className="fill-muted" />
-      </Cover>
-    ),
+    media: photo("shoreline", "Gentle waves running up a sandy shore, seen from above"),
   },
   {
     id: "parallax",
     title: "Parallax Summit",
     description: "Two days, forty speakers and one launch board for the whole event.",
-    media: (
-      <Cover hue={20} angle={100}>
-        <circle cx="318" cy="58" r="84" className="fill-white/15" />
-        <path d="M118 226 168 76h58l-50 150Z" className="fill-white/30" />
-        <path d="M190 226 240 76h58l-50 150Z" className="fill-background/90" />
-      </Cover>
-    ),
+    media: photo("paper-mountains", "Layers of cut paper hills in receding shades of violet"),
   },
 ]
 

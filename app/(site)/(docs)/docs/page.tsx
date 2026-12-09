@@ -51,6 +51,10 @@ export default function DocsPage() {
           and <code className={code}>text-muted-foreground</code>, so they take on your colours, radius and dark
           mode without edits.
         </p>
+        <p className={prose}>
+          Blocks and templates that show people or photos come with sample images. They are AI-generated, so
+          nobody in them is real, and they load from freeui.dev until you swap in your own.
+        </p>
       </section>
 
       <section className="flex flex-col gap-4">

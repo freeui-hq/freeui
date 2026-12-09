@@ -11,3 +11,8 @@
 /llms-full.txt
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
+
+# Sample photos. Installed blocks and templates load them from this origin until they are replaced.
+/images/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=604800

@@ -43,6 +43,8 @@ npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 
 The other templates work the same way: `ai-product` and `portfolio` replace the home page, `changelog-page` adds `app/changelog`, and `docs-site` adds `app/docs`. To restyle everything at once, pick a colour, greys and corners at [freeui.dev/themes](https://freeui.dev/themes) and paste the CSS it gives you into `globals.css`.
 
+Blocks and templates that show people or photos come with sample images. They are AI-generated, so nobody in them is real, and they load from freeui.dev until you swap in your own.
+
 ### With an AI agent
 
 - **MCP:** after registering the namespace, run `npx shadcn@latest mcp init --client claude` (or `cursor`, `vscode`, `codex`, `opencode`). Then ask for "a pricing section from @freeui".

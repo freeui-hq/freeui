@@ -43,6 +43,8 @@ npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 
 其他模板用法相同：`ai-product` 和 `portfolio` 替换首页，`changelog-page` 新增 `app/changelog`，`docs-site` 新增 `app/docs`。想一次换掉整体风格，可以在 [freeui.dev/themes](https://freeui.dev/themes) 选颜色、灰色和圆角，把生成的 CSS 粘进 `globals.css`。
 
+带人物或照片的区块和模板自带示例图片。这些图都由 AI 生成，里面没有真人；在你换成自己的图片之前，它们会从 freeui.dev 加载。
+
 ### 配合 AI 使用
 
 - **MCP**：注册命名空间后运行 `npx shadcn@latest mcp init --client claude`（也支持 `cursor`、`vscode`、`codex`、`opencode`），然后直接说“用 @freeui 加一个价格区块”。

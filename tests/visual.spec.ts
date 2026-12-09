@@ -18,6 +18,13 @@ for (const item of items) {
     await page.setViewportSize(viewport)
     await page.goto(`/view/${item.name}`, { waitUntil: "networkidle" })
     await page.evaluate(() => document.fonts.ready)
+    // Photos on screen must be in, or the shot catches them half drawn. Lazy ones further down never load.
+    await page.waitForFunction(() =>
+      Array.from(document.images).every((image) => {
+        const box = image.getBoundingClientRect()
+        return image.complete || box.bottom <= 0 || box.top >= window.innerHeight
+      }),
+    )
     // Count-up numbers start after a short delay even with reduced motion.
     await page.waitForTimeout(1500)
     await expect(page).toHaveScreenshot(`${item.name}.png`)

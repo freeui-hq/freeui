@@ -972,7 +972,11 @@ export const registry: RegistryEntry[] = [
     props: [
       { name: "title", type: "string", description: "Section heading." },
       { name: "description", type: "string", description: "Line under the heading." },
-      { name: "testimonials", type: "{ quote: string; name: string; role: string }[]", description: "The quotes." },
+      {
+        name: "testimonials",
+        type: "{ quote: string; name: string; role: string; image?: string }[]",
+        description: "The quotes. image is a photo URL; without one, the initials are shown.",
+      },
     ],
     tags: ["social-proof", "quotes", "marquee"],
   },
@@ -1190,8 +1194,8 @@ export const registry: RegistryEntry[] = [
       { name: "description", type: "string", description: "Line under the heading." },
       {
         name: "posts",
-        type: "{ title; excerpt; category; date; dateTime; readingTime; author; href; cover? }[]",
-        description: "The posts. Three fill a row on wide screens.",
+        type: "{ title; excerpt; category; date; dateTime; readingTime; author; authorImage?; href; cover? }[]",
+        description: "The posts. Three fill a row on wide screens. authorImage is a photo URL; without one, the initials are shown.",
       },
       { name: "all", type: "{ label: string; href: string } | null", description: "Link to every post. null hides it." },
     ],

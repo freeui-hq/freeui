@@ -3,7 +3,7 @@ export type TeamMember = {
   role: string
   bio?: string
   location?: string
-  /** Photo URL. Without one, the initials are shown on a tint of the theme colour. */
+  /** Photo URL. Without one, or while it loads, the initials are shown on a tint of the theme colour. */
   image?: string
   href?: string
 }
@@ -17,13 +17,13 @@ export interface TeamGridProps {
 }
 
 const MEMBERS: TeamMember[] = [
-  { name: "Lena Okafor", role: "Co-founder, CEO", bio: "Ran launches at two startups before deciding there had to be a calmer way.", location: "Lagos" },
-  { name: "Mateo Ruiz", role: "Co-founder, engineering", bio: "Builds the timeline, and believes every date picker can be better.", location: "Valencia" },
-  { name: "Hana Kim", role: "Design", bio: "Draws the product, and most of our own launch pages.", location: "Seoul" },
-  { name: "Tomás Silva", role: "Engineering", bio: "Makes the sync with GitHub, Linear and Jira feel instant.", location: "Porto" },
-  { name: "Freya Holm", role: "Customer success", bio: "Talks to teams before and after every big launch.", location: "Copenhagen" },
-  { name: "Yusuf Demir", role: "Engineering", bio: "Keeps Kite fast for launches with thousands of tasks.", location: "Istanbul" },
-  { name: "Nina Petrova", role: "Marketing", bio: "Launches Kite with Kite, every two weeks.", location: "Sofia" },
+  { name: "Lena Okafor", role: "Co-founder, CEO", bio: "Ran launches at two startups before deciding there had to be a calmer way.", location: "Lagos", image: "/images/people/lena-okafor.webp" },
+  { name: "Mateo Ruiz", role: "Co-founder, engineering", bio: "Builds the timeline, and believes every date picker can be better.", location: "Valencia", image: "/images/people/mateo-ruiz.webp" },
+  { name: "Hana Kim", role: "Design", bio: "Draws the product, and most of our own launch pages.", location: "Seoul", image: "/images/people/hana-kim.webp" },
+  { name: "Tomás Silva", role: "Engineering", bio: "Makes the sync with GitHub, Linear and Jira feel instant.", location: "Porto", image: "/images/people/tomas-silva.webp" },
+  { name: "Freya Holm", role: "Customer success", bio: "Talks to teams before and after every big launch.", location: "Copenhagen", image: "/images/people/freya-holm.webp" },
+  { name: "Yusuf Demir", role: "Engineering", bio: "Keeps Kite fast for launches with thousands of tasks.", location: "Istanbul", image: "/images/people/yusuf-demir.webp" },
+  { name: "Nina Petrova", role: "Marketing", bio: "Launches Kite with Kite, every two weeks.", location: "Sofia", image: "/images/people/nina-petrova.webp" },
 ]
 
 const initials = (name: string) =>
@@ -60,19 +60,18 @@ export function TeamGrid({
         <ul className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {members.map((member, index) => (
             <li key={member.name} className="flex flex-col">
-              {member.image ? (
-                <img src={member.image} alt="" className="size-16 rounded-full object-cover" />
-              ) : (
-                <span
-                  aria-hidden
-                  className="grid size-16 place-items-center rounded-full text-lg font-semibold text-foreground"
-                  style={{
-                    background: `oklch(from var(--primary) calc(l + 0.26) calc(c * 0.38) calc(h + ${(index * 47) % 360}))`,
-                  }}
-                >
-                  {initials(member.name)}
-                </span>
-              )}
+              <span
+                aria-hidden
+                className="relative grid size-16 place-items-center overflow-hidden rounded-full text-lg font-semibold text-foreground"
+                style={{
+                  background: `oklch(from var(--primary) calc(l + 0.26) calc(c * 0.38) calc(h + ${(index * 47) % 360}))`,
+                }}
+              >
+                {initials(member.name)}
+                {member.image ? (
+                  <span className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${member.image}")` }} />
+                ) : null}
+              </span>
               <p className="mt-5 font-medium">
                 {member.href ? (
                   <a

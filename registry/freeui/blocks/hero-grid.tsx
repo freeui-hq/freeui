@@ -15,10 +15,10 @@ export interface HeroGridProps {
 }
 
 const AVATARS = [
-  { initials: "AM", tint: "oklch(from var(--primary) calc(l + 0.25) calc(c * 0.4) h)" },
-  { initials: "JT", tint: "oklch(from var(--primary) calc(l + 0.22) calc(c * 0.4) calc(h + 60))" },
-  { initials: "RS", tint: "oklch(from var(--primary) calc(l + 0.24) calc(c * 0.4) calc(h - 60))" },
-  { initials: "KL", tint: "oklch(from var(--primary) calc(l + 0.2) calc(c * 0.4) calc(h + 120))" },
+  { initials: "AM", image: "/images/people/amara-mensah.webp", tint: "oklch(from var(--primary) calc(l + 0.25) calc(c * 0.4) h)" },
+  { initials: "JT", image: "/images/people/jonas-tamm.webp", tint: "oklch(from var(--primary) calc(l + 0.22) calc(c * 0.4) calc(h + 60))" },
+  { initials: "RS", image: "/images/people/rhea-sato.webp", tint: "oklch(from var(--primary) calc(l + 0.24) calc(c * 0.4) calc(h - 60))" },
+  { initials: "KL", image: "/images/people/kofi-larbi.webp", tint: "oklch(from var(--primary) calc(l + 0.2) calc(c * 0.4) calc(h + 120))" },
 ]
 
 /**
@@ -98,10 +98,11 @@ export function HeroGrid({
               {AVATARS.map((avatar) => (
                 <span
                   key={avatar.initials}
-                  className="grid size-8 place-items-center rounded-full text-xs font-semibold text-foreground ring-2 ring-background"
+                  className="relative grid size-8 place-items-center overflow-hidden rounded-full text-xs font-semibold text-foreground ring-2 ring-background"
                   style={{ background: avatar.tint }}
                 >
                   {avatar.initials}
+                  <span className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${avatar.image}")` }} />
                 </span>
               ))}
             </div>

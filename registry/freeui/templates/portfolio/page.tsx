@@ -22,48 +22,9 @@ const NAVIGATION = [
   { label: "Contact", href: "#contact" },
 ]
 
-/** A project cover drawn from the theme colour, turned by `hue` so each project has its own. */
-function Cover({ hue, shape }: { hue: number; shape: "rings" | "bars" | "grid" | "wave" | "tiles" | "orbit" }) {
-  const tint = (l: number, c: number) => `oklch(from var(--primary) ${l} calc(c * ${c}) calc(h + ${hue}))`
-  return (
-    <div
-      className="relative size-full overflow-hidden"
-      style={{ background: `linear-gradient(135deg, ${tint(0.92, 0.35)}, ${tint(0.72, 0.9)})` }}
-    >
-      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden className="absolute inset-0 size-full">
-        {shape === "rings" &&
-          [60, 100, 140].map((r) => (
-            <circle key={r} cx="280" cy="190" r={r} fill="none" stroke="white" strokeOpacity="0.45" strokeWidth="2" />
-          ))}
-        {shape === "bars" &&
-          [40, 90, 60, 130, 100, 160].map((h, i) => (
-            <rect key={i} x={70 + i * 46} y={250 - h} width="28" height={h} rx="6" fill="white" fillOpacity="0.55" />
-          ))}
-        {shape === "grid" &&
-          Array.from({ length: 24 }, (_, i) => (
-            <rect key={i} x={60 + (i % 6) * 48} y={60 + Math.floor(i / 6) * 48} width="36" height="36" rx="8" fill="white" fillOpacity={i % 5 === 0 ? 0.85 : 0.35} />
-          ))}
-        {shape === "wave" && (
-          <path d="M0 200 C 80 140, 160 260, 240 200 S 360 140, 400 190 V300 H0 Z" fill="white" fillOpacity="0.45" />
-        )}
-        {shape === "tiles" && (
-          <g fill="white" fillOpacity="0.6">
-            <rect x="90" y="70" width="220" height="150" rx="16" />
-            <rect x="110" y="95" width="90" height="12" rx="6" fill={tint(0.6, 1)} />
-            <rect x="110" y="120" width="160" height="10" rx="5" fillOpacity="0.9" />
-          </g>
-        )}
-        {shape === "orbit" && (
-          <g>
-            <circle cx="200" cy="150" r="46" fill="white" fillOpacity="0.7" />
-            <ellipse cx="200" cy="150" rx="140" ry="48" fill="none" stroke="white" strokeOpacity="0.6" strokeWidth="2" />
-            <circle cx="330" cy="140" r="10" fill="white" />
-          </g>
-        )}
-      </svg>
-    </div>
-  )
-}
+const photo = (name: string, alt: string) => (
+  <img src={`/images/covers/${name}.webp`} alt={alt} loading="lazy" decoding="async" className="block size-full object-cover" />
+)
 
 // In this order the spans fill four columns, and two, with no gaps.
 const PROJECTS = [
@@ -71,40 +32,40 @@ const PROJECTS = [
     id: "kite-timeline",
     title: "Kite: one timeline for every launch",
     description: "Lead designer for Kite 3. Every launch in a workspace on one timeline, from first sketch to the release in six months.",
-    media: <Cover hue={0} shape="bars" />,
+    media: photo("kite-sky", "A bright kite flying in a clear blue sky"),
     span: "large" as const,
   },
   {
     id: "lumio-system",
     title: "Lumio design system",
     description: "Tokens, 60 components and the docs that keep four product teams consistent.",
-    media: <Cover hue={-60} shape="grid" />,
+    media: photo("ceramic-tiles", "Rows of matte ceramic tiles graded from light to dark"),
     span: "tall" as const,
   },
   {
     id: "northpeak-mobile",
     title: "Northpeak mobile",
     description: "The field app for crews without signal: offline first, readable in sunlight.",
-    media: <Cover hue={60} shape="tiles" />,
+    media: photo("snowy-ridge", "A survey tripod on a bright snowy ridge"),
   },
   {
     id: "kestrel-analytics",
     title: "Kestrel analytics",
     description: "Dashboards that answer one question each, instead of forty charts nobody reads.",
-    media: <Cover hue={-120} shape="rings" />,
+    media: photo("glass-bars", "Frosted glass bars of different heights on a pale table"),
   },
   {
     id: "fernhill-onboarding",
     title: "Fernhill onboarding",
     description: "A first week that teaches by doing. Activation went from 31% to 54% in two quarters.",
-    media: <Cover hue={140} shape="wave" />,
+    media: photo("stepping-stones", "Stepping stones across a calm green pond"),
     span: "wide" as const,
   },
   {
     id: "tidewater-brand",
     title: "Tidewater brand refresh",
     description: "A calmer identity for a sailing school: type, colour and a website that books lessons.",
-    media: <Cover hue={180} shape="orbit" />,
+    media: photo("sailcloth", "A white sail against a deep blue sea"),
     span: "wide" as const,
   },
 ]
@@ -117,12 +78,12 @@ const STATS = [
 ]
 
 const TESTIMONIALS = [
-  { quote: "Mara found the one screen that was confusing everyone and fixed the product around it.", name: "Amara Mensah", role: "Head of Product, Fernhill" },
-  { quote: "Engineers asked to keep working with her. That has never happened with a designer before.", name: "Jonas Tamm", role: "CTO, Northpeak" },
-  { quote: "The design system she left us is still the first thing new hires read.", name: "Rhea Sato", role: "COO, Lumio" },
-  { quote: "Clear about trade-offs, quick to prototype, and calm when the deadline moved twice.", name: "Kofi Larbi", role: "Engineering Manager, Kestrel" },
-  { quote: "She asked better questions in the first week than we had in a year.", name: "Lena Brandt", role: "Founder, Tidewater" },
-  { quote: "Our support tickets about the dashboard dropped by half the month after her redesign shipped.", name: "Tomás Rivera", role: "VP Product, Brightline" },
+  { quote: "Mara found the one screen that was confusing everyone and fixed the product around it.", name: "Amara Mensah", role: "Head of Product, Fernhill", image: "/images/people/amara-mensah.webp" },
+  { quote: "Engineers asked to keep working with her. That has never happened with a designer before.", name: "Jonas Tamm", role: "CTO, Northpeak", image: "/images/people/jonas-tamm.webp" },
+  { quote: "The design system she left us is still the first thing new hires read.", name: "Rhea Sato", role: "COO, Lumio", image: "/images/people/rhea-sato.webp" },
+  { quote: "Clear about trade-offs, quick to prototype, and calm when the deadline moved twice.", name: "Kofi Larbi", role: "Engineering Manager, Kestrel", image: "/images/people/kofi-larbi.webp" },
+  { quote: "She asked better questions in the first week than we had in a year.", name: "Lena Brandt", role: "Founder, Tidewater", image: "/images/people/lena-brandt.webp" },
+  { quote: "Our support tickets about the dashboard dropped by half the month after her redesign shipped.", name: "Tomás Rivera", role: "VP Product, Brightline", image: "/images/people/tomas-rivera.webp" },
 ]
 
 const QUESTIONS = [
@@ -153,7 +114,9 @@ const POSTS = [
     dateTime: "2026-11-12",
     readingTime: "6 min read",
     author: "Mara Okafor",
+    authorImage: "/images/people/mara-okafor.webp",
     href: "#",
+    cover: "/images/covers/seedling.webp",
   },
   {
     title: "What a design system is for",
@@ -163,7 +126,9 @@ const POSTS = [
     dateTime: "2026-10-03",
     readingTime: "8 min read",
     author: "Mara Okafor",
+    authorImage: "/images/people/mara-okafor.webp",
     href: "#",
+    cover: "/images/covers/pencils.webp",
   },
   {
     title: "Calm software",
@@ -173,7 +138,9 @@ const POSTS = [
     dateTime: "2026-08-21",
     readingTime: "5 min read",
     author: "Mara Okafor",
+    authorImage: "/images/people/mara-okafor.webp",
     href: "#",
+    cover: "/images/covers/still-water.webp",
   },
 ]
 
