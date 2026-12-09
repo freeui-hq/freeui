@@ -14,7 +14,7 @@
     "registry:build": "tsx scripts/build-registry.ts && shadcn build --output public/r && tsx scripts/registry-images.ts",
     "readme": "tsx scripts/readme.ts",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint",
+    "lint": "eslint registry/freeui",
     "format": "prettier --write ."
   },
   "dependencies": {
