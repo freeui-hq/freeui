@@ -9,6 +9,8 @@ import { formatDate, formatMoney } from "@/lib/format"
 
 const WIDTH = 1000
 const HEIGHT = 240
+/** Where today is. A little water lies beyond it, so that the sun stands clear of the panel's edge. */
+const TODAY_X = 970
 /** Where the highest and the lowest value sit, in px from the top. The rest, below, is water. */
 const TOP = 16
 const BOTTOM = 132
@@ -31,11 +33,12 @@ export function Waterline({ points, label }: { points: Point[]; label: string })
   const reduce = useReducedMotion()
   const [active, setActive] = React.useState<{ index: number; by: "pointer" | "keyboard" } | null>(null)
 
-  const surface = plot(points.map((point) => point.value), WIDTH, TOP, BOTTOM)
-  const line = curve(surface)
+  const surface = plot(points.map((point) => point.value), TODAY_X, TOP, BOTTOM)
+  const toEdge = `H${WIDTH}`
+  const line = curve(surface) + toEdge
   const depths = DEPTHS.map(({ down, reach, opacity }) => ({
     opacity,
-    d: curve(calm(surface, reach).map((point) => ({ x: point.x, y: point.y + down }))),
+    d: curve(calm(surface, reach).map((point) => ({ x: point.x, y: point.y + down }))) + toEdge,
   }))
 
   const last = points.length - 1
@@ -47,7 +50,7 @@ export function Waterline({ points, label }: { points: Point[]; label: string })
 
   function pointAt(event: React.PointerEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect()
-    const x = (event.clientX - rect.left) / rect.width
+    const x = ((event.clientX - rect.left) / rect.width) * (WIDTH / TODAY_X)
     setActive({ index: Math.max(0, Math.min(last, Math.round(x * last))), by: "pointer" })
   }
 
@@ -101,7 +104,7 @@ export function Waterline({ points, label }: { points: Point[]; label: string })
             <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <path d={`${line}L${WIDTH},${HEIGHT}L0,${HEIGHT}Z`} fill={`url(#${id}-water)`} />
+        <path d={`${line}V${HEIGHT}H0Z`} fill={`url(#${id}-water)`} />
         {depths.map(({ d, opacity }) => (
           <path key={opacity} d={d} fill="none" stroke="var(--chart-1)" strokeOpacity={opacity} vectorEffect="non-scaling-stroke" />
         ))}
@@ -113,8 +116,7 @@ export function Waterline({ points, label }: { points: Point[]; label: string })
         <span
           aria-hidden
           className="absolute size-3 -translate-1/2 rounded-full bg-warm shadow-[0_0_0_4px_color-mix(in_oklab,var(--warm)_28%,transparent)]"
-          // Today's reading sits on the edge of the panel, so it comes in far enough to stay whole.
-          style={{ left: `min(${left}%, 100% - 1.25rem)`, top: spot.y }}
+          style={{ left: `${left}%`, top: spot.y }}
         />
       ) : null}
       {reading ? (

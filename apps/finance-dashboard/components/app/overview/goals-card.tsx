@@ -13,7 +13,7 @@ export function GoalsCard({ className }: { className?: string }) {
   return (
     <Panel title="Savings goals" actions={<ViewAll href="/goals" what="goals" />} className={className}>
       {goals.length ? (
-        <ul className="grid gap-5 @2xl:grid-cols-2 @2xl:gap-x-8">
+        <ul className="grid grid-cols-1 gap-5 @2xl:grid-cols-2 @2xl:gap-x-8">
           {goals.slice(0, 4).map((goal) => {
             const progress = goal.target === 0 ? 1 : Math.min(1, goal.saved / goal.target)
             const { reachedBy, onTrack } = goalOutlook(goal)
