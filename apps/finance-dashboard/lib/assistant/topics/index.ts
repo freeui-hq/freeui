@@ -1,6 +1,6 @@
 import type { Topic } from "../types"
 import { bills, oneBill, subscriptions } from "./bills"
-import { against, share, trend } from "./compare"
+import { against, both, share, trend } from "./compare"
 import { charge, listed, mentioned, pending, visits } from "./find"
 import { pay } from "./pay"
 import { afford, budgets, goals } from "./plans"
@@ -38,6 +38,7 @@ export const TOPICS: Topic[] = [
   pay,
   worth,
   balances,
+  both,
   trend,
   against,
   places,

@@ -222,6 +222,17 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     ],
     ["is october or november higher", "less in November than in October", spent(NOV), spent(OCT)],
     [
+      "dining last month and groceries this month",
+      `You spent **${spent(NOV, "Dining")}** on dining in November`,
+      `you have spent **${spent(DEC, "Groceries")}** on groceries so far this month`,
+    ],
+    [
+      "Did I spend more at Linden & Co in September than on travel and shopping in November?",
+      `**${cost("2026-09-01", "2026-09-30", at("Linden & Co"))}** at Linden & Co in September`,
+      `**${cost("2026-11-01", "2026-11-30", on("Travel", "Shopping"))}** on travel and shopping in November`,
+    ],
+    ["dining and groceries in october and november", cost("2026-10-01", "2026-11-30", on("Dining", "Groceries"))],
+    [
       "coffee or groceries?",
       "more on groceries",
       spent(NOV, "Groceries"),
@@ -631,6 +642,11 @@ describe("a question that follows on", () => {
     expect(ask("When will I reach my Lisbon goal?", "And the bike?")).toContain(reached("bike"))
     expect(ask("What was my biggest purchase in November?", "and this year?")).toContain("Seaview Lodge")
     expect(ask("How is Kite doing?", "and Lumio?")).toContain("Lumio")
+  })
+  test("is about one of two things", () => {
+    const both = "dining last month and groceries this month"
+    expect(ask("How much did I spend on dining last month?", "and groceries this month?")).not.toContain("dining")
+    expect(ask(both, "and in october?")).toContain(cost("2026-10-01", "2026-10-31", on("Dining", "Groceries")))
   })
   test("asks more about the same thing", () => {
     expect(ask("How much did I spend in October?", "why?")).toContain(spent("2026-09"))

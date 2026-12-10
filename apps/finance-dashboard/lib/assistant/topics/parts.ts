@@ -116,7 +116,7 @@ export function subject(state: State, q: Question) {
 }
 
 /** The same as a heading: "Dining", "Juniper Market". */
-const heading = (state: State, q: Question) =>
+export const heading = (state: State, q: Question) =>
   isNarrow(q)
     ? capital(
         subject(state, q)

@@ -5,12 +5,13 @@ import type { State, Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatSigned } from "@/lib/format"
 
 import { aMonth, monthIn, monthName, monthsTo, within, type Period } from "../period"
-import { payee } from "../question"
+import { payee, read } from "../question"
 import { capital, lower, money, moneyAnd, sentences, some } from "../say"
 import type { Answer, Figure, Question, Topic } from "../types"
 import {
   aboutSpending,
   costIn,
+  heading,
   isNarrow,
   linkFor,
   monthsFigure,
@@ -21,10 +22,62 @@ import {
   spendingOn,
   subject,
   theMonths,
+  transactions,
   youSpent,
 } from "./parts"
 
 /* One time against another, one thing against another, and the course of things. */
+
+/** "Dining last month and groceries this month": two things, each at a time of its own. */
+export const both: Topic = {
+  ...aboutSpending,
+  hears: (q, state) =>
+    [...q.cues].every((cue) => cue === "spend" || cue === "compare" || cue === "more" || cue === "list") &&
+    halvesOf(q, state).length > 0,
+  answer(q, state) {
+    const halves = halvesOf(q, state).map((half) => {
+      const [when] = half.periods
+      const found = within(spendingOn(half, state), when)
+      return { half, when, found, cost: costOf(found) }
+    })
+    const unseen = halves.map(({ when }) => outOfSight(state, when)).find((each) => each !== null)
+    if (unseen) return unseen
+    const [first, second] = halves.map(
+      ({ half, when, cost }) => `${youSpent(state, when)} ${money(cost)}${subject(state, half)} ${when.says}`
+    )
+    const most = Math.max(...halves.map(({ cost }) => cost))
+    return {
+      text: sentences(
+        `${first}, and ${second.replace("You", "you")}.`,
+        ...new Set(halves.map(({ when }) => partlyInSight(state, when)))
+      ),
+      figure: {
+        kind: "rows",
+        title: "What you spent",
+        rows: halves.map(({ half, when, found, cost }) => ({
+          label: heading(state, half),
+          note: capital(when.says),
+          values: [formatMoney(cost)],
+          bar: most > 0 ? cost / most : 0,
+          category: found[0]?.category,
+          href: linkFor(half, state, when).href,
+        })),
+      },
+      link: transactions(),
+      next: ["Where does my money go?", "Am I over budget?"],
+    }
+  },
+}
+
+/** The halves of a question that names two things, each at a time of its own. None of one that does not. */
+function halvesOf(q: Question, state: State) {
+  if (q.periods.length !== 2 || q.categories.length + q.merchants.length < 2) return []
+  for (const { index, 0: word } of q.words.matchAll(/ (?:and|or|plus|vs|versus|against|with|than|to)(?= )/g)) {
+    const halves = [q.words.slice(0, index), q.words.slice(index + word.length)].map((half) => read(half, state))
+    if (halves.every((half) => half.periods.length === 1 && isNarrow(half))) return halves
+  }
+  return []
+}
 
 /** "Did I spend more in November than in October?", "Why was October so expensive?" and "Groceries or eating out?" */
 export const against: Topic = {
