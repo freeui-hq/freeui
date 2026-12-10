@@ -79,23 +79,41 @@ function inTransition(type?: string) {
   }
 }
 
-/** Plays the page's way in. `side` is 1 when it comes from the right, -1 from the left. */
-function arrive(page: HTMLElement, preset: PageTransitionPreset, side: number) {
-  if (preset === "fade" || preset === "wipe") return []
-  // Not quite 0: Chromium draws nothing inside an element it knows to be invisible, and a box that
-  // grows into this page is drawn from inside it.
-  const opacity = [0.01, 1]
-  if (preset === "scale") return [page.animate({ opacity, scale: [0.97, 1] }, ARRIVE)]
+/** Moves the page in. `side` is 1 when it comes from the right, -1 from the left. */
+function move(page: HTMLElement, preset: PageTransitionPreset, side: number) {
+  if (preset === "scale") return [page.animate({ scale: [0.97, 1] }, ARRIVE)]
   // The page's children move and the page cuts them off at its edge, so no scrollbar comes and goes.
   const [from, clip] =
     preset === "rise" ? ["0 24px", "overflowY"] : [`${side * 48}px 0`, "overflowX"]
   return [
-    page.animate({ opacity }, ARRIVE),
     page.animate({ [clip]: ["clip", "clip"] }, ARRIVE),
     ...Array.from(page.children, (child) =>
       child.animate({ translate: [from, "0 0"] }, { ...ARRIVE, composite: "add" })
     ),
   ]
+}
+
+/** Plays the page's way in, and returns a function that calls it off. */
+function arrive(page: HTMLElement, preset: PageTransitionPreset, side: number) {
+  if (preset === "fade" || preset === "wipe") return () => {}
+  // Not quite 0: Chromium draws nothing inside an element it knows to be invisible, and a box that
+  // grows into this page is drawn from inside it.
+  const fade = page.animate({ opacity: [0.01, 1] }, ARRIVE)
+  const animations = [fade]
+  // The page stays in its place until the router has scrolled it and the browser has seen where a
+  // box that grows will land, which is before the second frame. Nobody sees it yet.
+  let frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => {
+      for (const animation of move(page, preset, side)) {
+        animation.currentTime = fade.currentTime ?? 0
+        animations.push(animation)
+      }
+    })
+  })
+  return () => {
+    cancelAnimationFrame(frame)
+    animations.forEach((animation) => animation.cancel())
+  }
 }
 
 /**
@@ -124,7 +142,7 @@ export function PageTransition({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const rtl = getComputedStyle(page).direction === "rtl"
     const side = inTransition("nav-back") === rtl ? 1 : -1
-    const animations = reduce ? [] : arrive(page, preset, side)
+    const callOff = reduce ? undefined : arrive(page, preset, side)
 
     const { dataset } = document.documentElement
     dataset.fuiPage = preset !== "wipe" || reduce ? "fade" : side > 0 ? "wipe-left" : "wipe-right"
@@ -133,7 +151,7 @@ export function PageTransition({
     return () => {
       window.clearTimeout(timer)
       unmark()
-      animations.forEach((animation) => animation.cancel())
+      callOff?.()
     }
   }, [preset])
 
@@ -153,6 +171,8 @@ export function PageTransition({
 /** A box that is on two pages, such as a cover. Going from one to the other, it moves and grows into place. */
 export function SharedElement({ name, className, children, ref, ...props }: SharedElementProps) {
   const box = React.useRef<HTMLDivElement>(null)
+  // Any text can be a name, and one that CSS can write in any case: "2026 review" is fui-box-2026_20_review.
+  const ident = `fui-box-${name.replace(/[^a-z0-9-]/giu, (char) => `_${char.codePointAt(0)!.toString(16)}_`)}`
   React.useImperativeHandle(ref, () => box.current!, [])
 
   React.useLayoutEffect(() => {
@@ -161,12 +181,12 @@ export function SharedElement({ name, className, children, ref, ...props }: Shar
     const { borderRadius } = getComputedStyle(box.current)
     document.documentElement.animate(
       { borderRadius: [borderRadius, borderRadius], overflow: ["clip", "clip"] },
-      { duration: GROW, pseudoElement: `::view-transition-group(${CSS.escape(name)})` }
+      { duration: GROW, pseudoElement: `::view-transition-group(${ident})` }
     )
-  }, [name])
+  }, [ident])
 
   return (
-    <ViewTransition name={name} default="none" share="fui-shared">
+    <ViewTransition name={ident} default="none" share="fui-shared">
       <div ref={box} data-slot="shared-element" className={cn(className)} {...props}>
         {children}
         {styles}
