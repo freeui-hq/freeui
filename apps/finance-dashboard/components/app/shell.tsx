@@ -23,6 +23,7 @@ import {
 } from "lucide-react"
 
 import { Amount } from "@/components/app/amount"
+import { missed } from "@/components/app/bills/standing"
 import { Dialogs } from "@/components/app/dialogs/dialogs"
 import { Logo } from "@/components/app/logo"
 import { TabBar } from "@/components/app/tab-bar"
@@ -34,7 +35,7 @@ import { APP_NAME } from "@/lib/config"
 import { openDialog } from "@/lib/dialogs"
 import { setTheme, toggleTheme, togglePrivate, useDark, usePrivate } from "@/lib/display"
 import { notices, type Notice } from "@/lib/finance/attention"
-import { occurrences } from "@/lib/finance/bills"
+import { late } from "@/lib/finance/bills"
 import { ago, formatDate, formatMoney } from "@/lib/format"
 import { anchor, route } from "@/lib/paths"
 import { markRead, useAppState } from "@/lib/store"
@@ -88,11 +89,11 @@ function notification(notice: Notice, today: string): Omit<ShellNotification, "i
   switch (notice.kind) {
     case "failed":
       return {
-        title: `${notice.name} could not take its payment`,
+        title: missed(notice.bill),
         description: (
           <>
-            {notice.frozen ? "Your debit card is frozen, so " : ""}
-            <Amount>{formatMoney(notice.amount)}</Amount> is overdue.
+            {notice.frozenCard ? `Your ${notice.frozenCard.kind} card is frozen, so ` : ""}
+            <Amount>{formatMoney(notice.bill.amount)}</Amount> is overdue.
           </>
         ),
         time: ago(notice.date, today),
@@ -179,7 +180,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const state = useAppState()
 
   const pending = state.transactions.filter((t) => t.status === "pending").length
-  const overdue = occurrences(state).filter((bill) => bill.status === "overdue").length
+  const overdue = late(state).length
 
   const notifications = notices(state).map(
     (notice): ShellNotification => ({ id: notice.id, unread: !state.read.includes(notice.id), ...notification(notice, state.today) })

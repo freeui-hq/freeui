@@ -4,16 +4,17 @@ import Link from "next/link"
 import { CircleAlert, Gauge, PiggyBank } from "lucide-react"
 
 import { Amount } from "@/components/app/amount"
+import { pay } from "@/components/app/bills/pay"
+import { missed } from "@/components/app/bills/standing"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast-stack"
 import { attention, type Attention } from "@/lib/finance/attention"
-import { accountName } from "@/lib/finance/balances"
 import type { State } from "@/lib/finance/types"
 import { formatMoney } from "@/lib/format"
-import { payBill, updateCard, useAppState } from "@/lib/store"
+import { updateCard, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-const ICONS = { overdue: CircleAlert, "over-budget": Gauge, unassigned: PiggyBank }
+const ICONS = { overdue: CircleAlert, "more-overdue": CircleAlert, "over-budget": Gauge, unassigned: PiggyBank }
 
 /** What the item says, and what it offers to do. */
 function wording(state: State, item: Attention): { title: React.ReactNode; body: React.ReactNode; actions: React.ReactNode } {
@@ -22,7 +23,7 @@ function wording(state: State, item: Attention): { title: React.ReactNode; body:
       const { bill, days, frozenCard } = item
       const late = days === 1 ? "a day" : `${days} days`
       return {
-        title: `${bill.recurring.name} could not take its payment`,
+        title: missed(bill),
         body: (
           <>
             {frozenCard ? `Your ${frozenCard.kind} card is frozen, so ` : ""}
@@ -42,28 +43,19 @@ function wording(state: State, item: Attention): { title: React.ReactNode; body:
                 Unfreeze card
               </Button>
             ) : null}
-            <Button
-              variant="outline"
-              onClick={() => {
-                const undo = payBill(bill)
-                toast(`Paid ${bill.recurring.name}`, {
-                  description: (
-                    <>
-                      <Amount>{formatMoney(bill.amount)}</Amount> from{" "}
-                      {accountName(state, bill.recurring.account).toLowerCase()}.
-                    </>
-                  ),
-                  type: "success",
-                  action: { label: "Undo", onClick: undo },
-                })
-              }}
-            >
-              Pay <Amount>{formatMoney(bill.amount)}</Amount>
+            <Button variant="outline" onClick={() => pay(state, bill)}>
+              {bill.recurring.kind === "transfer" ? "Move" : "Pay"} <Amount>{formatMoney(bill.amount)}</Amount>
             </Button>
           </>
         ),
       }
     }
+    case "more-overdue":
+      return {
+        title: item.count === 1 ? "One more is overdue" : `${item.count} more are overdue`,
+        body: "The bills page has them all.",
+        actions: <Button variant="outline" nativeButton={false} render={<Link href="/bills" />}>See bills</Button>,
+      }
     case "over-budget":
       return {
         title: `${item.category} is over budget`,
@@ -101,7 +93,7 @@ export function AttentionList() {
         {items.map((item) => {
           const Icon = ICONS[item.kind]
           const { title, body, actions } = wording(state, item)
-          const urgent = item.kind === "overdue"
+          const urgent = item.kind === "overdue" || item.kind === "more-overdue"
           return (
             <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3.5">
               <Icon

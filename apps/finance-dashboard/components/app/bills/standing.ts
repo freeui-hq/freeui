@@ -24,12 +24,18 @@ export function standingOf({ recurring: { kind }, status, due, paidBy }: Occurre
       return `${VERBS[kind].coming} ${on(due, today)}`
     case "due":
       return `Due ${on(due, today)}`
+    case "expected":
+      return `Expected ${on(due, today)}`
     case "overdue": {
       const days = daysBetween(due, today)
       return days === 1 ? "A day overdue" : `${days} days overdue`
     }
   }
 }
+
+/** What has gone wrong with one that is late. */
+export const missed = ({ recurring: { name, kind, autopay } }: Occurrence) =>
+  kind === "transfer" ? `${name} did not go out` : autopay ? `${name} could not take its payment` : `${name} is overdue`
 
 /** What it comes to: "$65.00", "+$2,650.00" for pay, and "about $105.00" when the bill has not come yet. */
 export function amountOf(item: Occurrence) {

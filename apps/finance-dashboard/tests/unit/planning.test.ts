@@ -60,16 +60,16 @@ describe("bills", () => {
     })
     expect(after).toMatchObject({ toPay: { amount: 362.98 }, overdue: { amount: 0 }, paid: { amount: 2285.4 } })
   })
-  test("only bills and the card can be paid, and only when they wait for it", () => {
+  test("what waits for you can be paid, and what pays itself or comes in cannot", () => {
     const payable = (month: string, ledger = transactions) =>
       occurrences({ ...sample, transactions: ledger }, month).filter((item) => canPay(sample, item)).map((item) => item.recurring.id)
     expect(payable("2026-12")).toEqual(["gym", "phone"])
     expect(payable("2026-11")).toEqual([])
     // January's power bill and phone are due then, and not yet.
     expect(payable("2027-01")).toEqual([])
-    // Deleting the payments of the 1st and the 2nd leaves pay and the transfer overdue, and neither is yours to pay.
+    // Deleting the payments of the 1st and the 2nd leaves rent and the transfer late, and pay not yet come.
     const without = transactions.filter((t) => t.date > "2026-12-02" || t.date < "2026-12-01")
-    expect(payable("2026-12", without)).toEqual(["rent", "gym", "phone"])
+    expect(payable("2026-12", without)).toEqual(["rent", "save", "gym", "phone"])
   })
   test("only a power bill that has not come is a guess", () => {
     const guesses = (month: string) => occurrences(sample, month).filter(isEstimate).map((item) => item.recurring.id)

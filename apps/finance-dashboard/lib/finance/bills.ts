@@ -17,9 +17,9 @@ export function cardPaidBy(state: State, item: Recurring) {
 export const isOwed = (state: State, item: Recurring) =>
   item.kind === "bill" || item.kind === "subscription" || cardPaidBy(state, item) !== undefined
 
-/** Every recurring payment's turn in a month, in order of the day. */
+/** Every recurring payment's turn in a month, in order of the day. Nobody knows of any from before the first day. */
 export function occurrences(state: State, month = thisMonth(state)): Occurrence[] {
-  const { today } = state
+  const { today, since } = state
   return state.recurring
     .flatMap((item): Occurrence[] => {
       const id = `${item.id}:${month}`
@@ -28,15 +28,30 @@ export function occurrences(state: State, month = thisMonth(state)): Occurrence[
       if (item.kind === "income") while (isWeekend(due)) due = addDays(due, 1)
 
       const paidBy = state.transactions.find((t) => t.settles === id)
+      if (!paidBy && due < since) return []
       const card = cardPaidBy(state, item)
       // What a card will owe in a month that has not come is not known yet.
       if (card && !paidBy && month !== thisMonth(state)) return []
       const amount = paidBy ? Math.abs(paidBy.amount) : card ? owedOn(state, today, [card]) : amountIn(item, month)
-      const status = paidBy ? "paid" : due < today ? "overdue" : item.autopay && due > today ? "scheduled" : "due"
+      const passed = item.kind === "income" ? "expected" : "overdue"
+      const status = paidBy ? "paid" : due < today ? passed : item.autopay && due > today ? "scheduled" : "due"
       return [{ id, recurring: item, due, amount, status, ...(paidBy ? { paidBy } : {}) }]
     })
     .sort((a, b) => a.due.localeCompare(b.due) || b.amount - a.amount)
 }
+
+/** Every recurring payment that falls due from one day to another, in order. */
+export function dueBetween(state: State, from: string, to: string) {
+  const found: Occurrence[] = []
+  for (let month = monthOf(from); month <= monthOf(to); month = addMonths(month, 1)) {
+    found.push(...occurrences(state, month))
+  }
+  return found.filter(({ due }) => due >= from && due <= to)
+}
+
+/** Everything that should have been paid by now and was not, oldest first. Whatever counts what is late counts this. */
+export const late = (state: State) =>
+  dueBetween(state, state.since, state.today).filter(({ status }) => status === "overdue")
 
 /** What checking still has to pay, from anything overdue to the first of next month. */
 export function upcomingBills(state: State) {

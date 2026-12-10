@@ -73,8 +73,8 @@ export type Occurrence = {
   due: string
   /** What was paid or, before it has been, what it is expected to come to. */
   amount: number
-  /** "scheduled" pays itself on the day; "due" waits for you; "overdue" has passed its day. */
-  status: "paid" | "scheduled" | "due" | "overdue"
+  /** "scheduled" pays itself on the day; "due" waits for you; "overdue" has passed its day, and so has pay that is "expected". */
+  status: "paid" | "scheduled" | "due" | "overdue" | "expected"
   /** The transaction that paid it. */
   paidBy?: Transaction
 }

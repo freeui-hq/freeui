@@ -4,8 +4,9 @@ import * as React from "react"
 import { flushSync } from "react-dom"
 
 import { PageHeader } from "@/components/app/page-header"
-import { occurrences } from "@/lib/finance/bills"
-import { monthOf } from "@/lib/finance/dates"
+import { late, occurrences } from "@/lib/finance/bills"
+import { firstDay, monthOf } from "@/lib/finance/dates"
+import { thisMonth } from "@/lib/finance/spending"
 import { useAppState } from "@/lib/store"
 
 import { BillList } from "./bill-list"
@@ -21,6 +22,8 @@ export function Bills() {
   const list = React.useRef<HTMLElement>(null)
   const month = monthOf(day)
   const items = occurrences(state, month)
+  // What is late from a month before is still to pay in this one.
+  const before = month === thisMonth(state) ? late(state).filter(({ due }) => due < firstDay(month)) : []
 
   function move(next: string) {
     setDay(next)
@@ -45,7 +48,7 @@ export function Bills() {
           ref={list}
           month={month}
           day={chosen}
-          items={items}
+          items={[...before, ...items]}
           onShowAll={() => setChosen(null)}
           className="@5xl:sticky @5xl:top-20"
         />

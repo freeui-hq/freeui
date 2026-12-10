@@ -6,30 +6,16 @@ import { Check } from "lucide-react"
 import { CategoryMark } from "@/components/app/category-mark"
 import { Panel, type PanelProps } from "@/components/app/panel"
 import { Button } from "@/components/ui/button"
-import { toast } from "@/components/ui/toast-stack"
-import { attention } from "@/lib/finance/attention"
-import { accountName } from "@/lib/finance/balances"
+import { frozenCard } from "@/lib/finance/attention"
 import { dayOfMonth } from "@/lib/finance/dates"
 import { canPay } from "@/lib/finance/planning"
-import type { Occurrence, State } from "@/lib/finance/types"
-import { formatDate, formatMoney } from "@/lib/format"
-import { payBill, useAppState } from "@/lib/store"
+import type { Occurrence } from "@/lib/finance/types"
+import { formatDate } from "@/lib/format"
+import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
+import { pay } from "./pay"
 import { amountOf, lookOf, standingOf } from "./standing"
-
-function pay(state: State, bill: Occurrence) {
-  const undo = payBill(bill)
-  toast(`Paid ${bill.recurring.name}`, {
-    description: (
-      <>
-        <span className="tabular-nums">{formatMoney(bill.amount)}</span> from {accountName(state, bill.recurring.account).toLowerCase()}.
-      </>
-    ),
-    type: "success",
-    action: { label: "Undo", onClick: undo },
-  })
-}
 
 function Amount({ item }: { item: Occurrence }) {
   return (
@@ -58,16 +44,15 @@ function Day({ item }: { item: Occurrence }) {
 function Row({
   item,
   mark,
-  note,
   onPay,
 }: {
   item: Occurrence
   mark: React.ReactNode
-  note: string | undefined
   onPay: () => void
 }) {
   const state = useAppState()
   const late = item.status === "overdue"
+  const frozen = late ? frozenCard(state, item) : undefined
   return (
     <li className="flex items-center gap-3.5 py-2">
       {mark}
@@ -76,13 +61,14 @@ function Row({
         <p className={cn("mt-0.5 text-xs", late ? "font-medium text-destructive" : "text-muted-foreground")}>
           {standingOf(item, state.today)}
         </p>
-        {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
+        {frozen ? <p className="text-xs text-muted-foreground">Your {frozen.kind} card is frozen</p> : null}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
         <Amount item={item} />
         {canPay(state, item) ? (
           <Button size="sm" variant={late ? "default" : "outline"} onClick={onPay}>
-            Pay now<span className="sr-only"> for {item.recurring.name}</span>
+            {item.recurring.kind === "transfer" ? "Move" : "Pay"} now
+            <span className="sr-only"> for {item.recurring.name}</span>
           </Button>
         ) : null}
       </div>
@@ -116,7 +102,7 @@ export function BillList({
 }: Omit<PanelProps, "title"> & {
   month: string
   day: string | null
-  /** Everything in the month. */
+  /** Everything in the month and, when that is this one, what is late from before. */
   items: Occurrence[]
   onShowAll: () => void
 }) {
@@ -125,16 +111,10 @@ export function BillList({
   // A button that goes away with what it does leaves the focus to the list.
   const focusList = () => list.current?.focus()
 
-  // Why a late one is late, when it is the card.
-  const notes = new Map(
-    attention(state).flatMap((each): [string, string][] =>
-      each.kind === "overdue" && each.frozenCard ? [[each.bill.id, `Your ${each.frozenCard.kind} card is frozen`]] : []
-    )
-  )
   const shown = day ? items.filter((item) => item.due === day) : items
   const groups = [
     { title: "Overdue", items: shown.filter((item) => item.status === "overdue") },
-    { title: "Coming up", items: shown.filter((item) => item.status === "due" || item.status === "scheduled") },
+    { title: "Coming up", items: shown.filter((item) => item.status !== "overdue" && item.status !== "paid") },
     { title: "Paid", items: shown.filter((item) => item.status === "paid") },
   ].filter((group) => group.items.length)
   const next = items.find((item) => day && item.due > day && item.status !== "paid")
@@ -171,7 +151,6 @@ export function BillList({
                     key={item.id}
                     item={item}
                     mark={day ? <CategoryMark category={item.recurring.category} /> : <Day item={item} />}
-                    note={notes.get(item.id)}
                     onPay={() => {
                       pay(state, item)
                       focusList()

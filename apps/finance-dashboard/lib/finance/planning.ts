@@ -1,5 +1,5 @@
 import { accountOf } from "./balances"
-import { cardPaidBy, occurrences } from "./bills"
+import { late, occurrences } from "./bills"
 import { addDays, addMonths, dayOfMonth, daysInMonth, firstDay, lastDay, monthOf, sameDay, weekdayOf } from "./dates"
 import { cents, sum } from "./money"
 import { leftToSpend, spentIn, thisMonth } from "./spending"
@@ -43,26 +43,23 @@ export const lastBillMonth = (state: State) => addMonths(thisMonth(state), 3)
 /** Money owed to someone else. The card's payment is not: it settles up for things that were counted when they were bought. */
 const isBill = ({ recurring: item }: Occurrence) => item.kind === "bill" || item.kind === "subscription"
 
-/** Whether it waits for you to pay it: this month's bills that do not pay themselves, and any that are late. */
+/** Whether it waits for you: this month's bills that do not pay themselves, and anything that is late. */
 export const canPay = (state: State, item: Occurrence) =>
-  (item.status === "due" || item.status === "overdue") &&
-  monthOf(item.due) <= thisMonth(state) &&
-  (isBill(item) || cardPaidBy(state, item.recurring) !== undefined)
+  item.status === "overdue" ||
+  (item.status === "due" && item.recurring.kind !== "income" && monthOf(item.due) <= thisMonth(state))
 
 /** Whether its amount is a guess: a bill that differs from month to month, for a month that has not come. */
 export const isEstimate = ({ recurring: item, due, status }: Occurrence) =>
   status !== "paid" && item.amounts !== undefined && !(monthOf(due) in item.amounts)
 
-/** This month's bills and subscriptions: what is left to pay, how much of that is late, and what is paid. */
+/** This month's bills and subscriptions, and anything late: what is left to pay, how much of that is late, and what is paid. */
 export function billTotals(state: State) {
   const all = occurrences(state).filter(isBill)
+  const overdue = late(state)
+  const toPay = [...overdue, ...all.filter(({ status }) => status !== "paid" && status !== "overdue")]
+  const paid = all.filter(({ status }) => status === "paid")
   const part = (bills: Occurrence[]) => ({ bills, amount: sum(bills.map((bill) => bill.amount)) })
-  return {
-    count: all.length,
-    toPay: part(all.filter((bill) => bill.status !== "paid")),
-    overdue: part(all.filter((bill) => bill.status === "overdue")),
-    paid: part(all.filter((bill) => bill.status === "paid")),
-  }
+  return { count: toPay.length + paid.length, toPay: part(toPay), overdue: part(overdue), paid: part(paid) }
 }
 
 /** A month as a calendar draws it: weeks of seven days from Sunday, with null where a day belongs to another month. */

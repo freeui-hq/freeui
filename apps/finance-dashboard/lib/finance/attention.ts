@@ -1,5 +1,5 @@
 import { accountName } from "./balances"
-import { occurrences } from "./bills"
+import { late } from "./bills"
 import { daysBetween, firstDay } from "./dates"
 import { goalTotals } from "./goals"
 import { budgetsFor, lastMonth, thisMonth } from "./spending"
@@ -7,59 +7,64 @@ import type { Card, Occurrence, State } from "./types"
 
 /** Something that wants doing, with what to say about it. The overview offers the way to do it. */
 export type Attention =
-  | { id: string; kind: "overdue"; bill: Occurrence; days: number; frozenCard?: Card }
+  | { id: string; kind: "overdue"; bill: Occurrence; days: number; frozenCard?: Card | undefined }
+  | { id: string; kind: "more-overdue"; count: number }
   | { id: string; kind: "over-budget"; category: string; spent: number; limit: number }
   | { id: string; kind: "unassigned"; amount: number }
 
 /** Below this, savings without a goal are not worth a mention. */
 const SPARE = 250
+/** As many late bills as there is room to go into. */
+const ROOM = 5
+
+/** The frozen card a bill could not be charged to. A bill you pay yourself is paid from the account, and so is a transfer. */
+export const frozenCard = ({ cards }: State, { recurring: { kind, account, autopay } }: Occurrence) =>
+  autopay && (kind === "bill" || kind === "subscription")
+    ? cards.find((card) => card.frozen && card.account === account)
+    : undefined
 
 /** What needs looking at, the most pressing first. */
 export function attention(state: State): Attention[] {
   const month = thisMonth(state)
-  const overdue = occurrences(state)
-    .filter((bill) => bill.status === "overdue" && bill.recurring.kind !== "income")
-    .map((bill): Attention => {
-      // A payment from checking goes through the debit card, so a frozen card is why it failed.
-      const frozenCard = state.cards.find((card) => card.frozen && card.account === bill.recurring.account)
-      return {
-        id: `overdue:${bill.id}`,
-        kind: "overdue",
-        bill,
-        days: daysBetween(bill.due, state.today),
-        ...(frozenCard ? { frozenCard } : {}),
-      }
+  const bills = late(state)
+  const overdue = bills.slice(0, ROOM).map(
+    (bill): Attention => ({
+      id: `overdue:${bill.id}`,
+      kind: "overdue",
+      bill,
+      days: daysBetween(bill.due, state.today),
+      frozenCard: frozenCard(state, bill),
     })
+  )
+  const more = bills.length - overdue.length
   const overBudget = budgetsFor(state, month)
     .filter((budget) => budget.spent > budget.limit)
     .map((budget): Attention => ({ id: `budget:${budget.category}:${month}`, kind: "over-budget", ...budget }))
   const { unassigned } = goalTotals(state)
   return [
     ...overdue,
+    ...(more > 0 ? [{ id: "more-overdue", kind: "more-overdue", count: more } as const] : []),
     ...overBudget,
     ...(unassigned >= SPARE ? [{ id: "unassigned", kind: "unassigned", amount: unassigned } as const] : []),
   ]
 }
 
 export type Notice =
-  | { id: string; date: string; kind: "failed"; name: string; amount: number; frozen: boolean }
+  | { id: string; date: string; kind: "failed"; bill: Occurrence; frozenCard: Card | undefined }
   | { id: string; date: string; kind: "over-budget"; category: string; spent: number; limit: number; month: string }
   | { id: string; date: string; kind: "paid"; from: string; amount: number; account: string }
 
 /** What the bell lists, newest first. */
 export function notices(state: State): Notice[] {
-  const failed = occurrences(state)
-    .filter((bill) => bill.status === "overdue" && bill.recurring.kind !== "income")
-    .map(
-      (bill): Notice => ({
-        id: `failed:${bill.id}`,
-        date: bill.due,
-        kind: "failed",
-        name: bill.recurring.name,
-        amount: bill.amount,
-        frozen: state.cards.some((card) => card.frozen && card.account === bill.recurring.account),
-      })
-    )
+  const failed = late(state).map(
+    (bill): Notice => ({
+      id: `failed:${bill.id}`,
+      date: bill.due,
+      kind: "failed",
+      bill,
+      frozenCard: frozenCard(state, bill),
+    })
+  )
   const month = lastMonth(state)
   const over = budgetsFor(state, month)
     .filter((budget) => budget.spent > budget.limit)

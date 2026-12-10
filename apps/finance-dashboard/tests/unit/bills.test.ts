@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vitest"
 
 import { answer } from "@/lib/assistant/answer"
-import { occurrences } from "@/lib/finance/bills"
-import { billTotals, isEstimate } from "@/lib/finance/planning"
-import type { Account, Recurring, State, Transaction } from "@/lib/finance/types"
+import { attention, notices } from "@/lib/finance/attention"
+import { late, occurrences } from "@/lib/finance/bills"
+import { billTotals, canPay, isEstimate } from "@/lib/finance/planning"
+import type { Account, Card, Recurring, State, Transaction } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
 
@@ -49,5 +50,92 @@ describe("a bill that has been paid", () => {
     const early = state([power], [paid("Power:2027-01", "2026-12-09", -105)])
     expect(occurrences(early, "2027-01").map(isEstimate)).toEqual([false])
     expect(occurrences(early, "2027-02").map(isEstimate)).toEqual([true])
+  })
+})
+
+describe("what is late", () => {
+  const savings: Account = { ...checking, id: "savings", name: "Savings", kind: "savings" }
+  const debit: Card = {
+    id: "debit",
+    name: "Debit",
+    last4: "1",
+    holder: "Nina Petrova",
+    expires: "08/29",
+    kind: "debit",
+    account: "daily",
+    frozen: true,
+    monthlyLimit: 1000,
+    online: true,
+    contactless: true,
+    abroad: true,
+  }
+  const save: Recurring = {
+    id: "Save",
+    name: "Transfer to savings",
+    kind: "transfer",
+    category: "Transfers",
+    account: "daily",
+    to: "savings",
+    day: 2,
+    amount: 200,
+    autopay: true,
+  }
+  const gym = recurring("Gym", 7, 39)
+  const water = recurring("Water", 4, 20, { autopay: false })
+  const pay = recurring("Pay", 1, 2650, { kind: "income", category: "Income" })
+  const ids = (bills: { id: string }[]) => bills.map(({ id }) => id)
+  const since = { since: "2026-12-01" }
+
+  test("is the same for everyone who counts it", () => {
+    const behind = state([gym, water, save, pay], [], { ...since, accounts: [checking, savings], cards: [debit] })
+    const all = ["Save:2026-12", "Water:2026-12", "Gym:2026-12"]
+    expect(ids(late(behind))).toEqual(all)
+    expect(ids(billTotals(behind).overdue.bills)).toEqual(all)
+    expect(attention(behind).flatMap((each) => (each.kind === "overdue" ? each.bill.id : []))).toEqual(all)
+    expect(notices(behind).flatMap((each) => (each.kind === "failed" ? each.id : [])).sort()).toEqual(
+      all.map((id) => `failed:${id}`).sort()
+    )
+    for (const name of ["Transfer to savings", "Water", "Gym"]) {
+      expect(answer(["Is anything overdue?"], behind).text).toContain(name)
+    }
+    // Everything late is still to pay, and can be paid.
+    expect(ids(billTotals(behind).toPay.bills)).toEqual(expect.arrayContaining(all))
+    expect(late(behind).every((bill) => canPay(behind, bill))).toBe(true)
+  })
+
+  test("is not pay, which is expected", () => {
+    const unpaid = state([pay], [], since)
+    expect(occurrences(unpaid)).toMatchObject([{ due: "2026-12-01", status: "expected" }])
+    expect(late(unpaid)).toEqual([])
+  })
+
+  test("is not what was due before the first day, which nobody knows about", () => {
+    expect(late(state([gym], [], { since: "2026-12-08" }))).toEqual([])
+    expect(occurrences(state([gym], [], { since: "2026-12-08" }))).toEqual([])
+    expect(ids(late(state([gym], [], { since: "2026-12-07" })))).toEqual(["Gym:2026-12"])
+    // A payment says that it was owed, and that it has been paid.
+    expect(occurrences(state([gym], [paid("Gym:2026-12", "2026-12-08", -39)], { since: "2026-12-08" }))).toMatchObject([
+      { status: "paid" },
+    ])
+  })
+
+  test("stays late after the month it was due in", () => {
+    const forgotten = state([gym], [paid("Gym:2026-12", "2026-12-07", -39)], { since: "2026-11-01" })
+    expect(ids(late(forgotten))).toEqual(["Gym:2026-11"])
+    expect(billTotals(forgotten)).toMatchObject({ count: 2, toPay: { amount: 39 }, overdue: { amount: 39 }, paid: { amount: 39 } })
+    expect(ids(late(state([gym], [], { since: "2026-11-01" })))).toEqual(["Gym:2026-11", "Gym:2026-12"])
+  })
+
+  test("is blamed on a frozen card only when it was charged to one", () => {
+    const behind = state([gym, water, save], [], { ...since, accounts: [checking, savings], cards: [debit] })
+    const blamed = attention(behind).flatMap((each) => (each.kind === "overdue" && each.frozenCard ? each.bill.id : []))
+    expect(blamed).toEqual(["Gym:2026-12"])
+  })
+
+  test("is gone into five at a time, and the rest are counted", () => {
+    const many = state([gym], [], { since: "2026-01-01" })
+    const found = attention(many)
+    expect(found.filter((each) => each.kind === "overdue")).toHaveLength(5)
+    expect(found).toContainEqual({ id: "more-overdue", kind: "more-overdue", count: 7 })
   })
 })

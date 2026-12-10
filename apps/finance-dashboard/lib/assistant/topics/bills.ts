@@ -1,5 +1,6 @@
+import { frozenCard } from "@/lib/finance/attention"
 import { accountsOf } from "@/lib/finance/balances"
-import { cardPaidBy, isOwed, nextPay, occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
+import { cardPaidBy, isOwed, late, nextPay, occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
 import { addDays, addMonths, daysBetween } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
 import { thisMonth } from "@/lib/finance/spending"
@@ -26,7 +27,7 @@ const paysItself = (state: State, { recurring: item }: Occurrence) =>
 
 /** Why a payment was not taken, when a frozen card is why. */
 function frozenFor(state: State, bill: Occurrence) {
-  const card = state.cards.find((each) => each.frozen && each.account === bill.recurring.account)
+  const card = frozenCard(state, bill)
   return card && `Your ${card.kind} card is frozen, so it could not be taken.`
 }
 
@@ -35,6 +36,7 @@ const row = ({ recurring: item, due, amount, status, paidBy }: Occurrence): Row 
   note: {
     paid: `Paid ${formatDate(paidBy?.date ?? due)}`,
     overdue: `Overdue since ${formatDate(due)}`,
+    expected: `Expected ${formatDate(due)}`,
     scheduled: `${formatDate(due)}, pays itself`,
     due: formatDate(due),
   }[status],
@@ -61,7 +63,7 @@ export const bills: Topic = {
   takes: ["periods", "stranger"],
   among: { what: "bills", names: ({ recurring }) => recurring.filter((item) => item.kind === "bill").map((item) => item.name) },
   answer(q, state) {
-    if (q.cues.has("overdue")) return late(state)
+    if (q.cues.has("overdue")) return whatIsLate(state)
     if ((q.cues.has("rate") || q.cues.has("biggest") || / fixed costs /.test(q.words)) && !q.periods.length)
       return cost(state)
     const when = q.periods[0] && comingOrGone(state, q.periods[0], q.words)
@@ -130,10 +132,9 @@ function cost(state: State): Answer {
   }
 }
 
-function late(state: State): Answer {
-  const near = upcomingBills(state)
-  const found = near.filter((bill) => bill.status === "overdue")
-  const coming = near.find((bill) => bill.status !== "overdue")
+function whatIsLate(state: State): Answer {
+  const found = late(state)
+  const coming = upcomingBills(state).find((bill) => bill.status !== "overdue")
   return {
     text: found.length
       ? sentences("Yes.", ...found.map((bill) => overdue(state, bill)), frozenFor(state, found[0]))
