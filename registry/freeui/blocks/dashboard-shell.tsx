@@ -102,7 +102,7 @@ const iconButton = cn(
 )
 
 const menuRow = cn(
-  "flex w-full items-center rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-muted",
+  "flex w-full items-center rounded-lg px-2.5 py-2 text-start text-sm transition-colors hover:bg-muted",
   focusRing
 )
 
@@ -206,7 +206,7 @@ function NavLink({
     >
       <span aria-hidden className="relative grid size-4 shrink-0 place-items-center [&_svg]:size-4">
         {item.icon ?? (collapsed ? <span className="text-[0.6875rem] leading-none font-semibold">{item.label.charAt(0)}</span> : null)}
-        {collapsed && item.badge ? <span className="absolute -top-1 -right-1 size-1.5 rounded-full bg-primary" /> : null}
+        {collapsed && item.badge ? <span className="absolute -end-1 -top-1 size-1.5 rounded-full bg-primary" /> : null}
       </span>
       <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>{item.label}</span>
       {item.badge ? (
@@ -309,7 +309,7 @@ function SidebarBody({
       <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
         <BrandLink brand={brand} collapsed={collapsed} onClick={onFollow} className="-scroll-mt-20 scroll-mb-20" />
         {onClose ? (
-          <button type="button" aria-label="Close menu" onClick={onClose} className={cn(iconButton, "-mr-2 ml-auto")}>
+          <button type="button" aria-label="Close menu" onClick={onClose} className={cn(iconButton, "-me-2 ms-auto")}>
             <Icon d={ICONS.close} />
           </button>
         ) : null}
@@ -399,7 +399,7 @@ function BarMenu({
             buttonRef.current?.focus()
           }}
           className={cn(
-            "absolute inset-x-4 top-full mt-2 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg sm:inset-x-auto sm:right-0",
+            "absolute inset-x-4 top-full mt-2 overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg sm:inset-x-auto sm:end-0",
             "transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] starting:opacity-0 motion-safe:starting:[translate:0_-0.25rem] motion-reduce:transition-none",
             panelClassName
           )}
@@ -421,7 +421,7 @@ function Notifications({ items, onFollow }: { items: ShellNotification[]; onFoll
       trigger={
         <>
           <Icon d={ICONS.bell} />
-          {unread ? <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-background" /> : null}
+          {unread ? <span aria-hidden className="absolute end-1.5 top-1.5 size-2 rounded-full bg-primary ring-2 ring-background" /> : null}
         </>
       }
       triggerClassName={iconButton}
@@ -597,7 +597,7 @@ export function DashboardShell({
     >
       <a
         href="#main-content"
-        className="fixed top-3 left-3 z-50 -translate-y-16 rounded-lg bg-background px-4 py-2 text-sm font-medium shadow-md ring-1 ring-border transition-transform outline-none focus:translate-y-0 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none"
+        className="fixed start-3 top-3 z-50 -translate-y-16 rounded-lg bg-background px-4 py-2 text-sm font-medium shadow-md ring-1 ring-border transition-transform outline-none focus:translate-y-0 focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none"
       >
         Skip to content
       </a>
@@ -605,7 +605,7 @@ export function DashboardShell({
       <aside
         id={`${id}sidebar`}
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 overflow-clip border-r lg:block",
+          "sticky top-0 hidden h-dvh shrink-0 overflow-clip border-e lg:block",
           "transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           collapsed ? "w-16" : "w-64"
         )}
@@ -625,10 +625,13 @@ export function DashboardShell({
         onClick={(event) => {
           if (pressedBackdrop.current && event.target === event.currentTarget) event.currentTarget.close()
         }}
+        // Logical sides put the drawer, and the edge it slides in from, on the start side in either
+        // direction, with its border on the inside. end-auto drops the end inset dialogs get by
+        // default, which would otherwise decide the side from html's direction alone.
         className={cn(
-          "fixed inset-y-0 left-0 z-50 m-0 h-dvh max-h-none w-72 max-w-[calc(100%-3rem)] overflow-hidden border-0 border-r bg-background p-0 text-foreground shadow-xl",
+          "fixed inset-y-0 start-0 end-auto z-50 m-0 h-dvh max-h-none w-72 max-w-[calc(100%-3rem)] overflow-hidden border-0 border-e bg-background p-0 text-foreground shadow-xl",
           "backdrop:bg-black/40 backdrop:transition-opacity backdrop:duration-300 not-open:backdrop:opacity-0 starting:open:backdrop:opacity-0",
-          "transition-[translate,display,overlay] transition-discrete duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] not-open:-translate-x-full starting:open:-translate-x-full motion-reduce:transition-none motion-reduce:backdrop:transition-none"
+          "transition-[translate,display,overlay] transition-discrete duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] not-open:-translate-x-full starting:open:-translate-x-full rtl:not-open:translate-x-full rtl:starting:open:translate-x-full motion-reduce:transition-none motion-reduce:backdrop:transition-none"
         )}
       >
         <SidebarBody
@@ -660,7 +663,7 @@ export function DashboardShell({
               aria-haspopup="dialog"
               aria-controls={`${id}drawer`}
               onClick={openDrawer}
-              className={cn(iconButton, "-ml-2 lg:hidden")}
+              className={cn(iconButton, "-ms-2 lg:hidden")}
             >
               <Icon d={ICONS.menu} />
             </button>
@@ -670,13 +673,13 @@ export function DashboardShell({
               aria-expanded={!collapsed}
               aria-controls={`${id}sidebar`}
               onClick={() => setCollapsed(!collapsed)}
-              className={cn(iconButton, "-ml-2 hidden lg:grid")}
+              className={cn(iconButton, "-ms-2 hidden lg:grid")}
             >
               <Icon d={ICONS.sidebar} />
             </button>
             <BrandLink brand={brand} onClick={follow} className="lg:hidden" />
 
-            <div className="ml-auto flex min-w-0 items-center justify-end gap-1 sm:gap-2 lg:ml-0 lg:flex-1">
+            <div className="ms-auto flex min-w-0 items-center justify-end gap-1 sm:gap-2 lg:ms-0 lg:flex-1">
               {search ? (
                 <CommandPalette
                   items={[...pages, ...(search.items ?? [])]}
@@ -686,7 +689,7 @@ export function DashboardShell({
                 >
                   <CommandPaletteTrigger
                     label={searchLabel}
-                    className="max-sm:size-9 max-sm:justify-center max-sm:px-0 max-sm:[&>kbd]:hidden max-sm:[&>span]:sr-only sm:w-56 lg:mr-auto lg:w-72"
+                    className="max-sm:size-9 max-sm:justify-center max-sm:px-0 max-sm:[&>kbd]:hidden max-sm:[&>span]:sr-only sm:w-56 lg:me-auto lg:w-72"
                   />
                 </CommandPalette>
               ) : null}

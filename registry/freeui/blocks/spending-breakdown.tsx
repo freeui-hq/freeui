@@ -21,6 +21,10 @@ export interface SpendingBreakdownProps extends Omit<React.ComponentProps<"secti
   /** The period shown, such as "November". */
   period?: string
   title?: string
+  /** Line under the heading, such as which accounts are counted. */
+  description?: React.ReactNode
+  /** Controls at the end of the header, such as a View all link. */
+  actions?: React.ReactNode
   currency?: string
   locale?: string
 }
@@ -70,6 +74,8 @@ export function SpendingBreakdown({
   categories,
   period,
   title = "Spending by category",
+  description,
+  actions,
   currency = "USD",
   locale = "en-US",
   className,
@@ -151,11 +157,17 @@ export function SpendingBreakdown({
       )}
       {...props}
     >
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 id={headingId} className="text-sm font-medium">
-          {title}
-        </h2>
+      <div className="flex items-baseline gap-4">
+        <div className="min-w-0 flex-1 break-words">
+          <h2 id={headingId} className="text-sm font-medium">
+            {title}
+          </h2>
+          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+        </div>
         {period ? <p className="text-sm text-muted-foreground">{period}</p> : null}
+        {/* The negative margins keep a 2rem control, such as a View all link, on the title's line
+            without making the header taller. */}
+        {actions ? <div className="-my-1.5 flex shrink-0 items-center gap-2">{actions}</div> : null}
       </div>
 
       <div className="grid gap-6 @lg:grid-cols-[11rem_minmax(0,1fr)] @lg:items-center @lg:gap-8">
@@ -217,7 +229,10 @@ export function SpendingBreakdown({
                         {row.change.direction === "up" ? "▲" : "▼"}
                       </span>
                     ) : null}
-                    {row.change.shown}
+                    {/* The arrow carries the direction on screen. Reading the row in browse mode gets
+                        it in words, as the row's name does. */}
+                    <span aria-hidden>{row.change.shown}</span>
+                    <span className="sr-only">{row.change.spoken}</span>
                   </span>
                 ) : null}
               </li>

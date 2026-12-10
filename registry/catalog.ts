@@ -793,7 +793,12 @@ export const registry: RegistryEntry[] = [
         type: "(value: number) => string",
         description: "Formats values in the tooltip, the table and on the axis. Defaults to currency, compact on the axis. Functions can only be passed from a client component; currency and locale work anywhere.",
       },
-      { name: "height", type: "number", default: "240", description: "Height of the plot in px." },
+      {
+        name: "height",
+        type: "number",
+        default: "240",
+        description: "Height of the plot in px. Given more height, such as flex-1 in a taller card, the plot grows to fill it.",
+      },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of the default format." },
       {
         name: "locale",
@@ -1762,7 +1767,7 @@ export const registry: RegistryEntry[] = [
     example: example("dashboard-shell"),
     uses: ["animated-tooltip", "command-palette"],
     whenToUse:
-      "The frame around every page of a dashboard, an admin panel or another signed-in app. In Next.js render it once, in a client component in the app's layout.tsx, with current={usePathname()} and onNavigate={router.push}, so the sidebar and top bar stay put while pages change. Links stay plain anchors, so middle clicks and new tabs still work. current matches an href exactly, so on a nested page pass the href of its section. Give every nav item a 16px icon. The button at the left of the top bar collapses the sidebar to those icons, with each label in a tooltip, and the choice holds in memory until the page reloads. Below lg the sidebar is a drawer opened from the menu button. Focus moves to the current page and stays inside, and Escape, a click outside or a link closes it and returns focus to the button. Search opens a Command Palette over the nav and search.items, from the button, ⌘K or /. notifications adds a bell, marked with a dot while any are unread, that opens a panel of them. The shell is a whole page. The sidebar is as tall as the window and the page scrolls under the sticky top bar, so render it at the root of the layout, not inside a scrolling panel. The bar sets scroll-padding-top on html to 5rem, its height plus a gap, so anchor links, Skip to content and keyboard focus land below it. For a marketing site use Floating Navbar, and for documentation Docs Shell.",
+      "The frame around every page of a dashboard, an admin panel or another signed-in app. In Next.js render it once, in a client component in the app's layout.tsx, with current={usePathname()} and onNavigate={router.push}, so the sidebar and top bar stay put while pages change. Links stay plain anchors, so middle clicks and new tabs still work. current matches an href exactly, so on a nested page pass the href of its section. Give every nav item a 16px icon. The button at the left of the top bar collapses the sidebar to those icons, with each label in a tooltip, and the choice holds in memory until the page reloads. Below lg the sidebar is a drawer opened from the menu button. Focus moves to the current page and stays inside, and Escape, a click outside or a link closes it and returns focus to the button. In a right-to-left page the sidebar sits on the right, the drawer slides in from the right, and the bar and its panels mirror. Search opens a Command Palette over the nav and search.items, from the button, ⌘K or /. notifications adds a bell, marked with a dot while any are unread, that opens a panel of them. The shell is a whole page. The sidebar is as tall as the window and the page scrolls under the sticky top bar, so render it at the root of the layout, not inside a scrolling panel. The bar sets scroll-padding-top on html to 5rem, its height plus a gap, so anchor links, Skip to content and keyboard focus land below it. For a marketing site use Floating Navbar, and for documentation Docs Shell.",
     props: [
       {
         name: "brand",
@@ -1821,7 +1826,7 @@ export const registry: RegistryEntry[] = [
     example: example("cash-flow-chart"),
     uses: ["bar-chart", "number-ticker", "segmented-control"],
     whenToUse:
-      "The overview page of a personal finance, budgeting or bookkeeping app, wherever people ask whether more came in than went out. Pass every month you have, oldest first; the range control picks how many of the latest months the card shows, and the totals follow it. Spending counts the same whether you store it as a negative or a positive number. Months and money are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. The card fills its column, so place it straight into a grid. Changing the range is announced with the new totals, and the bars are a keyboard stop of their own with a table for screen readers. For one month's spending split by category, use Spending Breakdown; for the bars alone, Bar Chart.",
+      "The overview page of a personal finance, budgeting or bookkeeping app, wherever people ask whether more came in than went out. Pass every month you have, oldest first; the range control picks how many of the latest months the card shows, and the totals follow it. Spending counts the same whether you store it as a negative or a positive number. Months and money are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. The card fills its column, so place it straight into a grid; in a row taller than its content, such as beside Spending Breakdown, the bars grow to fill the card. Changing the range is announced with the new totals, and the bars are a keyboard stop of their own with a table for screen readers. For one month's spending split by category, use Spending Breakdown; for the bars alone, Bar Chart.",
     props: [
       {
         name: "months",
@@ -1829,7 +1834,8 @@ export const registry: RegistryEntry[] = [
         description: 'Months, oldest first. month is "2026-06". spending may be negative or positive.',
       },
       { name: "title", type: "string", default: '"Cash flow"', description: "Heading of the card, which also names it for screen readers." },
-      { name: "description", type: "string", description: "A line under the heading, such as which accounts are counted." },
+      { name: "description", type: "ReactNode", description: "A line under the heading, such as which accounts are counted." },
+      { name: "actions", type: "ReactNode", description: "Controls at the end of the header, after the range control, such as a View all link." },
       {
         name: "ranges",
         type: "(3 | 6 | 12)[]",
@@ -1843,7 +1849,13 @@ export const registry: RegistryEntry[] = [
         description: "The range shown first. When ranges leaves it out, the longest range is shown.",
       },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the numbers and month names." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description:
+          "Locale of the numbers and month names. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+      },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
     ],
@@ -1860,7 +1872,7 @@ export const registry: RegistryEntry[] = [
     example: example("spending-breakdown"),
     uses: ["donut-chart"],
     whenToUse:
-      "The overview or budgets page of a personal finance app, to show where a month's money went and what changed since the month before. Pass each category's amount and, for the change, previous; the card ranks them itself. Amounts count the same whether you store spending as negative or positive numbers. A rise shows ▲ in the destructive colour and a fall ▼ in a quiet one, because less spending is the good direction, and the arrow carries the direction so it never rests on colour alone. Keep it to about eight categories and fold the rest into Other. Hovering, focusing or tapping a row highlights its slice and shows it in the donut's hole, and hovering or tapping a slice highlights its row. The list is one tab stop with the arrow keys, Home and End between rows, and each row reads its amount, share and change. Every prop can come from a server page. For income against spending over months use Cash Flow, and for a split without changes, such as a portfolio by asset class, Donut Chart alone.",
+      "The overview or budgets page of a personal finance app, to show where a month's money went and what changed since the month before. Pass each category's amount and, for the change, previous; the card ranks them itself. Amounts count the same whether you store spending as negative or positive numbers. A rise shows ▲ in the destructive colour and a fall ▼ in a quiet one, because less spending is the good direction, and the arrow carries the direction so it never rests on colour alone. Keep it to about eight categories and fold the rest into Other. Hovering, focusing or tapping a row highlights its slice and shows it in the donut's hole, and hovering or tapping a slice highlights its row. The list is one tab stop with the arrow keys, Home and End between rows, and each row reads its amount, share and change, with the change's direction in words. Every prop can come from a server page. For income against spending over months use Cash Flow, and for a split without changes, such as a portfolio by asset class, Donut Chart alone.",
     props: [
       {
         name: "categories",
@@ -1869,8 +1881,16 @@ export const registry: RegistryEntry[] = [
       },
       { name: "period", type: "string", description: 'The period shown, such as "November", beside the heading and in the chart\'s name.' },
       { name: "title", type: "string", default: '"Spending by category"', description: "Heading of the card, which also names it for screen readers." },
+      { name: "description", type: "ReactNode", description: "A line under the heading, such as which accounts are counted." },
+      { name: "actions", type: "ReactNode", description: "Controls at the end of the header, after the period, such as a View all link." },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the amounts and shares." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description:
+          "Locale of the amounts and shares. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+      },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
     ],
@@ -2004,10 +2024,16 @@ export const registry: RegistryEntry[] = [
         description: 'Payment cards to draw. expires is printed as given, such as "08/29". accountId names the linked account under the card. frozen greys the card out and tags it Frozen.',
       },
       { name: "title", type: "string", default: '"Accounts"', description: "Heading of the card, which also names the section." },
-      { name: "description", type: "string", description: "Line under the heading, such as what the changes compare with." },
+      { name: "description", type: "ReactNode", description: "Line under the heading, such as what the changes compare with." },
       { name: "actions", type: "ReactNode", description: "Controls at the top right, such as a link to add an account." },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of every number and date." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description:
+          "Locale of every number and date. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+      },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
     ],
@@ -2033,8 +2059,16 @@ export const registry: RegistryEntry[] = [
       },
       { name: "period", type: "string", description: 'The period, such as "November", beside the heading and in the name of the total\'s meter.' },
       { name: "title", type: "string", default: '"Budgets"', description: "Heading of the card, which also names the section." },
+      { name: "description", type: "ReactNode", description: "Line under the heading, such as which accounts are counted." },
+      { name: "actions", type: "ReactNode", description: "Controls at the end of the header, after the period, such as a View all link." },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of every number." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description:
+          "Locale of every number. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+      },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
     ],

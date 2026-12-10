@@ -42,7 +42,7 @@ export interface AccountsOverviewProps extends Omit<React.ComponentProps<"sectio
   /** Heading of the card, which also names the section. */
   title?: string
   /** Line under the heading, such as what the changes compare with. */
-  description?: string
+  description?: React.ReactNode
   /** Controls at the top right, such as a link to add an account. */
   actions?: React.ReactNode
   /** ISO 4217 currency of every amount. */
@@ -149,7 +149,10 @@ function WarningIcon() {
   )
 }
 
-/** The amount used against the limit. Past the limit, the overage shows in the destructive colour beyond a notch. */
+/**
+ * The amount used against the limit. Past the limit, the overage shows in the destructive colour
+ * beyond a notch. Forced colours drop backgrounds, so there the bar takes system colours instead.
+ */
 function UsageBar({ used, limit }: { used: number; limit: number }) {
   const over = used > limit
   const scale = Math.max(used, limit)
@@ -158,11 +161,19 @@ function UsageBar({ used, limit }: { used: number; limit: number }) {
   return (
     <>
       <span
-        className={cn("absolute inset-y-0 left-0 bg-primary", over ? "rounded-l-full" : "rounded-full", motion)}
+        className={cn(
+          "absolute inset-y-0 left-0 bg-primary forced-colors:bg-[Highlight]",
+          over ? "rounded-l-full" : "rounded-full",
+          motion
+        )}
         style={{ width: `${within}%` }}
       />
       <span
-        className={cn("absolute inset-y-0 right-0 rounded-r-full bg-destructive", over && "border-l-2 border-card", motion)}
+        className={cn(
+          "absolute inset-y-0 right-0 rounded-r-full bg-destructive forced-colors:bg-[CanvasText]",
+          over && "border-l-2 border-card forced-colors:border-[Canvas]",
+          motion
+        )}
         style={{ width: over ? `${round(100 - within)}%` : "0%" }}
       />
     </>
@@ -311,8 +322,9 @@ export function AccountsOverview({
   const rows = accounts.map((account, i) => ({
     ...account,
     nameId: `${id}-${i}`,
-    // Credit counts against the total, whichever sign it was stored with.
-    value: account.kind === "credit" ? -Math.abs(account.balance) : account.balance,
+    // Credit counts against the total, whichever sign it was stored with. Subtracting from 0 keeps
+    // a card that owes nothing at 0: negating it would give -0, which prints as -$0.00.
+    value: account.kind === "credit" ? 0 - Math.abs(account.balance) : account.balance,
   }))
   const net = rows.reduce((sum, row) => sum + row.value, 0)
   const whole = accounts.every(
@@ -419,7 +431,7 @@ export function AccountsOverview({
                                     ? `${format(owed)} of ${format(limit)} limit used, ${format(owed - limit)} over the limit`
                                     : `${format(owed)} of ${format(limit)} limit used, ${used}`
                                 }
-                                className="relative h-1.5 overflow-hidden rounded-full bg-muted"
+                                className="relative h-1.5 overflow-hidden rounded-full bg-muted forced-colors:border forced-colors:border-[CanvasText]"
                               >
                                 <UsageBar used={owed} limit={limit} />
                               </div>
