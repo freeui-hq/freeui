@@ -13,7 +13,7 @@ export function GoalCard({ goal, onOpen }: { goal: Goal; onOpen: () => void }) {
   const progress = progressOf(goal)
   const reached = progress === 1
   return (
-    <li className="relative flex items-center gap-5 rounded-2xl border bg-card p-5 shadow-xs transition-colors hover:border-ring/60 @2xl:gap-6">
+    <li id={goal.id} className="relative flex items-center gap-5 rounded-2xl border bg-card p-5 shadow-xs transition-colors hover:border-ring/60 @2xl:gap-6">
       <Porthole value={progress} className="w-24 self-start @2xl:w-38 @2xl:self-center @5xl:w-44" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">

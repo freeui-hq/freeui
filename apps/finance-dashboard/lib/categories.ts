@@ -47,7 +47,7 @@ const spending = {
 
 /** What is not spending. lib/finance knows these by their names, so they keep them. */
 const other = {
-  Income: { icon: ArrowDownLeft },
+  Income: { icon: ArrowDownLeft, aka: "pay, salary, wages, earnings" },
   Transfers: { icon: ArrowLeftRight },
 } satisfies Record<string, Entry>
 

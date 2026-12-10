@@ -2,11 +2,17 @@ import { APP_NAME } from "@/lib/config"
 
 import { expect, test } from "./helpers"
 
-test("search finds a page, an account and a thing to do", async ({ page }) => {
+test("search finds a page, the money and a thing to do", async ({ page }) => {
   await page.goto("/")
   for (const [words, check] of [
     ["budg", () => expect(page).toHaveURL("/budgets")],
     ["rainy", () => expect(page).toHaveURL("/accounts/savings")],
+    ["juniper", () => expect(page).toHaveURL("/transactions?name=Juniper+Market")],
+    ["eating", () => expect(page).toHaveURL("/transactions?category=Dining")],
+    ["rent", () => expect(page).toHaveURL("/bills?month=2027-01&day=01")],
+    ["lisbon", () => expect(page).toHaveURL("/goals#lisbon")],
+    // The page comes before the category of the same name.
+    ["bills", () => expect(page).toHaveURL("/bills")],
     ["move money", () => expect(page.getByRole("dialog", { name: "Move money" })).toBeVisible()],
   ] as const) {
     await page.keyboard.press("ControlOrMeta+k")

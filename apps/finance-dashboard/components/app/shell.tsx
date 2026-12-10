@@ -26,6 +26,7 @@ import { Amount } from "@/components/app/amount"
 import { missed } from "@/components/app/bills/standing"
 import { Dialogs } from "@/components/app/dialogs/dialogs"
 import { Logo } from "@/components/app/logo"
+import { findable } from "@/components/app/search"
 import { TabBar } from "@/components/app/tab-bar"
 import { DashboardShell, type NavGroup, type ShellNotification } from "@/components/dashboard-shell"
 import { Button } from "@/components/ui/button"
@@ -200,6 +201,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       icon: icon(Landmark),
       keywords: `${account.kind} ${account.last4}`,
     })),
+    ...findable(state),
     ...state.securities.map((security) => ({
       label: security.name,
       description: security.symbol,
