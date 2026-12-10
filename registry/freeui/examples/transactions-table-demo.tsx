@@ -6,7 +6,8 @@ const SAVINGS = "Rainy day savings"
 
 // Three months of one Halcyon customer, newest first: pay on the 1st and the 15th (the Friday
 // before when that is a weekend), rent, a monthly move to savings, the card paid off, and the
-// everyday spending in between, with a returned jacket and three charges still pending.
+// everyday spending in between, with a returned jacket and three charges still pending. Moves to
+// savings and card payments are transfers, so they count as neither money in nor money out.
 const TRANSACTIONS: Transaction[] = [
   { id: "txn-0060", date: "2026-12-09", description: "Saffron House", category: "Dining", account: CARD, amount: -27.6, status: "pending" },
   { id: "txn-0059", date: "2026-12-09", description: "Lantern Coffee", category: "Dining", account: CARD, amount: -6.5, status: "pending" },
@@ -16,8 +17,8 @@ const TRANSACTIONS: Transaction[] = [
   { id: "txn-0055", date: "2026-12-05", description: "Maple & Rye", category: "Dining", account: CARD, amount: -52.7, status: "posted", note: "Team dinner, claimed back on the expense report." },
   { id: "txn-0054", date: "2026-12-04", description: "Kestrel Fitness", category: "Health", account: CARD, amount: -39, status: "posted" },
   { id: "txn-0053", date: "2026-12-03", description: "Brightwater Utilities", category: "Bills", account: CHECKING, amount: -96.4, status: "posted" },
-  { id: "txn-0052", date: "2026-12-02", description: "Transfer from checking", category: "Transfers", account: SAVINGS, amount: 500, status: "posted" },
-  { id: "txn-0051", date: "2026-12-02", description: "Transfer to savings", category: "Transfers", account: CHECKING, amount: -500, status: "posted" },
+  { id: "txn-0052", date: "2026-12-02", description: "Transfer from checking", category: "Transfers", account: SAVINGS, amount: 500, status: "posted", transfer: true },
+  { id: "txn-0051", date: "2026-12-02", description: "Transfer to savings", category: "Transfers", account: CHECKING, amount: -500, status: "posted", transfer: true },
   { id: "txn-0050", date: "2026-12-01", description: "Rent", merchant: "Cedar Lane Apartments", category: "Housing", account: CHECKING, amount: -2150, status: "posted" },
   { id: "txn-0049", date: "2026-12-01", description: "Salary", merchant: "Fernhill", category: "Income", account: CHECKING, amount: 3500, status: "posted" },
   { id: "txn-0048", date: "2026-11-30", description: "Savings interest", category: "Income", account: SAVINGS, amount: 12.84, status: "posted" },
@@ -26,8 +27,8 @@ const TRANSACTIONS: Transaction[] = [
   { id: "txn-0045", date: "2026-11-25", description: "Juniper Market", category: "Groceries", account: CARD, amount: -131.09, status: "posted", note: "Thanksgiving groceries. Split with Hana, she owes $65." },
   { id: "txn-0044", date: "2026-11-24", description: "Cadence Music", category: "Subscriptions", account: CARD, amount: -10.99, status: "posted" },
   { id: "txn-0043", date: "2026-11-21", description: "Rain jacket refund", merchant: "Northpeak Outfitters", category: "Shopping", account: CARD, amount: 148, status: "posted", note: "Returned it, too small. Ordering a medium instead." },
-  { id: "txn-0042", date: "2026-11-20", description: "Payment received", category: "Transfers", account: CARD, amount: 1512.64, status: "posted" },
-  { id: "txn-0041", date: "2026-11-20", description: "Halcyon card payment", category: "Transfers", account: CHECKING, amount: -1512.64, status: "posted" },
+  { id: "txn-0042", date: "2026-11-20", description: "Payment received", category: "Transfers", account: CARD, amount: 1512.64, status: "posted", transfer: true },
+  { id: "txn-0041", date: "2026-11-20", description: "Halcyon card payment", category: "Transfers", account: CHECKING, amount: -1512.64, status: "posted", transfer: true },
   { id: "txn-0040", date: "2026-11-18", description: "Lumio TV", category: "Subscriptions", account: CARD, amount: -15.99, status: "posted" },
   { id: "txn-0039", date: "2026-11-15", description: "Café Mirabel", category: "Dining", account: CARD, amount: -18.4, status: "posted" },
   { id: "txn-0038", date: "2026-11-14", description: "Northpeak Outfitters", category: "Shopping", account: CARD, amount: -148, status: "posted" },
@@ -37,8 +38,8 @@ const TRANSACTIONS: Transaction[] = [
   { id: "txn-0034", date: "2026-11-07", description: "Juniper Market", category: "Groceries", account: CARD, amount: -94.12, status: "posted" },
   { id: "txn-0033", date: "2026-11-04", description: "Kestrel Fitness", category: "Health", account: CARD, amount: -39, status: "posted" },
   { id: "txn-0032", date: "2026-11-03", description: "Brightwater Utilities", category: "Bills", account: CHECKING, amount: -88.12, status: "posted" },
-  { id: "txn-0031", date: "2026-11-02", description: "Transfer from checking", category: "Transfers", account: SAVINGS, amount: 500, status: "posted" },
-  { id: "txn-0030", date: "2026-11-02", description: "Transfer to savings", category: "Transfers", account: CHECKING, amount: -500, status: "posted" },
+  { id: "txn-0031", date: "2026-11-02", description: "Transfer from checking", category: "Transfers", account: SAVINGS, amount: 500, status: "posted", transfer: true },
+  { id: "txn-0030", date: "2026-11-02", description: "Transfer to savings", category: "Transfers", account: CHECKING, amount: -500, status: "posted", transfer: true },
   { id: "txn-0029", date: "2026-11-02", description: "Rent", merchant: "Cedar Lane Apartments", category: "Housing", account: CHECKING, amount: -2150, status: "posted" },
   { id: "txn-0028", date: "2026-10-31", description: "Savings interest", category: "Income", account: SAVINGS, amount: 12.58, status: "posted" },
   { id: "txn-0027", date: "2026-10-30", description: "Salary", merchant: "Fernhill", category: "Income", account: CHECKING, amount: 3500, status: "posted" },
@@ -46,8 +47,8 @@ const TRANSACTIONS: Transaction[] = [
   { id: "txn-0025", date: "2026-10-24", description: "Juniper Market", category: "Groceries", account: CARD, amount: -102.33, status: "posted" },
   { id: "txn-0024", date: "2026-10-24", description: "Cadence Music", category: "Subscriptions", account: CARD, amount: -10.99, status: "posted" },
   { id: "txn-0023", date: "2026-10-22", description: "Café Mirabel", category: "Dining", account: CARD, amount: -14.8, status: "posted" },
-  { id: "txn-0022", date: "2026-10-20", description: "Payment received", category: "Transfers", account: CARD, amount: 1284.37, status: "posted" },
-  { id: "txn-0021", date: "2026-10-20", description: "Halcyon card payment", category: "Transfers", account: CHECKING, amount: -1284.37, status: "posted" },
+  { id: "txn-0022", date: "2026-10-20", description: "Payment received", category: "Transfers", account: CARD, amount: 1284.37, status: "posted", transfer: true },
+  { id: "txn-0021", date: "2026-10-20", description: "Halcyon card payment", category: "Transfers", account: CHECKING, amount: -1284.37, status: "posted", transfer: true },
   { id: "txn-0020", date: "2026-10-18", description: "Lumio TV", category: "Subscriptions", account: CARD, amount: -15.99, status: "posted" },
   { id: "txn-0019", date: "2026-10-17", description: "Ridgeway Fuel", category: "Transport", account: CARD, amount: -46.2, status: "posted" },
   { id: "txn-0018", date: "2026-10-15", description: "Salary", merchant: "Fernhill", category: "Income", account: CHECKING, amount: 3500, status: "posted" },
@@ -55,8 +56,8 @@ const TRANSACTIONS: Transaction[] = [
   { id: "txn-0016", date: "2026-10-09", description: "Saffron House", category: "Dining", account: CARD, amount: -31.4, status: "posted" },
   { id: "txn-0015", date: "2026-10-05", description: "Brightwater Utilities", category: "Bills", account: CHECKING, amount: -79.65, status: "posted" },
   { id: "txn-0014", date: "2026-10-04", description: "Kestrel Fitness", category: "Health", account: CARD, amount: -39, status: "posted" },
-  { id: "txn-0013", date: "2026-10-02", description: "Transfer from checking", category: "Transfers", account: SAVINGS, amount: 500, status: "posted" },
-  { id: "txn-0012", date: "2026-10-02", description: "Transfer to savings", category: "Transfers", account: CHECKING, amount: -500, status: "posted" },
+  { id: "txn-0013", date: "2026-10-02", description: "Transfer from checking", category: "Transfers", account: SAVINGS, amount: 500, status: "posted", transfer: true },
+  { id: "txn-0012", date: "2026-10-02", description: "Transfer to savings", category: "Transfers", account: CHECKING, amount: -500, status: "posted", transfer: true },
   { id: "txn-0011", date: "2026-10-01", description: "Rent", merchant: "Cedar Lane Apartments", category: "Housing", account: CHECKING, amount: -2150, status: "posted" },
   { id: "txn-0010", date: "2026-10-01", description: "Salary", merchant: "Fernhill", category: "Income", account: CHECKING, amount: 3500, status: "posted" },
   { id: "txn-0009", date: "2026-09-30", description: "Savings interest", category: "Income", account: SAVINGS, amount: 12.31, status: "posted" },
