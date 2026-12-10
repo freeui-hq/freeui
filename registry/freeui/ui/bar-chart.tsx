@@ -20,7 +20,7 @@ export interface BarChartProps extends Omit<React.ComponentProps<"div">, "childr
   label: string
   /** Formats values in the tooltip, the table and on the axis. Defaults to currency, compact on the axis. */
   formatValue?: (value: number) => string
-  /** Height of the plot in px. */
+  /** Height of the plot in px. Given more height, such as flex-1 in a taller card, the plot grows to fill it. */
   height?: number
   /** Currency of the default format. */
   currency?: string
@@ -250,7 +250,7 @@ export function BarChart({
         ))}
       </ul>
 
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+      <div className="grid flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto] gap-x-3">
         {/* Ticks are evenly spaced, so spreading the labels from top to bottom lines each one up
             with its grid line. The negative margins put the first and last label's middle on the
             plot's edges. */}
@@ -284,7 +284,7 @@ export function BarChart({
             if (event.pointerType !== "touch") hide()
           }}
           className="relative rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          style={{ height }}
+          style={{ minHeight: height }}
         >
           {ticks.map((tick) =>
             tick === 0 ? null : (

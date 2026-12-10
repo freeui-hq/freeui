@@ -20,6 +20,10 @@ export interface BudgetProgressProps extends Omit<React.ComponentProps<"section"
   period?: string
   /** Heading of the card, which also names the section. */
   title?: string
+  /** Line under the heading, such as which accounts are counted. */
+  description?: React.ReactNode
+  /** Controls at the end of the header, such as a View all link. */
+  actions?: React.ReactNode
   /** ISO 4217 currency of every amount. */
   currency?: string
   /** Locale of every number. */
@@ -28,6 +32,9 @@ export interface BudgetProgressProps extends Omit<React.ComponentProps<"section"
 
 // Mixed toward the foreground, so small text keeps 4.5:1 on the card in light and dark themes.
 const WARNING = "text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]"
+
+// Forced colours paint the track in the page's colour, so a border shows the whole budget.
+const FORCED_TRACK = "forced-colors:border forced-colors:border-[CanvasText]"
 
 const round = (n: number) => Math.round(n * 100) / 100
 
@@ -41,7 +48,10 @@ function WarningIcon() {
   )
 }
 
-/** The amount spent against the limit. Past the limit, the overage shows in the destructive colour beyond a notch. */
+/**
+ * The amount spent against the limit. Past the limit, the overage shows in the destructive colour
+ * beyond a notch. Forced colours drop backgrounds, so there the bar takes system colours instead.
+ */
 function UsageBar({ used, limit }: { used: number; limit: number }) {
   const over = used > limit
   const scale = Math.max(used, limit)
@@ -50,11 +60,19 @@ function UsageBar({ used, limit }: { used: number; limit: number }) {
   return (
     <>
       <span
-        className={cn("absolute inset-y-0 left-0 bg-primary", over ? "rounded-l-full" : "rounded-full", motion)}
+        className={cn(
+          "absolute inset-y-0 left-0 bg-primary forced-colors:bg-[Highlight]",
+          over ? "rounded-l-full" : "rounded-full",
+          motion
+        )}
         style={{ width: `${within}%` }}
       />
       <span
-        className={cn("absolute inset-y-0 right-0 rounded-r-full bg-destructive", over && "border-l-2 border-card", motion)}
+        className={cn(
+          "absolute inset-y-0 right-0 rounded-r-full bg-destructive forced-colors:bg-[CanvasText]",
+          over && "border-l-2 border-card forced-colors:border-[Canvas]",
+          motion
+        )}
         style={{ width: over ? `${round(100 - within)}%` : "0%" }}
       />
     </>
@@ -70,6 +88,8 @@ export function BudgetProgress({
   budgets,
   period,
   title = "Budgets",
+  description,
+  actions,
   currency = "USD",
   locale = "en-US",
   className,
@@ -107,11 +127,17 @@ export function BudgetProgress({
       )}
       {...props}
     >
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 id={headingId} className="text-sm font-medium">
-          {title}
-        </h2>
+      <div className="flex items-baseline gap-4">
+        <div className="min-w-0 flex-1 break-words">
+          <h2 id={headingId} className="text-sm font-medium">
+            {title}
+          </h2>
+          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+        </div>
         {period ? <p className="text-sm text-muted-foreground">{period}</p> : null}
+        {/* The negative margins keep a 2rem control, such as a View all link, on the title's line
+            without making the header taller. */}
+        {actions ? <div className="-my-1.5 flex shrink-0 items-center gap-2">{actions}</div> : null}
       </div>
 
       {rows.length ? (
@@ -139,7 +165,7 @@ export function BudgetProgress({
               aria-valuemax={limit}
               aria-valuenow={Math.min(spent, limit)}
               aria-valuetext={standing(spent, limit)}
-              className="relative mt-4 h-2.5 overflow-hidden rounded-full bg-muted"
+              className={cn("relative mt-4 h-2.5 overflow-hidden rounded-full bg-muted", FORCED_TRACK)}
             >
               <UsageBar used={spent} limit={limit} />
             </div>
@@ -182,7 +208,7 @@ export function BudgetProgress({
                     aria-valuemax={row.limit}
                     aria-valuenow={Math.min(row.spent, row.limit)}
                     aria-valuetext={standing(row.spent, row.limit)}
-                    className="relative mt-2 h-2 overflow-hidden rounded-full bg-muted"
+                    className={cn("relative mt-2 h-2 overflow-hidden rounded-full bg-muted", FORCED_TRACK)}
                   >
                     <UsageBar used={row.spent} limit={row.limit} />
                   </div>

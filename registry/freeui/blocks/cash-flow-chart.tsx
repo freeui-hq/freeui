@@ -23,7 +23,10 @@ export interface CashFlowChartProps extends Omit<React.ComponentProps<"section">
   /** Months, oldest first. The card shows the latest of them. */
   months: CashFlowMonth[]
   title?: string
-  description?: string
+  /** Line under the heading, such as which accounts are counted. */
+  description?: React.ReactNode
+  /** Controls at the end of the header, after the range control, such as a View all link. */
+  actions?: React.ReactNode
   /** The choices in the range control. */
   ranges?: CashFlowRange[]
   /** The range shown first. When it is not one of `ranges`, the longest range is. */
@@ -67,6 +70,7 @@ export function CashFlowChart({
   months,
   title = "Cash flow",
   description,
+  actions,
   ranges = RANGES,
   defaultRange = 6,
   currency = "USD",
@@ -111,8 +115,6 @@ export function CashFlowChart({
     `net saved ${format(net, signed)}${rate === null ? "" : `, ${format(rate, percent)} ${rateLabel}`}.`
 
   return (
-    // Bar Chart's screen-reader table is as wide as its caption, so the card clips it: a long
-    // range must never widen a phone's page.
     <section
       data-slot="cash-flow-chart"
       aria-labelledby={headingId}
@@ -126,26 +128,29 @@ export function CashFlowChart({
         <h2 id={headingId} className="text-sm font-medium">
           {title}
         </h2>
-        {ranges.length > 1 ? (
-          <SegmentedControl
-            size="sm"
-            aria-label="Time range"
-            value={String(range)}
-            onValueChange={(value) => {
-              setChosen(Number(value) as CashFlowRange)
-              setChanged(true)
-            }}
-            options={ranges.map((count) => ({
-              value: String(count),
-              label: (
-                <>
-                  <span aria-hidden>{count}M</span>
-                  <span className="sr-only">{count} months</span>
-                </>
-              ),
-            }))}
-          />
-        ) : null}
+        <div className="flex items-center gap-2">
+          {ranges.length > 1 ? (
+            <SegmentedControl
+              size="sm"
+              aria-label="Time range"
+              value={String(range)}
+              onValueChange={(value) => {
+                setChosen(Number(value) as CashFlowRange)
+                setChanged(true)
+              }}
+              options={ranges.map((count) => ({
+                value: String(count),
+                label: (
+                  <>
+                    <span aria-hidden>{count}M</span>
+                    <span className="sr-only">{count} months</span>
+                  </>
+                ),
+              }))}
+            />
+          ) : null}
+          {actions}
+        </div>
         {description ? <p className="col-span-2 text-sm text-muted-foreground">{description}</p> : null}
       </div>
 
@@ -175,6 +180,7 @@ export function CashFlowChart({
         </div>
       </dl>
 
+      {/* A grid row taller than the card's content, such as beside a longer card, makes the bars taller. */}
       <BarChart
         label={chartLabel}
         data={groups}
@@ -182,6 +188,7 @@ export function CashFlowChart({
         height={220}
         currency={currency}
         locale={locale}
+        className="flex-1"
       />
 
       <p role="status" className="sr-only">
