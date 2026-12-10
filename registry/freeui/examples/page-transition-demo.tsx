@@ -105,7 +105,8 @@ export default function PageTransitionDemo() {
   React.useLayoutEffect(() => {
     if (!moved.current || !site.current) return
     site.current.scrollTop = 0
-    if (document.activeElement === document.body) site.current.querySelector("h3")?.focus()
+    if (document.activeElement === document.body)
+      site.current.querySelector("h3")?.focus({ preventScroll: true })
   }, [page])
 
   return (

@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { CodeBlock } from "@/components/site/code-block"
+import { ComponentPreview } from "@/components/site/component-preview"
 import {
   DurationScale,
   EaseCurve,
@@ -12,11 +14,12 @@ import {
 } from "@/components/site/motion-playground"
 import { highlight } from "@/lib/highlight"
 import { componentCategories, getEntries, getEntry, kinds } from "@/registry/catalog"
+import PageTransitionDemo from "@/registry/freeui/examples/page-transition-demo"
 
 export const metadata: Metadata = {
   title: "Motion",
   description:
-    "Try FreeUI's Reveal presets and copy the code, then see the motion every item shares: the entrance ease, durations, the interaction spring and reduced motion.",
+    "Try FreeUI's Reveal presets and copy the code, see pages change, and see the motion every item shares: the entrance ease, durations, the interaction spring and reduced motion.",
 }
 
 // The playground swaps these for the chosen values. Each is a token the highlighter colours like the
@@ -56,6 +59,35 @@ function snippetCode(key: SnippetKey) {
     `</Reveal>`,
   ].join("\n")
 }
+
+const PAGES_CODE = `// app/page.tsx
+export default function Stories() {
+  return (
+    <PageTransition preset="rise">
+      <Link href="/spring">
+        <SharedElement name="spring" className="aspect-4/5 overflow-hidden rounded-xl">
+          <Cover />
+        </SharedElement>
+        Spring release
+      </Link>
+    </PageTransition>
+  )
+}
+
+// app/spring/page.tsx
+export default function Spring() {
+  return (
+    <PageTransition preset="rise">
+      <Link href="/" transitionTypes={["nav-back"]}>
+        All stories
+      </Link>
+      <SharedElement name="spring" className="aspect-5/2 overflow-hidden rounded-xl">
+        <Cover />
+      </SharedElement>
+      <h1>Spring release</h1>
+    </PageTransition>
+  )
+}`
 
 async function snippets() {
   const keys: SnippetKey[] = ["single", "single-delay", "group", "group-delay"]
@@ -146,6 +178,23 @@ export default async function MotionPage() {
             the page is drawn before the browser reports the setting.
           </Token>
         </div>
+      </section>
+
+      <section aria-labelledby="pages" className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <h2 id="pages" className="font-display text-2xl font-semibold tracking-tight">
+            Between pages
+          </h2>
+          <p className="max-w-2xl leading-7 text-muted-foreground">
+            <Link href="/components/page-transition" className="text-foreground underline underline-offset-4">
+              Page Transition
+            </Link>{" "}
+            carries the same motion from one page to the next. The old page clears in 0.18 seconds and the new one
+            comes to rest 0.42 seconds after the click. A picture that is on both pages grows from one place into the
+            other. Open a launch to see it.
+          </p>
+        </div>
+        <ComponentPreview preview={<PageTransitionDemo />} code={<CodeBlock code={PAGES_CODE} />} height={640} />
       </section>
 
       <section aria-labelledby="items" className="flex flex-col gap-6">
