@@ -45,7 +45,7 @@ const INSEPARABLE = /(?=\p{L})[\u0590-\u08ff]|[\u061c\u200f]|\p{M}/u
  */
 function toGlyphs(text: string): Glyph[] {
   // Inseparable text is one glyph before the digits and one after them.
-  const chars = INSEPARABLE.test(text) ? text.match(/^\D+|\D+$|./gsu)! : Array.from(text)
+  const chars = INSEPARABLE.test(text) ? text.match(/^\D+|\D+$|[^]/gu)! : Array.from(text)
   const firstDigit = chars.findIndex(isDigit)
   let digitIndex = 0
   const glyphs: Glyph[] = []
