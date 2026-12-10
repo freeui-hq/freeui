@@ -63,11 +63,11 @@ let hadKept = false
 const listeners = new Set<() => void>()
 
 /** The parts of the state that are different after a change. */
-const made = (now: State, { name, given }: Change) => doing.get(name)!(now, ...given)
+const partsAfter = (change: Change, now: State) => doing.get(change.name)!(now, ...change.given)
 
 function show(next: Change[]) {
   changes = next
-  state = changes.reduce((now, change) => ({ ...now, ...made(now, change) }), loaded!)
+  state = changes.reduce((now, change) => ({ ...now, ...partsAfter(change, now) }), loaded!)
   for (const listener of listeners) listener()
 }
 
@@ -99,7 +99,7 @@ function sound(all: Change[]) {
   let now = loaded!
   return all.filter((change) => {
     try {
-      const parts = made(now, change)
+      const parts = partsAfter(change, now)
       if (flawIn(parts)) return false
       now = { ...now, ...parts }
       return true

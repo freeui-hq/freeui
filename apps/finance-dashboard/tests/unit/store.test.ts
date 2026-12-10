@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 import { netWorthOn } from "@/lib/finance/balances"
-import type { Account, Goal, State, Transaction } from "@/lib/finance/types"
+import type { Account, Goal, Recurring, State, Transaction } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
 
@@ -151,6 +151,91 @@ describe("undoing takes back one change, whatever has happened since", () => {
   })
 })
 
+describe("every kind of change is undone in any order", () => {
+  const everything = aState({
+    ...loaded,
+    accounts: [
+      { id: "checking", name: "Checking", kind: "checking", last4: "1", institution: "A bank", opening: 500 },
+      { id: "savings", name: "Savings", kind: "savings", last4: "2", institution: "A bank", opening: 0 },
+    ],
+    cards: [
+      {
+        id: "debit",
+        name: "Debit",
+        last4: "1",
+        holder: "Nina Petrova",
+        expires: "08/29",
+        kind: "debit",
+        account: "checking",
+        frozen: false,
+        monthlyLimit: 900,
+        online: true,
+        contactless: true,
+        abroad: true,
+      },
+    ],
+  })
+  const gym: Recurring = {
+    id: "gym",
+    name: "Gym",
+    kind: "bill",
+    category: "Health",
+    account: "checking",
+    day: 7,
+    amount: 39,
+    autopay: true,
+  }
+  type Tab = Awaited<ReturnType<typeof aTab>>
+  const CHANGES: Record<string, (tab: Tab) => () => void> = {
+    addTransactions: (tab) => tab.addTransactions([bought("", "2026-12-05", -20)]),
+    updateTransaction: (tab) => tab.updateTransaction("tea", { amount: -4, note: "With Hana." }),
+    removeTransactions: (tab) => tab.removeTransactions(["cake"]),
+    transfer: (tab) => tab.transfer({ from: "checking", to: "savings", amount: 200 }),
+    payBill: (tab) => tab.payBill({ id: "gym:2026-12", recurring: gym, due: "2026-12-07", amount: 39, status: "overdue" }),
+    setLimits: (tab) => tab.setLimits({ Dining: 50, Travel: undefined }),
+    addGoal: (tab) => tab.addGoal({ name: "A shed for it", target: 900, saved: 0, monthly: 10 }),
+    updateGoal: (tab) => tab.updateGoal("bike", { target: 1500, by: "2027-05" }),
+    fillGoal: (tab) => tab.fillGoal("home", 75),
+    removeGoal: (tab) => tab.removeGoal("boat"),
+    updateCard: (tab) => tab.updateCard("debit", { frozen: true }),
+    markRead: (tab) => tab.markRead(["failed:gym:2026-12"]),
+    updateProfile: (tab) => tab.updateProfile({ name: "Nina", image: undefined }),
+    updatePreferences: (tab) => tab.updatePreferences({ twoStep: true }),
+    signOutDevice: (tab) => tab.signOutDevice("phone"),
+  }
+  const NAMES = Object.keys(CHANGES)
+  /** What there is, whatever ids the store has made up for it. */
+  const plain = (tab: Tab) => JSON.stringify(tab.now(), null, 1).replace(/"(txn|goal)-\w+"/g, '"an id"')
+
+  test("and this tries them all", async () => {
+    const others = ["start", "close", "now", "reset", "isTwoStep", "exportState", "StoreProvider", "useAppState", "useHadKept", "useStore"]
+    expect(Object.keys(await aTab()).filter((name) => !others.includes(name)).sort()).toEqual([...NAMES].sort())
+  })
+
+  test.each([1, 23, 41, 60, 96])("order %#", async (seed) => {
+    const place = (name: string) => ((NAMES.indexOf(name) + 1) * seed) % 97
+    const order = [...NAMES].sort((a, b) => place(a) - place(b))
+
+    const tab = await aTab(everything)
+    const undo = Object.fromEntries(NAMES.map((name) => [name, CHANGES[name]!(tab)]))
+    const seen = order.map((name) => {
+      undo[name]!()
+      return plain(tab)
+    })
+    tab.close()
+
+    for (const [i, after] of seen.entries()) {
+      // What is left is as if the others had never been made.
+      const undone = order.slice(0, i + 1)
+      localStorage.setItem("halcyon-data", "null")
+      const other = await aTab(everything)
+      for (const name of NAMES) if (!undone.includes(name)) CHANGES[name]!(other)
+      expect(after, `once ${undone.join(", ")} are undone`).toBe(plain(other))
+      other.close()
+    }
+  })
+})
+
 describe("a transfer has two sides", () => {
   const accounts: Account[] = [
     { id: "checking", name: "Checking", kind: "checking", last4: "1", institution: "A bank", opening: 500 },
@@ -233,8 +318,10 @@ describe("what the browser keeps", () => {
   })
 
   test("is no news to a tab that has gone", async () => {
+    const [comes, goes] = [vi.spyOn(window, "addEventListener"), vi.spyOn(window, "removeEventListener")]
     const one = await aTab()
     one.close()
+    expect(goes.mock.calls).toEqual(comes.mock.calls)
     const two = await aTab()
     two.removeGoal("boat")
     expect(one.now().goals).toHaveLength(3)
