@@ -20,7 +20,7 @@ export interface ToastOptions {
   /** A second, quieter line under the message. */
   description?: React.ReactNode
   type?: ToastType
-  /** Milliseconds before the toast closes by itself. Infinity keeps it until dismissed. */
+  /** Milliseconds before the toast closes by itself: 4000, or 10000 with an action. Infinity keeps it until dismissed. */
   duration?: number
   /** A button such as Undo. The toast closes after onClick runs. */
   action?: { label: React.ReactNode; onClick: () => void }
@@ -51,12 +51,10 @@ function subscribe(listener: () => void) {
   }
 }
 
-/** Shows a toast and returns its id. */
-export function toast(
-  message: React.ReactNode,
-  { type = "default", duration = 4000, ...options }: ToastOptions = {}
-) {
+/** Shows a toast and returns its id. One with an action stays longer, so there is time to reach it. */
+export function toast(message: React.ReactNode, options: ToastOptions = {}) {
   const id = ++lastId
+  const { type = "default", duration = options.action ? 10_000 : 4000 } = options
   setToasts([{ ...options, id, message, type, duration }, ...toasts])
   return id
 }
