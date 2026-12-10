@@ -8,6 +8,7 @@ import { toast } from "@/components/app/toast"
 import { Button } from "@/components/ui/button"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { useAddress } from "@/lib/address"
+import { APP_NAME } from "@/lib/config"
 import { lastMonths, monthSoFar, reportCsv, totalsIn } from "@/lib/finance/reports"
 import { lastMonth, thisMonth } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
@@ -55,7 +56,7 @@ export function Reports() {
   const { income, spending } = totalsIn(state.transactions, period)
 
   function exportCsv() {
-    const name = `halcyon-${period.from}-to-${period.to}.csv`
+    const name = `${APP_NAME.toLowerCase()}-${period.from}-to-${period.to}.csv`
     save(name, reportCsv(state.transactions, period))
     toast(`Exported ${formatPeriod(period)}`, { type: "success", description: `Saved as ${name}.` })
   }

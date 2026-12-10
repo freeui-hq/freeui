@@ -87,7 +87,7 @@ Delete the folder `lib/finance/sample`, the browser tests in `tests/e2e`, which 
 grep -l finance/sample tests/unit/*
 ```
 
-The others stay: they hold the arithmetic to its rules, whoever's money it is. Three things on the pages go as well: "Put the sample data back" in `data-section.tsx` and "Make it yours" in `settings.tsx`, which are both in Settings, and `start-again.tsx`, which offers the sample when a page has failed.
+The others stay: they hold the arithmetic to its rules, whoever's money it is. Two things on the pages go as well: "Put the sample data back" in Settings, which is in `data-section.tsx`, and `start-again.tsx`, which offers the sample when a page has failed.
 
 Now `pnpm lint && pnpm typecheck && pnpm test && pnpm build` should pass, and every page be about your own data.
 
@@ -108,11 +108,11 @@ pnpm test        # the arithmetic, and the assistant's answers
 pnpm test:e2e    # the app in Chromium, WebKit and on a phone
 ```
 
-The first time, `pnpm exec playwright install chromium webkit`.
+The first time, `pnpm exec playwright install chromium webkit`. If you use npm instead, write `npm run` for `pnpm`, and delete `pnpm-lock.yaml`, `pnpm-workspace.yaml` and the `packageManager` line in `package.json`.
 
 ## Put it online
 
-Any host for Next.js takes it as it is. Until it has to know who is signed in, it also runs as plain files on any static host:
+Any host for Next.js takes it as it is. Until it has to know who is signed in, it also runs as plain files, on a static host that answers `/accounts` with `accounts.html`, as Cloudflare, Netlify and GitHub Pages do:
 
 ```bash
 STATIC_EXPORT=1 pnpm build   # writes out/

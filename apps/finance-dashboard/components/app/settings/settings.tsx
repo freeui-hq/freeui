@@ -26,7 +26,8 @@ const SECTIONS = [
   { id: "alerts", title: "Alerts", content: <AlertsSection /> },
   { id: "security", title: "Security", content: <SecuritySection /> },
   { id: "data", title: "Your data", content: <DataSection /> },
-  { id: "template", title: "Make it yours", content: <TemplateSection /> },
+  // For whoever makes the app, while they are making it.
+  ...(process.env.NODE_ENV === "development" ? [{ id: "template", title: "Make it yours", content: <TemplateSection /> }] : []),
 ]
 const IDS = SECTIONS.map(({ id }) => id)
 
@@ -130,7 +131,7 @@ function AlertsSection() {
 
 const README = "https://github.com/freeui-hq/freeui/blob/main/apps/finance-dashboard/README.md"
 
-/** Where the template ends. Take it out when you have made it yours. */
+/** Where the template ends. Only `pnpm dev` shows it. */
 function TemplateSection() {
   const links = [
     { label: "Connect your own data", href: `${README}#connect-your-own-data` },
@@ -141,7 +142,8 @@ function TemplateSection() {
     <>
       <p className="text-sm text-pretty text-muted-foreground">
         {APP_NAME} is a template. The pages, the charts and the arithmetic are done, and yours. The money in it is made
-        up, the sign-in lets anyone in, and the alerts are never sent: those are where your own work begins.
+        up, the sign-in lets anyone in, and the alerts are never sent: those are where your own work begins. This shows
+        while you work on it, and not in what you put online.
       </p>
       <ul className="-mx-2 -mb-2 flex flex-col">
         {links.map(({ label, href }) => (
