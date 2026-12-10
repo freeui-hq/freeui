@@ -200,7 +200,7 @@ export function VoiceMode({
           {isMuted ? "Muted" : "Mute"}
         </button>
         <button type="button" onClick={onEnd} className={control}>
-          <span className={cn(circle, "bg-destructive text-white group-hover:bg-destructive/90")}>
+          <span className={cn(circle, "bg-destructive text-background group-hover:bg-destructive/90")}>
             <HangUpIcon />
           </span>
           End
