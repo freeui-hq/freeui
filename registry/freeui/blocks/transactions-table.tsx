@@ -465,6 +465,7 @@ export function TransactionsTable({
       ? `${count.format(shown.length)} ${noun(shown.length)}`
       : `${count.format(shown.length)} of ${count.format(transactions.length)} ${noun(transactions.length)}`
 
+  // Columns hide by the block's width rather than the window's, since a sidebar takes some of that.
   const columns: Column<Dated>[] = [
     {
       id: "description",
@@ -480,14 +481,13 @@ export function TransactionsTable({
             <Initials name={t.merchant ?? t.description} />
           )}
           {/* On phones the text gets the width the amount leaves it. */}
-          <span className="flex max-w-[calc(100cqi-11.5rem)] min-w-0 flex-col sm:max-w-48 lg:max-w-72">
+          <span className="flex max-w-[calc(100cqi-11.5rem)] min-w-0 flex-col @xl:max-w-40 @3xl:max-w-48 @4xl:max-w-72">
             <span className="truncate font-medium">{t.description}</span>
-            {/* Date, category and status move under the description on phones, where their columns hide. */}
-            <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground sm:hidden">
+            {/* Date and category move under the description where their columns hide. */}
+            <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground @xl:hidden">
               <span className="shrink-0">{renderDate(t)}</span>
               <span aria-hidden>·</span>
               <span className="truncate">{t.category}</span>
-              {t.status === "pending" ? <PendingBadge /> : null}
             </span>
           </span>
         </span>
@@ -500,17 +500,21 @@ export function TransactionsTable({
       sortValue: (t) =>
         t.day ? t.time : sort.direction === "desc" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
       cell: (t) => renderDate(t),
-      className: "text-muted-foreground",
-      hideBelow: "sm",
+      className: "text-muted-foreground @max-xl:hidden",
     },
-    { id: "category", header: "Category", sortValue: (t) => t.category, cell: (t) => t.category, hideBelow: "sm" },
+    {
+      id: "category",
+      header: "Category",
+      sortValue: (t) => t.category,
+      cell: (t) => t.category,
+      className: "@max-xl:hidden",
+    },
     {
       id: "account",
       header: "Account",
       sortValue: (t) => t.account,
       cell: (t) => t.account,
-      hideBelow: "md",
-      className: "text-muted-foreground",
+      className: "text-muted-foreground @max-[43.5rem]:hidden",
     },
     {
       id: "amount",
@@ -518,8 +522,9 @@ export function TransactionsTable({
       align: "end",
       sortValue: (t) => t.amount,
       cell: (t) => (
-        <span className="inline-flex items-center gap-2">
-          {t.status === "pending" ? <PendingBadge className="max-sm:hidden" /> : null}
+        // On phones the badge goes under the amount. Beside the category it would leave that no room.
+        <span className="inline-flex flex-col-reverse items-end gap-1 @xl:flex-row @xl:items-center @xl:gap-2">
+          {t.status === "pending" ? <PendingBadge /> : null}
           <span suppressHydrationWarning className={t.amount > 0 ? moneyIn : undefined}>
             {formatAmount(t.amount)}
           </span>
@@ -851,6 +856,8 @@ export function TransactionsTable({
         onBlur={() => {
           place.current = null
         }}
+        // Less between the columns where there is hardly room for all five.
+        className="@max-[46rem]:[&_:is(td,th)]:px-3"
       />
 
       <dialog
