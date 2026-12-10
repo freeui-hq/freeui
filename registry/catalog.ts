@@ -445,7 +445,7 @@ export const registry: RegistryEntry[] = [
     example: example("dither-background"),
     uses: ["shader-background"],
     whenToUse:
-      "A retro, print-like texture behind one hero or section break per page, the crisp counterpart to Mesh Gradient. Wrap the content in it. The dots are a light tint of --primary over --background, so foreground text stays readable on top. Each cell is pixelSize CSS pixels, snapped to whole device pixels, so it stays a sharp square at any pixel ratio or zoom. The server renders an even pattern of the same dots in CSS, and that pattern stays where WebGL is missing. The field pauses off screen and holds still for visitors who prefer reduced motion. For soft, flowing colour use Mesh Gradient; for fine lines in place of dots, use Contour Background; for a static dot grid that works in Server Components, use Grid Background.",
+      "A retro, print-like texture behind one hero or section break per page, the crisp counterpart to Mesh Gradient. Wrap the content in it. The dots are a light tint of --primary over --background, so foreground text stays readable on top. Each cell is pixelSize CSS pixels, snapped to whole device pixels, so it stays a sharp square at any pixel ratio or zoom. The server renders an even pattern of the same dots in CSS, and that pattern stays where WebGL is missing. The field pauses off screen and holds still for visitors who prefer reduced motion. For soft, flowing colour use Mesh Gradient; for fine lines in place of dots, use Contour Background; for dots that move only when the visitor does, use Ripple Grid; for a static dot grid that works in Server Components, use Grid Background.",
     props: [
       { name: "pixelSize", type: "number", default: "3", description: "CSS pixels per dither cell. Cells snap to whole device pixels, so they stay square and sharp." },
       { name: "speed", type: "number", default: "1", description: "How fast the field moves. 0 holds it still." },
@@ -465,7 +465,7 @@ export const registry: RegistryEntry[] = [
     file: ui("shader-background"),
     example: example("shader-background"),
     whenToUse:
-      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, stays sharp at any size and zoom, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, keep text on a calm area and use one per page. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour, Dither Background for crisp dots, Contour Background for map lines or Silk Background for folds of cloth. For CSS only, use Aurora Background.",
+      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, stays sharp at any size and zoom, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, keep text on a calm area and use one per page. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour, Dither Background for crisp dots, Contour Background for map lines, Silk Background for folds of cloth or Ripple Grid for dots that answer the pointer. For CSS only, use Aurora Background.",
     props: [
       {
         name: "paint",
@@ -534,6 +534,27 @@ export const registry: RegistryEntry[] = [
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
     ],
     tags: ["satin", "cloth", "folds", "webgl", "shader", "hero", "cta", "decorative"],
+  },
+  {
+    name: "ripple-grid",
+    kind: "component",
+    title: "Ripple Grid",
+    description: "A still dot grid that answers the pointer with a faint wake and a press with a ring, drawn with WebGL in your theme colour.",
+    category: "backgrounds",
+    file: ui("ripple-grid"),
+    example: example("ripple-grid"),
+    uses: ["shader-background"],
+    whenToUse:
+      "For a hero or an empty canvas that should respond to the visitor without moving by itself. At rest it is a quiet grid and nothing runs. Wrap the content in it: links and fields work as usual, and on a touch screen a press sends out a ring and the page still scrolls. The rings are decoration, so let nothing depend on them: keyboard users, visitors who prefer reduced motion and browsers without WebGL see the still grid. Set the text in text-foreground, which reads at 4.5:1 or better while a ring passes. For dots that never move and work in Server Components, use Grid Background; for a field that moves by itself, use Dither Background.",
+    props: [
+      { name: "gap", type: "number", default: "20", description: "CSS pixels from one dot to the next." },
+      { name: "dotSize", type: "number", default: "2", description: "CSS pixels across a dot at rest. A ring grows dots to as much as three times this." },
+      { name: "strength", type: "number", default: "1", description: "How high the rings lift the dots, from 0 (a still grid) to 1." },
+      classNameProp,
+      { name: "children", type: "ReactNode", description: "Content shown above the grid." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
+    ],
+    tags: ["dots", "interactive", "pointer", "webgl", "shader", "hero", "decorative"],
   },
 
   // ─── Cards ────────────────────────────────────────────────────────────────
