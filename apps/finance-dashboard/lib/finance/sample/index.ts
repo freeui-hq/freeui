@@ -26,7 +26,7 @@ export const sample: State = {
   ],
   cards: [
     { id: "credit", name: "Halcyon Credit", last4: "4821", holder: "Amara Mensah", expires: "03/28", kind: "credit", account: "card", frozen: false, monthlyLimit: 3000, online: true, contactless: true, abroad: true },
-    { id: "debit", name: "Halcyon Debit", last4: "7730", holder: "Amara Mensah", expires: "08/29", kind: "debit", account: "checking", frozen: true, monthlyLimit: 1500, online: true, contactless: true, abroad: false },
+    { id: "debit", name: "Halcyon Debit", last4: "7730", holder: "Amara Mensah", expires: "08/29", kind: "debit", account: "checking", frozen: true, monthlyLimit: 3000, online: true, contactless: true, abroad: false },
   ],
   read: [],
   profile: { name: "Amara Mensah", email: "amara.mensah@example.com", image: `${BASE_PATH}/people/amara-mensah.webp` },

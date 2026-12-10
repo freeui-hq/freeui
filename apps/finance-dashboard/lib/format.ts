@@ -11,6 +11,7 @@ const money = number(moneyOptions)
 const wholeMoney = number({ ...moneyOptions, maximumFractionDigits: 0 })
 const signedMoney = number({ ...moneyOptions, signDisplay: "exceptZero" })
 const percent = number({ style: "percent", maximumFractionDigits: 0 })
+const rate = number({ style: "percent", maximumFractionDigits: 2 })
 const signedPercent = number({ style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" })
 
 /** "$" */
@@ -37,6 +38,8 @@ export const formatWhole = (amount: number) => minus(wholeMoney.format(amount))
 export const formatSigned = (amount: number) => minus(signedMoney.format(amount))
 /** 12% */
 export const formatPercent = (fraction: number) => minus(percent.format(fraction))
+/** 4.2%, for interest. */
+export const formatRate = (fraction: number) => rate.format(fraction)
 /** +1.4% */
 export const formatChange = (fraction: number) => minus(signedPercent.format(fraction))
 
@@ -67,6 +70,15 @@ export function ago(iso: string) {
   if (days === 0) return "Today"
   if (days === 1) return "Yesterday"
   return days > 0 && days < 7 ? `${days} days ago` : formatDate(iso)
+}
+
+/** "Today", "Yesterday" or "Saturday, December 5", to head a day in a list. Other years say which. */
+export function dayName(iso: string) {
+  const days = daysBetween(iso, TODAY)
+  if (days === 0) return "Today"
+  if (days === 1) return "Yesterday"
+  const year = iso.slice(0, 4)
+  return year === TODAY.slice(0, 4) ? formatDate(iso, "long") : `${formatDate(iso, "long")}, ${year}`
 }
 
 /** "Today", "Tomorrow", "in 3 days" or "3 days ago". */

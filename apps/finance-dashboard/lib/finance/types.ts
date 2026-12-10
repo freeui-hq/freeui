@@ -92,6 +92,8 @@ export type Card = {
   /** The id of the account it spends from. */
   account: string
   frozen: boolean
+  /** Frozen because it was reported lost, so a new one is on its way. */
+  lost?: boolean
   /** What it may spend in a month. */
   monthlyLimit: number
   online: boolean

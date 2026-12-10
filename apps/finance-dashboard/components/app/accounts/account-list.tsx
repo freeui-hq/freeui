@@ -1,0 +1,105 @@
+"use client"
+
+import Link from "next/link"
+
+import { Change } from "@/components/app/change"
+import { Sparkline } from "@/components/ui/sparkline"
+import { cardPayment, creditUsed, historyOf } from "@/lib/finance/accounts"
+import { accountSummaries, lastDays, type AccountSummary } from "@/lib/finance/balances"
+import { formatDate, formatMoney, formatPercent, formatRate, formatWhole } from "@/lib/format"
+import { useStore } from "@/lib/store"
+
+import { Bar } from "./bar"
+import { COLORS, GROUPS } from "./groups"
+
+/** Every account, by the kind of money it holds, each a way into its page. */
+export function AccountList() {
+  const summaries = accountSummaries(useStore("transactions"))
+  return (
+    <div className="flex min-w-0 flex-col divide-y rounded-2xl border bg-card shadow-xs">
+      {GROUPS.map(({ id, label, kinds }) => (
+        <section key={id} aria-label={label} className="px-5 pt-4 pb-2">
+          <h2 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span aria-hidden className="size-2 rounded-[3px]" style={{ background: COLORS[id] }} />
+            {label}
+          </h2>
+          <ul className="-mx-2.5 mt-1">
+            {summaries
+              .filter((account) => kinds.includes(account.kind))
+              .map((account) => (
+                <li key={account.id}>
+                  <Row account={account} color={COLORS[id]} />
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function Row({ account, color }: { account: AccountSummary; color: string }) {
+  const transactions = useStore("transactions")
+  const owes = account.kind === "credit"
+  const history = lastDays(historyOf(transactions, account), 90)
+  return (
+    <Link
+      href={`/accounts/${account.id}`}
+      // All of the page, ahead of time, so that it opens at once.
+      prefetch
+      className="flex flex-col gap-3 rounded-xl px-2.5 py-3 transition-colors outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      <span className="flex items-center gap-4">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium">{account.name}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            {account.institution}, ending in {account.last4}
+            {account.rate ? (
+              <span className="rounded-full bg-accent px-2 py-px text-accent-foreground">
+                <span className="tabular-nums">{formatRate(account.rate)}</span> a year
+              </span>
+            ) : null}
+          </span>
+        </span>
+        <Sparkline values={history.map((point) => point.value)} color={color} className="h-8 w-20 shrink-0 @max-sm:hidden" />
+        <span className="w-30 shrink-0 text-end">
+          <span className="block text-sm font-semibold tabular-nums">
+            {formatMoney(Math.abs(account.balance))}
+            {owes ? <span className="font-normal text-muted-foreground"> owed</span> : null}
+          </span>
+          <span className="mt-0.5 flex items-center justify-end gap-1 text-xs text-muted-foreground">
+            <Change value={account.change} goodWhen={owes ? "down" : "up"} /> in a month
+          </span>
+        </span>
+      </span>
+      {owes ? <Credit account={account} /> : null}
+    </Link>
+  )
+}
+
+/** How much of a card's limit is used, and when it is paid off. */
+function Credit({ account }: { account: AccountSummary }) {
+  const transactions = useStore("transactions")
+  const { limit, used } = creditUsed(transactions, account)
+  return (
+    <span className="block">
+      <Bar value={used} color={COLORS.credit} />
+      <span className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
+        <span>
+          <span className="tabular-nums">{formatPercent(used)}</span> of <span className="tabular-nums">{formatWhole(limit)}</span> used
+        </span>
+        <Payment />
+      </span>
+    </span>
+  )
+}
+
+/** When the card is paid off. */
+function Payment() {
+  const { status, due, amount, paidBy, next } = cardPayment(useStore("transactions"))
+  const sum = <span className="tabular-nums">{formatMoney(amount)}</span>
+  if (paidBy) return <span>Paid on {formatDate(paidBy.date)}, next on {formatDate(next)}</span>
+  if (amount <= 0) return <span>Nothing to pay on {formatDate(due)}</span>
+  if (status === "overdue") return <span className="font-medium text-destructive">{sum} was due on {formatDate(due)}</span>
+  return <span>{sum} goes out on {formatDate(due)}</span>
+}

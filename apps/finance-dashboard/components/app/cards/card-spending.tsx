@@ -1,0 +1,53 @@
+"use client"
+
+import { Bar } from "@/components/app/accounts/bar"
+import { CategoryMark } from "@/components/app/category-mark"
+import { Panel } from "@/components/app/panel"
+import { NumberTicker } from "@/components/ui/number-ticker"
+import { costOf, inMonth, LAST_MONTH, spendingByCategory, THIS_MONTH } from "@/lib/finance/spending"
+import type { Card, Transaction } from "@/lib/finance/types"
+import { formatDate, formatMoney, moneyOptions } from "@/lib/format"
+import { useStore } from "@/lib/store"
+
+/** What a card spent this month, and on what. */
+export function CardSpending({ card, charges }: { card: Card; charges: Transaction[] }) {
+  const limits = useStore("limits")
+  const categories = spendingByCategory({ transactions: charges, limits }, THIS_MONTH)
+    .filter((category) => category.amount > 0)
+    .sort((a, b) => b.amount - a.amount)
+  const largest = categories[0]?.amount ?? 0
+
+  return (
+    <Panel title={`Spent in ${formatDate(THIS_MONTH, "month")}`}>
+      <div>
+        <p className="text-3xl font-semibold tracking-tight">
+          <NumberTicker value={costOf(inMonth(charges, THIS_MONTH))} format={moneyOptions} />
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          <span className="tabular-nums">{formatMoney(costOf(inMonth(charges, LAST_MONTH)))}</span> in all of{" "}
+          {formatDate(LAST_MONTH, "month")}
+        </p>
+      </div>
+      {categories.length ? (
+        <ul className="flex flex-col gap-4">
+          {categories.map(({ id, label, amount }) => (
+            <li key={id} className="flex items-center gap-3.5">
+              <CategoryMark category={label} />
+              <div className="min-w-0 flex-1">
+                <p className="flex justify-between gap-4 text-sm">
+                  <span className="truncate font-medium">{label}</span>
+                  <span className="tabular-nums">{formatMoney(amount)}</span>
+                </p>
+                <Bar value={amount / largest} className="mt-2" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {card.frozen ? "It is frozen, so nothing can be charged to it." : "Nothing charged to it yet."}
+        </p>
+      )}
+    </Panel>
+  )
+}

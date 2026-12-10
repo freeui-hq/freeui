@@ -55,8 +55,8 @@ export function balanceHistory(transactions: Transactions, ids: string[]): Point
 /** Net worth at the end of every day. */
 export const netWorthHistory = (transactions: Transactions) => balanceHistory(transactions, accounts.map((account) => account.id))
 
-/** Thins daily points to the ends of weeks, so a year draws as a calm line. */
-export const weekly = (points: Point[]) => points.filter((point) => WEEKS.includes(point.date))
+/** Thins daily points to the first and the ends of weeks, so a year draws as a calm line and still starts on its own day. */
+export const weekly = (points: Point[]) => points.filter((point, i) => i === 0 || WEEKS.includes(point.date))
 
 /** The points from some days back to the last. */
 export function lastDays(points: Point[], days: number) {

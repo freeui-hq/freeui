@@ -1,0 +1,155 @@
+"use client"
+
+import * as React from "react"
+
+import { Panel } from "@/components/app/panel"
+import { TODAY } from "@/lib/config"
+import { cardPayment, creditUsed, interestThisYear, investmentGains, moved } from "@/lib/finance/accounts"
+import { accountName } from "@/lib/finance/balances"
+import { LAST_MONTH, THIS_MONTH } from "@/lib/finance/spending"
+import type { Account } from "@/lib/finance/types"
+import { formatChange, formatDate, formatMoney, formatPercent, formatRate, formatSigned, formatWhole } from "@/lib/format"
+import { useStore } from "@/lib/store"
+import { cn } from "@/lib/utils"
+
+import { Bar } from "./bar"
+import { COLORS } from "./groups"
+
+/** What this month has done to an account so far. */
+export function ThisMonth({ account }: { account: Account }) {
+  return (
+    <Panel title={`${formatDate(THIS_MONTH, "month")} so far`}>
+      {account.kind === "brokerage" ? <Gains /> : <InAndOut account={account} />}
+      {account.kind === "savings" ? <Interest rate={account.rate} /> : null}
+      {account.kind === "credit" ? <Credit account={account} /> : null}
+    </Panel>
+  )
+}
+
+const Figures = ({ className, children }: { className?: string; children: React.ReactNode }) => (
+  <dl className={cn("flex flex-col gap-4 text-sm", className)}>{children}</dl>
+)
+
+/** A figure with its name before it, and under it what puts it in proportion. */
+function Figure({ label, note, children }: { label: string; note?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1">
+      <dt>{label}</dt>
+      <dd className="font-medium tabular-nums">{children}</dd>
+      {note ? <dd className="col-span-2 text-xs text-muted-foreground">{note}</dd> : null}
+    </div>
+  )
+}
+
+const IN = { way: "in", color: "var(--positive)" } as const
+const OUT = { way: "out", color: "var(--chart-1)" } as const
+
+/** Money in and money out, on one scale. */
+function InAndOut({ account }: { account: Account }) {
+  const transactions = useStore("transactions")
+  const now = moved(transactions, account)
+  const before = moved(transactions, account, LAST_MONTH)
+  const most = Math.max(now.in, now.out)
+  const ways =
+    account.kind === "credit"
+      ? [{ ...OUT, label: "Spent" }, { ...IN, label: "Paid off" }]
+      : [{ ...IN, label: "In" }, { ...OUT, label: "Out" }]
+  return (
+    <Figures>
+      {ways.map(({ way, label, color }) => (
+        <Figure
+          key={way}
+          label={label}
+          note={
+            <>
+              <Bar value={most ? now[way] / most : 0} color={color} className="my-2" />
+              <span className="tabular-nums">{formatMoney(before[way])}</span> in all of {formatDate(LAST_MONTH, "month")}
+            </>
+          }
+        >
+          {formatMoney(now[way])}
+        </Figure>
+      ))}
+    </Figures>
+  )
+}
+
+function Interest({ rate = 0 }: { rate?: number | undefined }) {
+  return (
+    <Figures className="border-t pt-5">
+      <Figure
+        label={`Interest in ${TODAY.slice(0, 4)}`}
+        note={
+          <>
+            At <span className="tabular-nums">{formatRate(rate)}</span> a year, paid on the last day of the month
+          </>
+        }
+      >
+        {formatMoney(interestThisYear(useStore("transactions")))}
+      </Figure>
+    </Figures>
+  )
+}
+
+function Credit({ account }: { account: Account }) {
+  const transactions = useStore("transactions")
+  const { owed, limit, left, used } = creditUsed(transactions, account)
+  const { paidBy, due, next, amount, recurring } = cardPayment(transactions)
+  return (
+    <Figures className="border-t pt-5">
+      <Figure
+        label="Used"
+        note={
+          <>
+            <Bar value={used} color={COLORS.credit} className="my-2" />
+            <span className="tabular-nums">{formatPercent(used)}</span> of its{" "}
+            <span className="tabular-nums">{formatWhole(limit)}</span> limit, so{" "}
+            <span className="tabular-nums">{formatMoney(left)}</span> is left
+          </>
+        }
+      >
+        {formatMoney(owed)}
+      </Figure>
+      <Figure
+        label={paidBy ? `Paid on ${formatDate(paidBy.date)}` : `Due on ${formatDate(due)}`}
+        note={
+          paidBy
+            ? `The next payment is on ${formatDate(next)}.`
+            : `It pays itself from ${accountName(recurring.account).toLowerCase()}.`
+        }
+      >
+        {formatMoney(amount)}
+      </Figure>
+    </Figures>
+  )
+}
+
+/** What the market has done. */
+function Gains() {
+  const { month, total, cost } = investmentGains()
+  return (
+    <Figures>
+      <Figure
+        label="This month"
+        note={
+          <>
+            <span className="tabular-nums">{formatChange(month.change)}</span> since {formatDate(LAST_MONTH, "month")}
+          </>
+        }
+      >
+        {formatSigned(month.amount)}
+      </Figure>
+      <Figure
+        label="Since you bought"
+        note={
+          <>
+            <span className="tabular-nums">{formatChange(total.change)}</span> on the{" "}
+            <span className="tabular-nums">{formatMoney(cost)}</span> it cost
+          </>
+        }
+      >
+        {formatSigned(total.amount)}
+      </Figure>
+    </Figures>
+  )
+}
