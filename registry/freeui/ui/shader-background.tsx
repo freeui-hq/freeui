@@ -244,16 +244,26 @@ function createRenderer(layer: HTMLElement) {
     pixel = settings.pixelSize
       ? Math.max(1, Math.round(settings.pixelSize * ratio)) / ratio
       : 1 / Math.min(ratio, MAX_DPR)
-    const columns = Math.ceil(width / pixel)
-    const rows = Math.ceil(height / pixel)
-    if (canvas.width !== columns || canvas.height !== rows) {
-      canvas.width = columns
-      canvas.height = rows
+    const fit = () => {
+      const columns = Math.ceil(width / pixel)
+      const rows = Math.ceil(height / pixel)
+      if (canvas.width !== columns || canvas.height !== rows) {
+        canvas.width = columns
+        canvas.height = rows
+      }
+      return Math.max(columns / gl.drawingBufferWidth, rows / gl.drawingBufferHeight)
     }
-    canvas.style.width = `${columns * pixel}px`
-    canvas.style.height = `${rows * pixel}px`
+    // A layer as long as a page can be more than the graphics card draws. It gets fewer pixels than
+    // it asked for then, which would stretch the picture, so it asks for larger ones.
+    const short = fit()
+    if (short > 1 && Number.isFinite(short)) {
+      pixel *= short
+      fit()
+    }
+    canvas.style.width = `${canvas.width * pixel}px`
+    canvas.style.height = `${canvas.height * pixel}px`
     canvas.style.imageRendering = settings.pixelSize ? "pixelated" : ""
-    gl.viewport(0, 0, columns, rows)
+    gl.viewport(0, 0, canvas.width, canvas.height)
 
     draw()
     sync()

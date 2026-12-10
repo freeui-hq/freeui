@@ -85,8 +85,8 @@ export interface CaseStudyProps extends Omit<React.ComponentProps<"article">, "t
   sections?: CaseStudySection[]
   /** The project to read next. null hides it. */
   next?: CaseStudyNext | null
-  /** The link back to all the work. null hides it. */
-  back?: { label: string; href: string } | null
+  /** The link back to all the work. transitionTypes are for a router's link, such as next/link. null hides it. */
+  back?: { label: string; href: string; transitionTypes?: string[] } | null
   /** The cover grows out of the picture that was clicked. Needs Page Transition and a router's link. */
   morph?: boolean
   /**
@@ -394,8 +394,6 @@ export function CaseStudy({
 }: CaseStudyProps) {
   // The name Work Grid gives the same project's picture.
   const nameOf = (project?: string) => (morph && project ? `work-${project}` : undefined)
-  // Tells a router that the link leads back, so transitions play the other way. An anchor has no such prop.
-  const goingBack = typeof Link === "string" ? undefined : { transitionTypes: ["nav-back"] }
   // Most likely the largest thing on the screen, so it is fetched before the layout asks for it.
   if (cover) preload(cover.src, { as: "image", fetchPriority: "high" })
 
@@ -405,7 +403,7 @@ export function CaseStudy({
         {back ? (
           <Link
             href={back.href}
-            {...goingBack}
+            {...(back.transitionTypes ? { transitionTypes: back.transitionTypes } : null)}
             className={cn(
               "text-muted-foreground hover:text-foreground inline-flex items-center gap-2 transition-colors",
               focusRing

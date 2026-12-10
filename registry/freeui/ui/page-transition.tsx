@@ -29,6 +29,9 @@ const GROW = 420
 //
 // A growing box is a picture too, above all of that. data-fui-still keeps a sticky header above it:
 // named on the old page only, the header leaves its own picture on top and stays live underneath.
+//
+// In a frame, such as a preview, Chromium 159 takes the tab down when pages change while a CSS
+// transition is under way, as one is on a link that has just been pressed. So none runs meanwhile.
 const css = `
 ::view-transition{pointer-events:none}
 [data-fui-page]::view-transition-group(root){opacity:1!important}
@@ -47,6 +50,7 @@ const css = `
 @keyframes fui-page-wipe-left{to{mask-position:-140vw}}
 @keyframes fui-page-wipe-right{to{mask-position:100vw}}
 @media (prefers-reduced-motion:reduce){[style*=fui-shared]{view-transition-name:none!important}}
+[data-fui-framed]:active-view-transition *,[data-fui-framed]:active-view-transition ::before,[data-fui-framed]:active-view-transition ::after{transition:none!important}
 `
 
 const styles = (
@@ -130,6 +134,10 @@ export function PageTransition({
 }: PageTransitionProps) {
   const box = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => box.current!, [])
+
+  React.useEffect(() => {
+    if (window.self !== window.top) document.documentElement.dataset.fuiFramed = ""
+  }, [])
 
   React.useLayoutEffect(() => {
     const page = box.current

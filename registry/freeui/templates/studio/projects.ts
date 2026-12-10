@@ -53,6 +53,6 @@ export function caseOf(id: string) {
     client,
     title,
     cover: { src: image, alt, position },
-    next: PROJECTS[(index + 1) % PROJECTS.length],
+    next: PROJECTS.length > 1 ? PROJECTS[(index + 1) % PROJECTS.length] : null,
   }
 }
