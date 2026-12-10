@@ -1,0 +1,53 @@
+"use client"
+
+import Link from "next/link"
+
+import { Change } from "@/components/app/change"
+import { NumberTicker } from "@/components/ui/number-ticker"
+import { Sparkline } from "@/components/ui/sparkline"
+import { accountSummaries } from "@/lib/finance/balances"
+import { formatWhole, moneyOptions } from "@/lib/format"
+import { useStore } from "@/lib/store"
+
+const KINDS = { checking: "Checking", savings: "Savings", credit: "Credit card", brokerage: "Investments" }
+
+/** Every account, each the way into its own page. */
+export function AccountTiles() {
+  const transactions = useStore("transactions")
+  return (
+    <ul aria-label="Accounts" className="grid gap-4 @xl:grid-cols-2 @5xl:grid-cols-4">
+      {accountSummaries(transactions).map((account) => {
+        const owes = account.kind === "credit"
+        return (
+          <li key={account.id}>
+            <Link
+              href={`/accounts/${account.id}`}
+              className="flex h-full flex-col gap-4 rounded-2xl border bg-card p-5 shadow-xs transition-colors outline-none hover:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              <span className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="truncate font-medium">{account.name}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">{KINDS[account.kind]}</span>
+              </span>
+              <span className="flex items-end justify-between gap-4">
+                <span className="min-w-0">
+                  <span className="block text-2xl font-semibold tracking-tight">
+                    <NumberTicker value={Math.abs(account.balance)} format={moneyOptions} />
+                  </span>
+                  <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Change value={account.change} goodWhen={owes ? "down" : "up"} />
+                    {owes ? `of ${formatWhole(account.limit ?? 0)}` : "in a month"}
+                  </span>
+                </span>
+                <Sparkline
+                  values={account.history.map((point) => point.value)}
+                  color={owes ? "var(--muted-foreground)" : "var(--chart-1)"}
+                  className="h-9 w-20 shrink-0"
+                />
+              </span>
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

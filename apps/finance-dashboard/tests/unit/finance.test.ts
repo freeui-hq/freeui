@@ -1,0 +1,119 @@
+import { describe, expect, test } from "vitest"
+
+import { accountSummaries, balanceHistory, balanceOn, cashOn, netWorthHistory, netWorthOn, owedOn } from "@/lib/finance/balances"
+import { nextPayday, occurrences, upcomingBills } from "@/lib/finance/bills"
+import { addMonths, dayIn, daysInMonth, sameDay } from "@/lib/finance/dates"
+import { goalOutlook, goalTotals } from "@/lib/finance/goals"
+import { allocation, investedOn, portfolioHistory, positions } from "@/lib/finance/investments"
+import { sum } from "@/lib/finance/money"
+import { sample } from "@/lib/finance/sample"
+import { budgetsFor, cashFlow, isSpending, leftToSpend, merchants, spendingByCategory, spendingByDay, spentIn } from "@/lib/finance/spending"
+
+const { transactions } = sample
+
+describe("dates", () => {
+  test("months roll over the year", () => {
+    expect(addMonths("2026-12", 1)).toBe("2027-01")
+    expect(addMonths("2026-01", -1)).toBe("2025-12")
+    expect(addMonths("2026-03", -27)).toBe("2023-12")
+  })
+  test("a day past the end of a month is the month's last", () => {
+    expect(daysInMonth("2028-02")).toBe(29)
+    expect(dayIn("2026-02", 31)).toBe("2026-02-28")
+    expect(sameDay("2026-03-31", -1)).toBe("2026-02-28")
+  })
+})
+
+describe("balances", () => {
+  test("net worth is cash and investments less what the card owes", () => {
+    expect(netWorthOn(transactions)).toBe(77508.64)
+    expect(netWorthOn(transactions)).toBeCloseTo(cashOn(transactions) + investedOn() - owedOn(transactions), 2)
+  })
+  test("every chart ends on the balance its page shows", () => {
+    for (const account of accountSummaries(transactions)) {
+      expect(balanceHistory(transactions, [account.id]).at(-1)!.value).toBe(account.balance)
+      expect(account.history.at(-1)!.value).toBe(account.balance)
+    }
+    expect(netWorthHistory(transactions).at(-1)!.value).toBe(netWorthOn(transactions))
+  })
+  test("a transaction moves its own account and net worth by its amount", () => {
+    const more = [{ ...transactions[0]!, id: "new", account: "checking", amount: -100 }, ...transactions]
+    expect(balanceOn(more, "checking")).toBeCloseTo(balanceOn(transactions, "checking") - 100, 2)
+    expect(balanceOn(more, "savings")).toBe(balanceOn(transactions, "savings"))
+    expect(netWorthOn(more)).toBeCloseTo(netWorthOn(transactions) - 100, 2)
+  })
+})
+
+describe("spending", () => {
+  test("November comes to the same total everywhere", () => {
+    expect(spentIn(transactions, "2026-11")).toBe(4638.3)
+    expect(cashFlow(transactions).at(-1)).toMatchObject({ month: "2026-11", spending: 4638.3 })
+    expect(sum(spendingByCategory(sample).map((category) => category.amount))).toBe(4638.3)
+    expect(sum(budgetsFor(sample).map((budget) => budget.spent))).toBe(4638.3)
+  })
+  test("transfers and pay are not spending, and a refund lowers it", () => {
+    expect(transactions.filter(isSpending).some((t) => t.category === "Transfers" || t.category === "Income")).toBe(false)
+    expect(spendingByCategory(sample).find((category) => category.id === "shopping")!.amount).toBe(420.5)
+  })
+  test("what is left this month is the budgets less what was spent", () => {
+    const { limit, spent, left, days, perDay } = leftToSpend(sample)
+    expect({ limit, spent, left, days }).toEqual({ limit: 4735, spent: 2516.07, left: 2218.93, days: 23 })
+    expect(perDay).toBeCloseTo(left / days, 2)
+  })
+  test("days and merchants add up to the year", () => {
+    const total = sum(transactions.filter(isSpending).map((t) => -t.amount))
+    expect(sum([...spendingByDay(transactions).values()])).toBe(total)
+    expect(sum(merchants(transactions).map((merchant) => merchant.amount))).toBe(total)
+  })
+})
+
+describe("bills", () => {
+  test("what checking still has to pay", () => {
+    const bills = upcomingBills(transactions)
+    expect(bills.map((bill) => bill.id)).toEqual([
+      "gym:2026-12",
+      "internet:2026-12",
+      "insurance:2026-12",
+      "card:2026-12",
+      "phone:2026-12",
+      "rent:2027-01",
+    ])
+    expect(sum(bills.map((bill) => bill.amount))).toBe(3542.45)
+    expect(bills[0]!.status).toBe("overdue")
+  })
+  test("last month is all paid", () => {
+    expect(occurrences(transactions, "2026-11").every((occurrence) => occurrence.status === "paid")).toBe(true)
+  })
+  test("paying a bill settles it", () => {
+    const paid = [{ ...transactions[0]!, id: "new", settles: "gym:2026-12" }, ...transactions]
+    expect(occurrences(paid).find((occurrence) => occurrence.id === "gym:2026-12")!.status).toBe("paid")
+    expect(upcomingBills(paid)).toHaveLength(5)
+  })
+  test("pay comes on the 15th", () => {
+    expect(nextPayday()).toBe("2026-12-15")
+  })
+})
+
+describe("goals", () => {
+  test("goals never hold more than savings does", () => {
+    const { savings, saved, unassigned } = goalTotals(sample)
+    expect(saved).toBeLessThanOrEqual(savings)
+    expect(unassigned).toBeCloseTo(savings - saved, 2)
+  })
+  test("the outlook counts whole months", () => {
+    const goal = { id: "x", name: "X", target: 1000, saved: 400, monthly: 150, by: "2027-04" }
+    expect(goalOutlook(goal)).toMatchObject({ left: 600, reachedBy: "2027-04", onTrack: true, needed: 150 })
+    expect(goalOutlook({ ...goal, monthly: 100 })).toMatchObject({ reachedBy: "2027-06", onTrack: false })
+    expect(goalOutlook({ ...goal, saved: 1000 })).toMatchObject({ left: 0, onTrack: true })
+    expect(goalOutlook({ ...goal, monthly: 0 })).toMatchObject({ reachedBy: null, onTrack: false })
+  })
+})
+
+describe("investments", () => {
+  test("positions and asset classes add up to the portfolio", () => {
+    expect(portfolioHistory.at(-1)!.value).toBe(43369.23)
+    expect(sum(positions().map((position) => position.value))).toBe(43369.23)
+    expect(sum(allocation().map((part) => part.value))).toBe(43369.23)
+    expect(positions().reduce((total, position) => total + position.weight, 0)).toBeCloseTo(1, 6)
+  })
+})

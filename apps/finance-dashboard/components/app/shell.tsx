@@ -1,0 +1,210 @@
+"use client"
+
+import * as React from "react"
+import { usePathname, useRouter } from "next/navigation"
+import {
+  ArrowLeftRight,
+  ChartNoAxesColumn,
+  CreditCard,
+  Eye,
+  EyeOff,
+  Gauge,
+  Landmark,
+  LayoutGrid,
+  Moon,
+  PiggyBank,
+  Plus,
+  ReceiptText,
+  Settings,
+  Sparkles,
+  Sun,
+  TrendingUp,
+  CalendarClock,
+} from "lucide-react"
+
+import { Dialogs } from "@/components/app/dialogs/dialogs"
+import { Logo } from "@/components/app/logo"
+import { DashboardShell, type NavGroup, type ShellNotification } from "@/components/dashboard-shell"
+import { Button } from "@/components/ui/button"
+import type { CommandPaletteItem } from "@/components/ui/command-palette"
+import { Toaster } from "@/components/ui/toast-stack"
+import { APP_NAME } from "@/lib/config"
+import { openDialog } from "@/lib/dialogs"
+import { setTheme, toggleTheme, togglePrivate, useDark, usePrivate } from "@/lib/display"
+import { notices, type Notice } from "@/lib/finance/attention"
+import { accounts } from "@/lib/finance/balances"
+import { occurrences } from "@/lib/finance/bills"
+import { securities } from "@/lib/finance/sample/market"
+import { ago, formatDate, formatMoney } from "@/lib/format"
+import { markRead, useAppState } from "@/lib/store"
+
+const icon = (Icon: React.ComponentType<{ strokeWidth?: number }>) => <Icon strokeWidth={1.75} />
+
+/** The pages in the sidebar. Add one by adding its folder under app/(app) and a line here. */
+const nav = (pending: number, overdue: number): NavGroup[] => [
+  {
+    items: [
+      { label: "Overview", href: "/", icon: icon(LayoutGrid) },
+      { label: `Ask ${APP_NAME}`, href: "/assistant", icon: icon(Sparkles) },
+    ],
+  },
+  {
+    label: "Money",
+    items: [
+      {
+        label: "Transactions",
+        href: "/transactions",
+        icon: icon(ReceiptText),
+        ...(pending ? { badge: String(pending) } : {}),
+      },
+      { label: "Accounts", href: "/accounts", icon: icon(Landmark) },
+      { label: "Cards", href: "/cards", icon: icon(CreditCard) },
+    ],
+  },
+  {
+    label: "Plan",
+    items: [
+      { label: "Budgets", href: "/budgets", icon: icon(Gauge) },
+      { label: "Bills", href: "/bills", icon: icon(CalendarClock), ...(overdue ? { badge: String(overdue) } : {}) },
+      { label: "Goals", href: "/goals", icon: icon(PiggyBank) },
+    ],
+  },
+  {
+    label: "Grow",
+    items: [
+      { label: "Investments", href: "/investments", icon: icon(TrendingUp) },
+      { label: "Reports", href: "/reports", icon: icon(ChartNoAxesColumn) },
+    ],
+  },
+  { items: [{ label: "Settings", href: "/settings", icon: icon(Settings) }] },
+]
+
+/** The page in the sidebar that an address belongs to: /accounts/savings is under Accounts. */
+const sectionOf = (pathname: string) => `/${pathname.split("/")[1] ?? ""}`
+
+function notification(notice: Notice): Omit<ShellNotification, "id" | "unread"> {
+  switch (notice.kind) {
+    case "failed":
+      return {
+        title: `${notice.name} could not take its payment`,
+        description: `${notice.frozen ? "Your debit card is frozen, so " : ""}${formatMoney(notice.amount)} is overdue.`,
+        time: ago(notice.date),
+        href: "/bills",
+      }
+    case "over-budget":
+      return {
+        title: `${notice.category} went over budget in ${formatDate(notice.month, "month")}`,
+        description: `${formatMoney(notice.spent)} of ${formatMoney(notice.limit)} spent.`,
+        time: ago(notice.date),
+        href: "/budgets",
+      }
+    case "paid":
+      return {
+        title: `Your pay from ${notice.from} arrived`,
+        description: `${formatMoney(notice.amount)} is in ${notice.account.toLowerCase()}.`,
+        time: ago(notice.date),
+        href: "/transactions",
+      }
+  }
+}
+
+function BarButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4"
+    >
+      {children}
+    </button>
+  )
+}
+
+/** What the top bar holds besides search and the bell. */
+function BarActions() {
+  const dark = useDark()
+  const hidden = usePrivate()
+  return (
+    <>
+      <Button size="lg" className="max-sm:hidden" onClick={() => openDialog({ kind: "transaction" })}>
+        <Plus data-icon="inline-start" /> Add
+      </Button>
+      <BarButton label={hidden ? "Show amounts" : "Hide amounts"} onClick={togglePrivate}>
+        {hidden ? <EyeOff aria-hidden strokeWidth={1.75} /> : <Eye aria-hidden strokeWidth={1.75} />}
+      </BarButton>
+      <BarButton label={dark ? "Switch to light" : "Switch to dark"} onClick={toggleTheme}>
+        {dark ? <Moon aria-hidden strokeWidth={1.75} /> : <Sun aria-hidden strokeWidth={1.75} />}
+      </BarButton>
+    </>
+  )
+}
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const router = useRouter()
+  const state = useAppState()
+
+  const pending = state.transactions.filter((t) => t.status === "pending").length
+  const overdue = occurrences(state.transactions).filter((bill) => bill.status === "overdue").length
+
+  const notifications = notices(state).map(
+    (notice): ShellNotification => ({ id: notice.id, unread: !state.read.includes(notice.id), ...notification(notice) })
+  )
+
+  const commands: CommandPaletteItem[] = [
+    { label: "Add a transaction", group: "Do", icon: icon(Plus), keywords: "new expense income spend", onSelect: () => openDialog({ kind: "transaction" }) },
+    { label: "Move money", group: "Do", icon: icon(ArrowLeftRight), keywords: "transfer pay card savings", onSelect: () => openDialog({ kind: "transfer" }) },
+    { label: "Hide or show amounts", group: "Do", icon: icon(Eye), keywords: "private blur", onSelect: togglePrivate },
+    { label: "Light theme", group: "Do", icon: icon(Sun), keywords: "appearance colour mode", onSelect: () => setTheme("light") },
+    { label: "Dark theme", group: "Do", icon: icon(Moon), keywords: "appearance colour mode night", onSelect: () => setTheme("dark") },
+    ...accounts.map((account) => ({
+      label: account.name,
+      group: "Accounts",
+      href: `/accounts/${account.id}`,
+      icon: icon(Landmark),
+      keywords: `${account.kind} ${account.last4}`,
+    })),
+    ...securities.map((security) => ({
+      label: security.name,
+      description: security.symbol,
+      group: "Investments",
+      href: `/investments/${security.symbol.toLowerCase()}`,
+      icon: icon(TrendingUp),
+      keywords: security.symbol,
+    })),
+  ]
+
+  return (
+    <DashboardShell
+      brand={{ label: APP_NAME, href: "/", logo: <Logo /> }}
+      nav={nav(pending, overdue)}
+      current={sectionOf(pathname)}
+      user={state.profile}
+      userMenu={[
+        { label: "Settings", href: "/settings" },
+        { label: "Sign out", href: "/sign-in" },
+      ]}
+      search={{ label: `Search ${APP_NAME}`, items: commands }}
+      notifications={notifications}
+      actions={<BarActions />}
+      onNavigate={(href) => router.push(href)}
+      // FreeUI's blocks link with plain anchors. A plain click on a page of this app goes through
+      // the router too, so the shell stays in place. Search results route themselves.
+      onClickCapture={(event) => {
+        const link = (event.target as Element).closest("a")
+        const href = link?.getAttribute("href")
+        if (!link || !href?.startsWith("/") || link.target || link.getAttribute("role") === "option") return
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        if (link.closest("[data-panel]")) markRead(notifications.map((each) => each.id))
+        event.preventDefault()
+        router.push(href)
+      }}
+    >
+      {children}
+      <Dialogs />
+      <Toaster />
+    </DashboardShell>
+  )
+}

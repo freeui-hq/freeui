@@ -1,0 +1,47 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+
+## Working on Halcyon
+
+Halcyon is a personal finance app: accounts, spending, budgets, bills, goals and investments for one person, over a year of sample data. It is a template, so someone else will read every file and make it theirs. Keep it plain, small and finished.
+
+### Where things are
+
+- `app/(app)/<page>/page.tsx`: a server file with the page's `metadata`, rendering one client component from `components/app/<page>/`. `app/(auth)` holds sign-in. The sidebar is the `nav` list in `components/app/shell.tsx`.
+- `components/app/`: the app's own components, a folder for each page. Shared ones sit at the top: `Panel` (every card), `PageHeader` (the top of every page), `ViewAll`, `Change` (a rise or fall), `CategoryMark`, `Field` and `AmountInput` (forms).
+- `components/ui/` and `components/*.tsx`: installed from FreeUI (https://freeui.dev) and shadcn/ui. Installing one again overwrites it, so change the app's own components instead when you can.
+- `lib/finance/`: the arithmetic. Pure functions from transactions to figures, with unit tests in `tests/unit`. No React, no clock, no randomness. `lib/finance/sample/` is the sample data.
+- `lib/store.ts`: the state and every change to it. Read it with `useStore("transactions")`; change it by calling a function from there, which returns one that undoes it. Nothing else writes to localStorage except `lib/display.ts` (theme, hidden amounts).
+- `lib/dialogs.ts`: opens the add-transaction and move-money dialogs from any page.
+- `lib/format.ts`: every number and date people see. `lib/config.ts`: currency, locale and the day the app takes as today.
+
+### Rules
+
+- A figure is worked out once, in `lib/finance`, and every page that shows it calls the same function. Two pages never disagree.
+- Never `new Date()` without an argument, `Date.now()` or `Math.random()` while rendering, and never `toLocaleString()`. Today is `TODAY`.
+- Colour comes from the theme's tokens: `bg-card`, `text-muted-foreground`, `bg-primary`, `text-positive`, `text-destructive`, `text-warm`, `var(--chart-1)` to `var(--chart-5)`. No hex colours. `.sea` is the deep water panel; use it once on a page at most.
+- Set figures in `tabular-nums`. That lines them up and is also what Hide amounts blurs.
+- A change people make answers with a toast, and one that removes something offers Undo.
+- Every control works with the keyboard, has a visible focus ring and a name. Colour never carries meaning alone.
+- Motion answers an action or draws the eye once. Ease `[0.22, 1, 0.36, 1]`. `useReducedMotion` or a media query turns it off.
+- Every page works at 360px wide without scrolling sideways, in light and dark.
+- Copy is plain and short, in sentence case. Say what to do next when something is empty or wrong.
+
+### Before you finish
+
+`pnpm lint && pnpm typecheck && pnpm test && pnpm build`, then look at what you changed in a browser.

@@ -1,0 +1,137 @@
+/**
+ * The shapes the app works with. Money is in major units, so 12.5 is $12.50, and a negative amount
+ * is money out. Dates are ISO, such as "2026-12-09", and months such as "2026-12".
+ */
+
+export type Account = {
+  id: string
+  /** Such as "Everyday checking". */
+  name: string
+  /** Checking and savings are cash, credit is money owed, brokerage is investments. */
+  kind: "checking" | "savings" | "credit" | "brokerage"
+  last4: string
+  /** Where the account is held. */
+  institution: string
+  /** Credit only: the credit limit. */
+  limit?: number
+  /** Savings only: interest a year, as a fraction. */
+  rate?: number
+}
+
+export type Transaction = {
+  id: string
+  date: string
+  /** What the row says, such as "Juniper Market" or "Transfer to savings". */
+  description: string
+  /** Who was paid, or who paid you, when the description does not say. */
+  merchant?: string
+  category: string
+  /** The id of the account it belongs to. */
+  account: string
+  amount: number
+  status: "posted" | "pending"
+  note?: string
+  /** The recurring payment it settles, and the month it settles it for: "rent:2026-12". */
+  settles?: string
+}
+
+/** Something that comes every month: a bill, a subscription, pay, a transfer. */
+export type Recurring = {
+  id: string
+  name: string
+  merchant?: string
+  kind: "bill" | "subscription" | "income" | "transfer"
+  category: string
+  /** The id of the account it is paid from, or into. */
+  account: string
+  /** The day of the month it falls on. */
+  day: number
+  /** Always positive. `kind` says which way it goes. */
+  amount: number
+  /** Amounts for months that differ, such as a power bill's. */
+  amounts?: Record<string, number>
+  /** Whether it is paid without you doing anything. */
+  autopay: boolean
+}
+
+/** One month's turn of something recurring. */
+export type Occurrence = {
+  /** "rent:2026-12" */
+  id: string
+  recurring: Recurring
+  due: string
+  amount: number
+  /** "scheduled" pays itself on the day; "due" waits for you; "overdue" has passed its day. */
+  status: "paid" | "scheduled" | "due" | "overdue"
+  /** The transaction that paid it. */
+  paidBy?: Transaction
+}
+
+/** A pot of savings set aside for something. */
+export type Goal = {
+  id: string
+  name: string
+  target: number
+  saved: number
+  /** Set aside every month. */
+  monthly: number
+  /** The month it should be reached by. */
+  by?: string
+  /** What it is for, in a line. */
+  note?: string
+}
+
+export type Card = {
+  id: string
+  name: string
+  last4: string
+  holder: string
+  /** As printed: "08/29". */
+  expires: string
+  kind: "debit" | "credit"
+  /** The id of the account it spends from. */
+  account: string
+  frozen: boolean
+  /** What it may spend in a month. */
+  monthlyLimit: number
+  online: boolean
+  contactless: boolean
+  abroad: boolean
+}
+
+export type Security = {
+  symbol: string
+  name: string
+  assetClass: "stocks" | "bonds" | "real-estate"
+  /** One line on what it is. */
+  about: string
+  watched: boolean
+}
+
+export type Holding = {
+  symbol: string
+  shares: number
+  /** What the shares cost in all. */
+  cost: number
+}
+
+export type Profile = { name: string; email: string; image?: string }
+
+export type Preferences = {
+  alerts: { large: boolean; bills: boolean; budgets: boolean; weekly: boolean }
+  twoStep: boolean
+}
+
+/** Everything the app can change. The rest is worked out from it. */
+export type State = {
+  /** Newest first. */
+  transactions: Transaction[]
+  /** What each category may spend in a month. */
+  limits: Record<string, number>
+  goals: Goal[]
+  cards: Card[]
+  /** Ids of the notifications that have been read. */
+  read: string[]
+  profile: Profile
+  preferences: Preferences
+}
