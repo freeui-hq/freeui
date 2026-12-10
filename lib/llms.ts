@@ -11,6 +11,9 @@ const docsUrl = (entry: RegistryEntry) =>
 
 const install = (entry: RegistryEntry) => `npx shadcn@latest add ${registryItemUrl(entry.name)}`
 
+/** Text for a line of a list, without the breaks between its paragraphs. */
+const oneLine = (text: string) => text.replaceAll("\n\n", " ")
+
 const RULES = [
   "Every item is one TypeScript file written into the project (components/ui/<name>.tsx, blocks in components/<name>.tsx). Edit it freely after install.",
   "Templates write whole pages into a Next.js App Router project (app/page.tsx, app/not-found.tsx) and install every block they use. The CLI asks before replacing an existing page.",
@@ -48,7 +51,7 @@ function catalogue(kind: RegistryEntry["kind"]) {
         `### ${category.title}`,
         "",
         ...items.map(
-          (e) => `- [${e.title}](${docsUrl(e)}): ${e.description} When to use: ${e.whenToUse} Install: \`${install(e)}\``
+          (e) => `- [${e.title}](${docsUrl(e)}): ${e.description} When to use: ${oneLine(e.whenToUse)} Install: \`${install(e)}\``
         ),
       ].join("\n")
     })
@@ -87,7 +90,7 @@ function skillCatalogue(kind: RegistryEntry["kind"]) {
       return [
         `### ${category.title}`,
         "",
-        ...items.map((e) => `- \`${e.name}\` (${e.title}): ${e.description} When to use: ${e.whenToUse}`),
+        ...items.map((e) => `- \`${e.name}\` (${e.title}): ${e.description} When to use: ${oneLine(e.whenToUse)}`),
       ].join("\n")
     })
     .filter(Boolean)

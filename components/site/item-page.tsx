@@ -170,7 +170,11 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
       ) : null}
 
       <Section id="when-to-use" title="When to use it">
-        <p className="max-w-2xl leading-7 text-muted-foreground">{entry.whenToUse}</p>
+        <div className="flex max-w-2xl flex-col gap-4 leading-7 text-muted-foreground">
+          {entry.whenToUse.split("\n\n").map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
       </Section>
 
       {entry.props?.length ? (

@@ -152,12 +152,19 @@ export function ServicesList({
   // A row above closes as the next one opens, which can carry that one off the top of the screen.
   // So while it opens, the page scrolls just enough to keep it in view, unless the visitor scrolls.
   function keepInView() {
+    // In a frame, such as a preview, it would move the page around the frame as well.
+    if (window.self !== window.top) return
     opening.current?.scrollIntoView({ block: "nearest", behavior: "instant" })
   }
 
-  function letGo() {
-    opening.current = null
-  }
+  React.useEffect(() => {
+    const letGo = () => {
+      opening.current = null
+    }
+    const ways = ["wheel", "touchmove", "keydown", "pointerdown"]
+    for (const way of ways) window.addEventListener(way, letGo, { passive: true })
+    return () => ways.forEach((way) => window.removeEventListener(way, letGo))
+  }, [])
 
   return (
     <section
@@ -174,7 +181,7 @@ export function ServicesList({
           </h2>
         ) : null}
 
-        <div ref={list} onWheel={letGo} onTouchMove={letGo} className="relative">
+        <div ref={list} className="relative">
           <ul className="border-b">
             {services.map((service) => {
               const isOpen = service.id === open

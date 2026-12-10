@@ -30,6 +30,28 @@ const STORES: StoreLink[] = [
   },
 ]
 
+/** The same phones as on the buttons at the top of the page. */
+function StoreIcon({ platform }: Pick<StoreLink, "platform">) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="5.5" y="2" width="13" height="20" rx="3.2" />
+      {platform === "ios" ? (
+        <path d="M10.6 4.9h2.8" />
+      ) : (
+        <circle cx="12" cy="4.9" r="0.7" fill="currentColor" stroke="none" />
+      )}
+      <path d="M12 9.5v6m-2.5-2.5 2.5 2.5 2.5-2.5" />
+    </svg>
+  )
+}
+
 const NAVIGATION = [
   { label: "Features", href: "#features" },
   { label: "How it works", href: "#how" },
@@ -342,7 +364,14 @@ function WidgetsVisual() {
       <div className="bg-background/90 text-foreground flex aspect-square flex-col justify-between rounded-2xl p-3 shadow-sm backdrop-blur-md">
         <span className="text-muted-foreground text-xs font-medium">Spring release</span>
         <svg viewBox="0 0 36 36" className="size-14 -rotate-90">
-          <circle cx="18" cy="18" r="15" fill="none" strokeWidth="4" className="stroke-foreground/15" />
+          <circle
+            cx="18"
+            cy="18"
+            r="15"
+            fill="none"
+            strokeWidth="4"
+            className="stroke-foreground/15"
+          />
           <circle
             cx="18"
             cy="18"
@@ -795,7 +824,12 @@ export default function Page() {
           <CtaAurora
             title="Take your next launch with you"
             description="The app is free with every Kite plan, on iOS and Android. Sign in, and your launches are already there."
-            actions={STORES.map(({ label, sublabel = label, href }) => ({ hint: label, label: sublabel, href }))}
+            actions={STORES.map(({ label, sublabel = label, href, platform }) => ({
+              hint: label,
+              label: sublabel,
+              href,
+              icon: <StoreIcon platform={platform} />,
+            }))}
           />
         </div>
       </main>
