@@ -3,8 +3,9 @@
 import { Panel } from "@/components/app/panel"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { LOCALE } from "@/lib/config"
+import { cents } from "@/lib/finance/money"
 import { budgetTotal } from "@/lib/finance/planning"
-import { budgetsFor, isOver, thisMonth } from "@/lib/finance/spending"
+import { budgetsFor, isOver, spentIn, thisMonth } from "@/lib/finance/spending"
 import { formatDate, formatMoney, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -31,13 +32,15 @@ export function MonthTotal({ month }: { month: string }) {
     .map((budget) => budget.category)
   const name = formatDate(month, "month")
   const now = month === thisMonth(state)
+  const all = spentIn(state.transactions, month)
+  const unlimited = cents(all - spent)
 
   if (!Object.keys(state.limits).length) {
     return (
       <Panel title={`Spent in ${name}`}>
         <div>
           <p className="text-4xl font-semibold tracking-tight">
-            <NumberTicker value={spent} {...tickerMoney} />
+            <NumberTicker value={all} {...tickerMoney} />
           </p>
           <p className="mt-1.5 text-sm text-pretty text-muted-foreground">
             Nothing has a limit yet. Give a category one, and what is left to spend shows here.
@@ -67,6 +70,12 @@ export function MonthTotal({ month }: { month: string }) {
             <dt className="text-muted-foreground">Budgeted</dt>
             <dd className="mt-0.5 font-medium tabular-nums">{formatMoney(limit)}</dd>
           </div>
+          {unlimited > 0 ? (
+            <div>
+              <dt className="text-muted-foreground">Without a limit</dt>
+              <dd className="mt-0.5 font-medium tabular-nums">{formatMoney(unlimited)}</dd>
+            </div>
+          ) : null}
         </dl>
       </div>
       <BudgetBar spent={spent} setAside={setAside} limit={limit} className="h-3" />

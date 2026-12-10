@@ -315,9 +315,10 @@ export const status: Topic = {
     }
     return {
       text: sentences(
-        left < 0
-          ? `You are ${money(-left)} over what you planned for the month.`
-          : `You have ${money(left)} left to spend this month, ${money(perDay)} a day.`,
+        Object.keys(state.limits).length > 0 &&
+          (left < 0
+            ? `You are ${money(-left)} over what you planned for the month.`
+            : `You have ${money(left)} left to spend this month, ${money(perDay)} a day.`),
         `Your net worth is ${money(now)}, ${upOrDown(changeBetween(then, now))} in six months.`,
         need()
       ),

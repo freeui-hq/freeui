@@ -13,7 +13,7 @@ import {
   weekdayOf,
 } from "./dates"
 import { cents, sum } from "./money"
-import { limitOf, spentIn, thisMonth } from "./spending"
+import { budgetsFor, hasLimit, limitOf, spentIn, thisMonth } from "./spending"
 import type { Goal, Occurrence, State } from "./types"
 
 /** The first month there is anything to look back on. */
@@ -21,14 +21,19 @@ export const firstMonth = ({ since }: State) => monthOf(since)
 
 // ─── Budgets ────────────────────────────────────────────────────────────────
 
+/** What a month spent on what has a limit. What has none comes out of no budget. */
+const spentOfLimits = (state: State, month: string) =>
+  sum(budgetsFor(state, month).filter(hasLimit).map(({ spent }) => spent))
+
 /**
  * What the budgets leave for the rest of this month, and what that is a day, today included. The
  * bills that are still to come have to be paid out of them, so as much is set aside.
  */
 export function leftToSpend(state: State) {
   const limit = limitOf(state)
-  const spent = spentIn(state.transactions, thisMonth(state))
-  const setAside = sum(billTotals(state).toPay.bills.filter(isBill).map((bill) => bill.amount))
+  const spent = spentOfLimits(state, thisMonth(state))
+  const bills = billTotals(state).toPay.bills.filter((bill) => isBill(bill) && bill.recurring.category in state.limits)
+  const setAside = sum(bills.map(({ amount }) => amount))
   const left = cents(limit - spent - setAside)
   const days = daysBetween(state.today, lastDay(thisMonth(state))) + 1
   return { limit, spent, setAside, left, days, perDay: cents(Math.max(0, left) / days) }
@@ -38,7 +43,7 @@ export function leftToSpend(state: State) {
 export function budgetTotal(state: State, month: string): ReturnType<typeof leftToSpend> {
   if (month === thisMonth(state)) return leftToSpend(state)
   const limit = limitOf(state)
-  const spent = spentIn(state.transactions, month)
+  const spent = spentOfLimits(state, month)
   return { limit, spent, setAside: 0, left: cents(limit - spent), days: 0, perDay: 0 }
 }
 

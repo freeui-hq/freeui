@@ -37,6 +37,13 @@ describe("budgets", () => {
       expect(sum(budgetsFor(sample, month).map((budget) => budget.spent))).toBe(budgetTotal(sample, month).spent)
     }
   })
+  test("what has no limit is in none of them", () => {
+    const some = { ...sample, limits: { Dining: 400 } }
+    // The bills that are still to come are for other things.
+    expect(leftToSpend(some)).toMatchObject({ limit: 400, spent: spentIn(transactions, "2026-12", "Dining"), setAside: 0 })
+    expect(budgetTotal(some, "2026-11").spent).toBe(spentIn(transactions, "2026-11", "Dining"))
+    expect(leftToSpend({ ...some, limits: {} })).toMatchObject({ limit: 0, spent: 0, setAside: 0, left: 0 })
+  })
   test("nine days of December's thirty-one have gone", () => {
     expect(monthGone(sample)).toBeCloseTo(0.2903, 4)
   })

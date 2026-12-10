@@ -151,6 +151,11 @@ describe.each(STATES)("%s", (_, state) => {
   })
 })
 
+test("nobody who has no budget is over it", () => {
+  const lunch = { id: "l", date: "2026-12-09", description: "Lunch", category: "Dining", account: "c", amount: -12, status: "posted" } as const
+  expect(answer(["How am I doing?"], aState({ accounts: [checking], transactions: [lunch] })).text).not.toMatch(/planned|left to spend/)
+})
+
 test("a payment is not late when it was due before anyone was looking", () => {
   const rent = { id: "rent", name: "Rent", kind: "bill", category: "Housing", account: "c", day: 1, amount: 900, autopay: true } as const
   expect(attention(aState({ since: "2026-12-09", accounts: [checking], recurring: [rent] }))).toEqual([])
