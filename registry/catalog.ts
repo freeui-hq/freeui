@@ -2495,14 +2495,14 @@ export const registry: RegistryEntry[] = [
       { name: "client", type: "string", description: "Who it was for, the first line of the h1, in a quieter colour. An empty one is left out." },
       { name: "title", type: "string", description: "What it was, in one line, the rest of the h1." },
       { name: "facts", type: "{ label: string; value: string; href?: string }[]", description: "Up to four short facts in a ruled row, a list on phones: the year, what you did, the team. href makes the value a link. An empty array hides them." },
-      { name: "cover", type: "{ src: string; alt: string } | null", description: "The large picture under the header, preloaded with high priority. alt is read out, so describe the picture. Until a photo loads, or if it fails, a picture drawn from your theme colour shows. null hides the cover." },
+      { name: "cover", type: "{ src: string; alt: string; position?: string } | null", description: "The large picture under the header, preloaded with high priority. alt is read out, so describe the picture. position is the part to keep when the photo is cropped, such as top. Until a photo loads, or if it fails, a picture drawn from your theme colour shows. null hides the cover." },
       {
         name: "sections",
         type: '({ type: "text"; title?; paragraphs: ReactNode[] } | { type: "pictures"; pictures: { src; alt; caption? }[] } | { type: "results"; title?; results: { value: number; label; format?: Intl.NumberFormatOptions; suffix? }[] } | { type: "quote"; quote; name; role?; image? })[]',
         description:
           "The story, in order. Text without a title is set larger, as an introduction. One picture takes the full width and two make a pair. Results are two to four large numbers, which count up once as they scroll into view. Keep them short, such as 1.2M with { notation: \"compact\" }. A quote can have the speaker's photo, over their initials.",
       },
-      { name: "next", type: "{ id?: string; client: string; title: string; href: string; image?: string; label?: string } | null", description: "The project to read next, a link from edge to edge at the end. A project from Work Grid fits. label takes the place of the words Next project. null hides it." },
+      { name: "next", type: "{ id?: string; client: string; title: string; href: string; image?: string; position?: string; label?: string } | null", description: "The project to read next, a link from edge to edge at the end. A project from Work Grid fits. label takes the place of the words Next project. null hides it." },
       { name: "back", type: "{ label: string; href: string } | null", description: "The link back to all the work, at the top. With the project's anchor in Work Grid, such as /#work-tidewater, the cover shrinks back into its place. null hides it." },
       { name: "morph", type: "boolean", default: "false", description: "Pairs the cover and the next project's picture with the pictures of the same id on other pages, so that one grows into the other. Needs id and link, and Page Transition on every page." },
       { name: "link", type: "ElementType", default: '"a"', description: "The component the links render as, such as Link from next/link. A Server Component can pass it too. It gets href, className and children. The link back also gets transitionTypes, a prop of next/link." },
@@ -2634,15 +2634,15 @@ export const registry: RegistryEntry[] = [
     example: example("work-grid"),
     uses: ["page-transition", "reveal"],
     whenToUse:
-      "The work of a studio, an agency or a freelancer, on a home page or a page of its own, where each project has a page to go to, such as Case Study. Give it two to eight projects, the best first. The first takes the full width, and the rest hang in pairs, a landscape beside a portrait of the same height, swapping sides from one pair to the next. When the last project has no partner, the link to all the work takes that place. Photos are cropped to those shapes, so keep what matters near the middle. To have a picture grow into the cover of its case study, set morph, pass link={Link} from next/link and wrap both pages in Page Transition. Point the link back at the project's anchor, such as /#work-tidewater, and people land on the picture they left. For pictures that open in place, use Bento Gallery. For articles, use Blog Cards.",
+      "The work of a studio, an agency or a freelancer, on a home page or a page of its own, where each project has a page to go to, such as Case Study. Give it two to eight projects, the best first. The first takes the full width, and the rest hang in pairs, a landscape beside a portrait of the same height, swapping sides from one pair to the next. When the last project has no partner, the link to all the work takes that place. Photos are cropped to those shapes around their middle, or around the position you give. To have a picture grow into the cover of its case study, set morph, pass link={Link} from next/link and wrap both pages in Page Transition. Point the link back at the project's anchor, such as /#work-tidewater, and people land on the picture they left. For pictures that open in place, use Bento Gallery. For articles, use Blog Cards.",
     props: [
       { name: "title", type: "string", description: "Section heading. An empty one is left out with the description, and the clients' names become h2s." },
       { name: "description", type: "string", description: "Line beside the heading, or under it on small screens." },
       {
         name: "projects",
-        type: "{ id: string; client: string; title: string; meta?: string; image?: string; href: string }[]",
+        type: "{ id: string; client: string; title: string; meta?: string; image?: string; position?: string; href: string }[]",
         description:
-          "The projects, in order. title is one line that says what it was, and meta the discipline, the year or both. image is a photo URL. Until it loads, or if it fails, a picture drawn from your theme colour shows. id is unique on the page, and #work-<id> links to the project.",
+          "The projects, in order. title is one line that says what it was, and meta the discipline, the year or both. image is a photo URL, and position the part of it to keep when it is cropped, such as top. Until it loads, or if it fails, a picture drawn from your theme colour shows. id is unique on the page, and #work-<id> links to the project.",
       },
       { name: "action", type: "{ label: string; href: string } | null", description: "A link to all the work, after the last project. null hides it." },
       { name: "morph", type: "boolean", default: "false", description: "Pairs each picture with the cover of the Case Study of the same id, so that one grows into the other. Needs link, and Page Transition on both pages." },
@@ -2870,8 +2870,31 @@ export const registry: RegistryEntry[] = [
       "not-found-scramble",
     ],
     whenToUse:
-      "A personal or studio site whose job is to show the work and start a conversation. One command writes app/page.tsx and app/not-found.tsx and installs eleven blocks. Put your project images in the gallery's media, choosing each span by the image's shape (normal and large tiles are 4:3, wide about 11:4, tall about 2:3), then replace the copy section by section. Connect Contact Form's onSend to your inbox. For a product rather than a person, start from SaaS Landing Page.",
+      "A personal or studio site whose job is to show the work and start a conversation. One command writes app/page.tsx and app/not-found.tsx and installs eleven blocks. Put your project images in the gallery's media, choosing each span by the image's shape (normal and large tiles are 4:3, wide about 11:4, tall about 2:3), then replace the copy section by section. Connect Contact Form's onSend to your inbox. For a product rather than a person, start from SaaS Landing Page; for a studio with case studies, from Studio.",
     tags: ["portfolio", "personal", "designer", "template", "nextjs"],
+  },
+  {
+    name: "studio",
+    kind: "template",
+    title: "Studio",
+    description:
+      "The site of a design studio or an agency: one sentence set very large, the work as large pictures that grow into case studies, what you do, how a project goes week by week and who does it.",
+    category: "landing",
+    file: templatePage("studio", "page"),
+    pages: [
+      { path: templatePage("studio", "page"), target: "app/page.tsx" },
+      { path: templatePage("studio", "tidewater"), target: "app/work/tidewater/page.tsx" },
+      { path: templatePage("studio", "lumio"), target: "app/work/lumio/page.tsx" },
+      { path: templatePage("studio", "northpeak"), target: "app/work/northpeak/page.tsx" },
+      { path: "registry/freeui/templates/studio/projects.ts", target: "app/work/projects.ts" },
+      { path: templatePage("studio", "frame"), target: "app/frame.tsx" },
+      { path: templatePage("studio", "not-found"), target: "app/not-found.tsx" },
+    ],
+    example: example("studio"),
+    uses: ["hero-statement", "work-grid", "services-list", "case-study", "page-transition"],
+    whenToUse:
+      "The site of a studio, an agency or a freelancer whose work should do the talking. One command writes the home page, three case studies under app/work and app/not-found.tsx, and installs four blocks and Page Transition. The projects are one list, in app/work/projects.ts: the grid on the home page, each case study's cover and the project after it all read from there. To add one, add it to the list and copy the folder of another. The name, the links and the footer are in app/frame.tsx, so your layout stays as it is. Contact is an email address, with no form to connect. For one person's site on a single page, use Portfolio.",
+    tags: ["studio", "agency", "freelance", "portfolio", "case study", "editorial", "template", "nextjs"],
   },
   {
     name: "changelog-page",

@@ -40,17 +40,12 @@ FreeUI wins on three things: everything is free (blocks and templates included),
 - [x] Three more templates with the blocks they are built from: Event (Event Schedule), Mobile App (App Showcase) and Blog (Article).
 - [x] Block previews in the docs render Desktop at the lg breakpoint, scaled to fit, so blocks show their desktop layout.
 
-## Next (1.2)
+## Done: backgrounds, page transitions and a studio (1.2)
 
-Proposed for 1.1 and left out of its plan, so still open:
-
-- [ ] A studio or agency template.
+- [x] A studio or agency template: Studio, with Hero with Statement, Work Grid, Services List and Case Study.
 - [x] Page transitions between routes, with a reduced-motion fallback: Page Transition, with covers that grow into the next page.
-- [ ] More WebGL backgrounds alongside Mesh Gradient and Dither Background.
+- [x] More WebGL backgrounds: Contour Background, Silk Background, Ripple Grid, and Shader Background to write your own on.
 - [x] Call to Action with Aurora taking two equal actions, such as both app stores.
-
-Added since:
-
 - [x] Finance Dashboard: a six-page template (overview, transactions, accounts, investments, budgets, settings), five Charts and data components (Bar Chart, Donut Chart, Area Chart, Sparkline, Data Table) and eleven Dashboards blocks.
 - [x] Numbers and dates outside en-US: the server and the browser can format them differently, and neither is thrown away. `tests/hydration.spec.ts` holds every preview to it.
 
