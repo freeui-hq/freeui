@@ -50,7 +50,13 @@ const monthly = (category: string) => formatMoney(cents(costOf(spending("2026-06
 
 const checking = balanceOn(sample, "checking")
 const owed = formatMoney(owedOn(sample))
+/** What is to pay in thirty days, and what of that comes out of checking. */
 const due = sum(upcomingBills(sample).map((bill) => bill.amount))
+const fromChecking = sum(
+  upcomingBills(sample)
+    .filter((bill) => bill.recurring.account === "checking")
+    .map((bill) => bill.amount)
+)
 const { left, perDay } = leftToSpend(sample)
 const goal = (id: string) => goals.find((each) => each.id === id)!
 const reached = (id: string) => formatDate(goalOutlook(goal(id), sample.today).reachedBy!, "monthYear")
@@ -292,7 +298,7 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
   ],
 
   bills: [
-    ["What bills are coming up?", formatMoney(due), "Kestrel Fitness", "overdue"],
+    ["What bills are coming up?", "in the next 30 days", formatMoney(due), "Kestrel Fitness", "overdue"],
     ["what do i still have to pay this month", "Kestrel Fitness"],
     ["Is anything overdue?", "Kestrel Fitness", "$39.00"],
     ["When is my rent due?", "January 1", "$2,150.00"],
@@ -304,7 +310,7 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     ["bills in january", "January 2027", "Rent"],
     ["what did I pay in bills last month", "November"],
     ["How much are my bills a month?", formatMoney(yearlyCost(sample, "bill") / 12)],
-    ["What do I have to pay before payday?", "$232.00"],
+    ["What do I have to pay before payday?", "$330.00"],
     ["When is my phone bill due", "Orbit Mobile", "December 28", "$45.00"],
     ["When is my credit card due?", "December 20", owed],
     ["How much was the power bill in October?", "Brightwater Utilities", "$79.65"],
@@ -312,8 +318,8 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     ["is anything due on saturday", "Harbor Fiber", "$65.00"],
     ["what are my fixed costs", formatMoney(yearlyCost(sample, "bill") / 12)],
     ["when is my card paid", "December 20", owed],
-    ["do i have enough to pay my bills", formatMoney(checking), formatMoney(due)],
-    ["will I run out of money?", "enough", formatMoney(checking), formatMoney(cents(checking - due))],
+    ["do i have enough to pay my bills", "enough", formatMoney(checking), formatMoney(due), formatMoney(fromChecking)],
+    ["will I run out of money?", "enough", formatMoney(checking), formatMoney(cents(checking - fromChecking))],
     ["Who do I have to pay?", "Kestrel Fitness"],
     ["what's my biggest bill", "rent", "$2,150.00"],
     ["do I have enough for rent?", "Rent", "enough", formatMoney(checking)],
@@ -336,17 +342,17 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
   "can I afford it": [
     ["Can I afford a $400 desk?", "Yes", formatMoney(left)],
     ["can i buy a 1200 dollar laptop", "Yes"],
-    ["Could I spend 3k on a holiday?", formatMoney(cents(3000 - left)), formatMoney(cents(checking - due - 3000))],
-    ["Can I afford a $30,000 car?", "No", formatMoney(cents(30000 - (checking - due)))],
+    ["Could I spend 3k on a holiday?", formatMoney(cents(3000 - left)), formatMoney(cents(checking - fromChecking - 3000))],
+    ["Can I afford a $30,000 car?", "No", formatMoney(cents(30000 - (checking - fromChecking)))],
     [
       "can i spend $350 on dinner tonight",
       "dining",
       formatMoney(cents(350 - (380 - spentIn(transactions, DEC, "Dining")))),
     ],
     ["Can I afford a holiday?", "how much"],
-    ["I want to buy a $700 bike", "Yes", formatMoney(cents(checking - due - 700))],
+    ["I want to buy a $700 bike", "Yes", formatMoney(cents(checking - fromChecking - 700))],
     ["is 200 dollars for shoes ok", "Yes"],
-    ["is it ok to spend $80 on shoes", "Yes", formatMoney(cents(checking - due - 80))],
+    ["is it ok to spend $80 on shoes", "Yes", formatMoney(cents(checking - fromChecking - 80))],
     ["would $1200 be too much for a laptop", "It fits", formatMoney(left)],
     ["can I afford a new phone", "how much"],
     ["can I afford $50 a month for a class?", "Yes", "$600.00"],

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest"
 
 import { answer } from "@/lib/assistant/answer"
 import { attention, notices } from "@/lib/finance/attention"
-import { late, occurrences } from "@/lib/finance/bills"
+import { late, occurrences, upcomingBills } from "@/lib/finance/bills"
 import { billTotals, canPay, isEstimate } from "@/lib/finance/planning"
 import type { Account, Card, Recurring, State, Transaction } from "@/lib/finance/types"
 
@@ -137,5 +137,47 @@ describe("what is late", () => {
     const found = attention(many)
     expect(found.filter((each) => each.kind === "overdue")).toHaveLength(5)
     expect(found).toContainEqual({ id: "more-overdue", kind: "more-overdue", count: 7 })
+  })
+})
+
+describe("what is to pay in the next thirty days", () => {
+  const due = (found: State) => upcomingBills(found).map((bill) => bill.due)
+
+  test("goes from anything late to the thirtieth day, and no further", () => {
+    // From December 9 that is January 8.
+    const days = [7, 8, 9, 10].map((day) => recurring(`On the ${day}th`, day, 10))
+    expect(due(state(days, [], { since: "2026-12-08" }))).toEqual([
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2027-01-07",
+      "2027-01-08",
+    ])
+    // From January 31 that is March 2, past all of February.
+    expect(due(state([recurring("Rent", 1, 900)], [], { today: "2027-01-31", since: "2027-01-31" }))).toEqual([
+      "2027-02-01",
+      "2027-03-01",
+    ])
+  })
+  test("is what is owed, and not what has been paid, comes in or stays yours", () => {
+    const card: Account = { ...checking, id: "card", name: "Card", kind: "credit", opening: -80 }
+    const savings: Account = { ...checking, id: "savings", name: "Savings", kind: "savings" }
+    const transfer = (to: string): Recurring => ({ ...recurring(to, 20, 50), kind: "transfer", to })
+    const all = [
+      recurring("Rent", 11, 900),
+      recurring("Music", 12, 11, { kind: "subscription", account: "card" }),
+      recurring("Gym", 13, 39),
+      recurring("Pay", 15, 2650, { kind: "income" }),
+      transfer("card"),
+      transfer("savings"),
+    ]
+    const found = upcomingBills(
+      state(all, [paid("Gym:2026-12", "2026-12-08", -39)], { since: "2026-12-01", accounts: [checking, card, savings] })
+    )
+    expect(found.map(({ id, amount }) => [id, amount])).toEqual([
+      ["Rent:2026-12", 900],
+      ["Music:2026-12", 11],
+      ["card:2026-12", 80],
+    ])
   })
 })

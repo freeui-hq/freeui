@@ -77,13 +77,12 @@ export const bills: Topic = {
       ? `before you are paid on ${dayName(state, payDate)}`
       : when
         ? when.says.replace("so far ", "")
-        : `by ${dayName(state, found.at(-1)?.due ?? state.today)}`
+        : "in the next 30 days"
     const next = ["When do I get paid?", "How much are my bills a month?"]
     if (!found.length) return { text: `You have nothing to pay ${by}.`, link: BILLS, next }
 
     const coming = found.find((bill) => bill.status !== "overdue")
-    const checking = inChecking(state)
-    const spare = cents((checking ?? 0) - total(found))
+    const checking = inChecking(state, found)
     return {
       text: sentences(
         found.length === 1
@@ -94,8 +93,13 @@ export const bills: Topic = {
           coming &&
           `${coming === found[0] ? "The first" : "The next"} is ${named(coming)} on ${dayName(state, coming.due)}.`,
         !when &&
-          checking !== null &&
-          `Checking holds ${money(checking)}, ${spare < 0 ? `${money(-spare)} too little` : `enough for all of it with ${money(spare)} to spare`}.`
+          checking &&
+          sentences(
+            `${money(checking.takes)} of that comes out of checking, which holds ${money(checking.holds)}:`,
+            checking.leaves < 0
+              ? `${money(-checking.leaves)} too little.`
+              : `enough, with ${money(checking.leaves)} to spare.`
+          )
       ),
       figure: { kind: "rows", title: "To pay", rows: found.map(row) },
       link: BILLS,
@@ -176,7 +180,9 @@ export const oneBill: Topic = {
     const isYesOrNo = /^ (did|have|has|is|am) /.test(q.words) && !asksEnough
     const checking = inChecking(state)
     const enough = (amount: number) =>
-      asksEnough && checking !== null && `Checking holds ${money(checking)}, ${checking < amount ? "too little" : "enough"} for it.`
+      asksEnough &&
+      checking &&
+      `Checking holds ${money(checking.holds)}, ${checking.holds < amount ? "too little" : "enough"} for it.`
     const wasPaid = ({ amount, due, paidBy }: Occurrence) => `${money(amount)} on ${dayName(state, paidBy?.date ?? due)}.`
     const says = () => {
       if (!bill) return "There is nothing to pay for that."

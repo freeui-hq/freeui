@@ -1,8 +1,8 @@
 import { accountName, accountOf, accountsOf, balanceOn } from "@/lib/finance/balances"
 import { monthOf } from "@/lib/finance/dates"
-import { sum } from "@/lib/finance/money"
+import { cents, sum } from "@/lib/finance/money"
 import { costOf, isSpending, thisMonth } from "@/lib/finance/spending"
-import type { Account, Recurring, State, Transaction } from "@/lib/finance/types"
+import type { Account, Occurrence, Recurring, State, Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatSigned } from "@/lib/format"
 
 import { aMonth, aYear, monthsIn, monthsTo, within, type Period } from "../period"
@@ -78,10 +78,15 @@ export const youSpent = ({ today }: State, when: Period) => (when.to >= today ? 
 export const accountCalled = (state: State, id: string) =>
   accountOf(state, id)?.kind === "credit" ? "your card" : lower(accountName(state, id))
 
-/** What there is to pay bills from, if there is an account for it. */
-export function inChecking(state: State) {
+/** What checking holds, what some bills take out of it, and what that leaves. Null with no account of the kind. */
+export function inChecking(state: State, bills: Occurrence[] = []) {
   const accounts = accountsOf(state, "checking")
-  return accounts.length ? sum(accounts.map(({ id }) => balanceOn(state, id))) : null
+  if (!accounts.length) return null
+  const holds = sum(accounts.map(({ id }) => balanceOn(state, id)))
+  const takes = sum(
+    bills.flatMap(({ recurring, amount }) => (accounts.some(({ id }) => id === recurring.account) ? [amount] : []))
+  )
+  return { holds, takes, leaves: cents(holds - takes) }
 }
 
 /** A bill in the middle of a sentence: "rent", but "Harbor Fiber". */

@@ -1,5 +1,5 @@
 import { accountOf, owedOn } from "./balances"
-import { addDays, addMonths, dayIn, firstDay, isWeekend, monthOf } from "./dates"
+import { addDays, addMonths, dayIn, isWeekend, monthOf } from "./dates"
 import { sum } from "./money"
 import { thisMonth } from "./spending"
 import type { Occurrence, Recurring, State } from "./types"
@@ -53,23 +53,16 @@ export function dueBetween(state: State, from: string, to: string) {
 export const late = (state: State) =>
   dueBetween(state, state.since, state.today).filter(({ status }) => status === "overdue")
 
-/** What checking still has to pay, from anything overdue to the first of next month. */
-export function upcomingBills(state: State) {
-  const until = firstDay(addMonths(thisMonth(state), 1))
-  return [...occurrences(state), ...occurrences(state, monthOf(until))].filter(
-    ({ recurring: item, status, due }) =>
-      status !== "paid" &&
-      due <= until &&
-      accountOf(state, item.account)?.kind === "checking" &&
-      isOwed(state, item)
-  )
-}
+/** Everything to pay in the next thirty days, after anything late: bills, subscriptions and what cards owe. */
+export const upcomingBills = (state: State) =>
+  [
+    ...late(state),
+    ...dueBetween(state, state.today, addDays(state.today, 30)).filter(({ status }) => status !== "paid"),
+  ].filter(({ recurring }) => isOwed(state, recurring))
 
 /** The next pay to arrive. */
 export const nextPay = (state: State): Occurrence | undefined =>
-  [...occurrences(state), ...occurrences(state, addMonths(thisMonth(state), 1))].find(
-    ({ recurring: item, due }) => item.kind === "income" && due > state.today
-  )
+  dueBetween(state, addDays(state.today, 1), addDays(state.today, 62)).find(({ recurring }) => recurring.kind === "income")
 
 /** The last pay that came. */
 export const lastPay = ({ recurring, transactions }: State) =>

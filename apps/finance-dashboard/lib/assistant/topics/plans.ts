@@ -105,10 +105,9 @@ export const afford: Topic = {
     if (q.cues.has("rate")) return affordMonthly(price, state)
 
     const coming = upcomingBills(state)
-    const due = sum(coming.map((bill) => bill.amount))
     const by = coming.at(-1)?.due ?? state.today
-    const checking = inChecking(state) ?? 0
-    const rest = cents(checking - due - price)
+    const { holds, takes, leaves } = inChecking(state, coming) ?? { holds: 0, takes: 0, leaves: 0 }
+    const rest = cents(leaves - price)
     const afterwards = `Once every bill due by ${dayName(state, by)} is paid, checking would still hold ${money(rest)}.`
     const budget = budgetsFor(state, thisMonth(state)).find(({ category }) => category === q.categories[0])
     const over = budget ? cents(budget.spent + price - budget.limit) : 0
@@ -135,8 +134,8 @@ export const afford: Topic = {
         kind: "rows",
         title: "How it works out",
         rows: [
-          { label: "In checking now", values: [formatMoney(checking)] },
-          { label: `Bills to ${formatDate(by)}`, values: [formatMoney(-due)] },
+          { label: "In checking now", values: [formatMoney(holds)] },
+          { label: `Bills to ${formatDate(by)}`, values: [formatMoney(-takes)] },
           { label: "This purchase", values: [formatMoney(-price)] },
           {
             label: rest < 0 ? "Short by" : "Left over",

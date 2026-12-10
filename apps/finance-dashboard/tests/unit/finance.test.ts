@@ -78,17 +78,22 @@ describe("spending", () => {
 })
 
 describe("bills", () => {
-  test("what checking still has to pay", () => {
+  test("what is to pay in the next thirty days, whichever account pays it", () => {
     const bills = upcomingBills(sample)
     expect(bills.map((bill) => bill.id)).toEqual([
       "gym:2026-12",
+      "transit:2026-12",
       "internet:2026-12",
       "insurance:2026-12",
+      "tv:2026-12",
       "card:2026-12",
+      "music:2026-12",
       "phone:2026-12",
       "rent:2027-01",
+      "power:2027-01",
+      "gym:2027-01",
     ])
-    expect(sum(bills.map((bill) => bill.amount))).toBe(3542.45)
+    expect(sum(bills.map((bill) => bill.amount))).toBe(3811.43)
     expect(bills[0]!.status).toBe("overdue")
   })
   test("last month is all paid", () => {
@@ -97,7 +102,7 @@ describe("bills", () => {
   test("paying a bill settles it", () => {
     const paid = [{ ...transactions[0]!, id: "new", settles: "gym:2026-12" }, ...transactions]
     expect(occurrences({ ...sample, transactions: paid }).find((occurrence) => occurrence.id === "gym:2026-12")!.status).toBe("paid")
-    expect(upcomingBills({ ...sample, transactions: paid })).toHaveLength(5)
+    expect(upcomingBills({ ...sample, transactions: paid })).toHaveLength(10)
   })
   test("pay comes on the 15th", () => {
     expect(nextPay(sample)).toMatchObject({ due: "2026-12-15", amount: 2650 })
