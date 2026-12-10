@@ -2589,6 +2589,36 @@ export const registry: RegistryEntry[] = [
     tags: ["gallery", "portfolio", "lightbox", "bento", "images"],
   },
   {
+    name: "work-grid",
+    kind: "block",
+    title: "Work Grid",
+    description:
+      "A studio's projects as large pictures in an offset grid: the first across the full width, then pairs that swap sides, each with the client's name set large on a rule.",
+    category: "gallery",
+    file: block("work-grid"),
+    example: example("work-grid"),
+    uses: ["page-transition", "reveal"],
+    whenToUse:
+      "The work of a studio, an agency or a freelancer, on a home page or a page of its own, where each project has a page to go to, such as Case Study. Give it two to eight projects, the best first. The first takes the full width, and the rest hang in pairs, a landscape beside a portrait of the same height, swapping sides from one pair to the next. When the last project has no partner, the link to all the work takes that place. Photos are cropped to those shapes, so keep what matters near the middle. To have a picture grow into the cover of its case study, set morph, pass link={Link} from next/link and wrap both pages in Page Transition. Point the link back at the project's anchor, such as /#work-tidewater, and people land on the picture they left. For pictures that open in place, use Bento Gallery. For articles, use Blog Cards.",
+    props: [
+      { name: "title", type: "string", description: "Section heading. An empty one is left out with the description, and the clients' names become h2s." },
+      { name: "description", type: "string", description: "Line beside the heading, or under it on small screens." },
+      {
+        name: "projects",
+        type: "{ id: string; client: string; title: string; meta?: string; image?: string; href: string }[]",
+        description:
+          "The projects, in order. title is one line that says what it was, and meta the discipline, the year or both. image is a photo URL. Until it loads, or if it fails, a picture drawn from your theme colour shows. id is unique on the page, and #work-<id> links to the project.",
+      },
+      { name: "action", type: "{ label: string; href: string } | null", description: "A link to all the work, after the last project. null hides it." },
+      { name: "morph", type: "boolean", default: "false", description: "Pairs each picture with the cover of the Case Study of the same id, so that one grows into the other. Needs link, and Page Transition on both pages." },
+      { name: "link", type: "ElementType", default: '"a"', description: "The component the links render as, such as Link from next/link. A Server Component can pass it too. It gets href, className and children." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["work", "projects", "portfolio", "studio", "agency", "case studies", "editorial"],
+    previewHeight: 800,
+  },
+  {
     name: "cta-aurora",
     kind: "block",
     title: "Call to Action with Aurora",
