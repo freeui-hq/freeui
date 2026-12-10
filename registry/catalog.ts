@@ -110,9 +110,9 @@ const classNameProp: PropDoc = {
 
 // What every locale prop's description goes on to say, with the second where there are dates.
 const localeNote =
-  "Text keeps the server's formatting until it changes, then takes the browser's, with no hydration error. The two can differ a little, as ￥ in Node and ¥ in Safari do. Where the browser lacks the locale, as Chrome lacks Icelandic, they clash: 1.234,50 from the server beside 1,234.50."
+  "Text keeps the server's formatting until it changes, then takes the browser's, which can differ a little. A locale the browser does not have, such as Icelandic in Chrome, changes from one style to the other."
 const dateNote =
-  "Saudi dates clash too, Gregorian in Node and Islamic in Safari, unless you pass ar-SA-u-ca-gregory."
+  "Saudi dates are Gregorian on the server and Islamic in Safari, unless you pass ar-SA-u-ca-gregory."
 
 export const registry: RegistryEntry[] = [
   // ─── Buttons ──────────────────────────────────────────────────────────────
