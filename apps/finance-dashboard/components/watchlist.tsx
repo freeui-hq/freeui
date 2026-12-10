@@ -91,7 +91,8 @@ function changeOf(change: number, locale: string) {
   const amount = new Intl.NumberFormat(locale, CHANGE).format(Math.abs(change))
   return {
     direction,
-    text: parts.map((part) => part.value).join(""),
+    // A true minus sign is as wide as the plus.
+    text: parts.map((part) => part.value.replace("-", "−")).join(""),
     spoken: `${direction === "flat" ? WORDS.flat : `${WORDS[direction]} ${amount}`} today`,
   }
 }
@@ -135,8 +136,12 @@ function Row({
               strokeLinejoin="round"
             />
           </svg>
-          <span aria-hidden>{change.text}</span>
-          <span className="sr-only">{change.spoken}</span>
+          <span aria-hidden suppressHydrationWarning>
+            {change.text}
+          </span>
+          <span suppressHydrationWarning className="sr-only">
+            {change.spoken}
+          </span>
         </span>
       </span>
     </>

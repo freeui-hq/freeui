@@ -264,7 +264,7 @@ export function BarChart({
           )}
         >
           {[...ticks].reverse().map((tick) => (
-            <span key={tick} className="whitespace-nowrap">
+            <span key={tick} suppressHydrationWarning className="whitespace-nowrap">
               {formatTick(tick)}
             </span>
           ))}
@@ -274,6 +274,7 @@ export function BarChart({
           ref={plotRef}
           role="group"
           aria-roledescription="bar chart"
+          suppressHydrationWarning
           aria-label={label}
           aria-describedby={count > 1 ? hintId : undefined}
           tabIndex={count ? 0 : undefined}
@@ -392,7 +393,10 @@ export function BarChart({
         </div>
 
         <div
+          // React keeps the server's data-thin, which fits the server's labels. The key gives new labels a new axis.
+          key={data.map((group) => group.label).join("\n")}
           aria-hidden
+          suppressHydrationWarning
           data-thin={thin}
           className="@container col-start-2 grid pt-2 text-muted-foreground"
           style={columns}
@@ -400,6 +404,7 @@ export function BarChart({
           {data.map((group, i) => (
             <span
               key={i}
+              suppressHydrationWarning
               className={cn("flex justify-center whitespace-nowrap transition-colors", current === i && "text-foreground")}
             >
               {group.label}
@@ -409,7 +414,7 @@ export function BarChart({
       </div>
 
       {count > 1 ? (
-        <p id={hintId} hidden>
+        <p id={hintId} hidden suppressHydrationWarning>
           Left and right arrow keys move from {data[0]!.label} to {data[count - 1]!.label}.
         </p>
       ) : null}
@@ -417,7 +422,7 @@ export function BarChart({
           widen the page. The wrapper is the 1px box. */}
       <div className="sr-only">
         <table>
-          <caption>{label}</caption>
+          <caption suppressHydrationWarning>{label}</caption>
           <thead>
             <tr>
               <td />
@@ -431,9 +436,13 @@ export function BarChart({
           <tbody>
             {data.map((group, i) => (
               <tr key={i}>
-                <th scope="row">{group.label}</th>
+                <th scope="row" suppressHydrationWarning>
+                  {group.label}
+                </th>
                 {keys.map((key) => (
-                  <td key={key.id}>{format(valueOf(group, key))}</td>
+                  <td key={key.id} suppressHydrationWarning>
+                    {format(valueOf(group, key))}
+                  </td>
                 ))}
               </tr>
             ))}

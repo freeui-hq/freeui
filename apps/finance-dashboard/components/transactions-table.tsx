@@ -141,6 +141,8 @@ function PendingBadge({ className }: { className?: string }) {
   )
 }
 
+const subscribeNothing = () => () => {}
+
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 
 // A date, alone or with a time and an optional offset: 2026-12-09, 2026-12-09T22:15:00 or 2026-12-09T22:15:00-05:00.
@@ -285,6 +287,7 @@ export function TransactionsTable({
   ...props
 }: TransactionsTableProps) {
   const id = React.useId()
+  const hydrating = React.useSyncExternalStore(subscribeNothing, () => false, () => true)
   const [filters, setFilters] = React.useState(NO_FILTERS)
   const [sort, setSort] = React.useState(NEWEST_FIRST)
   const [filtersOpen, setFiltersOpen] = React.useState(false)
@@ -329,15 +332,18 @@ export function TransactionsTable({
   const formatAmount = (amount: number) => signed.format(amount).replace("-", "−")
   const renderDate = (t: Dated, format?: Intl.DateTimeFormat) =>
     t.day ? (
-      <time dateTime={t.day}>
+      <time dateTime={t.day} suppressHydrationWarning>
         {(format ?? (t.day.slice(0, 4) === today?.slice(0, 4) ? shortDate : shortDateYear)).format(t.time)}
       </time>
     ) : (
       NO_DATE
     )
 
-  const listed = (values: string[]) =>
-    [...new Set(values)].sort(collator.compare).map((value) => ({ value, label: value }))
+  // Browsers may order text another way than the server did, so React hydrates the choices unsorted.
+  const listed = (values: string[]) => {
+    const unique = [...new Set(values)]
+    return (hydrating ? unique : unique.sort(collator.compare)).map((value) => ({ value, label: value }))
+  }
   const choices: { key: Choice; label: string; all: string; options: { value: string; label: string }[] }[] = [
     {
       key: "category",
@@ -433,7 +439,9 @@ export function TransactionsTable({
       cell: (t) => (
         <span className="inline-flex items-center gap-2">
           {t.status === "pending" ? <PendingBadge className="max-sm:hidden" /> : null}
-          <span className={t.amount > 0 ? moneyIn : undefined}>{formatAmount(t.amount)}</span>
+          <span suppressHydrationWarning className={t.amount > 0 ? moneyIn : undefined}>
+            {formatAmount(t.amount)}
+          </span>
         </span>
       ),
     },
@@ -546,7 +554,7 @@ export function TransactionsTable({
           <button type="button" onClick={exportCsv} disabled={!shown.length} className={pill}>
             <Icon d={ICONS.download} />
             Export CSV
-            <span className="sr-only">
+            <span suppressHydrationWarning className="sr-only">
               , {count.format(shown.length)} {noun(shown.length)}
             </span>
           </button>
@@ -647,7 +655,7 @@ export function TransactionsTable({
             tabIndex={-1}
             className={cn("-mx-1.5 flex flex-wrap items-center gap-x-2 rounded-md px-1.5 text-muted-foreground", focusRing)}
           >
-            <span role="status" className="font-medium text-foreground">
+            <span role="status" suppressHydrationWarning className="font-medium text-foreground">
               {summary}
             </span>
             {shown.length ? (

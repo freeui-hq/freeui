@@ -178,7 +178,10 @@ export function UpcomingBills({
             <div className="ms-auto flex flex-wrap items-baseline gap-x-4 gap-y-2">
               {Number.isFinite(reference) ? (
                 <p className="text-sm text-muted-foreground">
-                  As of <time dateTime={iso(reference)}>{date({ month: "short", day: "numeric" }).format(reference * DAY)}</time>
+                  As of{" "}
+                  <time dateTime={iso(reference)} suppressHydrationWarning>
+                    {date({ month: "short", day: "numeric" }).format(reference * DAY)}
+                  </time>
                 </p>
               ) : null}
               {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
@@ -197,7 +200,7 @@ export function UpcomingBills({
               <>
                 {" "}
                 <span aria-hidden>·</span>{" "}
-                <span className={cn("inline-flex items-center gap-1 font-medium tabular-nums", WARNING)}>
+                <span suppressHydrationWarning className={cn("inline-flex items-center gap-1 font-medium tabular-nums", WARNING)}>
                   <Icon name="warning" />
                   {format(overdue)} overdue
                 </span>
@@ -218,8 +221,12 @@ export function UpcomingBills({
                   aria-hidden
                   className={cn("flex w-11 shrink-0 flex-col items-center rounded-lg py-1.5 leading-none", look.tile)}
                 >
-                  <span className="text-[10px] font-medium tracking-wide uppercase">{dated ? month.format(row.due * DAY) : ""}</span>
-                  <span className="mt-1 text-base font-semibold tabular-nums">{dated ? dayOfMonth.format(row.due * DAY) : ""}</span>
+                  <span suppressHydrationWarning className="text-[10px] font-medium tracking-wide uppercase">
+                    {dated ? month.format(row.due * DAY) : ""}
+                  </span>
+                  <span suppressHydrationWarning className="mt-1 text-base font-semibold tabular-nums">
+                    {dated ? dayOfMonth.format(row.due * DAY) : ""}
+                  </span>
                 </span>{" "}
                 <span className="min-w-0">
                   <span className={cn("block truncate text-sm font-medium", row.standing === "paid" && "text-muted-foreground")}>
@@ -239,6 +246,7 @@ export function UpcomingBills({
                   </span>
                 </span>{" "}
                 <span
+                  suppressHydrationWarning
                   className={cn("text-sm font-medium tabular-nums", row.standing === "paid" && "text-muted-foreground")}
                 >
                   {format(row.amount)}
@@ -249,7 +257,7 @@ export function UpcomingBills({
                     {" "}
                     <span className="sr-only">
                       due{" "}
-                      <time dateTime={iso(row.due)}>
+                      <time dateTime={iso(row.due)} suppressHydrationWarning>
                         {(year(row.due) === year(reference) ? spoken : spokenWithYear).format(row.due * DAY)}
                       </time>
                     </span>

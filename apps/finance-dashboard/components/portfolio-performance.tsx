@@ -243,10 +243,10 @@ export function PortfolioPerformance({
                   </span>
                 )}
               </span>
-              <span aria-hidden className="text-muted-foreground">
+              <span aria-hidden suppressHydrationWarning className="text-muted-foreground">
                 {phrase}
               </span>
-              <span className="sr-only">{`${sentence(moved)}, ${phrase}`}</span>
+              <span suppressHydrationWarning className="sr-only">{`${sentence(moved)}, ${phrase}`}</span>
             </dd>
           </dl>
 
