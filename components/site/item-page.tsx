@@ -112,7 +112,7 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
             <Code>npx shadcn@latest init</Code>). It writes{" "}
             {files.map((file, i) => (
               <span key={file.target}>
-                {i > 0 ? " and " : null}
+                {i === 0 ? null : i < files.length - 1 ? ", " : " and "}
                 <Code>{file.target}</Code>
               </span>
             ))}
