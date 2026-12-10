@@ -80,10 +80,13 @@ export function NumberTicker({
   const text = formatter.format(started ? value : (from ?? value))
   const glyphs = toGlyphs(text)
 
+  // The glyphs are flex items, which right-to-left text would lay out from the right, reversing the
+  // figure. dir="ltr" keeps them in order and isolates the figure from the words around it.
   return (
     <span
       ref={ref}
       data-slot="number-ticker"
+      dir="ltr"
       className={cn("inline-flex tabular-nums", className)}
       {...props}
     >

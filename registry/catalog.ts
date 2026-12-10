@@ -249,7 +249,13 @@ export const registry: RegistryEntry[] = [
       { name: "from", type: "number", description: "Optional starting value; rolls to `value` once in view." },
       { name: "delay", type: "number", default: "0", description: "Seconds to wait before rolling from `from`." },
       { name: "format", type: "Intl.NumberFormatOptions", description: 'e.g. { style: "currency", currency: "USD" }.' },
-      { name: "locales", type: "Intl.LocalesArgument", default: '"en-US"', description: "Locale used for formatting." },
+      {
+        name: "locales",
+        type: "Intl.LocalesArgument",
+        default: '"en-US"',
+        description:
+          "Locale used for formatting. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+      },
       classNameProp,
     ],
     tags: ["counter", "odometer", "pricing", "stats"],
@@ -789,7 +795,13 @@ export const registry: RegistryEntry[] = [
       },
       { name: "height", type: "number", default: "240", description: "Height of the plot in px." },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of the default format." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the default format." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description:
+          "Locale of the default format. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+      },
       classNameProp,
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the root." },
     ],
@@ -823,7 +835,13 @@ export const registry: RegistryEntry[] = [
       },
       { name: "size", type: "number", default: "200", description: "Width of the donut in px. It shrinks to fit a narrower container." },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of the default format." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the default format and the shares." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description:
+          "Locale of the default format and the shares. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+      },
       { name: "legend", type: "boolean", default: "true", description: "Show the list of slices beside the ring. Turn it off when the page lists the slices itself." },
       {
         name: "active",
@@ -852,9 +870,9 @@ export const registry: RegistryEntry[] = [
     example: example("area-chart"),
     dependencies: ["motion"],
     whenToUse:
-      "Balances, portfolio value, revenue or usage over time, where the shape of the change matters. Areas fill down to zero, so their axis starts at zero and compares sizes; pick variant=\"line\" for a series far from zero, such as a balance over a month, or for three or more series that would cover each other. It renders finished on the server at any width: round value ticks, as many dates as fit without touching, no measuring first. Hover or tab to it for the crosshair; arrow keys, Home and End move it, screen readers hear each date, and the data is also in a hidden table. Values default to compact dollars on the axis and whole dollars in the tooltip, so pass formatValue for anything that is not money. Colours come from --chart-1 to --chart-5 with fallbacks for themes without them. For a small trend in a table row or a stat card, use Sparkline; for amounts side by side by month or category, use a bar chart.",
+      "Balances, portfolio value, revenue or usage over time, where the shape of the change matters. Areas fill down to zero, so their axis starts at zero and compares sizes; pick variant=\"line\" for a series far from zero, such as a balance over a month, or for three or more series that would cover each other. It renders finished on the server at any width: round value ticks, as many dates as fit without touching, no measuring first. Hover or tab to it for the crosshair; arrow keys, Page Up, Page Down, Home and End move it, screen readers hear each date, and the data is also in a hidden table. Values default to compact dollars on the axis and whole dollars in the tooltip, so pass formatValue for anything that is not money. Colours come from --chart-1 to --chart-5 with fallbacks for themes without them. For a small trend in a table row or a stat card, use Sparkline; for amounts side by side by month or category, use a bar chart.",
     props: [
-      { name: "series", type: "{ id: string; label: string; points: { date: string; value: number }[]; color?: string }[]", description: "One or more series, drawn in order. Dates are ISO strings such as 2026-11-03, read as UTC, in any order. A series with no reading on a date skips it. color is any CSS colour and defaults to --chart-N." },
+      { name: "series", type: "{ id: string; label: string; points: { date: string; value: number }[]; color?: string }[]", description: "One or more series, drawn in order. Dates are ISO strings such as 2026-11-03 or 2026-11-03T09:30, read as UTC unless they carry an offset, in any order. A series with no reading on a date skips it. color is any CSS colour and defaults to --chart-N." },
       { name: "label", type: "string", description: "What the chart shows, such as \"Portfolio value, last 12 months\". Screen readers hear it, and it captions the hidden data table." },
       { name: "variant", type: '"area" | "line"', default: '"area"', description: "Soft areas filled down to zero, with an axis that starts at zero, or lines with an axis that fits the data." },
       { name: "formatValue", type: "(value: number) => string", description: "Formats values on the axis, in the tooltip and in the table. Defaults to compact currency on the axis ($40K) and whole currency elsewhere ($41,250), or cents when the data has them." },
@@ -864,7 +882,13 @@ export const registry: RegistryEntry[] = [
       { name: "grid", type: "boolean", default: "true", description: "Horizontal grid lines at each value label. Zero gets a stronger line." },
       { name: "legend", type: "boolean", description: "A legend above the chart. Shown by default for two or more series." },
       { name: "currency", type: "string", default: '"USD"', description: "Currency for the default value format." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale for the default value and date formats." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description:
+          "Locale for the default value and date formats. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+      },
       classNameProp,
       { name: "...props", type: "ComponentProps<'div'>", description: "Other attributes go to the root element." },
     ],
@@ -917,13 +941,19 @@ export const registry: RegistryEntry[] = [
       { name: "onRowClick", type: "(row: Row) => void", description: "Opens a row. Enter on the button its first cell becomes calls it, and so does a click anywhere on the row away from other links and buttons." },
       { name: "pinFirstColumn", type: "boolean", default: "false", description: "Keeps the first column in view while the table scrolls sideways." },
       { name: "maxHeight", type: "number | string", description: "Past this height the rows scroll inside the frame, under a header that stays put." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale for sorting text and for the row counts." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description:
+          "Locale for sorting text and for the row counts. It sorts and formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+      },
       { ...classNameProp, description: "Extra classes for the frame, merged last so they win." },
       { name: "...props", type: "ComponentProps<'div'>", description: "Any other div attribute, on the frame." },
       { name: "Column id", type: "string", description: "Unique among the columns. A sort names its column by this id." },
       { name: "Column header", type: "string", description: "The header text. Sort announcements name the column by it too." },
       { name: "Column cell", type: "(row: Row) => ReactNode", description: "What the column shows for a row." },
-      { name: "Column sortValue", type: "(row: Row) => string | number", description: "Makes the column sortable: numbers by size, text in the locale's order. Return Date.parse(date) to sort dates newest first." },
+      { name: "Column sortValue", type: "(row: Row) => string | number", description: "Makes the column sortable: numbers by size, text in the locale's order. Return Date.parse(date) to sort dates newest first. NaN sorts last in both directions." },
       { name: "Column align", type: '"start" | "end"', default: '"start"', description: "end lines the column up at the end with tabular figures, for numbers." },
       { name: "Column className", type: "string", description: "Classes for the column's header and body cells, such as a width or whitespace-normal." },
       { name: "Column hideBelow", type: '"sm" | "md" | "lg"', description: "Hides the column on screens narrower than this breakpoint." },

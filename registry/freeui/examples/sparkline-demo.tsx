@@ -68,7 +68,8 @@ export default function SparklineDemo() {
       <ul className="divide-y">
         {rows.map((row) => (
           <li key={row.label} className="flex items-center gap-4 px-5 py-4">
-            <div className="min-w-0 flex-1">
+            {/* Never narrower than the figure. On a small phone the sparkline gives way instead. */}
+            <div className="flex-1">
               <p className="text-muted-foreground text-sm">{row.label}</p>
               <p className="mt-0.5 text-xl font-semibold tracking-tight">{row.value}</p>
             </div>

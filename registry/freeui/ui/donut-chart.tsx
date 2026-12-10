@@ -265,8 +265,9 @@ export function DonutChart({
                 />
               </g>
             </mask>
-            {/* The mask comes off once the sweep ends, so its seam at 12 o'clock never shows. */}
-            <g mask={swept ? undefined : `url(#${maskId})`}>
+            {/* The mask comes off once the sweep ends, so its seam at 12 o'clock never shows. Print
+                drops it too, so a ring that was never scrolled into view still prints whole. */}
+            <g mask={swept ? undefined : `url(#${maskId})`} className="print:[mask:none]">
               {total ? null : <path d={RING} className="fill-muted" />}
               {slices.map((slice) =>
                 slice.path ? (

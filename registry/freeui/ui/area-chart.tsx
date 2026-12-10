@@ -5,7 +5,10 @@ import { motion, useInView, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
-/** One reading: an ISO date such as "2026-11-03", read as UTC, and its value. */
+/**
+ * One reading: an ISO date or date-time such as "2026-11-03" or "2026-11-03T09:30", read as UTC
+ * unless it has an offset, and its value.
+ */
 export type TimePoint = { date: string; value: number }
 
 /** A named series. Points may come in any order; a series with no reading on a date skips it. */
@@ -97,6 +100,12 @@ const TIERS = [
 const round = (n: number) => Math.round(n * 100) / 100
 
 /**
+ * Date.parse reads a date-time without an offset in the runtime's time zone, which differs between
+ * the server and the browser. Adding Z reads it as UTC, as a date alone already is.
+ */
+const parseDate = (date: string) => Date.parse(/T[\d:.]+$/.test(date) ? `${date}Z` : date)
+
+/**
  * Round ticks that cover min to max in about `count` steps of 1, 2, 2.5 or 5 times a power of ten.
  * Only exact arithmetic, so every JavaScript engine picks the same ticks and hydration matches.
  */
@@ -159,8 +168,8 @@ function dateFormats(times: number[], locale: string) {
             format({ month: "short", day: "numeric", year: "numeric" }),
           ]
   return {
-    axis: (date: string) => axis(Date.parse(date)),
-    full: (date: string) => full(Date.parse(date)),
+    axis: (date: string) => axis(parseDate(date)),
+    full: (date: string) => full(parseDate(date)),
   }
 }
 
@@ -235,7 +244,7 @@ export function AreaChart({
     const readings = series.map((s) => {
       const byTime = new Map<number, number>()
       for (const point of s.points) {
-        const time = Date.parse(point.date)
+        const time = parseDate(point.date)
         if (Number.isNaN(time) || !Number.isFinite(point.value)) continue
         byTime.set(time, point.value)
         if (!firstDates.has(time)) firstDates.set(time, point.date)
@@ -363,6 +372,18 @@ export function AreaChart({
     tip.style.top = `${top}px`
   }, [index, chart])
 
+  // A tap anywhere outside the chart hides the reading. Blur is not enough, because iOS keeps focus
+  // where it is when plain text is tapped.
+  const reading = index !== null
+  React.useEffect(() => {
+    if (!reading) return
+    function onPointerDown(event: PointerEvent) {
+      if (!plotRef.current?.contains(event.target as Node)) setActive(null)
+    }
+    document.addEventListener("pointerdown", onPointerDown)
+    return () => document.removeEventListener("pointerdown", onPointerDown)
+  }, [reading])
+
   function readout(at: number) {
     const parts = lines.flatMap((line) => {
       const value = line.values[at]
@@ -390,9 +411,13 @@ export function AreaChart({
       return
     }
     const from = index ?? count - 1
+    // Page Up and Page Down move a tenth of the dates, and always more than one.
+    const jump = Math.max(2, Math.round(count / 10))
     const moves: Record<string, number> = {
       ArrowLeft: from - 1,
       ArrowRight: from + 1,
+      PageUp: from - jump,
+      PageDown: from + jump,
       Home: 0,
       End: count - 1,
     }
@@ -459,7 +484,7 @@ export function AreaChart({
         onPointerDown={pointAt}
         onPointerMove={pointAt}
         onPointerLeave={(event) => {
-          // A tap keeps its reading until the next tap or until focus leaves.
+          // A tap keeps its reading until the next tap.
           if (event.pointerType !== "touch") setActive(null)
         }}
         onPointerCancel={() => setActive(null)}
@@ -491,9 +516,10 @@ export function AreaChart({
             ))
           : null}
 
+        {/* Print shows the finished chart, even one that was never scrolled into view. */}
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 print:[clip-path:none]!"
           initial={{ clipPath: HIDDEN }}
           animate={{ clipPath: inView ? SHOWN : HIDDEN }}
           transition={reduce ? { duration: 0 } : { duration: 0.7, ease: EASE }}
@@ -632,8 +658,8 @@ export function AreaChart({
       {count ? (
         <>
           <p id={`${id}-hint`} hidden>
-            Use the left and right arrow keys to move between dates, and Home and End for the first
-            and last.
+            Use the left and right arrow keys to move between dates, Page Up and Page Down to move
+            in larger steps, and Home and End for the first and last.
           </p>
           <p aria-live="polite" aria-atomic className="sr-only">
             {active?.by === "keyboard" && index !== null ? readout(index) : ""}
