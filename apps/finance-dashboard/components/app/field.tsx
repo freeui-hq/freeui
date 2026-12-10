@@ -16,7 +16,7 @@ export function Field({
 }: {
   label: React.ReactNode
   hint?: React.ReactNode
-  error?: string | undefined
+  error?: React.ReactNode
   className?: string
   children: (control: FieldControl) => React.ReactNode
 }) {
@@ -42,12 +42,23 @@ export function Field({
 /** The symbol and where it goes come from the currency, so amounts read the same as everywhere else. */
 export function AmountInput({
   symbol,
+  compact = false,
   className,
   ...props
-}: React.ComponentProps<"input"> & { symbol: string }) {
+}: React.ComponentProps<"input"> & {
+  symbol: string
+  /** The size of the other controls, for an amount that is not what the form is about. */
+  compact?: boolean
+}) {
   return (
     <div className="relative">
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 start-3.5 flex items-center text-xl font-medium text-muted-foreground">
+      <span
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-y-0 flex items-center text-muted-foreground",
+          compact ? "start-2.5 text-base md:text-sm" : "start-3.5 text-xl font-medium"
+        )}
+      >
         {symbol}
       </span>
       <input
@@ -55,7 +66,8 @@ export function AmountInput({
         autoComplete="off"
         placeholder="0.00"
         className={cn(
-          "h-13 w-full min-w-0 rounded-xl border border-input bg-transparent ps-9 pe-3.5 text-2xl font-semibold tracking-tight tabular-nums outline-none placeholder:text-muted-foreground/60",
+          "w-full min-w-0 border border-input bg-transparent tabular-nums outline-none placeholder:text-muted-foreground/60",
+          compact ? "h-9 rounded-lg ps-6 pe-2.5 text-base md:text-sm" : "h-13 rounded-xl ps-9 pe-3.5 text-2xl font-semibold tracking-tight",
           "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30",
           className
         )}

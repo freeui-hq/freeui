@@ -1,0 +1,150 @@
+import { describe, expect, test } from "vitest"
+
+import { occurrences, yearlyCost } from "@/lib/finance/bills"
+import { sum } from "@/lib/finance/money"
+import {
+  billTotals,
+  budgetTotal,
+  canPay,
+  dayAfterKey,
+  isEstimate,
+  MONTHLY_PAY,
+  MONTHLY_SAVING,
+  monthlyAsked,
+  monthGone,
+  monthsBetween,
+  progressOf,
+  spendingUpTo,
+  usualSpending,
+  weeksOf,
+} from "@/lib/finance/planning"
+import { sample } from "@/lib/finance/sample"
+import { budgetsFor, leftToSpend, spentIn } from "@/lib/finance/spending"
+
+const { transactions } = sample
+
+describe("budgets", () => {
+  test("this month is what the overview shows, with what is left a day", () => {
+    expect(budgetTotal(sample, "2026-12")).toEqual(leftToSpend(sample))
+  })
+  test("a past month says how it ended, under or over", () => {
+    expect(budgetTotal(sample, "2026-11")).toMatchObject({ limit: 4735, spent: 4638.3, left: 96.7 })
+    expect(budgetTotal(sample, "2026-10")).toMatchObject({ spent: 4739.22, left: -4.22 })
+  })
+  test("the categories add up to the month", () => {
+    for (const month of ["2025-12", "2026-10", "2026-12"]) {
+      expect(sum(budgetsFor(sample, month).map((budget) => budget.spent))).toBe(budgetTotal(sample, month).spent)
+    }
+  })
+  test("nine days of December's thirty-one have gone", () => {
+    expect(monthGone).toBeCloseTo(0.2903, 4)
+  })
+  test("six months end on the one shown, and stop where the ledger begins", () => {
+    const history = spendingUpTo(transactions, "Groceries", "2026-12")
+    expect(history.map((each) => each.month)).toEqual(["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"])
+    expect(history.at(-1)!.spent).toBe(spentIn(transactions, "2026-12", "Groceries"))
+    expect(history[3]!.spent).toBe(675.46)
+    expect(spendingUpTo(transactions, "Groceries", "2026-01").map((each) => each.month)).toEqual(["2025-12", "2026-01"])
+  })
+  test("what is usual averages the three months before this one", () => {
+    // 504.74 + 675.46 + 567.18, and a flight in November alone.
+    expect(usualSpending(transactions, "Groceries")).toBe(582.46)
+    expect(usualSpending(transactions, "Travel")).toBe(195.47)
+  })
+  test("a month's pay is two paydays, without the bonus", () => {
+    expect(MONTHLY_PAY).toBe(5300)
+  })
+})
+
+describe("bills", () => {
+  test("what is left to pay and what is paid are all of the month's bills", () => {
+    const { count, toPay, overdue, paid } = billTotals(transactions)
+    expect({ count, toPay: toPay.amount, overdue: overdue.amount, paid: paid.amount }).toEqual({
+      count: 9,
+      toPay: 401.98,
+      overdue: 39,
+      paid: 2246.4,
+    })
+    expect(toPay.bills).toHaveLength(7)
+    expect(overdue.bills.map((bill) => bill.id)).toEqual(["gym:2026-12"])
+  })
+  test("paying the late one takes it from one side to the other", () => {
+    const after = billTotals([{ ...transactions[0]!, id: "new", settles: "gym:2026-12" }, ...transactions])
+    expect(after).toMatchObject({ toPay: { amount: 362.98 }, overdue: { amount: 0 }, paid: { amount: 2285.4 } })
+  })
+  test("only bills and the card can be paid, and only when they wait for it", () => {
+    const payable = (month: string, ledger = transactions) =>
+      occurrences(ledger, month).filter(canPay).map((item) => item.recurring.id)
+    expect(payable("2026-12")).toEqual(["gym", "phone"])
+    expect(payable("2026-11")).toEqual([])
+    // January's power bill and phone are due then, and not yet.
+    expect(payable("2027-01")).toEqual([])
+    // Deleting the payments of the 1st and the 2nd leaves pay and the transfer overdue, and neither is yours to pay.
+    const without = transactions.filter((t) => t.date > "2026-12-02" || t.date < "2026-12-01")
+    expect(payable("2026-12", without)).toEqual(["rent", "gym", "phone"])
+  })
+  test("only a power bill that has not come is a guess", () => {
+    const guesses = (month: string) => occurrences(transactions, month).filter(isEstimate).map((item) => item.recurring.id)
+    expect(guesses("2026-12")).toEqual([])
+    expect(guesses("2027-01")).toEqual(["power"])
+  })
+  test("a year of bills and subscriptions is twelve of each", () => {
+    expect(yearlyCost("bill")).toBe(31560)
+    expect(yearlyCost("subscription")).toBe(323.76)
+  })
+})
+
+describe("the calendar", () => {
+  test("weeks start on Sunday and hold every day once", () => {
+    const december = weeksOf("2026-12")
+    expect(december).toHaveLength(5)
+    expect(december[0]).toEqual([null, null, "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"])
+    expect(december[4]).toEqual(["2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", null, null])
+    expect(december.flat().filter(Boolean)).toHaveLength(31)
+    // Four Sundays exactly, and a month that needs six rows.
+    expect(weeksOf("2026-02")).toHaveLength(4)
+    expect(weeksOf("2026-08")).toHaveLength(6)
+  })
+  test("arrow keys cross into the months on either side", () => {
+    expect(dayAfterKey("2026-12-09", "ArrowRight")).toBe("2026-12-10")
+    expect(dayAfterKey("2026-12-01", "ArrowLeft")).toBe("2026-11-30")
+    expect(dayAfterKey("2026-12-28", "ArrowDown")).toBe("2027-01-04")
+    expect(dayAfterKey("2026-12-03", "ArrowUp")).toBe("2026-11-26")
+  })
+  test("Home and End stop at the ends of the week, or of the month", () => {
+    expect(dayAfterKey("2026-12-09", "Home")).toBe("2026-12-06")
+    expect(dayAfterKey("2026-12-09", "End")).toBe("2026-12-12")
+    expect(dayAfterKey("2026-12-03", "Home")).toBe("2026-12-01")
+    expect(dayAfterKey("2026-12-29", "End")).toBe("2026-12-31")
+  })
+  test("Page Up and Page Down keep the day, or take the month's last", () => {
+    expect(dayAfterKey("2026-12-09", "PageUp")).toBe("2026-11-09")
+    expect(dayAfterKey("2026-12-09", "PageDown")).toBe("2027-01-09")
+    expect(dayAfterKey("2026-12-31", "PageUp")).toBe("2026-11-30")
+  })
+  test("it stays put where it ends, and leaves other keys alone", () => {
+    expect(dayAfterKey("2025-12-03", "ArrowUp")).toBe("2025-12-03")
+    expect(dayAfterKey("2025-12-15", "PageUp")).toBe("2025-12-15")
+    expect(dayAfterKey("2027-03-31", "ArrowRight")).toBe("2027-03-31")
+    expect(dayAfterKey("2027-03-10", "PageDown")).toBe("2027-03-10")
+    expect(dayAfterKey("2026-12-09", "a")).toBeNull()
+  })
+})
+
+describe("goals", () => {
+  test("a goal is between empty and full", () => {
+    expect(progressOf({ saved: 1150, target: 1800 })).toBeCloseTo(0.6389, 4)
+    expect(progressOf({ saved: 2000, target: 1800 })).toBe(1)
+    expect(progressOf({ saved: 0, target: 1800 })).toBe(0)
+    expect(progressOf({ saved: 0, target: 0 })).toBe(1)
+  })
+  test("months are counted across years", () => {
+    expect(monthsBetween("2027-04", "2027-05")).toBe(1)
+    expect(monthsBetween("2026-12", "2029-07")).toBe(31)
+  })
+  test("the goals share what goes into savings each month, until they are full", () => {
+    expect(MONTHLY_SAVING).toBe(1200)
+    expect(monthlyAsked(sample.goals)).toBe(MONTHLY_SAVING)
+    expect(monthlyAsked(sample.goals.map((goal) => (goal.id === "bike" ? { ...goal, saved: 1800 } : goal)))).toBe(1050)
+  })
+})

@@ -1,0 +1,65 @@
+"use client"
+
+import { CategoryMark } from "@/components/app/category-mark"
+import { Panel } from "@/components/app/panel"
+import { TODAY } from "@/lib/config"
+import { dayOfMonth, daysInMonth } from "@/lib/finance/dates"
+import { monthGone } from "@/lib/finance/planning"
+import { budgetsFor, THIS_MONTH } from "@/lib/finance/spending"
+import { formatDate, formatMoney } from "@/lib/format"
+import { useStore } from "@/lib/store"
+
+import { BudgetBar } from "./budget-bar"
+import { Remaining } from "./remaining"
+
+/** Every category against its limit. This month, a line through them all is today. Choosing one opens it. */
+export function CategoryList({ month, onOpen }: { month: string; onOpen: (category: string) => void }) {
+  const transactions = useStore("transactions")
+  const limits = useStore("limits")
+  const now = month === THIS_MONTH
+
+  return (
+    <Panel
+      title="By category"
+      description={
+        now
+          ? `The line is today, with ${dayOfMonth(TODAY)} of ${formatDate(month, "month")}'s ${daysInMonth(month)} days gone.`
+          : "Against the limits you have now."
+      }
+    >
+      <ul className="-mx-2.5 -mb-2">
+        {budgetsFor({ transactions, limits }, month).map(({ category, spent, limit }) => (
+          <li key={category}>
+            {/* Three lines beside the mark, or one where the panel is wide. */}
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => onOpen(category)}
+              className="grid w-full grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1.5 rounded-xl px-2.5 py-3 text-start text-sm transition-colors outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50 @3xl:grid-cols-[2.25rem_7.5rem_minmax(0,1fr)_11.5rem_8.5rem]"
+            >
+              <CategoryMark category={category} className="row-span-3 @3xl:row-span-1" />
+              <span className="truncate font-medium">{category}</span>
+              <span className="text-end @3xl:order-last">
+                <Remaining spent={spent} limit={limit} />
+              </span>
+              <span className="relative col-span-2 @3xl:col-span-1">
+                <BudgetBar spent={spent} limit={limit} />
+                {now && spent <= limit ? (
+                  // Where the panel is wide it is as tall as the row, so that it meets the next one's.
+                  <span
+                    aria-hidden
+                    className="absolute -inset-y-1 w-0.5 bg-foreground/60 shadow-[1px_0_var(--card),-1px_0_var(--card)] @3xl:-inset-y-6.5 @3xl:w-px @3xl:bg-foreground/35"
+                    style={{ left: `${monthGone * 100}%` }}
+                  />
+                ) : null}
+              </span>
+              <span className="col-span-2 text-xs text-muted-foreground tabular-nums @3xl:col-span-1 @3xl:text-end @3xl:text-sm">
+                {formatMoney(spent)} of {formatMoney(limit)}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  )
+}

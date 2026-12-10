@@ -1,0 +1,119 @@
+import { TODAY } from "@/lib/config"
+
+import { occurrences } from "./bills"
+import { addDays, addMonths, dayOfMonth, daysInMonth, firstDay, lastDay, monthOf, sameDay, weekdayOf } from "./dates"
+import { cents, sum } from "./money"
+import { FIRST_DAY, recurring } from "./sample/ledger"
+import { leftToSpend, spentIn, THIS_MONTH } from "./spending"
+import type { Goal, Occurrence, State } from "./types"
+
+type Transactions = State["transactions"]
+
+/** The first month there is anything to look back on. */
+export const FIRST_MONTH = monthOf(FIRST_DAY)
+
+// ─── Budgets ────────────────────────────────────────────────────────────────
+
+/** A month's budgets taken together. This month's are what the overview shows. */
+export function budgetTotal(state: Pick<State, "transactions" | "limits">, month: string) {
+  if (month === THIS_MONTH) return leftToSpend(state)
+  const limit = sum(Object.values(state.limits))
+  const spent = spentIn(state.transactions, month)
+  return { limit, spent, left: cents(limit - spent), days: 0, perDay: 0 }
+}
+
+/** How much of this month has gone, today included: 9 days of 31 on December 9. */
+export const monthGone = dayOfMonth(TODAY) / daysInMonth(THIS_MONTH)
+
+/** What a category spent in a month and the ones before it, oldest first. Fewer where the ledger begins. */
+export const spendingUpTo = (transactions: Transactions, category: string, month: string, count = 6) =>
+  Array.from({ length: count }, (_, i) => addMonths(month, i + 1 - count))
+    .filter((each) => each >= FIRST_MONTH)
+    .map((each) => ({ month: each, spent: spentIn(transactions, each, category) }))
+
+/** What a category spends in a month, averaged over the last three whole ones. */
+export const usualSpending = (transactions: Transactions, category: string) =>
+  cents(sum([1, 2, 3].map((back) => spentIn(transactions, addMonths(THIS_MONTH, -back), category))) / 3)
+
+/** What arrives in a month as pay, before any bonus. */
+export const MONTHLY_PAY = sum(recurring.filter((item) => item.kind === "income").map((item) => item.amount))
+
+// ─── Bills ──────────────────────────────────────────────────────────────────
+
+/** The last month the calendar goes ahead to. */
+export const LAST_BILL_MONTH = addMonths(THIS_MONTH, 3)
+
+/** Money owed to someone else. The card's payment is not: it settles up for things that were counted when they were bought. */
+const isBill = ({ recurring: item }: Occurrence) => item.kind === "bill" || item.kind === "subscription"
+
+/** Whether it waits for you to pay it: this month's bills that do not pay themselves, and any that are late. */
+export const canPay = (item: Occurrence) =>
+  (item.status === "due" || item.status === "overdue") &&
+  monthOf(item.due) <= THIS_MONTH &&
+  (isBill(item) || item.recurring.id === "card")
+
+/** Whether its amount is a guess: a bill that differs from month to month, for a month that has not come. */
+export const isEstimate = ({ recurring: item, due }: Occurrence) =>
+  item.amounts !== undefined && !(monthOf(due) in item.amounts)
+
+/** This month's bills and subscriptions: what is left to pay, how much of that is late, and what is paid. */
+export function billTotals(transactions: Transactions) {
+  const all = occurrences(transactions).filter(isBill)
+  const part = (bills: Occurrence[]) => ({ bills, amount: sum(bills.map((bill) => bill.amount)) })
+  return {
+    count: all.length,
+    toPay: part(all.filter((bill) => bill.status !== "paid")),
+    overdue: part(all.filter((bill) => bill.status === "overdue")),
+    paid: part(all.filter((bill) => bill.status === "paid")),
+  }
+}
+
+/** A month as a calendar draws it: weeks of seven days from Sunday, with null where a day belongs to another month. */
+export function weeksOf(month: string) {
+  const before = weekdayOf(firstDay(month))
+  const days = daysInMonth(month)
+  return Array.from({ length: Math.ceil((before + days) / 7) }, (_, week) =>
+    Array.from({ length: 7 }, (_, weekday) => {
+      const day = week * 7 + weekday - before
+      return day >= 0 && day < days ? addDays(firstDay(month), day) : null
+    })
+  )
+}
+
+/** The day a key moves the calendar to. Null for other keys, and the same day where the calendar ends. */
+export function dayAfterKey(date: string, key: string): string | null {
+  const within = (next: string, first: string, last: string) => (next < first ? first : next > last ? last : next)
+  const month = monthOf(date)
+  const next = {
+    ArrowLeft: addDays(date, -1),
+    ArrowRight: addDays(date, 1),
+    ArrowUp: addDays(date, -7),
+    ArrowDown: addDays(date, 7),
+    // The ends of the week, as far as they are in this month.
+    Home: within(addDays(date, -weekdayOf(date)), firstDay(month), date),
+    End: within(addDays(date, 6 - weekdayOf(date)), date, lastDay(month)),
+    PageUp: sameDay(date, -1),
+    PageDown: sameDay(date, 1),
+  }[key]
+  if (!next) return null
+  return monthOf(next) < FIRST_MONTH || monthOf(next) > LAST_BILL_MONTH ? date : next
+}
+
+// ─── Goals ──────────────────────────────────────────────────────────────────
+
+/** What moves into savings every month, for the goals to share. */
+export const MONTHLY_SAVING = recurring.find((item) => item.id === "save")?.amount ?? 0
+
+/** How full a goal is, from 0 to 1. */
+export const progressOf = ({ saved, target }: Pick<Goal, "saved" | "target">) =>
+  target <= 0 ? 1 : Math.max(0, Math.min(1, saved / target))
+
+/** What the goals that are not full yet ask for each month. */
+export const monthlyAsked = (goals: Goal[]) =>
+  sum(goals.filter((goal) => progressOf(goal) < 1).map((goal) => goal.monthly))
+
+/** Whole months from one to another: 1 from "2027-04" to "2027-05". */
+export function monthsBetween(from: string, to: string) {
+  const index = (month: string) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7))
+  return index(to) - index(from)
+}

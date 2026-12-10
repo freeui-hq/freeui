@@ -75,7 +75,7 @@
   --chart-4: oklch(0.43 0.1 278);
   --chart-5: oklch(0.66 0.11 85);
   --positive: oklch(0.53 0.11 163);
-  --warm: oklch(0.6 0.14 50);
+  --warm: oklch(0.57 0.14 50);
   --sea: oklch(0.3 0.06 237);
   --sea-foreground: oklch(0.97 0.012 215);
 }
@@ -195,4 +195,23 @@
 }
 .sea [class*="bg-popover"] {
   --muted-foreground: oklch(0.5 0.028 235);
+}
+
+/*
+ * A goal's porthole, components/app/goals/porthole.tsx: the same water through a round window, with a
+ * slow swell on it, and a sky that goes from night to dawn when the goal is reached.
+ */
+.porthole {
+  --sky: oklch(0.255 0.055 240), oklch(0.36 0.068 232);
+  --dawn: oklch(0.36 0.07 240), oklch(0.55 0.06 230) 37%, oklch(0.78 0.07 75) 82%, oklch(0.87 0.09 80);
+  --water: oklch(0.82 0.1 205);
+  --sun: oklch(0.79 0.15 62);
+}
+.dark .porthole {
+  --sky: oklch(0.215 0.04 241), oklch(0.31 0.058 236);
+}
+@keyframes swell {
+  to {
+    transform: translateX(-50%);
+  }
 }
