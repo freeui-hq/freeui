@@ -78,7 +78,11 @@ const COLUMNS: Column<Transaction>[] = [
     id: "date",
     header: "Date",
     sortValue: (t) => Date.parse(t.date),
-    cell: (t) => <time dateTime={t.date}>{day.format(Date.parse(t.date))}</time>,
+    cell: (t) => (
+      <time dateTime={t.date} suppressHydrationWarning>
+        {day.format(Date.parse(t.date))}
+      </time>
+    ),
     className: "text-muted-foreground",
   },
   { id: "category", header: "Category", sortValue: (t) => t.category, cell: (t) => t.category },
@@ -110,7 +114,9 @@ const COLUMNS: Column<Transaction>[] = [
             Pending
           </span>
         ) : null}
-        <span className={t.amount > 0 ? "font-medium" : undefined}>{formatAmount(t.amount)}</span>
+        <span suppressHydrationWarning className={t.amount > 0 ? "font-medium" : undefined}>
+          {formatAmount(t.amount)}
+        </span>
       </span>
     ),
   },

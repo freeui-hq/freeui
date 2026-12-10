@@ -108,6 +108,12 @@ const classNameProp: PropDoc = {
   description: "Extra classes, merged last so they win.",
 }
 
+// What every locale prop's description goes on to say, with the second where there are dates.
+const localeNote =
+  "Text keeps the server's formatting until it changes, then takes the browser's, with no hydration error. The two can differ a little, as ￥ in Node and ¥ in Safari do. Where the browser lacks the locale, as Chrome lacks Icelandic, they clash: 1.234,50 from the server beside 1,234.50."
+const dateNote =
+  "Saudi dates clash too, Gregorian in Node and Islamic in Safari, unless you pass ar-SA-u-ca-gregory."
+
 export const registry: RegistryEntry[] = [
   // ─── Buttons ──────────────────────────────────────────────────────────────
   {
@@ -254,7 +260,7 @@ export const registry: RegistryEntry[] = [
         type: "Intl.LocalesArgument",
         default: '"en-US"',
         description:
-          "Locale used for formatting. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+          `Locale used for formatting. ${localeNote} Digits other than 0 to 9, such as Arabic ones, slide into place instead of rolling.`,
       },
       classNameProp,
     ],
@@ -840,7 +846,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of the default format. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+          `Locale of the default format. ${localeNote}`,
       },
       classNameProp,
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the root." },
@@ -880,7 +886,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of the default format and the shares. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+          `Locale of the default format and the shares. ${localeNote}`,
       },
       { name: "legend", type: "boolean", default: "true", description: "Show the list of slices beside the ring. Turn it off when the page lists the slices itself." },
       {
@@ -927,7 +933,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale for the default value and date formats. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+          `Locale for the default value and date formats. ${localeNote} ${dateNote}`,
       },
       classNameProp,
       { name: "...props", type: "ComponentProps<'div'>", description: "Other attributes go to the root element." },
@@ -986,13 +992,13 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale for sorting text and for the row counts. It sorts and formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+          "Locale for sorting text and for the row counts. Rows sorted by text hydrate in the server's order and then take the browser's, so a browser that sorts the locale another way causes no hydration error.",
       },
       { ...classNameProp, description: "Extra classes for the frame, merged last so they win." },
       { name: "...props", type: "ComponentProps<'div'>", description: "Any other div attribute, on the frame." },
       { name: "Column id", type: "string", description: "Unique among the columns. A sort names its column by this id." },
       { name: "Column header", type: "string", description: "The header text. Sort announcements name the column by it too." },
-      { name: "Column cell", type: "(row: Row) => ReactNode", description: "What the column shows for a row." },
+      { name: "Column cell", type: "(row: Row) => ReactNode", description: "What the column shows for a row. A browser may format a number or a date another way than the server did, so return it as plain text, or put suppressHydrationWarning on the element around it." },
       { name: "Column sortValue", type: "(row: Row) => string | number", description: "Makes the column sortable: numbers by size, text in the locale's order. Return Date.parse(date) to sort dates newest first. NaN sorts last in both directions." },
       { name: "Column align", type: '"start" | "end"', default: '"start"', description: "end lines the column up at the end with tabular figures, for numbers." },
       { name: "Column className", type: "string", description: "Classes for the column's header and body cells, such as a width or whitespace-normal." },
@@ -1439,7 +1445,7 @@ export const registry: RegistryEntry[] = [
         type: "{ value: number; format?: Intl.NumberFormatOptions; suffix?: string; label: string; caption?: string }[]",
         description: "The numbers, formatted with Intl.NumberFormat.",
       },
-      { name: "locales", type: "Intl.LocalesArgument", default: '"en-US"', description: "Locale for number formatting." },
+      { name: "locales", type: "Intl.LocalesArgument", default: '"en-US"', description: `Locale for number formatting. ${localeNote}` },
     ],
     tags: ["stats", "numbers", "social-proof"],
   },
@@ -1866,7 +1872,7 @@ export const registry: RegistryEntry[] = [
     example: example("cash-flow-chart"),
     uses: ["bar-chart", "number-ticker", "segmented-control"],
     whenToUse:
-      "The overview page of a personal finance, budgeting or bookkeeping app, wherever people ask whether more came in than went out. Pass every month you have, oldest first; the range control picks how many of the latest months the card shows, and the totals follow it. Spending counts the same whether you store it as a negative or a positive number. Months and money are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. The card fills its column, so place it straight into a grid; in a row taller than its content, such as beside Spending Breakdown, the bars grow to fill the card. Changing the range is announced with the new totals, and the bars are a keyboard stop of their own with a table for screen readers. For one month's spending split by category, use Spending Breakdown; for the bars alone, Bar Chart.",
+      "The overview page of a personal finance, budgeting or bookkeeping app, wherever people ask whether more came in than went out. Pass every month you have, oldest first; the range control picks how many of the latest months the card shows, and the totals follow it. Spending counts the same whether you store it as a negative or a positive number. Months and money are formatted with Intl in UTC with locale and currency, never the browser's defaults, so every prop can come from a server page. The card fills its column, so place it straight into a grid; in a row taller than its content, such as beside Spending Breakdown, the bars grow to fill the card. Changing the range is announced with the new totals, and the bars are a keyboard stop of their own with a table for screen readers. For one month's spending split by category, use Spending Breakdown; for the bars alone, Bar Chart.",
     props: [
       {
         name: "months",
@@ -1894,7 +1900,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of the numbers and month names. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+          `Locale of the numbers and month names. ${localeNote} ${dateNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -1929,7 +1935,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of the amounts and shares. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+          `Locale of the amounts and shares. ${localeNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -1956,7 +1962,7 @@ export const registry: RegistryEntry[] = [
           "The cards, in order. format defaults to currency. change is a fraction, 0.024 for 2.4%; one that rounds to zero shows as flat. trend is the recent values, oldest first. goodWhen defaults to \"up\".",
       },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of values formatted as currency." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of every number." },
+      { name: "locale", type: "string", default: '"en-US"', description: `Locale of every number. ${localeNote}` },
       { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, such as aria-label to name the row." },
     ],
@@ -1996,7 +2002,7 @@ export const registry: RegistryEntry[] = [
         name: "locale",
         type: "string",
         default: '"en-US"',
-        description: "Locale of every number. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+        description: `Locale of every number. ${localeNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -2035,7 +2041,7 @@ export const registry: RegistryEntry[] = [
         name: "locale",
         type: "string",
         default: '"en-US"',
-        description: "Locale for numbers, dates and sorting. Dates are shown in UTC. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+        description: `Locale for numbers, dates and sorting. Dates are shown in UTC. ${localeNote} ${dateNote}`,
       },
       { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, on the root." },
@@ -2077,7 +2083,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of every number and date. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+          `Locale of every number and date. ${localeNote} ${dateNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -2112,7 +2118,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of every number. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+          `Locale of every number. ${localeNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -2155,7 +2161,7 @@ export const registry: RegistryEntry[] = [
         name: "locale",
         type: "string",
         default: '"en-US"',
-        description: "Locale of every number and date. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+        description: `Locale of every number and date. ${localeNote} ${dateNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -2173,7 +2179,7 @@ export const registry: RegistryEntry[] = [
     example: example("portfolio-performance"),
     uses: ["area-chart", "donut-chart", "number-ticker", "segmented-control"],
     whenToUse:
-      "The investments or overview page of a personal finance or brokerage app, where people ask what their portfolio is worth and how it has moved. Pass the value by day, oldest first, and what each asset class is worth now. A date may carry a time; one without an offset is read as UTC, as a date alone is, so the server and every browser read the same day, and a date that is not ISO is left out. Ranges count back from the latest reading, never the clock, and the change compares it with the last reading on or before the range's start. A range longer than the history shows all of it and says since when. The line fits the data instead of starting at zero, so a week's small moves stay visible. It takes the destructive colour when the range lost money, and lineColor, or the theme's first chart colour, otherwise. The change always carries a sign and an arrow, and gains keep the text colour, which stays readable on dark cards. description sits under the heading, and actions after the range control. Values and dates are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. A new range is announced with the change and the value. The line is a keyboard stop with the arrow keys between days, and the allocation's legend is another. For the positions behind the value use Holdings, and for the line alone, Area Chart.",
+      "The investments or overview page of a personal finance or brokerage app, where people ask what their portfolio is worth and how it has moved. Pass the value by day, oldest first, and what each asset class is worth now. A date may carry a time; one without an offset is read as UTC, as a date alone is, so the server and every browser read the same day, and a date that is not ISO is left out. Ranges count back from the latest reading, never the clock, and the change compares it with the last reading on or before the range's start. A range longer than the history shows all of it and says since when. The line fits the data instead of starting at zero, so a week's small moves stay visible. It takes the destructive colour when the range lost money, and lineColor, or the theme's first chart colour, otherwise. The change always carries a sign and an arrow, and gains keep the text colour, which stays readable on dark cards. description sits under the heading, and actions after the range control. Values and dates are formatted with Intl in UTC with locale and currency, never the browser's defaults, so every prop can come from a server page. A new range is announced with the change and the value. The line is a keyboard stop with the arrow keys between days, and the allocation's legend is another. For the positions behind the value use Holdings, and for the line alone, Area Chart.",
     props: [
       {
         name: "history",
@@ -2210,7 +2216,7 @@ export const registry: RegistryEntry[] = [
         name: "locale",
         type: "string",
         default: '"en-US"',
-        description: "Locale of the numbers and dates. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+        description: `Locale of the numbers and dates. ${localeNote} ${dateNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -2244,7 +2250,7 @@ export const registry: RegistryEntry[] = [
         name: "locale",
         type: "string",
         default: '"en-US"',
-        description: "Locale of the numbers and the sort order of names. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+        description: `Locale of the numbers and the sort order of names. ${localeNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },

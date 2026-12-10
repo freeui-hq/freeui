@@ -115,7 +115,9 @@ function RecentTransactions() {
                     <span className="truncate font-medium">{t.description}</span>
                     {/* Date and category move under the description in a narrow card, where their columns hide. */}
                     <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground @lg:hidden">
-                      <time dateTime={t.date}>{shortDate.format(Date.parse(t.date))}</time>
+                      <time dateTime={t.date} suppressHydrationWarning>
+                        {shortDate.format(Date.parse(t.date))}
+                      </time>
                       <span aria-hidden>·</span>
                       <span className="truncate">{t.category}</span>
                       {t.status === "pending" ? <Pending /> : null}
@@ -124,13 +126,16 @@ function RecentTransactions() {
                 </span>
               </th>
               <td className="whitespace-nowrap text-muted-foreground @max-lg:hidden">
-                <time dateTime={t.date}>{shortDate.format(Date.parse(t.date))}</time>
+                <time dateTime={t.date} suppressHydrationWarning>
+                  {shortDate.format(Date.parse(t.date))}
+                </time>
               </td>
               <td className="whitespace-nowrap @max-lg:hidden">{t.category}</td>
               <td className="text-end whitespace-nowrap tabular-nums">
                 <span className="inline-flex items-center gap-2">
                   {t.status === "pending" ? <Pending className="@max-lg:hidden" /> : null}
                   <span
+                    suppressHydrationWarning
                     className={
                       t.amount > 0 ? "font-medium text-[color-mix(in_oklab,var(--primary)_70%,var(--foreground))]" : undefined
                     }
@@ -157,7 +162,7 @@ export default function OverviewPage() {
     <div className="@container flex flex-col gap-6">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Welcome back, {user.name.split(" ")[0]}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p suppressHydrationWarning className="mt-1 text-sm text-muted-foreground">
           Balances as of {longDate.format(Date.parse(today))}. Spending and budgets are for {period.label}.
         </p>
       </header>

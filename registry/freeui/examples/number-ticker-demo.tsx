@@ -18,6 +18,7 @@ export default function NumberTickerDemo() {
           <button
             key={step}
             type="button"
+            suppressHydrationWarning
             onClick={() => setValue((v) => v + step)}
             className="h-8 rounded-full border px-3 text-sm font-medium transition-colors hover:bg-muted"
           >

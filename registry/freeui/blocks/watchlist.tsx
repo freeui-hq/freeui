@@ -135,8 +135,12 @@ function Row({
               strokeLinejoin="round"
             />
           </svg>
-          <span aria-hidden>{change.text}</span>
-          <span className="sr-only">{change.spoken}</span>
+          <span aria-hidden suppressHydrationWarning>
+            {change.text}
+          </span>
+          <span suppressHydrationWarning className="sr-only">
+            {change.spoken}
+          </span>
         </span>
       </span>
     </>

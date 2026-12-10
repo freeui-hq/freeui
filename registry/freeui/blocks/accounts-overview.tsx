@@ -203,8 +203,12 @@ function ChangeBadge({ change, goodWhen, locale }: { change: number | undefined;
           strokeLinejoin="round"
         />
       </svg>
-      <span aria-hidden>{shown.text}</span>
-      <span className="sr-only">{shown.spoken}</span>
+      <span aria-hidden suppressHydrationWarning>
+        {shown.text}
+      </span>
+      <span suppressHydrationWarning className="sr-only">
+        {shown.spoken}
+      </span>
     </span>
   )
 }
@@ -230,7 +234,9 @@ function CardFace({ card, account, locale }: { card: PaymentCard; account: strin
     `expires ${expiryOf(card.expires, locale)}${card.frozen ? ", frozen" : ""}.`
   return (
     <li className="min-w-0">
-      <p className="sr-only">{spoken}</p>
+      <p suppressHydrationWarning className="sr-only">
+        {spoken}
+      </p>
       <div
         aria-hidden
         data-slot="payment-card"
@@ -421,6 +427,7 @@ export function AccountsOverview({
                           {limit === null ? null : (
                             <div className="col-span-2">
                               <div
+                                suppressHydrationWarning
                                 role="meter"
                                 aria-labelledby={row.nameId}
                                 aria-valuemin={0}
@@ -436,16 +443,19 @@ export function AccountsOverview({
                                 <UsageBar used={owed} limit={limit} />
                               </div>
                               <p className="mt-1.5 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
-                                <span>
+                                <span suppressHydrationWarning>
                                   {used} of {format(limit)} limit used
                                 </span>
                                 {owed > limit ? (
-                                  <span className="inline-flex items-center gap-1 font-medium text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]">
+                                  <span
+                                    suppressHydrationWarning
+                                    className="inline-flex items-center gap-1 font-medium text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]"
+                                  >
                                     <WarningIcon />
                                     {format(owed - limit)} over the limit
                                   </span>
                                 ) : (
-                                  <span>{format(limit - owed)} available</span>
+                                  <span suppressHydrationWarning>{format(limit - owed)} available</span>
                                 )}
                               </p>
                             </div>

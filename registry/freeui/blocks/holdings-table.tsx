@@ -80,7 +80,7 @@ function directionOf(value: number, format: Intl.NumberFormat): Direction {
 
 function Signed({ direction, children }: { direction: Direction; children: React.ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1", TONES[direction])}>
+    <span suppressHydrationWarning className={cn("inline-flex items-center gap-1", TONES[direction])}>
       <svg
         viewBox="0 0 12 12"
         fill="none"
@@ -207,7 +207,11 @@ export function HoldingsTable({
       header: "Value",
       align: "end",
       sortValue: (p) => p.value,
-      cell: (p) => <span className="font-medium">{money.format(p.value)}</span>,
+      cell: (p) => (
+        <span suppressHydrationWarning className="font-medium">
+          {money.format(p.value)}
+        </span>
+      ),
     },
     ...(gains.length
       ? [
@@ -225,7 +229,9 @@ export function HoldingsTable({
                 <span className="inline-flex flex-col items-end">
                   <Signed direction={direction}>{signedMoney.format(p.gain.amount)}</Signed>
                   {p.gain.cost > 0 ? (
-                    <span className={cn("text-xs", QUIET[direction])}>{change.format(p.gain.amount / p.gain.cost)}</span>
+                    <span suppressHydrationWarning className={cn("text-xs", QUIET[direction])}>
+                      {change.format(p.gain.amount / p.gain.cost)}
+                    </span>
                   ) : null}
                 </span>
               )
@@ -239,7 +245,7 @@ export function HoldingsTable({
       align: "end",
       sortValue: (p) => p.weight,
       cell: (p) => (
-        <span className="inline-flex w-14 flex-col items-end gap-1.5">
+        <span suppressHydrationWarning className="inline-flex w-14 flex-col items-end gap-1.5">
           {weightFormat.format(p.weight)}
           <span
             aria-hidden

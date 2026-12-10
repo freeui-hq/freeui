@@ -166,7 +166,11 @@ export function SpendingBreakdown({
           </h2>
           {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
         </div>
-        {period ? <p className="text-sm text-muted-foreground">{period}</p> : null}
+        {period ? (
+          <p suppressHydrationWarning className="text-sm text-muted-foreground">
+            {period}
+          </p>
+        ) : null}
         {/* The negative margins keep a 2rem control, such as a View all link, on the title's line
             without making the header taller. */}
         {actions ? <div className="-my-1.5 flex shrink-0 items-center gap-2">{actions}</div> : null}
@@ -174,6 +178,7 @@ export function SpendingBreakdown({
 
       <div className="grid gap-6 @lg:grid-cols-[11rem_minmax(0,1fr)] @lg:items-center @lg:gap-8">
         <DonutChart
+          suppressHydrationWarning
           label={period ? `${title}, ${period}` : title}
           data={rows.map((row) => ({ id: row.id, label: row.label, value: row.amount, color: row.color }))}
           legend={false}
@@ -198,6 +203,7 @@ export function SpendingBreakdown({
               <li
                 key={row.id}
                 tabIndex={i === tabStop ? 0 : -1}
+                suppressHydrationWarning
                 aria-label={`${row.label}, ${row.money}, ${row.share} of spending${row.change ? `, ${row.change.spoken}` : ""}`}
                 data-active={activeId === row.id || undefined}
                 onFocus={(event) => {
@@ -215,8 +221,13 @@ export function SpendingBreakdown({
               >
                 <span aria-hidden className="size-2.5 rounded-full" style={{ background: row.color }} />
                 <span className="min-w-0 break-words">{row.label}</span>
-                <span className="text-right font-medium tabular-nums">{row.money}</span>
-                <span className="col-start-2 text-xs text-muted-foreground tabular-nums @min-[21rem]:col-start-auto @min-[21rem]:text-right @min-[21rem]:text-sm">
+                <span suppressHydrationWarning className="text-right font-medium tabular-nums">
+                  {row.money}
+                </span>
+                <span
+                  suppressHydrationWarning
+                  className="col-start-2 text-xs text-muted-foreground tabular-nums @min-[21rem]:col-start-auto @min-[21rem]:text-right @min-[21rem]:text-sm"
+                >
                   {row.share}
                 </span>
                 {row.change ? (
@@ -233,15 +244,19 @@ export function SpendingBreakdown({
                     ) : null}
                     {/* The arrow carries the direction on screen. Reading the row in browse mode gets
                         it in words, as the row's name does. */}
-                    <span aria-hidden>{row.change.shown}</span>
-                    <span className="sr-only">{row.change.spoken}</span>
+                    <span aria-hidden suppressHydrationWarning>
+                      {row.change.shown}
+                    </span>
+                    <span suppressHydrationWarning className="sr-only">
+                      {row.change.spoken}
+                    </span>
                   </span>
                 ) : null}
               </li>
             ))}
           </ol>
         ) : (
-          <p className="text-center text-sm text-muted-foreground @lg:text-left">
+          <p suppressHydrationWarning className="text-center text-sm text-muted-foreground @lg:text-left">
             Nothing spent{period ? ` in ${period}` : ""}.
           </p>
         )}
