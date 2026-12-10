@@ -22,6 +22,7 @@ import {
   CalendarClock,
 } from "lucide-react"
 
+import { Amount } from "@/components/app/amount"
 import { Dialogs } from "@/components/app/dialogs/dialogs"
 import { Logo } from "@/components/app/logo"
 import { TabBar } from "@/components/app/tab-bar"
@@ -93,21 +94,37 @@ function notification(notice: Notice): Omit<ShellNotification, "id" | "unread"> 
     case "failed":
       return {
         title: `${notice.name} could not take its payment`,
-        description: `${notice.frozen ? "Your debit card is frozen, so " : ""}${formatMoney(notice.amount)} is overdue.`,
+        description: (
+          <>
+            {notice.frozen ? "Your debit card is frozen, so " : ""}
+            <Amount>{formatMoney(notice.amount)}</Amount> is overdue.
+          </>
+        ),
         time: ago(notice.date),
         href: anchor("/bills"),
       }
     case "over-budget":
       return {
         title: `${notice.category} went over budget in ${formatDate(notice.month, "month")}`,
-        description: `${formatMoney(notice.spent)} of ${formatMoney(notice.limit)} spent.`,
+        description: (
+          <>
+            <Amount>
+              {formatMoney(notice.spent)} of {formatMoney(notice.limit)}
+            </Amount>{" "}
+            spent.
+          </>
+        ),
         time: ago(notice.date),
         href: anchor("/budgets"),
       }
     case "paid":
       return {
         title: `Your pay from ${notice.from} arrived`,
-        description: `${formatMoney(notice.amount)} is in ${notice.account.toLowerCase()}.`,
+        description: (
+          <>
+            <Amount>{formatMoney(notice.amount)}</Amount> is in {notice.account.toLowerCase()}.
+          </>
+        ),
         time: ago(notice.date),
         href: anchor("/transactions"),
       }

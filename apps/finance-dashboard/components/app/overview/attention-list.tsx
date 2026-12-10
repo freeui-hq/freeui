@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { CircleAlert, Gauge, PiggyBank } from "lucide-react"
 
+import { Amount } from "@/components/app/amount"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast-stack"
 import { attention, type Attention } from "@/lib/finance/attention"
@@ -13,16 +14,19 @@ import { cn } from "@/lib/utils"
 const ICONS = { overdue: CircleAlert, "over-budget": Gauge, unassigned: PiggyBank }
 
 /** What the item says, and what it offers to do. */
-function wording(item: Attention): { title: string; body: string; actions: React.ReactNode } {
+function wording(item: Attention): { title: React.ReactNode; body: React.ReactNode; actions: React.ReactNode } {
   switch (item.kind) {
     case "overdue": {
       const { bill, days, frozenCard } = item
       const late = days === 1 ? "a day" : `${days} days`
       return {
         title: `${bill.recurring.name} could not take its payment`,
-        body: frozenCard
-          ? `Your ${frozenCard.kind} card is frozen, so ${formatMoney(bill.amount)} is ${late} overdue.`
-          : `${formatMoney(bill.amount)} is ${late} overdue.`,
+        body: (
+          <>
+            {frozenCard ? `Your ${frozenCard.kind} card is frozen, so ` : ""}
+            <Amount>{formatMoney(bill.amount)}</Amount> is {late} overdue.
+          </>
+        ),
         actions: (
           <>
             {frozenCard ? (
@@ -43,13 +47,17 @@ function wording(item: Attention): { title: string; body: string; actions: React
               onClick={() => {
                 const undo = payBill(bill)
                 toast(`Paid ${bill.recurring.name}`, {
-                  description: `${formatMoney(bill.amount)} from checking.`,
+                  description: (
+                    <>
+                      <Amount>{formatMoney(bill.amount)}</Amount> from checking.
+                    </>
+                  ),
                   type: "success",
                   action: { label: "Undo", onClick: undo },
                 })
               }}
             >
-              Pay {formatMoney(bill.amount)}
+              Pay <Amount>{formatMoney(bill.amount)}</Amount>
             </Button>
           </>
         ),
@@ -58,12 +66,23 @@ function wording(item: Attention): { title: string; body: string; actions: React
     case "over-budget":
       return {
         title: `${item.category} is over budget`,
-        body: `${formatMoney(item.spent)} of ${formatMoney(item.limit)} spent this month.`,
+        body: (
+          <>
+            <Amount>
+              {formatMoney(item.spent)} of {formatMoney(item.limit)}
+            </Amount>{" "}
+            spent this month.
+          </>
+        ),
         actions: <Button variant="outline" nativeButton={false} render={<Link href="/budgets" />}>See budgets</Button>,
       }
     case "unassigned":
       return {
-        title: `${formatMoney(item.amount)} of your savings has no goal`,
+        title: (
+          <>
+            <Amount>{formatMoney(item.amount)}</Amount> of your savings has no goal
+          </>
+        ),
         body: "Give it a job, and it stops looking like spending money.",
         actions: <Button variant="outline" nativeButton={false} render={<Link href="/goals" />}>Choose a goal</Button>,
       }

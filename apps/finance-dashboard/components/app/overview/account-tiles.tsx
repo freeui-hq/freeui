@@ -35,7 +35,7 @@ export function AccountTiles() {
                   </span>
                   <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Change value={account.change} goodWhen={owes ? "down" : "up"} />
-                    {owes ? `of ${formatWhole(account.limit ?? 0)}` : "in a month"}
+                    {owes ? <span className="tabular-nums">of {formatWhole(account.limit ?? 0)}</span> : "in a month"}
                   </span>
                 </span>
                 <Sparkline

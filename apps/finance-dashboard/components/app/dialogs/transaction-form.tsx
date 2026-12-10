@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { Amount } from "@/components/app/amount"
 import { AmountInput, Field } from "@/components/app/field"
 import { Button } from "@/components/ui/button"
 import { DialogClose, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -74,7 +75,11 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     }
     const added = addTransactions([{ ...draft, status: "posted" }])
     toast(`Added ${draft.description}`, {
-      description: `${formatMoney(value)} ${direction === "in" ? "into" : "from"} ${accountName(from).toLowerCase()}.`,
+      description: (
+        <>
+          <Amount>{formatMoney(value)}</Amount> {direction === "in" ? "into" : "from"} {accountName(from).toLowerCase()}.
+        </>
+      ),
       type: "success",
       action: { label: "Undo", onClick: () => removeTransactions(added.map((t) => t.id)) },
     })

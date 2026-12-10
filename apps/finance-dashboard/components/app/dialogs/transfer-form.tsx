@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { Amount } from "@/components/app/amount"
 import { AmountInput, Field } from "@/components/app/field"
 import { Button } from "@/components/ui/button"
 import { DialogClose, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -23,7 +24,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
   const [to, setTo] = React.useState(initial.to ?? (from === "savings" ? "checking" : "savings"))
   const [amount, setAmount] = React.useState(initial.amount ? initial.amount.toFixed(2) : "")
   const [note, setNote] = React.useState("")
-  const [error, setError] = React.useState<string>()
+  const [error, setError] = React.useState<React.ReactNode>()
   const input = React.useRef<HTMLInputElement>(null)
 
   const balance = balanceOn(transactions, from)
@@ -33,23 +34,32 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
-    const problem = !value
-      ? "Enter an amount above zero."
-      : value > balance
-        ? `There is ${formatMoney(balance)} in ${accountName(from).toLowerCase()}.`
-        : to === CARD.id && value > owed
-          ? `The card owes ${formatMoney(owed)}.`
-          : undefined
+    const problem = !value ? (
+      "Enter an amount above zero."
+    ) : value > balance ? (
+      <>
+        There is <Amount>{formatMoney(balance)}</Amount> in {accountName(from).toLowerCase()}.
+      </>
+    ) : to === CARD.id && value > owed ? (
+      <>
+        The card owes <Amount>{formatMoney(owed)}</Amount>.
+      </>
+    ) : undefined
     setError(problem)
     if (problem || !value) return input.current?.focus()
 
     const undo = transfer({ from, to, amount: value, note: note.trim() })
     closeDialog()
-    toast(`Moved ${formatMoney(value)}`, {
-      description: `From ${accountName(from).toLowerCase()} to ${accountName(to).toLowerCase()}.`,
-      type: "success",
-      action: { label: "Undo", onClick: undo },
-    })
+    toast(
+      <>
+        Moved <Amount>{formatMoney(value)}</Amount>
+      </>,
+      {
+        description: `From ${accountName(from).toLowerCase()} to ${accountName(to).toLowerCase()}.`,
+        type: "success",
+        action: { label: "Undo", onClick: undo },
+      }
+    )
   }
 
   return (
@@ -127,7 +137,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
       </Field>
       {to === CARD.id && owed > 0 ? (
         <Button type="button" variant="secondary" className="-mt-2 self-start" onClick={() => setAmount(owed.toFixed(2))}>
-          Pay it all, {formatMoney(owed)}
+          Pay it all, <Amount>{formatMoney(owed)}</Amount>
         </Button>
       ) : null}
 
@@ -140,7 +150,13 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
       <div className="flex justify-end gap-2 border-t pt-4">
         <DialogClose render={<Button type="button" variant="outline" size="lg" />}>Cancel</DialogClose>
         <Button type="submit" size="lg">
-          {value ? `Move ${formatMoney(value)}` : "Move money"}
+          {value ? (
+            <>
+              Move <Amount>{formatMoney(value)}</Amount>
+            </>
+          ) : (
+            "Move money"
+          )}
         </Button>
       </div>
     </form>

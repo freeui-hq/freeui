@@ -38,7 +38,7 @@ export type ShellMenuItem = { label: string; href?: string; onSelect?: () => voi
 export type ShellNotification = {
   id: string
   title: string
-  description?: string
+  description?: React.ReactNode
   /** When it happened, written for people, such as "2h ago". */
   time?: string
   href?: string

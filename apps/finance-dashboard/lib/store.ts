@@ -102,8 +102,23 @@ export function removeTransactions(ids: string[]) {
 }
 
 /** Moves money between two of your accounts. Returns a function that undoes it. */
-export function transfer({ from, to, amount, note }: { from: string; to: string; amount: number; note?: string }) {
+export function transfer({
+  from,
+  to,
+  amount,
+  note,
+  settles,
+}: {
+  from: string
+  to: string
+  amount: number
+  note?: string
+  /** The recurring transfer it makes, and the month it makes it for. */
+  settles?: string
+}) {
   const toCard = to === "card"
+  // Paying all the card owes settles this month's payment, however it came about.
+  const settled = settles ?? (toCard && amount >= owedOn(state.transactions) ? `card:${TODAY.slice(0, 7)}` : undefined)
   const added = addTransactions([
     {
       date: TODAY,
@@ -113,8 +128,7 @@ export function transfer({ from, to, amount, note }: { from: string; to: string;
       amount: -cents(amount),
       status: "posted",
       ...(note ? { note } : {}),
-      // Paying all the card owes settles this month's payment.
-      ...(toCard && amount >= owedOn(state.transactions) ? { settles: `card:${TODAY.slice(0, 7)}` } : {}),
+      ...(settled ? { settles: settled } : {}),
     },
     {
       date: TODAY,
@@ -130,7 +144,8 @@ export function transfer({ from, to, amount, note }: { from: string; to: string;
 
 /** Pays a bill from its account now. Returns a function that undoes it. */
 export function payBill({ id, recurring, amount }: Occurrence) {
-  if (recurring.id === "card") return transfer({ from: recurring.account, to: "card", amount })
+  if (recurring.kind === "transfer")
+    return transfer({ from: recurring.account, to: recurring.id === "card" ? "card" : "savings", amount, settles: id })
   const added = addTransactions([
     {
       date: TODAY,
