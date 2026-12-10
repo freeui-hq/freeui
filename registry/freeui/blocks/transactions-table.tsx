@@ -9,7 +9,7 @@ import { SegmentedControl } from "@/registry/freeui/ui/segmented-control"
 
 export type Transaction = {
   id: string
-  /** ISO date, such as "2026-11-03". */
+  /** ISO date, such as "2026-11-03", or a date and time. A time without an offset is read as UTC. */
   date: string
   /** What the row says, such as "Juniper Market" or "Transfer to savings". */
   description: string
@@ -30,14 +30,18 @@ export type TransactionRange = "30d" | "90d" | "year" | "all"
 export interface TransactionsTableProps extends Omit<React.ComponentProps<"section">, "title"> {
   transactions: Transaction[]
   title?: string
-  description?: string
-  /** ISO date the ranges count back from. Defaults to the newest transaction's date, never the clock. */
+  /** Line under the heading. */
+  description?: React.ReactNode
+  /** ISO date the ranges count back from. Defaults to the newest transaction's day, never the clock. */
   today?: string
   /** Rows per page. */
   pageSize?: number
   currency?: string
   locale?: string
 }
+
+/** A transaction with its date read once: the time it names and that time's day in UTC, or NaN and "" when it names none. */
+type Dated = Transaction & { time: number; day: string }
 
 type Choice = "category" | "account" | "direction" | "status"
 
@@ -137,6 +141,31 @@ function PendingBadge({ className }: { className?: string }) {
 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 
+// A date, alone or with a time and an optional offset: 2026-12-09, 2026-12-09T22:15:00 or 2026-12-09T22:15:00-05:00.
+const ISO_DATE = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(Z|[+-]\d{2}:\d{2})?)?$/
+
+/**
+ * The time an ISO date names, or NaN. A time without an offset is read as UTC, as a date alone is,
+ * so the server and every browser agree on the day. Other formats, and days that do not exist such
+ * as February 30, give NaN too, since engines read them differently.
+ */
+function timeOf(date: string) {
+  const [, day = "", time, offset = "Z"] = ISO_DATE.exec(date) ?? []
+  const midnight = Date.parse(day)
+  if (!Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== day) return Number.NaN
+  return time ? Date.parse(`${day}T${time}${offset}`) : midnight
+}
+
+const dayOf = (time: number) => (Number.isFinite(time) ? new Date(time).toISOString().slice(0, 10) : "")
+
+// A date that names no day shows a dash, and screen readers hear what it means.
+const NO_DATE = (
+  <>
+    <span aria-hidden>–</span>
+    <span className="sr-only">No date</span>
+  </>
+)
+
 /** The first and last day of a range, as ISO dates, or null for everything. */
 function rangeBounds(range: TransactionRange, today: string | undefined) {
   if (range === "all" || !today) return null
@@ -146,13 +175,13 @@ function rangeBounds(range: TransactionRange, today: string | undefined) {
 }
 
 function matches(
-  transaction: Transaction,
+  transaction: Dated,
   filters: Filters,
   words: string[],
   bounds: { from: string; to: string } | null
 ) {
-  const day = transaction.date.slice(0, 10)
-  if (bounds && (day < bounds.from || day > bounds.to)) return false
+  const { day } = transaction
+  if (bounds && (!day || day < bounds.from || day > bounds.to)) return false
   if (filters.category && transaction.category !== filters.category) return false
   if (filters.account && transaction.account !== filters.account) return false
   if (filters.direction === "in" && !(transaction.amount > 0)) return false
@@ -258,18 +287,23 @@ export function TransactionsTable({
   const [filtersOpen, setFiltersOpen] = React.useState(false)
   const [openedId, setOpenedId] = React.useState<string | null>(null)
   const searchRef = React.useRef<HTMLInputElement>(null)
+  const resultsRef = React.useRef<HTMLParagraphElement>(null)
   const tableRef = React.useRef<HTMLDivElement>(null)
   const dialogRef = React.useRef<HTMLDialogElement>(null)
   const pressedBackdrop = React.useRef(false)
 
-  const today = (
-    todayProp ?? transactions.reduce((newest, t) => (t.date > newest ? t.date : newest), "")
-  ).slice(0, 10) || undefined
+  // Every date is read once, and the table shows, filters, sorts and marks up that reading.
+  const dated: Dated[] = transactions.map((t) => {
+    const time = timeOf(t.date)
+    return { ...t, time, day: dayOf(time) }
+  })
+  const newest = dated.reduce((day, t) => (t.day > day ? t.day : day), "")
+  const today = dayOf(timeOf(todayProp ?? "")) || newest || undefined
   const words = fold(filters.query).split(/\s+/).filter(Boolean)
   const bounds = rangeBounds(filters.range, today)
-  const shown = transactions.filter((t) => matches(t, filters, words, bounds))
+  const shown = dated.filter((t) => matches(t, filters, words, bounds))
   const filtering = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS)
-  const opened = transactions.find((t) => t.id === openedId)
+  const opened = dated.find((t) => t.id === openedId)
   const isOpen = opened !== undefined
 
   const collator = new Intl.Collator(locale, { numeric: true })
@@ -288,8 +322,14 @@ export function TransactionsTable({
 
   // A true minus sign lines up with the plus and reads as minus.
   const formatAmount = (amount: number) => signed.format(amount).replace("-", "−")
-  const formatDate = (date: string) =>
-    (date.slice(0, 4) === today?.slice(0, 4) ? shortDate : shortDateYear).format(Date.parse(date))
+  const renderDate = (t: Dated, format?: Intl.DateTimeFormat) =>
+    t.day ? (
+      <time dateTime={t.day}>
+        {(format ?? (t.day.slice(0, 4) === today?.slice(0, 4) ? shortDate : shortDateYear)).format(t.time)}
+      </time>
+    ) : (
+      NO_DATE
+    )
 
   const listed = (values: string[]) =>
     [...new Set(values)].sort(collator.compare).map((value) => ({ value, label: value }))
@@ -339,7 +379,7 @@ export function TransactionsTable({
       ? `${count.format(shown.length)} ${noun(shown.length)}`
       : `${count.format(shown.length)} of ${count.format(transactions.length)} ${noun(transactions.length)}`
 
-  const columns: Column<Transaction>[] = [
+  const columns: Column<Dated>[] = [
     {
       id: "description",
       header: "Description",
@@ -352,9 +392,7 @@ export function TransactionsTable({
             <span className="truncate font-medium">{t.description}</span>
             {/* Date, category and status move under the description on phones, where their columns hide. */}
             <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground sm:hidden">
-              <time dateTime={t.date.slice(0, 10)} className="shrink-0">
-                {formatDate(t.date)}
-              </time>
+              <span className="shrink-0">{renderDate(t)}</span>
               <span aria-hidden>·</span>
               <span className="truncate">{t.category}</span>
               {t.status === "pending" ? <PendingBadge /> : null}
@@ -366,8 +404,10 @@ export function TransactionsTable({
     {
       id: "date",
       header: "Date",
-      sortValue: (t) => Date.parse(t.date),
-      cell: (t) => <time dateTime={t.date.slice(0, 10)}>{formatDate(t.date)}</time>,
+      // A transaction without a date goes last in either direction.
+      sortValue: (t) =>
+        t.day ? t.time : sort.direction === "desc" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
+      cell: (t) => renderDate(t),
       className: "text-muted-foreground",
       hideBelow: "sm",
     },
@@ -407,10 +447,11 @@ export function TransactionsTable({
     setSort(next.id === sort.id && next.direction === first ? NEWEST_FIRST : next)
   }
 
-  // The clear buttons leave with the filters, so the search takes focus instead.
+  // The clear buttons leave with the filters, so focus moves to the count of what matches. The
+  // search box would open the keyboard on phones.
   function clearFilters() {
     setFilters(NO_FILTERS)
-    searchRef.current?.focus()
+    resultsRef.current?.focus()
   }
 
   // The file holds the rows that match, in the order the table shows them, with plain numbers.
@@ -592,7 +633,11 @@ export function TransactionsTable({
 
       {transactions.length ? (
         <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
+          <p
+            ref={resultsRef}
+            tabIndex={-1}
+            className={cn("-mx-1.5 flex flex-wrap items-center gap-x-2 rounded-md px-1.5 text-muted-foreground", focusRing)}
+          >
             <span role="status" className="font-medium text-foreground">
               {summary}
             </span>
@@ -728,9 +773,7 @@ export function TransactionsTable({
             <div aria-hidden className="mx-6 border-t-2 border-dashed" />
 
             <dl className="flex flex-col gap-2.5 px-6 py-5">
-              <Detail label="Date">
-                <time dateTime={opened.date.slice(0, 10)}>{longDate.format(Date.parse(opened.date))}</time>
-              </Detail>
+              <Detail label="Date">{renderDate(opened, longDate)}</Detail>
               <Detail label="Category">{opened.category}</Detail>
               <Detail label="Account">{opened.account}</Detail>
               <Detail label="Reference">

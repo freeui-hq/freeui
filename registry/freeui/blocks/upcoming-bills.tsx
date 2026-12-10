@@ -23,10 +23,16 @@ export interface UpcomingBillsProps extends Omit<React.ComponentProps<"section">
   today?: string
   /** Heading of the card, which also names the section. */
   title?: string
+  /** Line under the heading. */
+  description?: React.ReactNode
+  /** Controls at the end of the header, such as a link to every bill. */
+  actions?: React.ReactNode
   /** ISO 4217 currency of every amount. */
   currency?: string
   /** Locale of every number and date. */
   locale?: string
+  /** Called with a row's href when it is clicked without a modifier key, or chosen with Enter. Pass router.push from a client component to stay on the client. Without it, rows load the page. */
+  onNavigate?: (href: string) => void
 }
 
 type Standing = "overdue" | "today" | "tomorrow" | "later" | "paid"
@@ -94,12 +100,27 @@ export function UpcomingBills({
   bills,
   today,
   title = "Upcoming bills",
+  description,
+  actions,
   currency = "USD",
   locale = "en-US",
+  onNavigate,
   className,
   ...props
 }: UpcomingBillsProps) {
   const headingId = React.useId()
+
+  // A plain click on a row goes through onNavigate. Modifier and middle clicks, and clicks a handler
+  // further out already took, keep the browser's way. Without onNavigate the rows carry no handler,
+  // so the card still renders in Server Components.
+  const follow: React.MouseEventHandler<HTMLAnchorElement> | undefined = onNavigate
+    ? (event) => {
+        if (event.defaultPrevented || event.button !== 0) return
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        onNavigate(event.currentTarget.getAttribute("href") ?? "")
+      }
+    : undefined
 
   const unpaid = bills.filter((bill) => bill.status !== "paid").map((bill) => dayOf(bill.due)).filter(Number.isFinite)
   const earliest = new Date(Math.min(...unpaid) * DAY)
@@ -145,14 +166,23 @@ export function UpcomingBills({
       {...props}
     >
       <div className="px-5 pt-5 pb-4">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 id={headingId} className="text-sm font-medium">
-            {title}
-          </h2>
-          {Number.isFinite(reference) ? (
-            <p className="text-sm text-muted-foreground">
-              As of <time dateTime={iso(reference)}>{date({ month: "short", day: "numeric" }).format(reference * DAY)}</time>
-            </p>
+        {/* The date and the actions wrap under the heading only when they do not fit beside it. */}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+          <div className="min-w-0 flex-auto">
+            <h2 id={headingId} className="text-sm font-medium">
+              {title}
+            </h2>
+            {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          </div>
+          {Number.isFinite(reference) || actions ? (
+            <div className="ms-auto flex flex-wrap items-baseline gap-x-4 gap-y-2">
+              {Number.isFinite(reference) ? (
+                <p className="text-sm text-muted-foreground">
+                  As of <time dateTime={iso(reference)}>{date({ month: "short", day: "numeric" }).format(reference * DAY)}</time>
+                </p>
+              ) : null}
+              {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+            </div>
           ) : null}
         </div>
         <dl className="mt-4">
@@ -233,6 +263,7 @@ export function UpcomingBills({
                 {row.href ? (
                   <a
                     href={row.href}
+                    onClick={follow}
                     className={cn(
                       layout,
                       "transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"

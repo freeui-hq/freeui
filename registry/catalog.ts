@@ -1884,7 +1884,7 @@ export const registry: RegistryEntry[] = [
     dependencies: ["motion"],
     uses: ["number-ticker", "segmented-control", "sparkline"],
     whenToUse:
-      "Stocks, funds or coins someone follows, beside a portfolio or on an investing dashboard. Pass each symbol's last price, its change on the day as a fraction and its recent closes, oldest first. The badge and the sparkline take the colour of the day's change, so each row reads up or down at a glance, and an arrow and a sign carry it without colour. The control sorts by symbol from A to Z, by price from highest, or by change from the biggest gain; rows slide to their new places, and screen readers hear the new order. Give a row href to make it a link to the symbol's page; rows without one are plain. Prices are Number Tickers, so new prices roll their digits, and a list sorted by price or change moves its rows. The columns have fixed widths, so prices and badges line up and nothing shifts while digits roll; on narrow cards the name is cut short with an ellipsis. For positions with shares, value and weight, use a table, and for one symbol over time use Area Chart.",
+      "Stocks, funds or coins someone follows, beside a portfolio or on an investing dashboard. Pass each symbol's last price, its change on the day as a fraction and its recent closes, oldest first. The badge and the sparkline take the colour of the day's change, so each row reads up or down at a glance, and an arrow and a sign carry it without colour. The control sorts by symbol from A to Z, by price from highest, or by change from the biggest gain; rows slide to their new places, and screen readers hear the new order. Give a row href to make it a link to the symbol's page; rows without one are plain. In an app, pass onNavigate={router.push} from a client component, so a plain click or Enter on a row moves on the client and a Dashboard Shell around the card keeps its state; modifier and middle clicks still open the link the browser's way. Prices are Number Tickers, so new prices roll their digits, and a list sorted by price or change moves its rows. A price below the currency's smallest unit keeps four significant digits, so $0.0042 never reads $0.00. The columns have fixed widths, so prices and badges line up and nothing shifts while digits roll; on narrow cards the name is cut short with an ellipsis. actions sits at the end of the header, after the sort control, for a link to the full list. For positions with shares, value and weight, use Holdings, and for one symbol over time use Area Chart.",
     props: [
       {
         name: "items",
@@ -1893,10 +1893,21 @@ export const registry: RegistryEntry[] = [
           "The symbols, each with a unique symbol. change is the change on the day as a fraction, -0.0086 for -0.86%. history is recent prices, oldest first.",
       },
       { name: "title", type: "string", default: '"Watchlist"', description: "Heading of the card, which also names the section." },
-      { name: "description", type: "string", description: "Line under the heading, such as what the prices and lines cover." },
+      { name: "description", type: "ReactNode", description: "Line under the heading, such as what the prices and lines cover." },
+      { name: "actions", type: "ReactNode", description: "Controls at the end of the header, such as a link to the full list." },
       { name: "defaultSort", type: '"symbol" | "price" | "change"', default: '"symbol"', description: "The order shown first." },
+      {
+        name: "onNavigate",
+        type: "(href: string) => void",
+        description: "Called with a row's href on a plain click or Enter, instead of loading the page. Pass router.push to stay on the client. Clicks with a modifier key and middle clicks keep the browser's way.",
+      },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of the prices." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of every number." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description: "Locale of every number. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+      },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
     ],
@@ -1913,19 +1924,24 @@ export const registry: RegistryEntry[] = [
     example: example("transactions-table"),
     uses: ["data-table", "number-ticker", "segmented-control"],
     whenToUse:
-      "The transactions page of a personal finance, banking or expense app, where people find a payment, see what they spent on something and export it. Pass the transactions as plain data with ISO dates and signed amounts, negative for money out. The block filters, sorts and pages them in the browser, so for tens of thousands of rows filter on the server and pass what comes back. Search matches the description, merchant and note, ignoring case and accents. The range counts back from today, which defaults to the newest transaction's date so the page prerenders without a clock; pass today to pin it. The category and account choices come from the data. Where the block is narrower than 36rem, the four filters fold behind a Filters button, and on phones the date, category and status move under each description so the table fits a 360px screen. The count of matches and the money in and out update as the filters change, and screen readers hear the count. A new filter returns to the first page and keeps the sort. A header sorts one way, then the other, and a third press returns to newest first. Enter on a row's description, or a click on the row, opens its receipt in a native modal dialog with every field and the note. Escape, the close button or a click outside closes it, and focus returns to the row. Export CSV downloads the matching rows in the table's order, with ISO dates and amounts as plain numbers; text a spreadsheet would run as a formula starts with an apostrophe. For a short list of recent transactions on an overview page, use Data Table on its own.",
+      "The transactions page of a personal finance, banking or expense app, where people find a payment, see what they spent on something and export it. Pass the transactions as plain data with ISO dates and signed amounts, negative for money out. A date may carry a time; one without an offset is read as UTC, and each transaction's day in UTC is what the table shows, marks up, filters and sorts by, so the server and every browser agree. A date that is not ISO, or names no real day such as February 30, shows a dash, goes last when sorted by date and only appears under All time. The block filters, sorts and pages them in the browser, so for tens of thousands of rows filter on the server and pass what comes back. Search matches the description, merchant and note, ignoring case and accents. The range counts back from today, which defaults to the newest transaction's date so the page prerenders without a clock; pass today to pin it. The category and account choices come from the data. Where the block is narrower than 36rem, the four filters fold behind a Filters button, and on phones the date, category and status move under each description so the table fits a 360px screen. The count of matches and the money in and out update as the filters change, and screen readers hear the count. Clear filters moves focus to that count, so a phone's keyboard stays closed. A new filter returns to the first page and keeps the sort. A header sorts one way, then the other, and a third press returns to newest first. Enter on a row's description, or a click on the row, opens its receipt in a native modal dialog with every field and the note. Escape, the close button or a click outside closes it, and focus returns to the row. Export CSV downloads the matching rows in the table's order, with ISO dates and amounts as plain numbers; text a spreadsheet would run as a formula starts with an apostrophe. For a short list of recent transactions on an overview page, use Data Table on its own.",
     props: [
       {
         name: "transactions",
         type: '{ id; date; description; merchant?; category; account; amount; status: "posted" | "pending"; note? }[]',
-        description: "Every transaction, in any order. date is an ISO date, amount is in major units and negative for money out, and account is the name people know it by. merchant's initials mark the row.",
+        description: "Every transaction, in any order. date is an ISO date such as 2026-11-03, or a date and time, read as UTC without an offset. amount is in major units and negative for money out, and account is the name people know it by. merchant's initials mark the row.",
       },
       { name: "title", type: "string", default: '"Transactions"', description: "Heading above the toolbar, and the table's name for screen readers." },
-      { name: "description", type: "string", description: "Line under the heading." },
+      { name: "description", type: "ReactNode", description: "Line under the heading." },
       { name: "today", type: "string", description: "ISO date the ranges count back from: the last 30 or 90 days, or since January 1. Defaults to the newest transaction's date, never the clock." },
       { name: "pageSize", type: "number", default: "10", description: "Rows per page." },
       { name: "currency", type: "string", default: '"USD"', description: "ISO currency code for every amount." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale for numbers, dates and sorting. Dates are shown in UTC." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description: "Locale for numbers, dates and sorting. Dates are shown in UTC. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+      },
       { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, on the root." },
     ],
@@ -2005,7 +2021,7 @@ export const registry: RegistryEntry[] = [
     example: example("upcoming-bills"),
     uses: ["number-ticker"],
     whenToUse:
-      "The overview or bills page of a personal finance app: what has to be paid soon, and what slipped. Pass due dates as ISO strings and today as the date the page is about, such as the date of the data. The wording counts whole days from it in UTC, so the server and every browser agree, and nothing reads the clock. Without today it counts from the first of the month of the earliest unpaid bill. The card sorts the bills by due date. Each reads Due today, Due tomorrow, Due in 3 days, 3 days overdue or Paid; overdue bills warn in words, with an icon and the destructive colour, and scheduled ones carry a Scheduled tag. The total at the top counts every unpaid bill due within 30 days, overdue ones included, and names how much of it is overdue. Give a bill href and its row is a link whose name reads the bill, how it stands, its due date and its amount; rows without one are plain. Amounts count the same as negative or positive numbers. The block uses no hook but useId, so it renders in Server Components.",
+      "The overview or bills page of a personal finance app: what has to be paid soon, and what slipped. Pass due dates as ISO strings and today as the date the page is about, such as the date of the data. The wording counts whole days from it in UTC, so the server and every browser agree, and nothing reads the clock. Without today it counts from the first of the month of the earliest unpaid bill. The card sorts the bills by due date. Each reads Due today, Due tomorrow, Due in 3 days, 3 days overdue or Paid; overdue bills warn in words, with an icon and the destructive colour, and scheduled ones carry a Scheduled tag. The total at the top counts every unpaid bill due within 30 days, overdue ones included, and names how much of it is overdue. Give a bill href and its row is a link whose name reads the bill, how it stands, its due date and its amount; rows without one are plain. Inside an app's shell, pass onNavigate={router.push} from a client component, so a plain click or Enter on a row moves on the client and the shell keeps its state; modifier and middle clicks still open the link the browser's way. description sits under the heading, and actions after the as-of date, for a link to every bill. Amounts count the same as negative or positive numbers. The block uses no hook but useId, so without onNavigate it renders in Server Components.",
     props: [
       {
         name: "bills",
@@ -2018,8 +2034,20 @@ export const registry: RegistryEntry[] = [
         description: "The ISO date the wording counts from. Defaults to the first of the month of the earliest unpaid bill, never the clock.",
       },
       { name: "title", type: "string", default: '"Upcoming bills"', description: "Heading of the card, which also names the section." },
+      { name: "description", type: "ReactNode", description: "Line under the heading, such as which accounts pay the bills." },
+      { name: "actions", type: "ReactNode", description: "Controls at the end of the header, such as a link to every bill." },
+      {
+        name: "onNavigate",
+        type: "(href: string) => void",
+        description: "Called with a row's href on a plain click or Enter, instead of loading the page. Pass router.push from a client component to stay on the client. Clicks with a modifier key and middle clicks keep the browser's way.",
+      },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of every number and date." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description: "Locale of every number and date. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+      },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
     ],
@@ -2036,12 +2064,12 @@ export const registry: RegistryEntry[] = [
     example: example("portfolio-performance"),
     uses: ["area-chart", "donut-chart", "number-ticker", "segmented-control"],
     whenToUse:
-      "The investments or overview page of a personal finance or brokerage app, where people ask what their portfolio is worth and how it has moved. Pass the value by day, oldest first, and what each asset class is worth now. Ranges count back from the latest reading, never the clock, and the change compares it with the last reading on or before the range's start. A range longer than the history shows all of it and says since when. The line fits the data instead of starting at zero, so a week's small moves stay visible, and it takes the destructive colour when the range lost money. The change always carries a sign and an arrow, and gains keep the text colour, which stays readable on dark cards. Values and dates are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. A new range is announced with the change and the value. The line is a keyboard stop with the arrow keys between days, and the allocation's legend is another. For the positions behind the value use Holdings, and for the line alone, Area Chart.",
+      "The investments or overview page of a personal finance or brokerage app, where people ask what their portfolio is worth and how it has moved. Pass the value by day, oldest first, and what each asset class is worth now. A date may carry a time; one without an offset is read as UTC, as a date alone is, so the server and every browser read the same day, and a date that is not ISO is left out. Ranges count back from the latest reading, never the clock, and the change compares it with the last reading on or before the range's start. A range longer than the history shows all of it and says since when. The line fits the data instead of starting at zero, so a week's small moves stay visible. It takes the destructive colour when the range lost money, and lineColor, or the theme's first chart colour, otherwise. The change always carries a sign and an arrow, and gains keep the text colour, which stays readable on dark cards. description sits under the heading, and actions after the range control. Values and dates are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. A new range is announced with the change and the value. The line is a keyboard stop with the arrow keys between days, and the allocation's legend is another. For the positions behind the value use Holdings, and for the line alone, Area Chart.",
     props: [
       {
         name: "history",
         type: "{ date: string; value: number }[]",
-        description: "The value by day, oldest first, with ISO dates such as 2026-12-09. The latest reading is the value shown.",
+        description: "The value by day, oldest first, with ISO dates such as 2026-12-09, or dates and times, read as UTC without an offset. The latest reading is the value shown.",
       },
       {
         name: "allocation",
@@ -2061,8 +2089,20 @@ export const registry: RegistryEntry[] = [
         description: "The range shown first. When ranges leaves it out, the longest range is shown.",
       },
       { name: "title", type: "string", default: '"Portfolio"', description: "Heading of the card, which also names it for screen readers." },
+      { name: "description", type: "ReactNode", description: "Line under the heading, such as which accounts the value covers." },
+      { name: "actions", type: "ReactNode", description: "Controls at the end of the header, such as a link to the accounts." },
+      {
+        name: "lineColor",
+        type: "string",
+        description: "Any CSS colour for the line while the range has not lost money. Defaults to the theme's --chart-1. A loss is drawn in --destructive.",
+      },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the numbers and dates." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description: "Locale of the numbers and dates. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+      },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
     ],
@@ -2079,7 +2119,7 @@ export const registry: RegistryEntry[] = [
     example: example("holdings-table"),
     uses: ["data-table", "number-ticker", "sparkline"],
     whenToUse:
-      "The investments page of a brokerage or personal finance app, under the portfolio's value, to show what is in it. Pass each position's shares, latest price and today's change as a fraction, and its cost for the gain. A value is shares times price, rounded to the currency's smallest unit, so the market value is the sum of the rows as they read, and a weight is a value's share of it, drawn as a thin bar. The table starts sorted by value, high to low, and every column but the sparkline sorts from its header. A holding without a cost reads Unknown and goes last when sorting by gain, in either direction. A gain or a loss always carries a sign and an arrow. Losses take the destructive colour mixed toward the text colour and gains keep the text colour, so both stay readable on dark cards. On phones the table scrolls sideways inside the card with the holding column pinned, and the sparkline column hides below md. Numbers are formatted with Intl with locale and currency, so every prop can come from a server page. For the value over time and the split by asset class use Portfolio Performance, and for symbols someone follows without owning them, Watchlist.",
+      "The investments page of a brokerage or personal finance app, under the portfolio's value, to show what is in it. Pass each position's shares, latest price and today's change as a fraction, and its cost for the gain. A value is shares times price, rounded to the currency's smallest unit, so the market value is the sum of the rows as they read, and a weight is a value's share of it, drawn as a thin bar. A price below that unit keeps four significant digits, so $0.0042 never reads $0.00. Today adds up each holding's change in value. A dayChange of -1 means the price fell to nothing, which leaves no price before today to count from, so that holding adds nothing to Today. The table starts sorted by value, high to low, and every column but the sparkline sorts from its header. Every holding sits on one page unless pageSize asks for pages. A holding without a cost reads Unknown and goes last when sorting by gain, in either direction. A gain or a loss always carries a sign and an arrow. Losses take the destructive colour mixed toward the text colour and gains keep the text colour, so both stay readable on dark cards. On phones the table scrolls sideways inside the card with the holding column pinned, and the sparkline column hides below md. Numbers are formatted with Intl with locale and currency, so every prop can come from a server page. For the value over time and the split by asset class use Portfolio Performance, and for symbols someone follows without owning them, Watchlist.",
     props: [
       {
         name: "holdings",
@@ -2087,9 +2127,16 @@ export const registry: RegistryEntry[] = [
         description: "Positions in any order, one per symbol. dayChange is today's change in the price as a fraction: 0.0124 is up 1.24%. cost is the total paid, for the gain. history is recent prices, oldest first, for a sparkline.",
       },
       { name: "title", type: "string", default: '"Holdings"', description: "Heading of the card, which also names the table for screen readers." },
-      { name: "description", type: "string", description: "A line under the heading, such as which account it is." },
+      { name: "description", type: "ReactNode", description: "A line under the heading, such as which account it is." },
+      { name: "actions", type: "ReactNode", description: "Controls at the end of the header, such as a link to trade." },
+      { name: "pageSize", type: "number", default: "Infinity", description: "Rows per page. When every holding fits on one page, there is no pager." },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of the numbers and the sort order of names." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description: "Locale of the numbers and the sort order of names. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+      },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
     ],

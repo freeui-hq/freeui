@@ -15,7 +15,7 @@ export type PortfolioRange = "1W" | "1M" | "3M" | "1Y" | "ALL"
 export type AssetClass = { id: string; label: string; value: number }
 
 export interface PortfolioPerformanceProps extends Omit<React.ComponentProps<"section">, "title" | "children"> {
-  /** The portfolio's value by day, oldest first. The latest is its value now. */
+  /** The portfolio's value by day, oldest first. The latest is its value now. A time without an offset is read as UTC. */
   history: TimePoint[]
   /** What each asset class is worth now, such as stocks, bonds and cash. */
   allocation: AssetClass[]
@@ -24,6 +24,12 @@ export interface PortfolioPerformanceProps extends Omit<React.ComponentProps<"se
   /** The range shown first. When it is not one of `ranges`, the longest range is. */
   defaultRange?: PortfolioRange
   title?: string
+  /** Line under the heading. */
+  description?: React.ReactNode
+  /** Controls at the end of the header, such as a link to the accounts. */
+  actions?: React.ReactNode
+  /** Any CSS colour for the line while the range has not lost money. Defaults to the theme's --chart-1. A loss is drawn in --destructive. */
+  lineColor?: string
   currency?: string
   locale?: string
 }
@@ -33,6 +39,21 @@ type Reading = TimePoint & { time: number }
 type Span = { days: number } | { months: number } | null
 
 const DAY = 86_400_000
+
+// A date, alone or with a time and an optional offset: 2026-12-09, 2026-12-09T16:00:00 or 2026-12-09T16:00:00-05:00.
+const ISO_DATE = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(Z|[+-]\d{2}:\d{2})?)?$/
+
+/**
+ * The time an ISO date names, or NaN. A time without an offset is read as UTC, as a date alone is,
+ * so the server and every browser agree on the day. Other formats, and days that do not exist such
+ * as February 30, give NaN too, since engines read them differently.
+ */
+function timeOf(date: string) {
+  const [, day = "", time, offset = "Z"] = ISO_DATE.exec(date) ?? []
+  const midnight = Date.parse(day)
+  if (!Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== day) return Number.NaN
+  return time ? Date.parse(`${day}T${time}${offset}`) : midnight
+}
 
 /** Each range: its label in the control, its name for screen readers, the words after the change and how far back it reaches. */
 const RANGES: Record<PortfolioRange, { label: string; name: string; phrase: string; span: Span }> = {
@@ -114,6 +135,9 @@ export function PortfolioPerformance({
   ranges = ORDER,
   defaultRange = "1Y",
   title = "Portfolio",
+  description,
+  actions,
+  lineColor,
   currency = "USD",
   locale = "en-US",
   className,
@@ -126,7 +150,7 @@ export function PortfolioPerformance({
   const range = ranges.includes(chosen) ? chosen : (ORDER.filter((r) => ranges.includes(r)).at(-1) ?? chosen)
 
   const readings: Reading[] = history
-    .map((point) => ({ ...point, time: Date.parse(point.date) }))
+    .map((point) => ({ ...point, time: timeOf(point.date) }))
     .filter((point) => Number.isFinite(point.time) && Number.isFinite(point.value))
     .sort((a, b) => a.time - b.time)
   const { shown, full } = windowOf(readings, range)
@@ -173,9 +197,12 @@ export function PortfolioPerformance({
       {...props}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h2 id={headingId} className="text-sm font-medium">
-          {title}
-        </h2>
+        <div className="min-w-0 flex-auto">
+          <h2 id={headingId} className="text-sm font-medium">
+            {title}
+          </h2>
+          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+        </div>
         {ranges.length > 1 ? (
           <SegmentedControl
             size="sm"
@@ -196,6 +223,7 @@ export function PortfolioPerformance({
             }))}
           />
         ) : null}
+        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
 
       <div className={cn("grid gap-8", allocation.length && "@3xl:grid-cols-[minmax(0,1fr)_18rem]")}>
@@ -229,8 +257,9 @@ export function PortfolioPerformance({
               {
                 id: "value",
                 label: "Value",
-                points: shown,
-                color: direction === "down" ? "var(--destructive)" : undefined,
+                // The times as read here, written with their offset, so the chart reads the same days.
+                points: shown.map((reading) => ({ date: new Date(reading.time).toISOString(), value: reading.value })),
+                color: direction === "down" ? "var(--destructive)" : lineColor,
               },
             ]}
             currency={currency}

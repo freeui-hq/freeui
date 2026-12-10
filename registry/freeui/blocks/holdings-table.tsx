@@ -16,7 +16,7 @@ export type Holding = {
   shares: number
   /** The latest price of one share. */
   price: number
-  /** The price's change today, as a fraction: 0.0124 is up 1.24%. */
+  /** The price's change today, as a fraction: 0.0124 is up 1.24%. At -1 the price fell to nothing, and with no price left to count back from, the holding adds nothing to Today. */
   dayChange: number
   /** What the shares cost in all, for the total gain. */
   cost?: number
@@ -27,7 +27,12 @@ export type Holding = {
 export interface HoldingsTableProps extends Omit<React.ComponentProps<"section">, "title" | "children"> {
   holdings: Holding[]
   title?: string
-  description?: string
+  /** Line under the heading. */
+  description?: React.ReactNode
+  /** Controls at the end of the header, such as a link to trade. */
+  actions?: React.ReactNode
+  /** Rows per page. Infinity puts every holding on one page. */
+  pageSize?: number
   currency?: string
   locale?: string
 }
@@ -103,6 +108,8 @@ export function HoldingsTable({
   holdings,
   title = "Holdings",
   description,
+  actions,
+  pageSize = Number.POSITIVE_INFINITY,
   currency = "USD",
   locale = "en-US",
   className,
@@ -113,6 +120,8 @@ export function HoldingsTable({
   const moneyOptions: Intl.NumberFormatOptions = { style: "currency", currency }
   const signedMoneyOptions: Intl.NumberFormatOptions = { ...moneyOptions, signDisplay: "exceptZero" }
   const money = new Intl.NumberFormat(locale, moneyOptions)
+  // A price below the currency's smallest unit keeps four significant digits: $0.0042, not $0.00.
+  const finePrice = new Intl.NumberFormat(locale, { ...moneyOptions, maximumSignificantDigits: 4 })
   const signedMoney = new Intl.NumberFormat(locale, signedMoneyOptions)
   const change = new Intl.NumberFormat(locale, signedPercent)
   const weightFormat = new Intl.NumberFormat(locale, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -124,10 +133,13 @@ export function HoldingsTable({
   const round = (n: number) => Math.round(n * scale) / scale
   const priced = holdings.map((holding) => {
     const value = round(holding.shares * holding.price)
+    // The price now as a share of the price before today. A price that fell to nothing tells
+    // nothing of what it was, so it changes Today by nothing rather than by NaN.
+    const before = 1 + holding.dayChange
     return {
       ...holding,
       value,
-      today: round(value - value / (1 + holding.dayChange)),
+      today: before > 0 ? round(value - value / before) : 0,
       gain: holding.cost === undefined ? null : { amount: round(value - holding.cost), cost: holding.cost },
     }
   })
@@ -181,7 +193,7 @@ export function HoldingsTable({
       header: "Price",
       align: "end",
       sortValue: (p) => p.price,
-      cell: (p) => money.format(p.price),
+      cell: (p) => (p.price !== 0 && Math.abs(p.price) < 1 / scale ? finePrice : money).format(p.price),
     },
     {
       id: "day",
@@ -253,11 +265,14 @@ export function HoldingsTable({
       )}
       {...props}
     >
-      <div>
-        <h2 id={headingId} className="text-sm font-medium">
-          {title}
-        </h2>
-        {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0 flex-1 basis-48">
+          <h2 id={headingId} className="text-sm font-medium">
+            {title}
+          </h2>
+          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+        </div>
+        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 @lg:flex @lg:gap-x-12">
@@ -294,7 +309,7 @@ export function HoldingsTable({
         getRowId={(p) => p.symbol}
         sort={sort}
         onSortChange={setSort}
-        pageSize={Number.POSITIVE_INFINITY}
+        pageSize={pageSize}
         pinFirstColumn
         empty="No holdings yet."
         locale={locale}

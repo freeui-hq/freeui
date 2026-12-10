@@ -15,7 +15,19 @@ const BILLS: Bill[] = [
 export default function UpcomingBillsDemo() {
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-10 sm:px-6">
-      <UpcomingBills bills={BILLS} today="2026-12-09" />
+      <UpcomingBills
+        bills={BILLS}
+        today="2026-12-09"
+        description="Paid from Everyday checking"
+        actions={
+          <a
+            href="#bills"
+            className="inline-flex h-8 items-center rounded-lg border bg-background px-3 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            View all
+          </a>
+        }
+      />
     </div>
   )
 }
