@@ -1,6 +1,16 @@
 import { cardPayment } from "@/lib/finance/accounts"
 import { attention } from "@/lib/finance/attention"
-import { accountsOf, balanceOn, cashOn, lastDays, netWorthHistory, netWorthOn, owedOn, weekly } from "@/lib/finance/balances"
+import {
+  accountsOf,
+  balanceOn,
+  cashOn,
+  inCreditOn,
+  lastDays,
+  netWorthHistory,
+  netWorthOn,
+  owedOn,
+  weekly,
+} from "@/lib/finance/balances"
 import { addDays, daysBetween, sameDay } from "@/lib/finance/dates"
 import { dayChange, investedOn, positions, priceHistory, priceOf, securityOf } from "@/lib/finance/investments"
 import { cents, changeBetween, sum } from "@/lib/finance/money"
@@ -9,7 +19,7 @@ import type { Account, State } from "@/lib/finance/types"
 import { formatChange, formatMoney, formatPercent } from "@/lib/format"
 
 import { aYear, dayName, monthIn, monthName, within, type Period } from "../period"
-import { bold, list, money, moneyAnd, sentences, some, upOrDown, whole } from "../say"
+import { bold, capital, list, lower, money, moneyAnd, sentences, some, upOrDown, whole } from "../say"
 import type { Answer, Question, Topic } from "../types"
 import { accountCalled } from "./parts"
 
@@ -121,6 +131,9 @@ export const balances: Topic = {
   },
 }
 
+/** "the Halcyon card", but "The card" needs no other "the". */
+const the = (name: string) => (/^the /i.test(name) ? lower(name) : `the ${name}`)
+
 /** What an account holds or owes, and held or owed. */
 function aboutAccount(account: Account, { words, periods }: Question, state: State) {
   const { id } = account
@@ -128,11 +141,14 @@ function aboutAccount(account: Account, { words, periods }: Question, state: Sta
   const over = past(state, when)
 
   if (account.kind === "credit") {
+    const name = the(account.name)
     const owed = owedOn(state, over?.to, [account])
+    const credit = inCreditOn(state, over?.to, [account])
     const payment = cardPayment(state, account)
-    if (over) return `${endOf(state, over)} the ${account.name} owed ${money(owed)}.`
+    if (over) return `${endOf(state, over)} ${name} ${credit ? `was ${money(credit)} in credit` : `owed ${money(owed)}`}.`
+    if (credit) return `${capital(name)} owes nothing, and is ${money(credit)} in credit.`
     return sentences(
-      `The ${account.name} owes ${money(owed)}${account.limit ? `, which leaves ${money(cents(account.limit - owed))} of its ${whole(account.limit)} limit` : ""}.`,
+      `${capital(name)} owes ${money(owed)}${account.limit ? `, which leaves ${money(cents(account.limit - owed))} of its ${whole(account.limit)} limit` : ""}.`,
       payment &&
         payment.status !== "paid" &&
         `It is paid in full from ${accountCalled(state, payment.recurring.account)} on ${dayName(state, payment.due)}.`
@@ -145,8 +161,8 @@ function aboutAccount(account: Account, { words, periods }: Question, state: Sta
   return sentences(
     isAhead(words),
     over
-      ? `${endOf(state, over)} ${accountCalled(state, id)} held ${money(balance)}.`
-      : `${account.name} holds ${money(balance)}.`,
+      ? `${endOf(state, over)} ${accountCalled(state, id)} ${balance < 0 ? `was overdrawn by ${money(-balance)}` : `held ${money(balance)}`}.`
+      : `${account.name} ${balance < 0 ? `is overdrawn by ${money(-balance)}` : `holds ${money(balance)}`}.`,
     !over && account.rate !== undefined && `It pays ${bold(`${cents(account.rate * 100)}%`)} a year.`,
     when && moved.length > 0 && `${flow(1)} went in and ${flow(-1)} came out ${when.says}.`
   )
@@ -276,6 +292,8 @@ export const status: Topic = {
     const [first] = attention(state)
     const need = () => {
       switch (first?.kind) {
+        case "overdrawn":
+          return `${first.account.name} is overdrawn by ${money(first.amount)}.`
         case "overdue":
           return `${first.bill.recurring.name} is overdue, for ${money(first.bill.amount)}.`
         case "over-budget":

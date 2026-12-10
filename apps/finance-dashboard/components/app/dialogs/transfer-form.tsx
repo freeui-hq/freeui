@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { toast } from "@/components/ui/toast-stack"
 import { closeDialog } from "@/lib/dialogs"
-import { accountName, accountsOf, balanceOn, owedOn } from "@/lib/finance/balances"
+import { accountName, accountsOf, balanceOn, inCreditOn, owedOn } from "@/lib/finance/balances"
 import { currencySymbol, formatMoney, parseAmount } from "@/lib/format"
 import { transfer, useAppState } from "@/lib/store"
 
@@ -29,6 +29,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
   const card = cards.find(({ id }) => id === to)
   const balance = balanceOn(state, from)
   const owed = card ? owedOn(state, state.today, [card]) : 0
+  const credit = card ? inCreditOn(state, state.today, [card]) : 0
   const value = parseAmount(amount)
   const destinations = [...cash, ...cards].filter((account) => account.id !== from)
 
@@ -38,8 +39,11 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
       "Enter an amount above zero."
     ) : value > balance ? (
       <>
-        There is <Amount>{formatMoney(balance)}</Amount> in {accountName(state, from).toLowerCase()}.
+        There is {balance > 0 ? <Amount>{formatMoney(balance)}</Amount> : "nothing"} in{" "}
+        {accountName(state, from).toLowerCase()}.
       </>
+    ) : card && owed === 0 ? (
+      "The card owes nothing."
     ) : card && value > owed ? (
       <>
         The card owes <Amount>{formatMoney(owed)}</Amount>.
@@ -74,7 +78,14 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
       </DialogHeader>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="From" hint={<span className="tabular-nums">{formatMoney(balance)} available</span>}>
+        <Field
+          label="From"
+          hint={
+            <span className="tabular-nums">
+              {balance < 0 ? `${formatMoney(-balance)} overdrawn` : `${formatMoney(balance)} available`}
+            </span>
+          }
+        >
           {(control) => (
             <NativeSelect
               {...control}
@@ -100,7 +111,11 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
           label="To"
           hint={
             <span className="tabular-nums">
-              {card ? `${formatMoney(owed)} owed` : `${formatMoney(balanceOn(state, to))} now`}
+              {!card
+                ? `${formatMoney(balanceOn(state, to))} now`
+                : credit > 0
+                  ? `${formatMoney(credit)} in credit`
+                  : `${formatMoney(owed)} owed`}
             </span>
           }
         >

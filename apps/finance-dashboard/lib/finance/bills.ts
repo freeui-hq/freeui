@@ -1,8 +1,8 @@
 import { accountOf, owedOn } from "./balances"
 import { addDays, dayIn, isWeekend, monthsFrom } from "./dates"
 import { sum } from "./money"
-import { thisMonth } from "./spending"
-import type { Occurrence, Recurring, State } from "./types"
+import { inMonth, thisMonth } from "./spending"
+import type { Account, Occurrence, Recurring, State, Transaction } from "./types"
 
 /** What it is expected to come to in a month. */
 const amountIn = (item: Recurring, month: string) => item.amounts?.[month] ?? item.amount
@@ -11,6 +11,14 @@ const amountIn = (item: Recurring, month: string) => item.amounts?.[month] ?? it
 export function cardPaidBy(state: State, item: Recurring) {
   const account = item.kind === "transfer" ? accountOf(state, item.to) : undefined
   return account?.kind === "credit" ? account : undefined
+}
+
+/** What a card's payment in a month comes to: all that was paid to the card or, until then, what it owes. */
+function cardAmount(state: State, card: Account, month: string, paidBy: Transaction | undefined) {
+  // What it will owe in a month that has not come is not known yet.
+  if (!paidBy) return month === thisMonth(state) ? owedOn(state, state.today, [card]) : 0
+  const payments = inMonth(state.transactions, month).filter((t) => t.account === card.id && t.category === "Transfers")
+  return sum(payments.map((t) => Math.max(0, t.amount))) || Math.abs(paidBy.amount)
 }
 
 /** Whether it is owed to someone else: a bill, a subscription, or what a card has borrowed. */
@@ -30,9 +38,13 @@ export function occurrences(state: State, month = thisMonth(state)): Occurrence[
       const paidBy = state.transactions.find((t) => t.settles === id)
       if (!paidBy && due < since) return []
       const card = cardPaidBy(state, item)
-      // What a card will owe in a month that has not come is not known yet.
-      if (card && !paidBy && month !== thisMonth(state)) return []
-      const amount = paidBy ? Math.abs(paidBy.amount) : card ? owedOn(state, today, [card]) : amountIn(item, month)
+      const amount = card
+        ? cardAmount(state, card, month, paidBy)
+        : paidBy
+          ? Math.abs(paidBy.amount)
+          : amountIn(item, month)
+      // A card that owes nothing has nothing to pay.
+      if (card && amount === 0) return []
       const passed = item.kind === "income" ? "expected" : "overdue"
       const status = paidBy ? "paid" : due < today ? passed : item.autopay && due > today ? "scheduled" : "due"
       return [{ id, recurring: item, due, amount, status, ...(paidBy ? { paidBy } : {}) }]

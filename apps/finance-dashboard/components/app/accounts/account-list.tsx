@@ -5,10 +5,11 @@ import Link from "next/link"
 import { Change } from "@/components/app/change"
 import { Sparkline } from "@/components/ui/sparkline"
 import { cardPayment, creditUsed, historyOf } from "@/lib/finance/accounts"
-import { accountSummaries, lastDays, type AccountSummary } from "@/lib/finance/balances"
+import { accountSummaries, lastDays, owedOn, type AccountSummary } from "@/lib/finance/balances"
 import type { Account } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatRate, formatWhole } from "@/lib/format"
 import { useAppState } from "@/lib/store"
+import { cn } from "@/lib/utils"
 
 import { Bar } from "./bar"
 import { COLORS, GROUPS } from "./groups"
@@ -44,6 +45,7 @@ export function AccountList() {
 function Row({ account, color }: { account: AccountSummary; color: string }) {
   const state = useAppState()
   const owes = account.kind === "credit"
+  const { balance } = account
   const history = lastDays(historyOf(state, account), 90)
   return (
     <Link
@@ -66,13 +68,17 @@ function Row({ account, color }: { account: AccountSummary; color: string }) {
         </span>
         <Sparkline values={history.map((point) => point.value)} color={color} className="h-8 w-20 shrink-0 @max-sm:hidden" />
         <span className="w-30 shrink-0 text-end">
-          <span className="block text-sm font-semibold tabular-nums">
-            {formatMoney(Math.abs(account.balance))}
-            {owes ? <span className="font-normal text-muted-foreground"> owed</span> : null}
+          <span className={cn("block text-sm font-semibold tabular-nums", !owes && balance < 0 && "text-destructive")}>
+            {formatMoney(owes ? Math.abs(balance) : balance)}
+            {owes ? (
+              <span className="font-normal text-muted-foreground"> {balance > 0 ? "in credit" : "owed"}</span>
+            ) : null}
           </span>
-          <span className="mt-0.5 flex items-center justify-end gap-1 text-xs text-muted-foreground">
-            <Change value={account.change} goodWhen={owes ? "down" : "up"} /> in a month
-          </span>
+          {owes && balance > 0 ? null : (
+            <span className="mt-0.5 flex items-center justify-end gap-1 text-xs text-muted-foreground">
+              <Change value={account.change} goodWhen={owes ? "down" : "up"} /> in a month
+            </span>
+          )}
         </span>
       </span>
       {owes ? <Credit account={account} /> : null}
@@ -99,12 +105,12 @@ function Credit({ account }: { account: AccountSummary }) {
 
 /** When the card is paid off. */
 function Payment({ card }: { card: Account }) {
-  const payment = cardPayment(useAppState(), card)
-  if (!payment) return null
+  const state = useAppState()
+  const payment = cardPayment(state, card)
+  if (!payment) return owedOn(state, state.today, [card]) > 0 ? null : <span>Nothing to pay</span>
   const { status, due, amount, paidBy, next } = payment
   const sum = <span className="tabular-nums">{formatMoney(amount)}</span>
   if (paidBy) return <span>Paid on {formatDate(paidBy.date)}, next on {formatDate(next)}</span>
-  if (amount <= 0) return <span>Nothing to pay on {formatDate(due)}</span>
   if (status === "overdue") return <span className="font-medium text-destructive">{sum} was due on {formatDate(due)}</span>
   return <span>{sum} goes out on {formatDate(due)}</span>
 }

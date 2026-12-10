@@ -1,4 +1,4 @@
-import { balanceHistory, cashOn, lastDays, netWorthOn, owedOn, weekly, type Point } from "./balances"
+import { balanceHistory, cashOn, inCreditOn, lastDays, netWorthOn, owedOn, weekly, type Point } from "./balances"
 import { cardPaidBy, occurrences } from "./bills"
 import { addMonths, dayIn, daysBetween, lastDay, monthOf, sameDay } from "./dates"
 import { investedOn, positions } from "./investments"
@@ -11,7 +11,8 @@ export function standing(state: State) {
   const cash = cashOn(state)
   const investments = investedOn(state)
   const owed = owedOn(state)
-  const have = cents(cash + investments)
+  const credit = inCreditOn(state)
+  const have = cents(Math.max(0, cash) + investments + credit)
   const part = (amount: number) => ({ amount, share: have > 0 ? amount / have : 0 })
   return {
     netWorth: netWorthOn(state),
@@ -19,10 +20,11 @@ export function standing(state: State) {
     cash: part(cash),
     investments: part(investments),
     owed: part(owed),
+    credit: part(credit),
   }
 }
 
-/** What an account held at the end of every day. For a credit card it is what it owed, above zero. */
+/** What an account held at the end of every day. For a credit card it is what it owed, which is below zero when it was in credit. */
 export const historyOf = (state: State, account: Account): Point[] =>
   balanceHistory(state, [account.id]).map(({ date, value }) => ({
     date,
@@ -53,14 +55,15 @@ export const interestThisYear = ({ transactions, today }: State, { id }: Account
       .map((t) => t.amount)
   )
 
-/** How much of a credit card's limit is used. A card that has been overpaid uses none of it. */
+/** How much of a credit card's limit is used. A card that is in credit uses none of it. */
 export function creditUsed(state: State, card: Account) {
   const { limit = 0 } = card
   const owed = owedOn(state, state.today, [card])
-  return { owed, limit, left: cents(limit - owed), used: limit > 0 ? Math.max(0, owed / limit) : 0 }
+  const credit = inCreditOn(state, state.today, [card])
+  return { owed, credit, limit, left: cents(limit - owed), used: limit > 0 ? owed / limit : 0 }
 }
 
-/** This month's payment of a credit card, and the day of the one after it. Null when nothing pays it off by the month. */
+/** This month's payment of a credit card, and the day of the one after it. Null when nothing pays it off by the month, or there is nothing to pay. */
 export function cardPayment(state: State, card: Account) {
   const payment = occurrences(state).find(({ recurring }) => cardPaidBy(state, recurring)?.id === card.id)
   return payment ? { ...payment, next: dayIn(addMonths(monthOf(payment.due), 1), payment.recurring.day) } : null

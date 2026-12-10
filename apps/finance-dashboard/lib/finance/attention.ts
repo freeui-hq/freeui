@@ -1,12 +1,13 @@
-import { accountName } from "./balances"
-import { late } from "./bills"
+import { accountName, accountsOf, balanceOn } from "./balances"
+import { lastPay, late } from "./bills"
 import { daysBetween, firstDay } from "./dates"
 import { goalTotals } from "./goals"
 import { budgetsFor, isOver, lastMonth, thisMonth } from "./spending"
-import type { Card, Occurrence, State } from "./types"
+import type { Account, Card, Occurrence, State } from "./types"
 
 /** Something that wants doing, with what to say about it. The overview offers the way to do it. */
 export type Attention =
+  | { id: string; kind: "overdrawn"; account: Account; amount: number }
   | { id: string; kind: "overdue"; bill: Occurrence; days: number; frozenCard?: Card | undefined }
   | { id: string; kind: "more-overdue"; count: number }
   | { id: string; kind: "over-budget"; category: string; spent: number; limit: number }
@@ -26,6 +27,10 @@ export const frozenCard = ({ cards }: State, { recurring: { kind, account, autop
 /** What needs looking at, the most pressing first. */
 export function attention(state: State): Attention[] {
   const month = thisMonth(state)
+  const overdrawn = accountsOf(state, "checking", "savings").flatMap((account): Attention[] => {
+    const balance = balanceOn(state, account.id)
+    return balance < 0 ? [{ id: `overdrawn:${account.id}`, kind: "overdrawn", account, amount: -balance }] : []
+  })
   const bills = late(state)
   const overdue = bills.slice(0, ROOM).map(
     (bill): Attention => ({
@@ -42,6 +47,7 @@ export function attention(state: State): Attention[] {
     .map((budget): Attention => ({ id: `budget:${budget.category}:${month}`, kind: "over-budget", ...budget }))
   const { unassigned } = goalTotals(state)
   return [
+    ...overdrawn,
     ...overdue,
     ...(more > 0 ? [{ id: "more-overdue", kind: "more-overdue", count: more } as const] : []),
     ...overBudget,
@@ -77,7 +83,7 @@ export function notices(state: State): Notice[] {
         ...budget,
       })
     )
-  const pay = state.transactions.find((t) => t.description === "Salary")
+  const pay = lastPay(state)
   return [
     ...failed,
     ...over,

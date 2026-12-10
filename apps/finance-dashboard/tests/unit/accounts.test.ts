@@ -100,7 +100,7 @@ describe("the credit card", () => {
     expect(creditUsed(sample, card).used).toBeCloseTo(0.1394, 4)
   })
   test("one that is overpaid uses none of it", () => {
-    expect(creditUsed({ ...sample, transactions: and({ amount: 1200 }) }, card)).toMatchObject({ used: 0, left: 8084.55 })
+    expect(creditUsed({ ...sample, transactions: and({ amount: 1200 }) }, card)).toMatchObject({ owed: 0, credit: 84.55, used: 0, left: 8000 })
   })
   test("its payment is what it owes, on the 20th", () => {
     expect(cardPayment(sample, card)).toMatchObject({ status: "scheduled", due: "2026-12-20", amount: 1115.45, next: "2027-01-20" })

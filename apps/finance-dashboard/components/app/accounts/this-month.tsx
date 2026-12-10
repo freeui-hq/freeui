@@ -94,7 +94,7 @@ function Interest({ account }: { account: Account }) {
 
 function Credit({ account }: { account: Account }) {
   const state = useAppState()
-  const { owed, limit, left, used } = creditUsed(state, account)
+  const { owed, credit, limit, left, used } = creditUsed(state, account)
   const payment = cardPayment(state, account)
   return (
     <Figures className="border-t pt-5">
@@ -111,6 +111,11 @@ function Credit({ account }: { account: Account }) {
       >
         {formatMoney(owed)}
       </Figure>
+      {credit > 0 ? (
+        <Figure label="In credit" note="It was paid more than it owed.">
+          {formatMoney(credit)}
+        </Figure>
+      ) : null}
       {payment ? (
         <Figure
           label={payment.paidBy ? `Paid on ${formatDate(payment.paidBy.date)}` : `Due on ${formatDate(payment.due)}`}

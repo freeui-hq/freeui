@@ -12,11 +12,12 @@ import { COLORS } from "./groups"
 /** Net worth, and one bar of everything behind it. */
 export function Standing() {
   const state = useAppState()
-  const { netWorth, before, cash, investments, owed } = standing(state)
+  const { netWorth, before, cash, investments, owed, credit } = standing(state)
+  const cards = owed.amount || !credit.amount ? { label: "Owed", ...owed } : { label: "In credit", ...credit }
   const parts = [
     { id: "cash", label: "Cash", ...cash },
     { id: "investments", label: "Investments", ...investments },
-    { id: "credit", label: "Owed", ...owed },
+    { id: "credit", ...cards },
   ] as const
 
   return (
@@ -47,7 +48,7 @@ export function Standing() {
         </div>
         {/* Wide enough, and each part's figures start where its stretch of the bar does. What is owed ends where the bar does. */}
         <ul
-          style={{ "--parts": `minmax(11rem,${Math.max(0, cash.share)}fr) minmax(22rem,${Math.max(0, investments.share + owed.share)}fr)` } as React.CSSProperties}
+          style={{ "--parts": `minmax(11rem,${Math.max(0, cash.share)}fr) minmax(22rem,${investments.share + cards.share}fr)` } as React.CSSProperties}
           className="mt-4 grid gap-3 @2xl:grid-cols-(--parts) @2xl:gap-1 @2xl:*:row-start-1 @2xl:*:nth-2:col-start-2 @2xl:*:nth-3:col-start-2 @2xl:*:nth-3:justify-self-end"
         >
           {parts.map(({ id, label, amount, share }) => (
@@ -59,7 +60,13 @@ export function Standing() {
               <p className="text-end @2xl:mt-1 @2xl:text-start">
                 <span className="text-lg font-semibold tracking-tight tabular-nums">{formatMoney(amount)}</span>
                 <span className="block text-muted-foreground">
-                  <span className="tabular-nums">{formatPercent(share)}</span> of what you have
+                  {amount < 0 ? (
+                    "Overdrawn"
+                  ) : (
+                    <>
+                      <span className="tabular-nums">{formatPercent(share)}</span> of what you have
+                    </>
+                  )}
                 </span>
               </p>
             </li>

@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast-stack"
 import { cardPayment, chargesOn } from "@/lib/finance/accounts"
-import { accountName, accountOf } from "@/lib/finance/balances"
+import { accountName, accountOf, owedOn } from "@/lib/finance/balances"
 import { costOf, inMonth, thisMonth } from "@/lib/finance/spending"
 import type { Card } from "@/lib/finance/types"
 import { formatDate } from "@/lib/format"
@@ -49,7 +49,9 @@ export function CardControls({ card }: { card: Card }) {
       description={
         payment
           ? `Paid off in full on ${formatDate(payment.paidBy ? payment.next : payment.due, "long")}.`
-          : `Spends from ${accountName(state, card.account).toLowerCase()}.`
+          : account?.kind === "credit" && owedOn(state, state.today, [account]) === 0
+            ? "It owes nothing."
+            : `Spends from ${accountName(state, card.account).toLowerCase()}.`
       }
     >
       <Toggle

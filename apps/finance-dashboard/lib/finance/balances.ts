@@ -31,9 +31,13 @@ const together = (state: State, accounts: Account[], date: string) =>
 export const cashOn = (state: State, date = state.today) =>
   together(state, accountsOf(state, "checking", "savings"), date)
 
-/** What the credit cards owe, above zero: all of them, or one. */
+/** What the credit cards owe: all of them, or some. One that is in credit owes nothing. */
 export const owedOn = (state: State, date = state.today, cards = accountsOf(state, "credit")) =>
-  cents(0 - together(state, cards, date))
+  sum(cards.map(({ id }) => Math.max(0, 0 - balanceOn(state, id, date))))
+
+/** What the credit cards are in credit by, when they were paid more than they owed: all of them, or some. */
+export const inCreditOn = (state: State, date = state.today, cards = accountsOf(state, "credit")) =>
+  sum(cards.map(({ id }) => Math.max(0, balanceOn(state, id, date))))
 
 export const netWorthOn = (state: State, date = state.today) => together(state, state.accounts, date)
 
@@ -79,13 +83,13 @@ export type AccountSummary = Account & {
 }
 
 export function accountSummary(state: State, account: Account): AccountSummary {
-  const sign = account.kind === "credit" ? -1 : 1
   const balance = balanceOn(state, account.id)
-  const then = balanceOn(state, account.id, sameDay(state.today, -1))
+  const at = (date: string) =>
+    account.kind === "credit" ? owedOn(state, date, [account]) : balanceOn(state, account.id, date)
   return {
     ...account,
     balance,
-    change: changeBetween(sign * then, sign * balance),
+    change: changeBetween(at(sameDay(state.today, -1)), at(state.today)),
     history: lastDays(balanceHistory(state, [account.id]), 90),
   }
 }

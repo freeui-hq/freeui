@@ -8,17 +8,45 @@ import { pay } from "@/components/app/bills/pay"
 import { missed } from "@/components/app/bills/standing"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast-stack"
+import { openDialog } from "@/lib/dialogs"
 import { attention, type Attention } from "@/lib/finance/attention"
+import { accountsOf } from "@/lib/finance/balances"
 import type { State } from "@/lib/finance/types"
 import { formatMoney } from "@/lib/format"
 import { updateCard, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-const ICONS = { overdue: CircleAlert, "more-overdue": CircleAlert, "over-budget": Gauge, unassigned: PiggyBank }
+const ICONS = {
+  overdrawn: CircleAlert,
+  overdue: CircleAlert,
+  "more-overdue": CircleAlert,
+  "over-budget": Gauge,
+  unassigned: PiggyBank,
+}
+/** What wants doing now, rather than some time. */
+const URGENT: Attention["kind"][] = ["overdrawn", "overdue", "more-overdue"]
 
 /** What the item says, and what it offers to do. */
 function wording(state: State, item: Attention): { title: React.ReactNode; body: React.ReactNode; actions: React.ReactNode } {
   switch (item.kind) {
+    case "overdrawn":
+      return {
+        title: `${item.account.name} is overdrawn`,
+        body: (
+          <>
+            It is <Amount>{formatMoney(item.amount)}</Amount> below zero.
+          </>
+        ),
+        // There may be nowhere else to take it from.
+        actions: accountsOf(state, "checking", "savings").length > 1 && (
+          <Button
+            variant="outline"
+            onClick={() => openDialog({ kind: "transfer", to: item.account.id, amount: item.amount })}
+          >
+            Move money
+          </Button>
+        ),
+      }
     case "overdue": {
       const { bill, days, frozenCard } = item
       const late = days === 1 ? "a day" : `${days} days`
@@ -93,13 +121,12 @@ export function AttentionList() {
         {items.map((item) => {
           const Icon = ICONS[item.kind]
           const { title, body, actions } = wording(state, item)
-          const urgent = item.kind === "overdue" || item.kind === "more-overdue"
           return (
             <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3.5">
               <Icon
                 aria-hidden
                 strokeWidth={1.75}
-                className={cn("size-5 shrink-0", urgent ? "text-destructive" : "text-muted-foreground")}
+                className={cn("size-5 shrink-0", URGENT.includes(item.kind) ? "text-destructive" : "text-muted-foreground")}
               />
               <div className="min-w-0 flex-1 basis-60 text-sm">
                 <p className="font-medium text-balance">{title}</p>

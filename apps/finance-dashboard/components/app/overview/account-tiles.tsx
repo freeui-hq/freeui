@@ -8,6 +8,7 @@ import { Sparkline } from "@/components/ui/sparkline"
 import { accountSummaries } from "@/lib/finance/balances"
 import { tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
+import { cn } from "@/lib/utils"
 
 const KINDS = { checking: "Checking", savings: "Savings", credit: "Credit card", brokerage: "Investments" }
 
@@ -19,6 +20,7 @@ export function AccountTiles() {
     <ul aria-label="Accounts" className="grid gap-4 @xl:grid-cols-2 @5xl:grid-cols-4">
       {accountSummaries(state).map((account) => {
         const owes = account.kind === "credit"
+        const { balance } = account
         return (
           <li key={account.id}>
             <Link
@@ -31,12 +33,20 @@ export function AccountTiles() {
               </span>
               <span className="flex items-end justify-between gap-4">
                 <span className="min-w-0">
-                  <span className="block text-2xl font-semibold tracking-tight">
-                    <NumberTicker value={Math.abs(account.balance)} {...tickerMoney} />
+                  <span
+                    className={cn("block text-2xl font-semibold tracking-tight", !owes && balance < 0 && "text-destructive")}
+                  >
+                    <NumberTicker value={owes ? Math.abs(balance) : balance} {...tickerMoney} />
                   </span>
                   <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Change value={account.change} goodWhen={owes ? "down" : "up"} />
-                    in a month
+                    {owes && balance > 0 ? (
+                      "In credit"
+                    ) : (
+                      <>
+                        <Change value={account.change} goodWhen={owes ? "down" : "up"} />
+                        in a month
+                      </>
+                    )}
                   </span>
                 </span>
                 <Sparkline

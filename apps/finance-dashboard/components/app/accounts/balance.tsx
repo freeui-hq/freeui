@@ -11,6 +11,7 @@ import { cents, changeBetween } from "@/lib/finance/money"
 import type { Account } from "@/lib/finance/types"
 import { formatChange, formatSigned, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
+import { cn } from "@/lib/utils"
 
 import { RangeControl, rangeInWords } from "./range"
 
@@ -25,16 +26,20 @@ export function Balance({ account }: { account: Account }) {
   const first = points[0]?.value ?? 0
   const now = points.at(-1)?.value ?? 0
 
+  const owes = account.kind === "credit"
+  const title = owes && now < 0 ? "In credit" : TITLES[account.kind]
+
   return (
-    <Panel title={TITLES[account.kind]} actions={<RangeControl months={months} onChange={setMonths} />}>
+    <Panel title={title} actions={<RangeControl months={months} onChange={setMonths} />}>
       <div>
-        <p className="text-4xl font-semibold tracking-tight">
-          <NumberTicker value={now} {...tickerMoney} />
+        <p className={cn("text-4xl font-semibold tracking-tight", !owes && now < 0 && "text-destructive")}>
+          <NumberTicker value={owes ? Math.abs(now) : now} {...tickerMoney} />
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
           <span className="font-medium text-foreground tabular-nums">
             {formatSigned(cents(now - first))}
-            {first ? ` (${formatChange(changeBetween(first, now))})` : ""}
+            {/* From one side of zero to the other is no percentage. */}
+            {first * now > 0 ? ` (${formatChange(changeBetween(first, now))})` : ""}
           </span>{" "}
           in the past {rangeInWords(months)}
         </p>
