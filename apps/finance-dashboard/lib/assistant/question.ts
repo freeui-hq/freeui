@@ -7,7 +7,7 @@ import type { Question } from "./types"
 import { alike, cuesIn, isCommon, plain, spelled } from "./words"
 
 /** What people call the accounts of a kind. */
-const ACCOUNT_WORDS: Record<Account["kind"], string> = {
+export const ACCOUNT_WORDS: Record<Account["kind"], string> = {
   checking: "checking, debit card",
   savings: "savings, have i saved",
   credit: "card, cards, credit card, credit cards, credit limit, much credit",

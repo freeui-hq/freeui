@@ -3,8 +3,7 @@
 import { Panel } from "@/components/app/panel"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { standing } from "@/lib/finance/accounts"
-import { cents, changeBetween } from "@/lib/finance/money"
-import { formatChange, formatMoney, formatPercent, formatSigned, tickerMoney } from "@/lib/format"
+import { formatMoney, formatPercent, formatRise, inThePast, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 import { COLORS } from "./groups"
@@ -28,9 +27,9 @@ export function Standing() {
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
           <span className="font-medium text-foreground tabular-nums">
-            {formatSigned(cents(netWorth - before))} ({formatChange(changeBetween(before, netWorth))})
+            {formatRise(before, netWorth)}
           </span>{" "}
-          in the past month
+          {inThePast(state, 1)}
         </p>
       </div>
 

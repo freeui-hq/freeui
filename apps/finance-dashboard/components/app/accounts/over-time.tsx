@@ -8,11 +8,11 @@ import { CURRENCY, LOCALE } from "@/lib/config"
 import { lastMonths } from "@/lib/finance/accounts"
 import { balanceHistory, netWorthHistory } from "@/lib/finance/balances"
 import { cents } from "@/lib/finance/money"
-import { formatSigned } from "@/lib/format"
+import { formatSigned, inThePast } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 import { COLORS, idsIn } from "./groups"
-import { RangeControl, rangeInWords } from "./range"
+import { RangeControl } from "./range"
 
 /** Cash, investments and net worth, day by day. */
 export function OverTime() {
@@ -27,7 +27,7 @@ export function OverTime() {
   return (
     <Panel
       title="Over time"
-      description={`The past ${rangeInWords(months)}`}
+      description={`Change ${inThePast(state, months)}`}
       actions={<RangeControl months={months} onChange={setMonths} from={3} />}
     >
       {/* Lines far apart look flat next to each other, so the legend says how far each one moved. */}
@@ -48,7 +48,7 @@ export function OverTime() {
         series={series}
         variant="line"
         legend={false}
-        label={`Net worth, investments and cash over the past ${rangeInWords(months)}`}
+        label={`Net worth, investments and cash ${inThePast(state, months)}`}
         height={264}
         currency={CURRENCY}
         locale={LOCALE}

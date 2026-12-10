@@ -73,7 +73,7 @@ function Row({ account, color }: { account: AccountSummary; color: string }) {
               <span className="font-normal text-muted-foreground"> {balance > 0 ? "in credit" : "owed"}</span>
             ) : null}
           </span>
-          {owes && balance > 0 ? null : (
+          {account.change === null || (owes && balance > 0) ? null : (
             <span className="mt-0.5 flex items-center justify-end gap-1 text-xs text-muted-foreground">
               <Change value={account.change} goodWhen={owes ? "down" : "up"} /> in a month
             </span>

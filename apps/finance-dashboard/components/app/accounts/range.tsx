@@ -1,19 +1,18 @@
 "use client"
 
 import { SegmentedControl } from "@/components/ui/segmented-control"
+import { sameDay } from "@/lib/finance/dates"
+import { useAppState } from "@/lib/store"
 
 /** How far back a chart can look, in months. */
 const RANGES = [
-  { months: 1, label: "1M", words: "month" },
-  { months: 3, label: "3M", words: "3 months" },
-  { months: 6, label: "6M", words: "6 months" },
-  { months: 12, label: "1Y", words: "year" },
+  { months: 1, label: "1M" },
+  { months: 3, label: "3M" },
+  { months: 6, label: "6M" },
+  { months: 12, label: "1Y" },
 ]
 
-/** "month", "3 months" or "year", to finish "in the past". */
-export const rangeInWords = (months: number) => RANGES.find((range) => range.months === months)?.words ?? `${months} months`
-
-/** Chooses how far back a chart looks. */
+/** Chooses how far back a chart looks. There is nothing to choose while the shortest range has all there is. */
 export function RangeControl({
   months,
   onChange,
@@ -24,6 +23,8 @@ export function RangeControl({
   /** The shortest range to offer. */
   from?: number
 }) {
+  const { since, today } = useAppState()
+  if (since > sameDay(today, -from)) return null
   return (
     <SegmentedControl
       size="sm"

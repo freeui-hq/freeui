@@ -3,7 +3,7 @@ import { addMonths, dayIn, dayOfMonth, daysBetween, firstDay, lastDay, monthOf }
 import { cents, sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
 import { places as placesIn } from "@/lib/finance/reports"
-import { costOf, lastMonth, thisMonth } from "@/lib/finance/spending"
+import { costOf, lastMonth, monthBehind, thisMonth } from "@/lib/finance/spending"
 import type { State, Transaction } from "@/lib/finance/types"
 import { formatMoney } from "@/lib/format"
 import { transactionsPath } from "@/lib/paths"
@@ -178,7 +178,7 @@ export const usual: Topic = {
     const going =
       given.length === 1
         ? ` ${when.says}`
-        : `, going by the ${given.length ? `${given.length} whole months ${when.says}` : "last six months"}`
+        : `, going by ${given.length ? `the ${given.length} whole months ${when.says}` : months.length === 1 ? monthName(state, months[0]) : `the last ${months.length} months`}`
     const costs = months.map((month) => ({ month, cost: costIn(all, aMonth(state, month)) })).sort((a, b) => b.cost - a.cost)
     const total = sum(costs.map(({ cost }) => cost))
     const [most, least] = [costs[0], costs[costs.length - 1]]
@@ -214,7 +214,7 @@ export const where: Topic = {
       ? / (expense|expenses|cost|costs|category) /.test(q.words)
       : q.cues.has("where") || q.cues.has("trim") || (q.cues.has("most") && q.cues.has("spend"))),
   answer(q, state) {
-    const when = q.periods[0] ?? aMonth(state, lastMonth(state))
+    const when = q.periods[0] ?? aMonth(state, monthBehind(state))
     const found = within(spendingOn(q, state), when)
     const [first, ...rest] = byCategory(found)
     if (!first) return spent.answer({ ...q, periods: [when] }, state)

@@ -1,6 +1,6 @@
 import { addDays, addMonths, dayIn, dayOfMonth, daysBetween, firstDay, lastDay, monthOf } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
-import { costOf, inAndOut, isSpending, lastMonth, thisMonth } from "@/lib/finance/spending"
+import { costOf, inAndOut, isSpending, lastMonth, monthBehind, thisMonth } from "@/lib/finance/spending"
 import type { State, Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatSigned } from "@/lib/format"
 
@@ -110,13 +110,15 @@ export const trend: Topic = {
   answer(q, state) {
     const all = spendingOn(q, state)
     const months = monthsTo(state, lastMonth(state), 12).map((month) => ({ month, cost: costIn(all, aMonth(state, month)) }))
-    if (!months.length) return noWholeMonth(state)
+    if (months.length < 2) return thanUsual(q, state)
     const ranked = [...months].sort((a, b) => b.cost - a.cost)
     const [most, least] = [ranked[0], ranked[ranked.length - 1]]
     const average = (some: typeof months) => cents(sum(some.map(({ cost }) => cost)) / Math.max(1, some.length))
     const [lately, before] = [average(months.slice(-3)), average(months.slice(-6, -3))]
     const ends = `You spent the most${subject(state, q)} in ${monthName(state, most.month)}, ${money(most.cost)}, and the least in ${monthName(state, least.month)}, ${money(least.cost)}.`
-    const course = `The last three months came to ${money(lately)} each on average, ${lately < before ? "down" : "up"} from ${money(before)} in the three before.`
+    const course =
+      months.length >= 6 &&
+      `The last three months came to ${money(lately)} each on average, ${lately < before ? "down" : "up"} from ${money(before)} in the three before.`
     return {
       text: / month /.test(q.words) ? sentences(ends, course) : sentences(course, ends),
       figure: monthsFigure(state, q, all, monthsTo(state, lastMonth(state), 12), [most.month]),
@@ -132,7 +134,9 @@ export const share: Topic = {
   hears: (q) =>
     q.cues.has("share") && isNarrow(q) && !(["invest", "budget", "left"] as const).some((cue) => q.cues.has(cue)),
   answer(q, state) {
-    const when = q.periods[0] ?? aMonth(state, lastMonth(state))
+    const when = q.periods[0] ?? aMonth(state, monthBehind(state))
+    const unseen = outOfSight(state, when)
+    if (unseen) return unseen
     const all = spendingOn(q, state)
     const cost = costIn(all, when)
     const [did, whole] =
@@ -155,7 +159,9 @@ export const share: Topic = {
 }
 
 function twoThings(q: Question, state: State): Answer {
-  const when = q.periods[0] ?? aMonth(state, lastMonth(state))
+  const when = q.periods[0] ?? aMonth(state, monthBehind(state))
+  const unseen = outOfSight(state, when)
+  if (unseen) return unseen
   const all = within(spendingOn({ ...q, categories: [], merchants: [], apart: false }, state), when)
   const [first, second] = [
     ...q.categories.map((name) => ({
@@ -166,7 +172,10 @@ function twoThings(q: Question, state: State): Answer {
     ...q.merchants.map((name) => ({ name, on: `at ${name}`, cost: costOf(all.filter((t) => payee(t) === name)) })),
   ].sort((a, b) => b.cost - a.cost)
   return {
-    text: `${youSpent(state, when)} more ${first.on} ${when.says}: ${money(first.cost)}, against ${money(second.cost)} ${second.on}.`,
+    text:
+      first.cost > second.cost
+        ? `${youSpent(state, when)} more ${first.on} ${when.says}: ${money(first.cost)}, against ${money(second.cost)} ${second.on}.`
+        : `${youSpent(state, when)} as much ${first.on} as ${second.on} ${when.says}: ${money(first.cost)}.`,
     figure: {
       kind: "rows",
       title: `Spent ${when.says}`,
@@ -190,7 +199,8 @@ function thanUsual(q: Question, state: State): Answer {
   const before = monthsTo(state, addMonths(month, -1), 6).map((each) =>
     costIn(all, { from: firstDay(each), to: now ? dayIn(each, dayOfMonth(state.today)) : lastDay(each) })
   )
-  const usual = cents(sum(before) / Math.max(1, before.length))
+  if (!before.length) return noWholeMonth(state)
+  const usual = cents(sum(before) / before.length)
   const verdict =
     Math.abs(cost - usual) < usual * 0.03
       ? "About the same as usual"

@@ -114,8 +114,12 @@ export const interest: Topic = {
     if (!savings) return { text: "You have no savings account to earn it.", next: starters(state).slice(1, 3) }
     const found = within(state.transactions, when).filter((t) => isIncome(t) && t.account === savings.id)
     const earned = `Your savings ${when.to >= state.today ? "have earned" : "earned"} ${money(sum(found.map((t) => t.amount)))} in interest ${when.says}.`
+    const pays = savings.rate ? `pay ${bold(`${cents(savings.rate * 100)}%`)} a year.` : null
     return {
-      text: `${when.from > state.today ? "I cannot see ahead, but your savings" : `${earned} They`} pay ${bold(`${cents((savings.rate ?? 0) * 100)}%`)} a year.`,
+      text:
+        when.from > state.today
+          ? `I cannot see ahead${pays ? `, but your savings ${pays}` : "."}`
+          : sentences(earned, pays && `They ${pays}`),
       link: { label: savings.name, href: accountHref(savings.id) },
       next: ["How much is in my savings?", "How are my goals doing?"],
     }

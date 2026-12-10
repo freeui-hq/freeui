@@ -87,6 +87,13 @@ export const bills: Topic = {
 
     const coming = found.find((bill) => bill.status !== "overdue")
     const checking = inChecking(state, found)
+    const part = !checking?.takes
+      ? null
+      : checking.takes < total(found)
+        ? `${money(checking.takes)} of that comes`
+        : found.length > 1
+          ? "All of that comes"
+          : "It comes"
     return {
       text: sentences(
         found.length === 1
@@ -98,8 +105,9 @@ export const bills: Topic = {
           `${coming === found[0] ? "The first" : "The next"} is ${named(coming)} on ${dayName(state, coming.due)}.`,
         !when &&
           checking &&
+          part &&
           sentences(
-            `${money(checking.takes)} of that comes out of checking, which holds ${money(checking.holds)}:`,
+            `${part} out of checking, which holds ${money(checking.holds)}:`,
             checking.leaves < 0
               ? `${money(-checking.leaves)} too little.`
               : `enough, with ${money(checking.leaves)} to spare.`

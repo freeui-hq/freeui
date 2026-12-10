@@ -1,7 +1,7 @@
 import { CURRENCY, LOCALE } from "@/lib/config"
 import { dayOfMonth, daysBetween, firstDay, lastDay, monthOf, sameDay } from "@/lib/finance/dates"
 import { goalOutlook } from "@/lib/finance/goals"
-import { cents } from "@/lib/finance/money"
+import { cents, changeBetween, hasPercent } from "@/lib/finance/money"
 import type { Goal, State } from "@/lib/finance/types"
 
 const number = (options: Intl.NumberFormatOptions) => new Intl.NumberFormat(LOCALE, options)
@@ -45,6 +45,9 @@ export const formatPercent = (fraction: number) => minus(percent.format(fraction
 export const formatRate = (fraction: number) => rate.format(fraction)
 /** +1.4% */
 export const formatChange = (fraction: number) => minus(signedPercent.format(fraction))
+/** +$120.00 (+1.4%) */
+export const formatRise = (then: number, now: number) =>
+  formatSigned(cents(now - then)) + (hasPercent(then, now) ? ` (${formatChange(changeBetween(then, now))})` : "")
 /** +1.42%, for prices, where a tenth of a percent is a lot. */
 export const formatFineChange = (fraction: number) => minus(finePercent.format(fraction))
 /** 1,038.226 */

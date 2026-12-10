@@ -51,7 +51,7 @@ export function AccountTiles({ kinds }: { /** Only those of some kinds. */ kinds
                   <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                     {owes && balance > 0 ? (
                       "In credit"
-                    ) : (
+                    ) : account.change === null ? null : (
                       <>
                         <Change value={account.change} goodWhen={owes ? "down" : "up"} />
                         in a month

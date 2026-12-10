@@ -294,5 +294,18 @@ test("someone can begin with nothing, and every page is about them", async ({ pa
   await main.getByPlaceholder("Ask a question").fill("How am I doing?")
   await main.getByPlaceholder("Ask a question").press("Enter")
   await expect(main).toContainText("You have $253.80 left to spend this month")
-  await expect(main).toContainText("Your net worth is $2,341.30")
+  await expect(main).toContainText("Your net worth is $2,341.30, down 2.5% today")
+
+  // Search finds what is theirs.
+  for (const [words, address] of [
+    ["every", /\/accounts\/added\?id=added-/],
+    ["corner", "/transactions?name=Corner+cafe"],
+    ["rent", "/bills?month=2026-12&day=28"],
+    ["bicycle", /\/goals#goal-/],
+  ] as const) {
+    await page.keyboard.press("ControlOrMeta+k")
+    await page.getByRole("dialog", { name: /^Search/ }).getByRole("combobox").fill(words)
+    await page.keyboard.press("Enter")
+    await expect(page).toHaveURL(address)
+  }
 })

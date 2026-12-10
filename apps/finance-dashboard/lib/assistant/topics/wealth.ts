@@ -13,16 +13,17 @@ import {
 } from "@/lib/finance/balances"
 import { addDays, daysBetween, sameDay } from "@/lib/finance/dates"
 import { dayChange, investedOn, positions, priceHistory, priceOf, securityOf } from "@/lib/finance/investments"
-import { cents, changeBetween, sum } from "@/lib/finance/money"
+import { cents, changeBetween, hasPercent, sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
 import type { Account, State } from "@/lib/finance/types"
-import { formatChange, formatMoney, formatPercent } from "@/lib/format"
+import { formatChange, formatMoney, formatPercent, inThePast } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
 
 import { aYear, dayName, monthIn, monthName, within, type Period } from "../period"
+import { ACCOUNT_WORDS } from "../question"
 import { bold, capital, list, lower, money, moneyAnd, sentences, some, upOrDown, whole } from "../say"
 import type { Answer, Question, Topic } from "../types"
-import { accountCalled } from "./parts"
+import { accountCalled, outOfSight, partlyInSight } from "./parts"
 
 /* What there is: accounts, cards, investments, and what it all comes to. */
 
@@ -56,6 +57,8 @@ export const worth: Topic = {
     const ahead = q.periods.length > 0 && !when && "I cannot see ahead."
     const next = ["How are my investments doing?", "How much did I save last month?"]
     const over = past(state, when)
+    const unseen = over && outOfSight(state, over)
+    if (unseen) return unseen
     if (over && !q.cues.has("change") && (monthIn(over) || over.from === over.to)) {
       return {
         text: `${endOf(state, over)} your net worth was ${money(netWorthOn(state, over.to))}. Now it is ${money(now)}.`,
@@ -68,20 +71,40 @@ export const worth: Topic = {
       : halfYear(state)
     const [from, to] = [points[0]?.value ?? now, points.at(-1)?.value ?? now]
     const change = cents(to - from)
-    const went =
-      change === 0
-        ? "no different"
-        : `${change > 0 ? "up" : "down"} ${moneyAnd(Math.abs(change), Math.abs(changeBetween(from, to)))}`
+    const by = hasPercent(from, to)
+      ? moneyAnd(Math.abs(change), Math.abs(changeBetween(from, to)))
+      : money(Math.abs(change))
+    const went = change === 0 ? "no different" : `${change > 0 ? "up" : "down"} ${by}`
     return {
-      text: over
-        ? `Your net worth went ${went} ${over.says}, to ${money(to)}. Now it is ${money(now)}.`
-        : sentences(ahead, `Your net worth is ${money(now)}, ${went} ${when?.says ?? "in the past six months"}.`),
+      text: sentences(
+        ahead,
+        over
+          ? `Your net worth went ${went} ${over.says}, to ${money(to)}. Now it is ${money(now)}.`
+          : `Your net worth is ${money(now)}, ${went} ${when?.says ?? inThePast(state, 6)}.`,
+        when && partlyInSight(state, when)
+      ),
       figure: { kind: "line", title: "Net worth", points: points.length > 60 ? weekly(points) : points },
       link: ACCOUNTS,
       next,
     }
   },
 }
+
+const NAMES: Record<Account["kind"], string> = {
+  checking: "checking account",
+  savings: "savings account",
+  credit: "credit card",
+  brokerage: "investments",
+}
+
+/** The kind of account a question is about, when there is none of that kind. */
+const missing = (q: Question, state: State) =>
+  (Object.keys(NAMES) as Account["kind"][]).find(
+    (kind) =>
+      !accountsOf(state, kind).length &&
+      ((kind === "credit" && q.cues.has("owe")) ||
+        ACCOUNT_WORDS[kind].split(", ").some((phrase) => q.words.includes(` ${phrase} `)))
+  )
 
 /** "How much is in my savings?", "What do I owe on my card?" and "How much money do I have?" */
 export const balances: Topic = {
@@ -94,6 +117,9 @@ export const balances: Topic = {
   takes: ["accounts", "periods", "stranger"],
   among: { what: "accounts", names: ({ accounts }) => accounts.map((account) => account.name) },
   answer(q, state) {
+    const over = past(state, q.periods[0])
+    const unseen = over && outOfSight(state, over)
+    if (unseen) return unseen
     const named = q.accounts.length ? q.accounts : q.cues.has("owe") ? accountsOf(state, "credit") : []
     const [account] = named
     if (account) {
@@ -108,15 +134,21 @@ export const balances: Topic = {
     }
     const next = ["What's my net worth?", "What do I owe on my card?"]
     if (!state.accounts.length) return { text: "There are no accounts yet.", link: ACCOUNTS, next }
-    const over = past(state, q.periods[0])
+    const none = missing(q, state)
     const date = over?.to
     const cash = accountsOf(state, "checking", "savings")
-    const held = list(cash.map(({ id }) => `${money(balanceOn(state, id, date))} in ${accountCalled(state, id)}`))
+    const held = cash.map(({ id }) => `${money(balanceOn(state, id, date))} in ${accountCalled(state, id)}`)
+    const rest = [
+      accountsOf(state, "brokerage").length > 0 && "with your investments",
+      accountsOf(state, "credit").length > 0 && `less what the card ${over ? "owed" : "owes"}`,
+    ].filter((each) => each !== false)
     return {
       text: sentences(
         isAhead(q.words),
-        `${over ? `${endOf(state, over)} you had` : "You have"} ${money(cashOn(state, date))} in cash${held && `: ${held}`}.`,
-        `With your investments, and less what the card ${over ? "owed, it all came" : "owes, it all comes"} to ${money(netWorthOn(state, date))}.`
+        none && `You have no ${NAMES[none]} here.`,
+        `${over ? `${endOf(state, over)} you had` : "You have"} ${money(cashOn(state, date))} in cash${held.length > 1 ? `: ${list(held)}` : ""}.`,
+        rest.length > 0 &&
+          `${capital(rest.join(", and "))}, it ${over ? "all came" : "all comes"} to ${money(netWorthOn(state, date))}.`
       ),
       figure: {
         kind: "rows",
@@ -298,6 +330,7 @@ export const status: Topic = {
     const { left, perDay } = leftToSpend(state)
     const now = netWorthOn(state)
     const then = halfYear(state)[0]?.value ?? now
+    const rise = then !== now && hasPercent(then, now) && `, ${upOrDown(changeBetween(then, now))} ${inThePast(state, 6)}`
     const [first] = attention(state)
     const need = () => {
       switch (first?.kind) {
@@ -319,7 +352,7 @@ export const status: Topic = {
           (left < 0
             ? `You are ${money(-left)} over what you planned for the month.`
             : `You have ${money(left)} left to spend this month, ${money(perDay)} a day.`),
-        `Your net worth is ${money(now)}, ${upOrDown(changeBetween(then, now))} in six months.`,
+        `Your net worth is ${money(now)}${rise || ""}.`,
         need()
       ),
       link: { label: "Overview", href: "/" },

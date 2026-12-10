@@ -7,9 +7,8 @@ import { AreaChart } from "@/components/ui/area-chart"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { CURRENCY, LOCALE } from "@/lib/config"
 import { historyOf, lastMonths } from "@/lib/finance/accounts"
-import { cents, changeBetween } from "@/lib/finance/money"
 import type { Account } from "@/lib/finance/types"
-import { formatChange, formatSigned, inThePast, tickerMoney } from "@/lib/format"
+import { formatRise, inThePast, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -37,9 +36,7 @@ export function Balance({ account }: { account: Account }) {
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
           <span className="font-medium text-foreground tabular-nums">
-            {formatSigned(cents(now - first))}
-            {/* From one side of zero to the other is no percentage. */}
-            {first * now > 0 ? ` (${formatChange(changeBetween(first, now))})` : ""}
+            {formatRise(first, now)}
           </span>{" "}
           {inThePast(state, months)}
         </p>

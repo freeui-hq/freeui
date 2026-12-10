@@ -1,6 +1,6 @@
 import { addDays, dateOf, dayNumber, sameDay, weekdayOf } from "./dates"
 import { worthOn } from "./investments"
-import { cents, changeBetween, sum } from "./money"
+import { cents, changeBetween, hasPercent, sum } from "./money"
 import type { Account, State } from "./types"
 
 export type Point = { date: string; value: number }
@@ -93,20 +93,29 @@ export function lastDays(points: Point[], days: number) {
 
 export type AccountSummary = Account & {
   balance: number
-  /** Against the same day a month ago, as a fraction. For a credit card, the change in what it owes. */
-  change: number
+  /**
+   * Against the same day a month ago, as a fraction. For a credit card, the change in what it owes.
+   * Null when nothing is known of that day, or there was nothing in it.
+   */
+  change: number | null
   /** The last ninety days. */
   history: Point[]
 }
+
+/** The first day anything is known of an account: the one its opening balance is for, or an earlier one something went through it on. */
+const knownSince = ({ since, transactions }: State, account: Account) =>
+  transactions.reduce((first, t) => (t.account === account.id && t.date < first ? t.date : first), account.since ?? since)
 
 export function accountSummary(state: State, account: Account): AccountSummary {
   const balance = balanceOn(state, account.id)
   const at = (date: string) =>
     account.kind === "credit" ? owedOn(state, date, [account]) : balanceOn(state, account.id, date)
+  const monthAgo = sameDay(state.today, -1)
+  const [then, now] = [at(monthAgo), at(state.today)]
   return {
     ...account,
     balance,
-    change: changeBetween(at(sameDay(state.today, -1)), at(state.today)),
+    change: knownSince(state, account) <= monthAgo && hasPercent(then, now) ? changeBetween(then, now) : null,
     history: lastDays(balanceHistory(state, [account.id]), 90),
   }
 }

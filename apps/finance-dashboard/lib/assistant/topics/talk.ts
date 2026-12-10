@@ -73,6 +73,7 @@ const PLACES: [words: RegExp, label: string, href: string][] = [
   [/ goals? /, "Goals", "/goals"],
   [/ (invest|stocks?|shares?|portfolio) /, "Investments", "/investments"],
   [/ (cards?|freeze|unfreeze) /, "Cards", "/cards"],
+  [/ accounts? /, "Accounts", "/accounts"],
   [/ (pay|cancel|bills?|subscriptions?|rent) /, "Bills", "/bills"],
 ]
 

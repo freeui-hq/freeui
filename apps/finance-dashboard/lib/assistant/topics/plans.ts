@@ -2,18 +2,19 @@ import { upcomingBills } from "@/lib/finance/bills"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { cents, sum } from "@/lib/finance/money"
 import { leftToSpend, progressOf } from "@/lib/finance/planning"
-import { budgetsFor, hasLimit, isOver, thisMonth, type Budget } from "@/lib/finance/spending"
+import { budgetsFor, cashFlow, hasLimit, isOver, thisMonth, type Budget } from "@/lib/finance/spending"
 import type { Goal, State } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatWhole, outlookIn } from "@/lib/format"
 
 import { dayName, monthIn, monthName } from "../period"
 import { list, lower, money, sentences, some, whole } from "../say"
 import type { Answer, Question, Row, Topic } from "../types"
-import { DESK, inChecking } from "./parts"
+import { DESK, inChecking, noWholeMonth } from "./parts"
 import { keptAMonth } from "./saving"
 
 /* What the budgets leave, whether something can be afforded, and what savings are for. */
 
+const ACCOUNTS = { label: "Accounts", href: "/accounts" }
 const BUDGETS = { label: "Budgets", href: "/budgets" }
 const GOALS = { label: "Goals", href: "/goals" }
 
@@ -117,7 +118,9 @@ export const afford: Topic = {
 
     const coming = upcomingBills(state)
     const by = coming.at(-1)?.due ?? state.today
-    const { holds, takes, leaves } = inChecking(state, coming) ?? { holds: 0, takes: 0, leaves: 0 }
+    const checking = inChecking(state, coming)
+    if (!checking) return { text: "You have no checking account here to pay it from.", link: ACCOUNTS, next }
+    const { holds, takes, leaves } = checking
     const rest = cents(leaves - price)
     const afterwards = `Once every bill due by ${dayName(state, by)} is paid, checking would still hold ${money(rest)}.`
     const budget = budgetsFor(state, thisMonth(state))
@@ -167,13 +170,16 @@ export const afford: Topic = {
 
 /** Something to pay every month has to come out of what is usually kept, which the goals have a claim on. */
 function affordMonthly(price: number, state: State): Answer {
+  if (!cashFlow(state).length) return noWholeMonth(state)
   const kept = keptAMonth(state)
   const goals = sum(state.goals.map((goal) => goal.monthly))
   const free = cents(kept - goals)
   return {
     text: sentences(
       price <= free ? "Yes." : price <= kept ? "Only by saving less." : "No.",
-      `You keep about ${money(kept)} a month`.concat(goals > 0 ? `, and your goals take ${money(goals)} of it.` : "."),
+      kept < 0
+        ? `About ${money(-kept)} a month more goes out than comes in.`
+        : `You keep about ${money(kept)} a month${goals > 0 ? `, and your goals take ${money(goals)} of it` : ""}.`,
       `${money(price)} a month is ${money(price * 12)} a year.`
     ),
     link: BUDGETS,
@@ -194,8 +200,10 @@ export const goals: Topic = {
   takes: ["goal", "amount", "stranger"],
   among: { what: "goals", names: (state) => state.goals.map((goal) => goal.name) },
   answer(q, state) {
-    if (q.goal) return oneGoal(state, q.goal, q)
-    if (!state.goals.length)
+    const [first, ...others] = state.goals
+    const goal = q.goal ?? (others.length ? null : first)
+    if (goal) return oneGoal(state, goal, q)
+    if (!first)
       return {
         text: "You have no goals yet. A goal sets part of your savings aside for something.",
         link: GOALS,
@@ -205,7 +213,7 @@ export const goals: Topic = {
   },
 }
 
-function oneGoal({ today }: State, goal: Goal, q: Question): Answer {
+function oneGoal({ today, goals }: State, goal: Goal, q: Question): Answer {
   const { left, reachedBy, isFar, onTrack, needed } = goalOutlook(goal, today)
   const arrives = reachedBy && formatDate(reachedBy, "monthYear")
   const isYesOrNo = /^ (am|is|will|are) /.test(q.words) && goal.by !== undefined
@@ -231,7 +239,7 @@ function oneGoal({ today }: State, goal: Goal, q: Question): Answer {
     text: says(),
     figure: { kind: "rows", title: "How far it has come", rows: [goalRow(goal, today)] },
     link: GOALS,
-    next: ["How are my goals doing?", "How much did I save last month?"],
+    next: [goals.length > 1 ? "How are my goals doing?" : "How much is left this month?", "How much did I save last month?"],
   }
 }
 
