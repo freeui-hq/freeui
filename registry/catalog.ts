@@ -420,7 +420,7 @@ export const registry: RegistryEntry[] = [
     example: example("mesh-gradient"),
     uses: ["shader-background"],
     whenToUse:
-      "A rich, moving backdrop for one hero or call-to-action panel per page. Wrap the content in it and keep text on a calm area or on a soft scrim of the background colour. The server renders the same colours as a CSS gradient, and that gradient stays where WebGL is missing. The flow pauses off screen and holds still for visitors who prefer reduced motion. Pass two to five colours to leave the theme palette. For a backdrop that text can sit on anywhere, use Contour Background; for a CSS-only wash that also works in Server Components, use Aurora Background.",
+      "A rich, moving backdrop for one hero or call-to-action panel per page. Wrap the content in it and keep text on a calm area or on a soft scrim of the background colour. The server renders the same colours as a CSS gradient, and that gradient stays where WebGL is missing. The flow pauses off screen and holds still for visitors who prefer reduced motion. Pass two to five colours to leave the theme palette. For a backdrop that text can sit on anywhere, use Contour Background; for one strong colour under text-primary-foreground, use Silk Background; for a CSS-only wash that also works in Server Components, use Aurora Background.",
     props: [
       {
         name: "colors",
@@ -465,7 +465,7 @@ export const registry: RegistryEntry[] = [
     file: ui("shader-background"),
     example: example("shader-background"),
     whenToUse:
-      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, stays sharp at any size and zoom, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, keep text on a calm area and use one per page. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour, Dither Background for crisp dots or Contour Background for map lines. For CSS only, use Aurora Background.",
+      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, stays sharp at any size and zoom, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, keep text on a calm area and use one per page. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour, Dither Background for crisp dots, Contour Background for map lines or Silk Background for folds of cloth. For CSS only, use Aurora Background.",
     props: [
       {
         name: "paint",
@@ -509,6 +509,31 @@ export const registry: RegistryEntry[] = [
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
     ],
     tags: ["topographic", "map", "lines", "webgl", "shader", "hero", "decorative"],
+  },
+  {
+    name: "silk-background",
+    kind: "component",
+    title: "Silk Background",
+    description: "Folds of silk in your theme colour behind your content, moving in a slow draught and lit from one side, drawn with WebGL.",
+    category: "backgrounds",
+    file: ui("silk-background"),
+    example: example("silk-background"),
+    uses: ["shader-background"],
+    whenToUse:
+      "The one panel a page is remembered by: a closing call to action, a hero or the top plan. Wrap the content in it and set the text in text-primary-foreground. The cloth takes its hue from --primary and is deep under light text and pale under dark, so that text reads on all of it, at 4.5:1 or better in FreeUI's theme and in shadcn/ui's neutral one. With colors of your own, check that the text reads on each of them. The cloth is strong, so use one per page. The server renders the same folds as a CSS gradient, the draught bends them, and the gradient stays where WebGL is missing. The cloth pauses off screen and holds still for visitors who prefer reduced motion. For soft colour under text in text-foreground, use Mesh Gradient.",
+    props: [
+      {
+        name: "colors",
+        type: "[cloth: string, sheen: string, shadow?: string]",
+        description: "CSS colours for the cloth, its sheen and its shadow. A shadow left out is a darker cloth. Defaults take the hue of --primary, at lightnesses that text-primary-foreground reads on.",
+      },
+      { name: "speed", type: "number", default: "1", description: "How fast the cloth moves. 0 holds it still." },
+      { name: "scale", type: "number", default: "1", description: "The size of the folds. 2 is twice as large." },
+      classNameProp,
+      { name: "children", type: "ReactNode", description: "Content shown above the cloth." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
+    ],
+    tags: ["satin", "cloth", "folds", "webgl", "shader", "hero", "cta", "decorative"],
   },
 
   // ─── Cards ────────────────────────────────────────────────────────────────
