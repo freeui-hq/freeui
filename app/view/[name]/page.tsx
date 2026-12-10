@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { FrameHeight } from "@/components/site/frame-height"
+import { PreviewLinks } from "@/components/site/preview-links"
 import { demos } from "@/__registry__/demos"
 import { getEntry, registry } from "@/registry/catalog"
 
@@ -22,13 +23,15 @@ export default async function ViewPage({ params }: PageProps<"/view/[name]">) {
 
   return (
     <FrameHeight>
-      {entry.kind !== "component" ? (
-        <Demo />
-      ) : (
-        <div className="flex min-h-dvh items-center justify-center p-10">
+      <PreviewLinks>
+        {entry.kind !== "component" ? (
           <Demo />
-        </div>
-      )}
+        ) : (
+          <div className="flex min-h-dvh items-center justify-center p-10">
+            <Demo />
+          </div>
+        )}
+      </PreviewLinks>
     </FrameHeight>
   )
 }
