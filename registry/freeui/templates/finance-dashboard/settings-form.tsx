@@ -117,11 +117,20 @@ function Switch({ label, description, ...props }: { label: string; description: 
  * verify() and closeAccount() to your API.
  */
 export function SettingsForm() {
-  const [errors, setErrors] = React.useState<{ name?: string; email?: string }>({})
+  const [errors, setErrors] = React.useState<{ name?: string | undefined; email?: string | undefined }>({})
   const [currency, setCurrency] = React.useState("USD")
   const [region, setRegion] = React.useState("en-US")
   const [twoStep, setTwoStep] = React.useState<TwoStep>("off")
   const otpHintId = React.useId()
+  // Ending setup removes the code field or Cancel button that had focus, so focus moves to the button
+  // that takes their place instead of falling back to the page.
+  const statusButton = React.useRef<HTMLButtonElement>(null)
+  const refocus = React.useRef(false)
+
+  React.useEffect(() => {
+    if (refocus.current) statusButton.current?.focus()
+    refocus.current = false
+  }, [twoStep])
 
   const example = `${new Intl.NumberFormat(region, { style: "currency", currency }).format(1234.56)} and ${utc(
     { dateStyle: "medium" },
@@ -146,9 +155,14 @@ export function SettingsForm() {
     toast("Settings saved", { type: "success", description: "Your profile, preferences and alerts are up to date." })
   }
 
+  function endSetup(next: "off" | "on") {
+    refocus.current = true
+    setTwoStep(next)
+  }
+
   function verify() {
     // Check the code with your auth provider here. Every six-digit code passes in this template.
-    setTwoStep("on")
+    endSetup("on")
     toast("Two-step sign-in is on", { type: "success", description: "New devices will ask for a code." })
   }
 
@@ -233,7 +247,7 @@ export function SettingsForm() {
           </p>
         </Section>
 
-        <Section id="alerts" title="Notifications" description="What Halcyon tells you about, in the app and by email.">
+        <Section id="alerts" title="Alerts" description="What Halcyon tells you about, in the app and by email.">
           {ALERTS.map((alert) => (
             <Switch key={alert.name} name={alert.name} label={alert.label} description={alert.description} defaultChecked={alert.on} />
           ))}
@@ -260,7 +274,7 @@ export function SettingsForm() {
             </p>
             <OtpField autoFocus aria-describedby={otpHintId} onComplete={verify} className="self-start" />
             <div>
-              <button type="button" onClick={() => setTwoStep("off")} className={outline}>
+              <button type="button" onClick={() => endSetup("off")} className={outline}>
                 Cancel
               </button>
             </div>
@@ -276,6 +290,7 @@ export function SettingsForm() {
             </p>
             {twoStep === "on" ? (
               <button
+                ref={statusButton}
                 type="button"
                 onClick={() => {
                   setTwoStep("off")
@@ -286,7 +301,7 @@ export function SettingsForm() {
                 Turn off
               </button>
             ) : (
-              <button type="button" onClick={() => setTwoStep("setup")} className={primary}>
+              <button ref={statusButton} type="button" onClick={() => setTwoStep("setup")} className={primary}>
                 Turn on
               </button>
             )}

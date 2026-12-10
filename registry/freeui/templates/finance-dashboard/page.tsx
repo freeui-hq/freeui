@@ -50,7 +50,6 @@ function Pending({ className }: { className?: string }) {
   )
 }
 
-/** The latest transactions as a compact table, with the way to all of them. */
 /** The link at the end of a card's header to the page that holds all of it. */
 function ViewAll({ href, what }: { href: string; what: string }) {
   return (
@@ -68,6 +67,7 @@ function ViewAll({ href, what }: { href: string; what: string }) {
   )
 }
 
+/** The latest transactions as a compact table, with the way to all of them. */
 function RecentTransactions() {
   const recent = transactions.slice(0, 8)
   return (

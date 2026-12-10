@@ -241,9 +241,12 @@ export function HoldingsTable({
       cell: (p) => (
         <span className="inline-flex w-14 flex-col items-end gap-1.5">
           {weightFormat.format(p.weight)}
-          <span aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
+          <span
+            aria-hidden
+            className="h-1 w-full overflow-hidden rounded-full bg-muted forced-colors:border forced-colors:border-[CanvasText]"
+          >
             <span
-              className="block h-full rounded-full"
+              className="block h-full rounded-full forced-colors:bg-[Highlight]!"
               style={{
                 width: `${Math.round(p.weight * 1000) / 10}%`,
                 background: "var(--chart-1, var(--primary))",

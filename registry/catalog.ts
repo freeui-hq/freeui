@@ -2701,7 +2701,6 @@ export const registry: RegistryEntry[] = [
       { path: templatePage("finance-dashboard", "settings"), target: "app/dashboard/settings/page.tsx" },
       { path: templatePage("finance-dashboard", "settings-form"), target: "app/dashboard/settings/settings-form.tsx" },
       { path: templatePage("finance-dashboard", "not-found"), target: "app/dashboard/not-found.tsx" },
-      { path: templatePage("finance-dashboard", "missing"), target: "app/dashboard/[...missing]/page.tsx" },
       { path: "registry/freeui/templates/finance-dashboard/data.ts", target: "app/dashboard/data.ts" },
     ],
     example: example("finance-dashboard"),
@@ -2726,7 +2725,7 @@ export const registry: RegistryEntry[] = [
       "toast-stack",
     ],
     whenToUse:
-      "A signed-in app for money: personal finance, banking, budgeting or investing, inside an existing Next.js App Router project. One command writes the pages under app/dashboard, so the home page stays as it is, and installs twelve blocks and the components they use. Every figure comes from app/dashboard/data.ts: a year of one person's transactions and daily prices, from which the balances, cash flow, spending, budgets, bills and portfolio are worked out, so the pages agree with each other. Replace it with your API and keep its shapes. Pages without interaction are Server Components; the layout reads the URL to mark the page and moves through the router, and Settings saves nothing until you connect it. Unknown addresses under /dashboard show the not-found page inside the shell. For one dashboard card, install its block; for the frame alone, Dashboard Shell.",
+      "A signed-in app for money: personal finance, banking, budgeting or investing, inside an existing Next.js App Router project. One command writes the pages under app/dashboard, so the home page stays as it is, and installs twelve blocks and the components they use. Every figure comes from app/dashboard/data.ts: a year of one person's transactions and daily prices, from which the balances, cash flow, spending, budgets, bills and portfolio are worked out, so the pages agree with each other. Replace it with your API and keep its shapes. Pages without interaction are Server Components; the layout reads the URL to mark the page and moves through the router, and Settings saves nothing until you connect it. The not-found page shows inside the shell when a page under /dashboard calls notFound(), such as a detail page for an id that does not exist; an address no page matches gets your app's own not-found page. For one dashboard card, install its block; for the frame alone, Dashboard Shell.",
     tags: ["dashboard", "finance", "banking", "budget", "investing", "app", "template", "nextjs"],
   },
 ]

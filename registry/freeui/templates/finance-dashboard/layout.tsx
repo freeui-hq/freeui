@@ -42,7 +42,7 @@ const NAV: NavGroup[] = [
       {
         label: "Transactions",
         href: "/dashboard/transactions",
-        badge: pendingCount ? String(pendingCount) : undefined,
+        ...(pendingCount ? { badge: String(pendingCount) } : {}),
         icon: (
           <Glyph>
             <path d="M2.5 5h10.5M10.5 2.5 13 5l-2.5 2.5M13.5 11H3M5.5 8.5 3 11l2.5 2.5" />
@@ -125,16 +125,6 @@ function Logo() {
  * to NAV.
  */
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  // Every page is static, so the shell renders on the server with the page marked. The address
-  // of a missing page is only known per request, so the part that reads it waits in Suspense.
-  return (
-    <React.Suspense>
-      <Shell>{children}</Shell>
-    </React.Suspense>
-  )
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
 

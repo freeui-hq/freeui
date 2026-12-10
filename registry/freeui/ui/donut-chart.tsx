@@ -57,7 +57,9 @@ function chartColor(index: number) {
   const base = `var(--chart-${(index % 5) + 1}, ${FALLBACKS[index % 5]})`
   const round = Math.floor(index / 5)
   if (round === 0) return base
-  const toward = round % 2 === 1 ? "var(--background)" : "var(--foreground)"
+  // The first round fades toward --muted-foreground, which every theme keeps readable on its
+  // background. Toward --background it would sink into the card.
+  const toward = round === 1 ? "var(--muted-foreground)" : round % 2 === 1 ? "var(--background)" : "var(--foreground)"
   return `color-mix(in srgb, ${base} ${round < 3 ? 60 : 35}%, ${toward})`
 }
 
