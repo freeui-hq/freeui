@@ -4,12 +4,21 @@ import Link from "next/link"
 import { AppCard } from "@/components/site/app-card"
 import { BlockThumbnail } from "@/components/site/block-thumbnail"
 import { apps } from "@/registry/apps"
-import { getEntries } from "@/registry/catalog"
+import { getEntries, getEntry, type RegistryEntry } from "@/registry/catalog"
 
 export const metadata: Metadata = {
   title: "Templates",
   description:
     "Whole websites for React and Next.js, assembled from FreeUI blocks. One command installs every page and block. Free.",
+}
+
+const count = (number: number, noun: string) => `${number} ${noun}${number === 1 ? "" : "s"}`
+
+/** What a template installs, such as "3 pages, built from 5 blocks". Not every file is a page, nor every part a block. */
+function contents({ pages = [], uses = [] }: RegistryEntry) {
+  const screens = pages.filter(({ target }) => /(^|\/)(page|not-found)\.tsx$/.test(target))
+  const blocks = uses.filter((name) => getEntry(name)?.kind === "block")
+  return `${count(screens.length, "page")}, built from ${count(blocks.length, "block")}`
 }
 
 export default function TemplatesPage() {
@@ -58,9 +67,7 @@ export default function TemplatesPage() {
             <div className="flex flex-col gap-1 p-5">
               <span className="font-medium">{entry.title}</span>
               <span className="text-sm text-muted-foreground">{entry.description}</span>
-              <span className="mt-2 text-sm text-muted-foreground">
-                {entry.pages?.length ?? 1} pages, built from {entry.uses?.length ?? 0} blocks
-              </span>
+              <span className="mt-2 text-sm text-muted-foreground">{contents(entry)}</span>
             </div>
           </Link>
         ))}
