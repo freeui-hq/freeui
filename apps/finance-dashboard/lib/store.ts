@@ -193,6 +193,13 @@ export const updateProfile = (change: Partial<Profile>) => set({ profile: { ...s
 export const updatePreferences = (change: Partial<Preferences>) =>
   set({ preferences: { ...state.preferences, ...change } })
 
+/** Signs a device out. Returns a function that signs it back in. */
+export function signOutDevice(id: string) {
+  const before = state.devices
+  set({ devices: before.filter((device) => device.id !== id) })
+  return () => set({ devices: before })
+}
+
 /** Everything, as a file could hold it. */
 export const exportState = () => JSON.stringify(state, null, 2)
 

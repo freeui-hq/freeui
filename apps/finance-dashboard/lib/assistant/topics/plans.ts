@@ -1,0 +1,247 @@
+import { TODAY } from "@/lib/config"
+import { balanceOn } from "@/lib/finance/balances"
+import { upcomingBills } from "@/lib/finance/bills"
+import { goalOutlook, goalTotals } from "@/lib/finance/goals"
+import { cents, sum } from "@/lib/finance/money"
+import { budgetsFor, leftToSpend, THIS_MONTH } from "@/lib/finance/spending"
+import type { Goal, State } from "@/lib/finance/types"
+import { formatDate, formatMoney, formatPercent, formatWhole } from "@/lib/format"
+
+import { dayName, monthIn, monthName } from "../period"
+import { list, lower, money, sentences, some, whole } from "../say"
+import type { Answer, Question, Row, Topic } from "../types"
+import { keptAMonth } from "./saving"
+
+/* What the budgets leave, whether something can be afforded, and what savings are for. */
+
+const BUDGETS = { label: "Budgets", href: "/budgets" }
+const GOALS = { label: "Goals", href: "/goals" }
+
+// ─── Budgets ────────────────────────────────────────────────────────────────
+
+const budgetRow = ({ category, spent, limit }: ReturnType<typeof budgetsFor>[number]): Row => ({
+  label: category,
+  values: [`of ${formatWhole(limit)}`, formatMoney(spent)],
+  bar: limit > 0 ? Math.min(1, spent / limit) : 1,
+  category,
+  alert: spent > limit,
+})
+
+/** "How much is left this month?", "What's left in my dining budget?" and "Did I go over budget last month?" */
+export const budgets: Topic = {
+  hears: (q) => (q.cues.has("left") || q.cues.has("budget")) && q.account === null && !/ (cash|bank) /.test(q.words),
+  takes: ["categories", "periods", "stranger"],
+  among: { what: "budgets", names: (state) => Object.keys(state.limits) },
+  answer(q, state) {
+    const month = (q.periods[0] && monthIn(q.periods[0])) ?? THIS_MONTH
+    const now = month === THIS_MONTH
+    const during = now ? "this month" : `in ${monthName(month)}`
+    const all = budgetsFor(state, month)
+    const next = ["Can I afford a $400 desk?", "What bills are coming up?"]
+
+    if (q.categories.length) {
+      const found = all.filter((budget) => q.categories.includes(budget.category))
+      const said = found.map(({ category, spent, limit }) => {
+        const left = cents(limit - spent)
+        const budget = `your ${whole(limit)} ${lower(category)} budget`
+        return left < 0
+          ? `You ${now ? "are" : "went"} ${money(-left)} over ${budget} ${during}.`
+          : `You ${now ? "have" : "had"} ${money(left)} of ${budget} left ${during}.`
+      })
+      return {
+        text: said.length ? said.join(" ") : `There is no budget for ${list(q.categories.map(lower))}.`,
+        figure: found.length ? { kind: "rows", title: `Spent ${during}`, rows: found.map(budgetRow) } : undefined,
+        link: BUDGETS,
+        next,
+      }
+    }
+
+    const { limit, spent, left, days, perDay } = leftToSpend(state)
+    const over = all.filter((budget) => budget.spent > budget.limit)
+    const asksOver = / over /.test(q.words)
+    const asksHow = asksOver || !now || / (overspen|within|inside|under|stick|stay|track|keep|kept)/.test(q.words)
+    const fullest = [...all].sort((a, b) => b.spent / (b.limit || 1) - a.spent / (a.limit || 1)).slice(0, 5)
+    return {
+      text: asksHow
+        ? sentences(
+            asksOver && (over.length ? "Yes." : "No."),
+            over.length
+              ? `You ${now ? "are" : "went"} over on ${list(over.map((each) => `${lower(each.category)} by ${money(cents(each.spent - each.limit))}`))}.`
+              : `Every category ${now ? "is" : "stayed"} inside its budget.`,
+            now && left > 0 && `You have ${money(left)} left for the rest of the month.`
+          )
+        : left < 0
+          ? `You have spent ${money(-left)} more than you planned for the month.`
+          : `You have ${money(left)} left to spend this month, which is ${money(perDay)} a day for ${some(days, "day")}. So far you have spent ${money(spent)} of ${whole(limit)}.`,
+      figure: all.length ? { kind: "rows", title: `Spent ${during}`, rows: fullest.map(budgetRow) } : undefined,
+      link: BUDGETS,
+      next,
+    }
+  },
+}
+
+// ─── Affording things ───────────────────────────────────────────────────────
+
+/** "Can I afford a $400 desk?" */
+export const afford: Topic = {
+  // "How much can I spend?" is about what is left, and "Can I afford rent?" about the bill.
+  hears: (q) =>
+    !q.bill &&
+    !/how much (can|could) i /.test(q.words) &&
+    (q.amount !== null
+      ? q.cues.has("afford") || / (ok|okay|fine|too much) /.test(q.words) || (q.cues.size === 0 && !q.goal)
+      : / afford /.test(q.words) && !q.goal),
+  takes: ["amount", "categories"],
+  answer(q, state) {
+    const price = q.amount
+    const { left } = leftToSpend(state)
+    const next = ["How much is left this month?", "What bills are coming up?"]
+    if (!price) {
+      return {
+        text: `That depends on how much it is. You have ${money(left)} left to spend this month, so ask me again with the price.`,
+        link: BUDGETS,
+        next: ["Can I afford a $400 desk?", ...next],
+      }
+    }
+    if (q.cues.has("rate")) return affordMonthly(price, state)
+
+    const coming = upcomingBills(state.transactions)
+    const due = sum(coming.map((bill) => bill.amount))
+    const by = coming.at(-1)?.due ?? TODAY
+    const checking = balanceOn(state.transactions, "checking")
+    const rest = cents(checking - due - price)
+    const afterwards = `Once every bill due by ${dayName(by)} is paid, checking would still hold ${money(rest)}.`
+    const budget = budgetsFor(state, THIS_MONTH).find(({ category }) => category === q.categories[0])
+    const over = budget ? cents(budget.spent + price - budget.limit) : 0
+    const verdict = () => {
+      if (rest < 0) {
+        const { unassigned } = goalTotals(state)
+        return sentences(
+          `No. Once every bill due by ${dayName(by)} is paid, you would be ${money(-rest)} short.`,
+          unassigned > 0 &&
+            unassigned < -rest &&
+            `Savings could not cover it either: your goals have claimed all but ${money(unassigned)}.`
+        )
+      }
+      if (price > left)
+        return `You have the money, but it is ${money(cents(price - Math.max(0, left)))} more than your budgets leave this month. ${afterwards}`
+      if (budget && over > 0)
+        return `Yes, but it would take ${lower(budget.category)} ${money(over)} over its ${whole(budget.limit)} budget. ${afterwards}`
+      return `Yes. It fits in the ${money(left)} your budgets leave this month. ${afterwards}`
+    }
+    return {
+      // "Would that be too much?" turns a yes into a no, so it goes without.
+      text: / too much /.test(q.words) ? verdict().replace(/^(Yes|No)\. /, "") : verdict(),
+      figure: {
+        kind: "rows",
+        title: "How it works out",
+        rows: [
+          { label: "In checking now", values: [formatMoney(checking)] },
+          { label: `Bills to ${formatDate(by)}`, values: [formatMoney(-due)] },
+          { label: "This purchase", values: [formatMoney(-price)] },
+          {
+            label: rest < 0 ? "Short by" : "Left over",
+            values: [formatMoney(Math.abs(rest))],
+            alert: rest < 0,
+            total: true,
+          },
+        ],
+      },
+      link: BUDGETS,
+      next,
+    }
+  },
+}
+
+/** Something to pay every month has to come out of what is usually kept, which the goals have a claim on. */
+function affordMonthly(price: number, state: State): Answer {
+  const kept = keptAMonth(state)
+  const goals = sum(state.goals.map((goal) => goal.monthly))
+  const free = cents(kept - goals)
+  return {
+    text: sentences(
+      price <= free ? "Yes." : price <= kept ? "Only by saving less." : "No.",
+      `You keep about ${money(kept)} a month`.concat(goals > 0 ? `, and your goals take ${money(goals)} of it.` : "."),
+      `${money(price)} a month is ${money(price * 12)} a year.`
+    ),
+    link: BUDGETS,
+    next: ["How are my goals doing?", "Where does my money go?"],
+  }
+}
+
+// ─── Goals ──────────────────────────────────────────────────────────────────
+
+const goalRow = (goal: Goal): Row => {
+  const { left, reachedBy, onTrack } = goalOutlook(goal)
+  const progress = goal.target > 0 ? Math.min(1, goal.saved / goal.target) : 1
+  return {
+    label: goal.name,
+    note:
+      left === 0
+        ? "Reached"
+        : reachedBy
+          ? `${onTrack ? "By" : "Late:"} ${formatDate(reachedBy, "monthYear")}`
+          : "Nothing set aside",
+    values: [formatPercent(progress)],
+    bar: progress,
+  }
+}
+
+/** "When will I reach my Lisbon goal?", "How are my goals doing?" and "What if I saved $500 a month for the bike?" */
+export const goals: Topic = {
+  hears: (q) => q.cues.has("goal") || (q.goal !== null && !q.cues.has("spend")),
+  takes: ["goal", "amount", "stranger"],
+  among: { what: "goals", names: (state) => state.goals.map((goal) => goal.name) },
+  answer(q, state) {
+    if (q.goal) return oneGoal(q.goal, q)
+    if (!state.goals.length)
+      return {
+        text: "You have no goals yet. A goal sets part of your savings aside for something.",
+        link: GOALS,
+        next: ["How much is in my savings?"],
+      }
+    return allGoals(state)
+  },
+}
+
+function oneGoal(goal: Goal, q: Question): Answer {
+  const { left, reachedBy, onTrack, needed } = goalOutlook(goal)
+  const arrives = reachedBy && formatDate(reachedBy, "monthYear")
+  const isYesOrNo = /^ (am|is|will|are) /.test(q.words) && goal.by !== undefined
+  const says = () => {
+    if (left === 0) return `${goal.name} is there: all ${whole(goal.target)} of it.`
+    if (q.amount && (q.cues.has("rate") || / (if|about) /.test(q.words))) {
+      const instead = goalOutlook({ ...goal, monthly: q.amount }).reachedBy
+      return `${goal.name} would get there in ${formatDate(instead ?? TODAY, "monthYear")} at ${whole(q.amount)} a month${arrives && instead !== reachedBy ? `, rather than in ${arrives}` : ""}.`
+    }
+    return sentences(
+      isYesOrNo && (onTrack ? "Yes." : "No."),
+      `${goal.name} has ${whole(goal.saved)} of ${whole(goal.target)}, with ${whole(left)} to go.`,
+      arrives
+        ? `At ${money(goal.monthly)} a month it gets there in ${arrives}${goal.by && onTrack ? ", in time" : ""}.`
+        : "Nothing is set aside for it each month, so it stays there.",
+      goal.by && !onTrack && `To make ${formatDate(goal.by, "monthYear")} it needs ${money(needed)} a month.`
+    )
+  }
+  return {
+    text: says(),
+    figure: { kind: "rows", title: "How far it has come", rows: [goalRow(goal)] },
+    link: GOALS,
+    next: ["How are my goals doing?", "How much did I save last month?"],
+  }
+}
+
+function allGoals(state: State): Answer {
+  const { saved, unassigned } = goalTotals(state)
+  const late = state.goals.filter((goal) => !goalOutlook(goal).onTrack).map((goal) => goal.name)
+  return {
+    text: sentences(
+      `Your goals hold ${money(saved)} of the ${money(sum(state.goals.map((goal) => goal.target)))} you are after.`,
+      late.length ? `${list(late)} ${late.length === 1 ? "is" : "are"} running late.` : "All of them are on track.",
+      unassigned > 0 && `${money(unassigned)} of your savings has no goal yet.`
+    ),
+    figure: { kind: "rows", title: "Your goals", rows: state.goals.map(goalRow) },
+    link: GOALS,
+    next: ["How much did I save last month?", "How much is in my savings?"],
+  }
+}

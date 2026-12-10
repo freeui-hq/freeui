@@ -1,0 +1,287 @@
+import { TODAY } from "@/lib/config"
+import { addMonths, dayIn, dayOfMonth, daysBetween, firstDay, lastDay, monthOf } from "@/lib/finance/dates"
+import { cents, sum } from "@/lib/finance/money"
+import { FIRST_DAY } from "@/lib/finance/sample/ledger"
+import { costOf, LAST_MONTH, leftToSpend, merchants, THIS_MONTH } from "@/lib/finance/spending"
+import type { State, Transaction } from "@/lib/finance/types"
+import { formatMoney } from "@/lib/format"
+
+import {
+  aMonth,
+  aYear,
+  dayName,
+  monthIn,
+  monthName,
+  monthsIn,
+  monthsTo,
+  someMonths,
+  within,
+  type Period,
+} from "../period"
+import { payee } from "../question"
+import { capital, list, lower, money, moneyAnd, sentences, some, whole } from "../say"
+import type { Question, Topic } from "../types"
+import { twoTimes } from "./compare"
+import {
+  aboutSpending,
+  byCategory,
+  costIn,
+  isBought,
+  isNarrow,
+  isOut,
+  linkFor,
+  monthsFigure,
+  outOfSight,
+  partlyInSight,
+  REPORTS,
+  spendingOn,
+  subject,
+  theCategories,
+  theMonths,
+  theTransactions,
+  TRANSACTIONS,
+  youSpent,
+} from "./parts"
+
+/* What was spent: how much, on what and where. */
+
+/** Whether a month comes straight after another, so that "October and November" is one time. */
+const isNext = (first: Period, second: Period) =>
+  monthIn(first) !== null && monthIn(second) !== null && addMonths(monthOf(first.from), 1) === monthOf(second.from)
+
+/** When a question is about, or two times when it names two apart. Without one it is this month, when there is something in it. */
+function whenIn(q: Question, all: Transaction[]): Period | "two times" {
+  const [first, other] = q.periods
+  if (!first)
+    return (q.merchants.length && !q.except) || !within(all, aMonth(THIS_MONTH)).length ? aYear() : aMonth(THIS_MONTH)
+  if (!other || (other.from <= first.to && first.from <= other.to)) return first
+  const isRun = q.periods.every((when, i) => i === 0 || isNext(q.periods[i - 1], when))
+  return isRun ? someMonths(monthOf(first.from), monthOf(q.periods[q.periods.length - 1].from)) : "two times"
+}
+
+/** A month against the one before it, or this month against the last by the same day. */
+function thanBefore(all: Transaction[], month: string, cost: number) {
+  const before = addMonths(month, -1)
+  const then = costIn(
+    all,
+    month === THIS_MONTH ? { from: firstDay(before), to: dayIn(before, dayOfMonth(TODAY)) } : aMonth(before)
+  )
+  if (firstDay(before) < FIRST_DAY || then <= 0) return null
+  if (month === THIS_MONTH) return `By this day in ${monthName(before)} it was ${money(then)}.`
+  return then === cost
+    ? `the same as in ${monthName(before)}`
+    : `${money(Math.abs(cost - then))} ${cost > then ? "more" : "less"} than in ${monthName(before)}`
+}
+
+/** A category's month against its budget. */
+function thanBudget(state: State, category: string | undefined, month: string, cost: number) {
+  const limit = category === undefined ? undefined : state.limits[category]
+  if (limit === undefined) return null
+  const left = cents(limit - cost)
+  const against = `${money(Math.abs(left))} ${left < 0 ? "over" : "under"} its ${whole(limit)} budget`
+  return month !== THIS_MONTH
+    ? against
+    : left < 0
+      ? `That is ${against}.`
+      : `That leaves ${money(left)} of its ${whole(limit)} budget.`
+}
+
+/** "How much did I spend on dining in November?" */
+export const spent: Topic = {
+  ...aboutSpending,
+  hears: (q) =>
+    q.cues.has("spend") ||
+    q.categories.length > 0 ||
+    q.merchants.length > 0 ||
+    (q.periods.length > 0 && q.stranger === null && (q.cues.size === 0 || q.cues.has("status"))) ||
+    (q.stranger !== null && / how much /.test(q.words)),
+  answer(q, state) {
+    const all = spendingOn(q, state)
+    const when = whenIn(q, all)
+    if (when === "two times") return twoTimes(q, state)
+    const unseen = outOfSight(when)
+    if (unseen) return unseen
+
+    const found = within(all, when)
+    const total = costOf(found)
+    const month = monthIn(when)
+    const about = subject(q)
+    const only =
+      q.categories.length === 1 && !q.merchants.length && !q.account && !q.except ? q.categories[0] : undefined
+    const next = only
+      ? [`And in ${monthName(addMonths(month ?? LAST_MONTH, -1))}?`, `What is left in my ${lower(only)} budget?`]
+      : ["Where does my money go?", "What were my biggest purchases this year?"]
+    // "Did I spend over $500?" wants a yes or a no.
+    const verdict = q.bound && q.amount !== null && (total > q.amount === (q.bound === "over") ? "Yes." : "No.")
+
+    if (!found.length) {
+      return {
+        text: sentences(verdict, `${youSpent(when)} nothing${about} ${when.says}.`, partlyInSight(when)),
+        figure: all.length && isNarrow(q) ? theMonths(q, all, when) : undefined,
+        link: linkFor(q),
+        next,
+      }
+    }
+    if (found.length === 1 && q.merchants.length) {
+      return {
+        text: sentences(verdict, `You spent ${money(total)}${about} on ${dayName(found[0].date)}.`),
+        figure: theTransactions(capital(when.says), found),
+        link: TRANSACTIONS,
+        next: ["What were my biggest purchases this year?", "How much did I spend last month?"],
+      }
+    }
+
+    const count = found.filter(isOut).length
+    const times = isNarrow(q) && count > 1 ? `, over ${some(count, q.bill && !q.except ? "payment" : "purchase")}` : ""
+    const context = month
+      ? [thanBefore(all, month, total), thanBudget(state, only, month, total)].filter((each) => each !== null)
+      : []
+    const wholeMonths = !month && when.from >= FIRST_DAY && when.to < firstDay(THIS_MONTH) ? monthsIn(when).length : 0
+    const { left } = leftToSpend(state)
+    return {
+      text: sentences(
+        verdict,
+        `${youSpent(when)} ${money(total)}${about} ${when.says}${times}.`,
+        wholeMonths > 1 && `That is about ${money(cents(total / wholeMonths))} a month.`,
+        month === THIS_MONTH ? sentences(...context) : context.length > 0 && `That is ${list(context)}.`,
+        month === THIS_MONTH && !isNarrow(q) && left > 0 && `You have ${money(left)} left to spend.`,
+        partlyInSight(when)
+      ),
+      figure:
+        daysBetween(when.from, when.to) < 7
+          ? theTransactions(`Spent ${when.says}`, found)
+          : isNarrow(q)
+            ? theMonths(q, all, when)
+            : theCategories(`Spent ${when.says}`, found),
+      link: linkFor(q),
+      next,
+    }
+  },
+}
+
+/** "How much do I spend on groceries a month?" */
+export const usual: Topic = {
+  ...aboutSpending,
+  hears: (q) =>
+    q.cues.has("usual") ||
+    (q.cues.has("rate") && (q.cues.has("spend") || isNarrow(q))) ||
+    (!q.periods.length && / do (i|we) spend /.test(q.words)),
+  answer(q, state) {
+    const all = spendingOn(q, state)
+    const [when] = q.periods
+    const given = when ? monthsIn(when).filter((month) => firstDay(month) >= FIRST_DAY && month <= LAST_MONTH) : []
+    const months = given.length ? given : monthsTo(LAST_MONTH, 6)
+    const going =
+      given.length === 1
+        ? ` ${when.says}`
+        : `, going by the ${given.length ? `${given.length} whole months ${when.says}` : "last six months"}`
+    const costs = months.map((month) => ({ month, cost: costIn(all, aMonth(month)) })).sort((a, b) => b.cost - a.cost)
+    const total = sum(costs.map(({ cost }) => cost))
+    const [most, least] = [costs[0], costs[costs.length - 1]]
+    const days = daysBetween(firstDay(months[0]), lastDay(months[months.length - 1])) + 1
+    const [unit, average] = / (day|daily) /.test(q.words)
+      ? ["day", total / days]
+      : / (week|weekly) /.test(q.words)
+        ? ["week", (total / days) * 7]
+        : ["month", total / months.length]
+    return {
+      text: total
+        ? sentences(
+            `You ${given.length === 1 ? "spent" : "spend"} about ${money(cents(average))} a ${unit}${subject(q)}${going}.`,
+            unit === "month" &&
+              most.cost > least.cost &&
+              `The most was ${money(most.cost)}, in ${monthName(most.month)}, and the least ${money(least.cost)}, in ${monthName(least.month)}.`
+          )
+        : `You have spent nothing${subject(q)} in that time.`,
+      figure: total ? monthsFigure(q, all, months) : undefined,
+      link: linkFor(q),
+      next: ["Am I spending more than usual?", "What were my biggest purchases this year?"],
+    }
+  },
+}
+
+/** "Where does my money go?" and "What can I cut?" */
+export const where: Topic = {
+  ...aboutSpending,
+  hears: (q) =>
+    !q.categories.length &&
+    !q.merchants.length &&
+    (q.cues.has("biggest")
+      ? / (expense|expenses|cost|costs|category) /.test(q.words)
+      : q.cues.has("where") || q.cues.has("trim") || (q.cues.has("most") && q.cues.has("spend"))),
+  answer(q, state) {
+    const when = q.periods[0] ?? aMonth(LAST_MONTH)
+    const found = within(spendingOn(q, state), when)
+    const [first, ...rest] = byCategory(found)
+    if (!first) return spent.answer({ ...q, periods: [when] }, state)
+    const total = costOf(found)
+    const after = rest.slice(0, 2).map(({ name, cost }) => `${lower(name)}, at ${money(cost)}`)
+    return {
+      text: sentences(
+        `Of the ${money(total)} ${youSpent(when).replace("You", "you")} ${when.says}, ${moneyAnd(first.cost, first.cost / total)} went on ${lower(first.name)}.`,
+        after.length > 0 && `Then came ${after.join(", and ")}.`
+      ),
+      figure: theCategories(`Spent ${when.says}`, found),
+      link: REPORTS,
+      next: ["Which shops do I spend the most at?", "Am I over budget?"],
+    }
+  },
+}
+
+/** "Which shops do I spend the most at?" */
+export const places: Topic = {
+  ...aboutSpending,
+  hears: (q) =>
+    (q.cues.has("most") || q.cues.has("where")) &&
+    !q.cues.has("biggest") &&
+    (q.cues.has("place") || q.categories.length > 0),
+  answer(q, state) {
+    const when = q.periods[0] ?? aYear()
+    const ranked = merchants(within(spendingOn(q, state), when).filter(isBought)).slice(0, q.count ?? 5)
+    const [first, ...rest] = ranked
+    if (!first) return spent.answer({ ...q, periods: [when] }, state)
+    return {
+      text: sentences(
+        `Bills aside, ${youSpent(when).replace("You", "you")} the most at ${first.name} ${when.says}: ${money(first.amount)}, over ${some(first.count, "visit")}.`,
+        rest.length > 0 && `After it came ${list(rest.slice(0, 2).map(({ name }) => name))}.`
+      ),
+      figure: {
+        kind: "rows",
+        title: `Where you spent the most ${when.says}`,
+        rows: ranked.map(({ name, amount, count, category }) => ({
+          label: name,
+          note: some(count, "visit"),
+          values: [formatMoney(amount)],
+          bar: amount / first.amount,
+          category,
+        })),
+      },
+      link: REPORTS,
+      next: [`How often do I go to ${first.name}?`, "What were my biggest purchases this year?"],
+    }
+  },
+}
+
+/** "What was my biggest purchase this year?" */
+export const biggest: Topic = {
+  ...aboutSpending,
+  hears: (q) => q.cues.has("biggest") || q.cues.has("most"),
+  answer(q, state) {
+    const when = q.periods[0] ?? aYear()
+    const size = / (smallest|cheapest) /.test(q.words) ? "smallest" : "biggest"
+    const found = within(spendingOn(q, state), when)
+      .filter(isBought)
+      .sort((a, b) => (size === "biggest" ? a.amount - b.amount : b.amount - a.amount))
+    const [first, ...rest] = found
+    if (!first) return spent.answer({ ...q, periods: [when] }, state)
+    return {
+      text: sentences(
+        `Your ${size} purchase${subject({ ...q, merchants: [] })} ${when.says} was ${money(-first.amount)} at ${payee(first)}, on ${dayName(first.date)}.`,
+        rest.length > 0 && `After it came ${list(rest.slice(0, 2).map((t) => `${money(-t.amount)} at ${payee(t)}`))}.`
+      ),
+      figure: theTransactions(`${capital(size)} purchases ${when.says}`, found, q.count ?? 5),
+      link: TRANSACTIONS,
+      next: ["Where does my money go?", "Which shops do I spend the most at?"],
+    }
+  },
+}

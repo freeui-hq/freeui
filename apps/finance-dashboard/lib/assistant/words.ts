@@ -1,0 +1,122 @@
+/** What a question wants to know, and the words that give it away. To teach it another way of asking, add one. */
+const CUES = {
+  // What it is about.
+  spend:
+    "spend, spent, spending, cost, costs, expense, expenses, expensive, pay for, paid for, how much have i paid, how much did i pay, charged, put on, went on, go on, goes out, blow, blew, waste, wasted, damage",
+  bill: "bill, bills, due, upcoming, coming up, coming out, comes out, come out, going out, payment, payments, to pay, who do i pay, fixed costs, direct debits, run out of money, make it to payday",
+  overdue: "overdue, late, behind on, missed",
+  subscription: "subscription, subscriptions, subscribed, subs",
+  pay: "paid, pay me, payday, pay day, paycheck, payslip, direct deposit, salary, wage, wages, earn, earned, earnings, income, make, made, bonus, come in, came in, coming in",
+  keep: "save, saved, saving, savings rate, keep, kept, put away, put aside, set aside",
+  interest: "interest, apy, do my savings pay, do my savings earn",
+  goal: "goal, goals, saving for, save for, saving up, save up",
+  left: "left, remaining, remains, can i spend, could i spend, safe to spend, still spend, to spend, to live on, spare, have until",
+  budget: "budget, budgets, over budget, am i over, overspend, overspent, overspending, limit, limits, on track",
+  account:
+    "account, accounts, balance, balances, bank, cash, asset, assets, how much money, how much do i have, how much did i have, what do i have, have i got, is in my, where is my money, broke",
+  owe: "owe, owes, owing, debt",
+  worth: "net worth, worth, rich, richer, wealth, wealthy",
+  invest:
+    "invest, invested, investing, investment, investments, which fund, best fund, portfolio, stock, stocks, share, shares, holding, holdings, funds, market, trading, gains, returns, dividends, allocation, diversified, made on, make on, money on, lose, lost, losing",
+  card: "frozen, freeze, unfreeze, expire, expires, lost my card, stolen",
+
+  // What it wants to know about it.
+  help: "help, what can you do, what else can you, what can i ask, what can you tell me, what do you know, how do you work, how does this work, get started, what is halcyon, is this real, use ai, who are you, who made you, what are you, what model, are you an ai, are you a bot, are you real, are you chatgpt, are you claude",
+  status:
+    "am i doing, how are things, how is everything, how is my money, my finances, summary, sum up, catch me up, should i know, should i do, i need to do, needs doing, needs attention, what is new, my attention, anything i should, anything unusual, anything wrong",
+  advice:
+    "should i buy, should i sell, should i invest, what should i buy, good investment, good time to, recommend, advice, predict, forecast, will the market, will my stocks, will my investments",
+  afford:
+    "afford, can i buy, could i buy, want to buy, can i get, could i get, can i spend, could i spend, should i spend, can i pay, enough for, enough money",
+  compare:
+    "compare, compared, comparison, versus, vs, than, difference, against, what changed, what went up, what went down",
+  more: "more, less, higher, lower",
+  why: "why, how come, what happened",
+  usual: "usual, usually, normal, normally, average, typical, typically",
+  rate: "a month, per month, each month, every month, monthly, a week, per week, each week, every week, weekly, a day, per day, each day, every day, daily, a year, per year, each year, every year, yearly, annually",
+  trend:
+    "over time, by month, month by month, which month, expensive month, cheapest month, trend, trends, going up, going down, changing",
+  change:
+    "change, changed, grow, grown, grew, go up, go down, gone up, gone down, went up, went down, rose, risen, fell, fallen",
+  where: "where, what on, breakdown, break down, broken down, by category, categories",
+  trim: "cut, cut back, cut down, can i save more, to save more, save money, save on, where can i save, how can i spend less, to spend less, reduce my spending, lower my spending",
+  share: "percent, percentage, proportion, fraction, how much of my",
+  place: "shop, shops, store, stores, place, places, merchant, merchants, restaurant, restaurants, who",
+  most: "most, top, favorite, favourite",
+  biggest: "biggest, largest, most expensive, priciest, highest, one thing, in one go, the most i, smallest, cheapest",
+  often: "how often, how many times, how many",
+  last: "last time, did i last, was i last, was my last, the last thing, the last one, the last purchase, the last payment, the last transaction",
+  list: "show me, show, list, find, which ones, did i buy, have i bought, transaction, transactions, purchase, purchases, everything, latest, recent",
+  charge: "charge, charged, what was that, what is that, what is this",
+  pending: "pending",
+  when: "when, until, how long",
+}
+
+export type Cue = keyof typeof CUES
+
+const PHRASES = Object.entries(CUES).map(([cue, phrases]) => [cue as Cue, phrases.split(", ")] as const)
+
+/** Every cue in some words. */
+export const cuesIn = (words: string) =>
+  new Set(PHRASES.filter(([, phrases]) => phrases.some((phrase) => words.includes(` ${phrase} `))).map(([cue]) => cue))
+
+/** Words that name nothing. What is left of a question without them is a name: of a shop, a goal, a fund. */
+const COMMON = new Set(
+  "a about actually after again all almost already also always am amount an and another any anyone anything are around as ask at away bad be because been before being best better between big both but buy by call called came can card check come comes coming could credit current currently date day days debit did do does doing dollar dollars done down each either else end enough ever every everyone everything exactly far few figure figures for from fund get gets getting give go goes going gone good got had half halcyon has have having her here him his honestly how i if in into is it its just kind know last lately later let like likely little long look looking lot lots many may me mean might mine money month months much must my myself name need needed needs never new next no not nothing now number numbers of off old on once one only or other our out over overall own owned per percent percentage performing please possible pretty put quite rather ready really recently right roughly said same say second see seem seems set she should since so some someone something somewhere soon sort still stuff such sure take taken tell that the their them then there these they thing things think this those though through time times to today together tonight too total took try two up us use used using very want wanted was way we week weeks well were what whatever whether which while whole whose will wish with within without wondering worst would year years yes yet you your"
+    .split(" ")
+    .concat(PHRASES.flatMap(([, phrases]) => phrases.join(" ").split(" ")))
+)
+
+export const isCommon = (word: string) => COMMON.has(word) || /[\d_]/.test(word)
+
+/**
+ * A question with everything but its words taken away: lower case, no accents or punctuation, short
+ * forms written out, and a space at each end, so that a word can be looked for as " word ".
+ */
+export function plain(text: string) {
+  const words = text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[‘’]/g, "'")
+    .replace(/&/g, " and ")
+    .replace(/(\d),(?=\d{3})/g, "$1")
+    .replace(/\b(what|how|when|where|who|that|it|there)'?s\b/g, "$1 is")
+    .replace(/\b(do|does|did|is|are|was|were|has|have|had|ca|wo|would|could|should)n'?t\b/g, "$1 not")
+    .replace(/\bi'?m\b/g, "i am")
+    .replace(/\bi'?ve\b/g, "i have")
+    .replace(/'s\b/g, "")
+    // A full stop, a slash or a hyphen stays only inside a number or a date.
+    .replace(/(?<!\d)[./-]|[./-](?!\d)/g, " ")
+    .replace(/[^a-z0-9$./-]+/g, " ")
+  return ` ${words.trim()} `
+}
+
+/** How many letters to add, drop, change or swap to make one word of the other. */
+function slips(a: string, b: string) {
+  const rows = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i || j))
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const changed = rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      const swapped =
+        i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? rows[i - 2][j - 2] + 1 : Infinity
+      rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, changed, swapped)
+    }
+  }
+  return rows[a.length][b.length]
+}
+
+/** A word as it was probably meant: "novemeber" is November, when November is one of the words it could be. */
+export function spelled(word: string, known: string[]) {
+  if (word.length < 6 || isCommon(word) || known.includes(word)) return word
+  const allowed = word.length < 10 ? 1 : 2
+  return known.find((each) => each.length >= 6 && slips(word, each) <= allowed) ?? word
+}
+
+/** Whether two words are forms of one: "dentist" and "dental", "books" and "book". */
+export function alike(a: string, b: string) {
+  if (a === b) return true
+  let same = 0
+  while (same < a.length && a[same] === b[same]) same++
+  return same >= 4 && a.length - same <= 3 && b.length - same <= 3
+}

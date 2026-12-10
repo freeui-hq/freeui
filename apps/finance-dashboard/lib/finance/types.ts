@@ -124,6 +124,16 @@ export type Preferences = {
   twoStep: boolean
 }
 
+/** Somewhere you are signed in. */
+export type Device = {
+  id: string
+  name: string
+  /** The day it was last used. */
+  lastUsed: string
+  /** The one this is. */
+  current?: boolean
+}
+
 /** Everything the app can change. The rest is worked out from it. */
 export type State = {
   /** Newest first. */
@@ -136,4 +146,5 @@ export type State = {
   read: string[]
   profile: Profile
   preferences: Preferences
+  devices: Device[]
 }

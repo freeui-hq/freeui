@@ -1,4 +1,4 @@
-import { BASE_PATH } from "@/lib/config"
+import { BASE_PATH, TODAY } from "@/lib/config"
 import type { State } from "@/lib/finance/types"
 
 import { transactions } from "./ledger"
@@ -31,4 +31,9 @@ export const sample: State = {
   read: [],
   profile: { name: "Amara Mensah", email: "amara.mensah@example.com", image: `${BASE_PATH}/people/amara-mensah.webp` },
   preferences: { alerts: { large: true, bills: true, budgets: true, weekly: false }, twoStep: false },
+  devices: [
+    { id: "here", name: "This browser", lastUsed: TODAY, current: true },
+    { id: "phone", name: "Your phone", lastUsed: "2026-12-08" },
+    { id: "work", name: "Work laptop", lastUsed: "2026-12-04" },
+  ],
 }
