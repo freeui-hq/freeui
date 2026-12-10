@@ -1,4 +1,4 @@
-import { cardPayment } from "@/lib/finance/accounts"
+import { cardPayment, standing } from "@/lib/finance/accounts"
 import { attention } from "@/lib/finance/attention"
 import {
   accountsOf,
@@ -17,6 +17,7 @@ import { cents, changeBetween, sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
 import type { Account, State } from "@/lib/finance/types"
 import { formatChange, formatMoney, formatPercent } from "@/lib/format"
+import { accountHref } from "@/lib/paths"
 
 import { aYear, dayName, monthIn, monthName, within, type Period } from "../period"
 import { bold, capital, list, lower, money, moneyAnd, sentences, some, upOrDown, whole } from "../say"
@@ -98,7 +99,7 @@ export const balances: Topic = {
     if (account) {
       return {
         text: named.map((each) => aboutAccount(each, q, state)).join(" "),
-        link: named.length > 1 ? ACCOUNTS : { label: account.name, href: `/accounts/${account.id}` },
+        link: named.length > 1 ? ACCOUNTS : { label: account.name, href: accountHref(account.id) },
         next:
           account.kind === "credit"
             ? ["How much did I spend on my card last month?", "What bills are coming up?"]
@@ -178,10 +179,13 @@ export const cards: Topic = {
     const none = "You have no cards here."
     const link = { label: "Cards", href: "/cards" }
     const next = ["How much did I spend on my card last month?", "Is anything overdue?"]
-    const called = (card: State["cards"][number]) => `${card.name}, ending in ${bold(card.last4)},`
+    const called = ({ name, last4 }: State["cards"][number]) => (last4 ? `${name}, ending in ${bold(last4)},` : name)
     if (/ expires? /.test(q.words))
       return {
-        text: found.map((card) => `${called(card)} runs to ${card.expires}.`).join(" ") || none,
+        text:
+          found
+            .map((card) => (card.expires ? `${called(card)} runs to ${card.expires}.` : `I do not know when ${card.name} runs out.`))
+            .join(" ") || none,
         link,
         next,
       }
@@ -219,7 +223,12 @@ export const investments: Topic = {
     if (q.security) return oneInvestment(state, q.security.symbol, q.periods[0])
     const ranked = positions(state).sort((a, b) => b.gainPercent - a.gainPercent)
     const [best, worst] = [ranked[0], ranked[ranked.length - 1]]
-    if (!best) return { text: "You do not own any investments yet.", link: INVESTMENTS, next: ["What's my net worth?"] }
+    if (!best) {
+      const text = accountsOf(state, "brokerage").length
+        ? `Your investments are worth ${money(standing(state).investments.amount)}. I do not know what they are, so that is all I can say.`
+        : "You do not own any investments yet."
+      return { text, link: INVESTMENTS, next: ["What's my net worth?"] }
+    }
     const gain = sum(ranked.map((position) => position.gain))
     const cost = sum(ranked.map((position) => position.cost))
     const when = q.periods.find(({ from }) => from <= state.today)

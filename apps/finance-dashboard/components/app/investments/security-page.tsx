@@ -5,6 +5,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { PageHeader } from "@/components/app/page-header"
+import { PagePlaceholder } from "@/components/app/page-placeholder"
 import { Panel } from "@/components/app/panel"
 import { AreaChart } from "@/components/ui/area-chart"
 import { SegmentedControl } from "@/components/ui/segmented-control"
@@ -202,13 +203,4 @@ function Others({ than }: { than: string }) {
   )
 }
 
-/** Holds the page's place for the moment before its security is known. */
-export function SecurityPlaceholder() {
-  const line = (className: string) => <span className={`block rounded-md bg-muted ${className}`} />
-  return (
-    <div aria-busy className="flex flex-col gap-6">
-      <PageHeader title={line("h-8 w-44")} description={line("h-5 w-72")} back={back} />
-      <div className="h-136 rounded-2xl border bg-card shadow-xs" />
-    </div>
-  )
-}
+export const SecurityPlaceholder = () => <PagePlaceholder back={back} />

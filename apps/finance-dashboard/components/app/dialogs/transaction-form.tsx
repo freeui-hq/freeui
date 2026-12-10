@@ -13,7 +13,8 @@ import { SegmentedControl } from "@/components/ui/segmented-control"
 import { Textarea } from "@/components/ui/textarea"
 import { CATEGORIES, SPENDING, type Category } from "@/lib/categories"
 import { closeDialog } from "@/lib/dialogs"
-import { accountName, accountsOf } from "@/lib/finance/balances"
+import { accountName, accountOf, accountsOf } from "@/lib/finance/balances"
+import { furthestBack } from "@/lib/finance/since"
 import { isSpending } from "@/lib/finance/spending"
 import type { Transaction } from "@/lib/finance/types"
 import { formatMoney, parseAmount, writeAmount } from "@/lib/format"
@@ -50,6 +51,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     return !other && (each !== "Income" || direction === "in")
   })
   const category = choices.includes(picked) ? picked : choices[0]!
+  const isEarlier = date !== "" && date < (accountOf(state, from)?.since ?? state.since)
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -58,7 +60,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     if (!value) found.amount = `Enter an amount above zero, such as ${writeAmount(12.5)}.`
     if (!description.trim()) found.description = "Say what it was for."
     if (!date || date > state.today) found.date = "Choose today or a day before."
-    else if (date < state.since) found.date = "That is before your first transaction."
+    else if (date < furthestBack(state)) found.date = "Choose a day in the last ten years."
     setErrors(found)
     const first = Object.keys(found)[0]
     if (first || !value) {
@@ -111,7 +113,6 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     <form ref={form} onSubmit={submit} noValidate className="flex flex-col gap-5">
       <DialogHeader>
         <DialogTitle>{transaction ? "Edit transaction" : "Add a transaction"}</DialogTitle>
-        {places.length ? null : <DialogDescription>There is no account to add it to yet.</DialogDescription>}
         {otherAccount ? (
           <DialogDescription>
             The other side of this transfer is in {otherAccount}. Its date and amount change with this one, and
@@ -184,13 +185,17 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
         </Field>
       </div>
 
-      <Field label="Date" error={errors.date}>
+      <Field
+        label="Date"
+        error={errors.date}
+        hint={isEarlier ? "From before you added the account, so its balance stays as it is." : undefined}
+      >
         {(control) => (
           <Input
             {...control}
             name="date"
             type="date"
-            min={state.since}
+            min={furthestBack(state)}
             max={state.today}
             className="h-9"
             value={date}
@@ -212,7 +217,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
           </Button>
         ) : null}
         <DialogClose render={<Button type="button" variant="outline" size="lg" />}>Cancel</DialogClose>
-        <Button type="submit" size="lg" disabled={!places.length}>
+        <Button type="submit" size="lg">
           {transaction ? "Save" : "Add transaction"}
         </Button>
       </div>

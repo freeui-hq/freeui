@@ -157,6 +157,7 @@ describe("every kind of change is undone in any order", () => {
     accounts: [
       { id: "checking", name: "Checking", kind: "checking", last4: "1", institution: "A bank", opening: 500 },
       { id: "savings", name: "Savings", kind: "savings", last4: "2", institution: "A bank", opening: 0 },
+      { id: "spare", name: "Spare", kind: "checking", opening: 5 },
     ],
     cards: [
       {
@@ -202,6 +203,9 @@ describe("every kind of change is undone in any order", () => {
     updateProfile: (tab) => tab.updateProfile({ name: "Nina", image: undefined }),
     updatePreferences: (tab) => tab.updatePreferences({ twoStep: true }),
     signOutDevice: (tab) => tab.signOutDevice("phone"),
+    addAccount: (tab) => tab.addAccount({ name: "Blue card", kind: "credit", opening: -40 }),
+    updateAccount: (tab) => tab.updateAccount("savings", { name: "Rainy day", rate: 0.03 }),
+    removeAccount: (tab) => tab.removeAccount("spare"),
     startWithNothing: (tab) => tab.startWithNothing(),
     restore: (tab) => tab.restore({ ...everything, goals: [goal("kite", 5)], limits: { Dining: 10 } }),
   }
@@ -209,10 +213,10 @@ describe("every kind of change is undone in any order", () => {
   /** Those that take the place of everything. Until they are undone there is nothing else to see. */
   const WHOLE = ["startWithNothing", "restore"]
   /** What there is, whatever ids the store has made up for it. */
-  const plain = (tab: Tab) => JSON.stringify(tab.now(), null, 1).replace(/"(txn|goal)-\w+"/g, '"an id"')
+  const plain = (tab: Tab) => JSON.stringify(tab.now(), null, 1).replace(/"(txn|goal|added|card)-\w+"/g, '"an id"')
 
   test("and this tries them all", async () => {
-    const others = ["start", "close", "now", "reset", "isTwoStep", "exportState", "StoreProvider", "useAppState", "useHadKept", "useStore"]
+    const others = ["start", "close", "now", "reset", "isTwoStep", "exportState", "StoreProvider", "useAppState", "useHadKept", "useHasStarted", "useStore"]
     expect(Object.keys(await aTab()).filter((name) => !others.includes(name)).sort()).toEqual([...NAMES].sort())
   })
 
@@ -237,6 +241,105 @@ describe("every kind of change is undone in any order", () => {
       expect(after, `once ${undone.join(", ")} are undone`).toBe(plain(other))
       other.close()
     }
+  })
+})
+
+describe("an account of your own", () => {
+  const daily = { name: "Daily", kind: "checking", opening: 500, since: "2026-12-09" } as const
+
+  test("is added with its card, and Undo takes both away", async () => {
+    const { now, addAccount } = await aTab()
+    const undo = addAccount(daily)
+    const [account] = now().accounts
+    expect(account).toMatchObject(daily)
+    expect(now().cards).toMatchObject([{ name: "Daily card", kind: "debit", account: account!.id, frozen: false }])
+    expect(now().cards[0]).not.toHaveProperty("monthlyLimit")
+    undo()
+    expect(now()).toEqual(loaded)
+  })
+
+  test("takes what was done with it since with it, when adding it is undone", async () => {
+    const { now, addAccount, addTransactions, updateAccount, transfer, fillGoal } = await aTab()
+    addAccount({ name: "Rainy", kind: "savings", opening: 50 })
+    const before = now()
+    const undo = addAccount(daily)
+    const [to, from] = ids(now().accounts) as [string, string]
+    updateAccount(from, { name: "Everyday" })
+    addTransactions([{ ...bought("", "2026-12-09", -20), account: from }])
+    transfer({ from, to, amount: 100 })
+    fillGoal("boat", 5)
+    undo()
+    expect(now()).toEqual({ ...before, goals: [goal("boat", 105), goal("bike", 200), goal("home", 300)] })
+  })
+
+  test("has a card when it is one to spend from", async () => {
+    const { now, addAccount } = await aTab()
+    addAccount({ name: "Blue card", kind: "credit", opening: -40, limit: 2000 })
+    expect(now().cards).toMatchObject([{ name: "Blue card", kind: "credit" }])
+    addAccount({ name: "Rainy", kind: "savings", opening: 0 })
+    addAccount({ name: "Later", kind: "brokerage", opening: 0 })
+    expect(now().accounts).toHaveLength(3)
+    expect(now().cards).toHaveLength(1)
+  })
+
+  test("is as it was on the next visit, without what it has none of", async () => {
+    const before = await aTab()
+    before.addAccount({ ...daily, limit: undefined, rate: undefined })
+    const after = await aTab()
+    expect(after.now()).toEqual(before.now())
+    expect(Object.keys(after.now().accounts[0]!).sort()).toEqual(["id", "kind", "name", "opening", "since"])
+  })
+
+  test("can be changed, and its card goes by its new name unless it has one of its own", async () => {
+    const { now, addAccount, updateAccount, updateCard } = await aTab()
+    addAccount({ ...daily, rate: 0.02 })
+    const { id } = now().accounts[0]!
+    const undo = updateAccount(id, { name: "Everyday", rate: undefined })
+    expect(now().accounts[0]).toEqual({ ...daily, id, name: "Everyday" })
+    expect(now().cards[0]!.name).toBe("Everyday card")
+    undo()
+    expect(now().accounts[0]).toEqual({ ...daily, id, rate: 0.02 })
+    expect(now().cards[0]!.name).toBe("Daily card")
+    updateCard(now().cards[0]!.id, { name: "The blue one" })
+    updateAccount(id, { name: "Everyday" })
+    expect(now().cards[0]!.name).toBe("The blue one")
+  })
+
+  test("is removed with all that belongs to it, and brought back with it", async () => {
+    const { now, addAccount, addTransactions, transfer, removeAccount } = await aTab()
+    addAccount(daily)
+    addAccount({ name: "Rainy", kind: "savings", opening: 50 })
+    const [from, to] = ids(now().accounts) as [string, string]
+    addTransactions([{ ...bought("", "2026-12-09", -20), account: from }])
+    transfer({ from, to, amount: 100 })
+    const before = now()
+    const worth = (account: string) => netWorthOn({ ...now(), accounts: now().accounts.filter(({ id }) => id === account) })
+    expect([worth(from), worth(to)]).toEqual([380, 150])
+
+    const undo = removeAccount(from)
+    expect(ids(now().accounts)).toEqual([to])
+    expect(now().cards).toEqual([])
+    // What was moved out of it is still in the other.
+    expect(worth(to)).toBe(150)
+    expect(now().transactions.filter((t) => t.account === from)).toEqual([])
+    undo()
+    expect(now()).toEqual(before)
+  })
+})
+
+describe("a transaction from before the first day", () => {
+  const since = { ...loaded, since: "2026-12-01" }
+
+  test("makes its day the first, until it is undone", async () => {
+    const { now, addTransactions, updateTransaction } = await aTab(since)
+    const undoAdding = addTransactions([bought("", "2026-11-20", -20)])
+    expect(now().since).toBe("2026-11-20")
+    undoAdding()
+    expect(now().since).toBe("2026-12-01")
+    const undoMoving = updateTransaction("tea", { date: "2026-10-03" })
+    expect(now().since).toBe("2026-10-03")
+    undoMoving()
+    expect(now()).toEqual(since)
   })
 })
 

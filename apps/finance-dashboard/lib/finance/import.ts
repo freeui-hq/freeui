@@ -3,6 +3,7 @@ import { LOCALE } from "@/lib/config"
 import { readAmounts } from "@/lib/format"
 
 import { isDay } from "./dates"
+import { furthestBack } from "./since"
 import { isSpending, nameOf } from "./spending"
 import type { State, Transaction } from "./types"
 
@@ -167,7 +168,7 @@ function remembering(known: Transaction[]) {
  */
 export function readTransactions(
   file: string,
-  { transactions: known, since, today }: State,
+  { transactions: known, today }: State,
   isTurned = false
 ): ImportResult {
   // Where a comma comes before the cents, something else goes between the cells. And some banks put a
@@ -208,7 +209,7 @@ export function readTransactions(
     if (line.cells.slice(width).some((each) => each.trim())) return "It has more values than there are columns."
     if (!date) return "The date could not be read."
     if (date > today) return "The date is in the future."
-    if (date < since) return "The date is before your first transaction."
+    if (date < furthestBack({ today })) return "The date is more than ten years ago."
     if (!description) return "There is no description."
     if (other !== undefined) return "The amount could mean two things."
     if (amount === undefined) return "The amount could not be read."

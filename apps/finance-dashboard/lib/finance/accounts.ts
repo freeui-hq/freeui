@@ -1,4 +1,15 @@
-import { balanceHistory, cashOn, inCreditOn, lastDays, netWorthOn, owedOn, weekly, type Point } from "./balances"
+import {
+  accountsOf,
+  balanceHistory,
+  balanceOn,
+  cashOn,
+  inCreditOn,
+  lastDays,
+  netWorthOn,
+  owedOn,
+  weekly,
+  type Point,
+} from "./balances"
 import { cardPaidBy, occurrences } from "./bills"
 import { addMonths, dayIn, daysBetween, lastDay, monthOf, sameDay } from "./dates"
 import { investedOn, positions } from "./investments"
@@ -9,7 +20,7 @@ import type { Account, Card, State, Transaction } from "./types"
 /** Net worth, and the parts that make it up. Every share is of what you have, so that what you owe can be weighed against it. */
 export function standing(state: State) {
   const cash = cashOn(state)
-  const investments = investedOn(state)
+  const investments = sum(accountsOf(state, "brokerage").map(({ id }) => balanceOn(state, id)))
   const owed = owedOn(state)
   const credit = inCreditOn(state)
   const have = cents(Math.max(0, cash) + investments + credit)
@@ -87,6 +98,17 @@ export function investmentGains(state: State) {
 /** What a card has bought: what its account paid for, which leaves out pay and transfers. */
 export const chargesOn = (transactions: Transaction[], card: Card) =>
   transactions.filter((t) => t.account === card.account && isSpending(t))
+
+/** What goes when an account does: all that went through it, what comes out of it or into it every month, its cards and its holdings. */
+export const belongingTo = ({ transactions, recurring, cards, holdings }: State, id: string) => ({
+  transactions: transactions.filter((t) => t.account === id),
+  recurring: recurring.filter((item) => item.account === id || (item.kind === "transfer" && item.to === id)),
+  cards: cards.filter((card) => card.account === id),
+  holdings: holdings.filter((holding) => holding.account === id),
+})
+
+/** What the card of an account is called. */
+export const cardName = (account: string) => (/\bcard$/i.test(account) ? account : `${account} card`)
 
 /** Transactions by day, in the order they came. */
 export function byDay(transactions: Transaction[]) {

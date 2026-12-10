@@ -49,8 +49,10 @@ export function CardControls({ card }: { card: Card }) {
       description={
         payment
           ? `Paid off in full on ${formatDate(payment.paidBy ? payment.next : payment.due, "long")}.`
-          : account?.kind === "credit" && owedOn(state, state.today, [account]) === 0
-            ? "It owes nothing."
+          : account?.kind === "credit"
+            ? owedOn(state, state.today, [account]) === 0
+              ? "It owes nothing."
+              : "Nothing pays it off by itself yet."
             : `Spends from ${accountName(state, card.account).toLowerCase()}.`
       }
     >

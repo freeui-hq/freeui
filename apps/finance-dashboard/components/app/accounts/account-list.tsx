@@ -8,18 +8,19 @@ import { cardPayment, creditUsed, historyOf } from "@/lib/finance/accounts"
 import { accountSummaries, lastDays, owedOn, type AccountSummary } from "@/lib/finance/balances"
 import type { Account } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatRate, formatWhole } from "@/lib/format"
+import { accountHref } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { Bar } from "./bar"
-import { COLORS, GROUPS } from "./groups"
+import { COLORS, GROUPS, markOf } from "./groups"
 
 /** Every account, by the kind of money it holds, each a way into its page. */
 export function AccountList() {
   const state = useAppState()
   const summaries = accountSummaries(state)
   return (
-    <div className="flex min-w-0 flex-col divide-y rounded-2xl border bg-card shadow-xs">
+    <div className="flex min-w-0 flex-col divide-y self-start rounded-2xl border bg-card shadow-xs">
       {summaries.length ? null : <p className="p-5 text-sm text-muted-foreground">Each of your accounts shows here.</p>}
       {GROUPS.filter(({ kinds }) => summaries.some(({ kind }) => kinds.includes(kind))).map(({ id, label, kinds }) => (
         <section key={id} aria-label={label} className="px-5 pt-4 pb-2">
@@ -49,7 +50,7 @@ function Row({ account, color }: { account: AccountSummary; color: string }) {
   const history = lastDays(historyOf(state, account), 90)
   return (
     <Link
-      href={`/accounts/${account.id}`}
+      href={accountHref(account.id)}
       // All of the page, ahead of time, so that it opens at once.
       prefetch
       className="flex flex-col gap-3 rounded-xl px-2.5 py-3 transition-colors outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -58,7 +59,7 @@ function Row({ account, color }: { account: AccountSummary; color: string }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{account.name}</span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            {account.institution}, ending in {account.last4}
+            {markOf(account)}
             {account.rate ? (
               <span className="rounded-full bg-accent px-2 py-px text-accent-foreground">
                 <span className="tabular-nums">{formatRate(account.rate)}</span> a year
@@ -92,11 +93,13 @@ function Credit({ account }: { account: AccountSummary }) {
   const { limit, used } = creditUsed(state, account)
   return (
     <span className="block">
-      <Bar value={used} color={COLORS.credit} />
+      {limit > 0 ? <Bar value={used} color={COLORS.credit} /> : null}
       <span className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
-        <span>
-          <span className="tabular-nums">{formatPercent(used)}</span> of <span className="tabular-nums">{formatWhole(limit)}</span> used
-        </span>
+        {limit > 0 ? (
+          <span>
+            <span className="tabular-nums">{formatPercent(used)}</span> of <span className="tabular-nums">{formatWhole(limit)}</span> used
+          </span>
+        ) : null}
         <Payment card={account} />
       </span>
     </span>

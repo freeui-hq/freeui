@@ -2,6 +2,7 @@ import { accountsOf } from "@/lib/finance/balances"
 import { cents, sum } from "@/lib/finance/money"
 import { cashFlow, earnedIn, isIncome, spentIn, thisMonth } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
+import { accountHref } from "@/lib/paths"
 
 import { aYear, monthIn, monthName, monthsIn, within } from "../period"
 import { bold, list, money, moneyAnd, sentences, some } from "../say"
@@ -115,7 +116,7 @@ export const interest: Topic = {
     const earned = `Your savings ${when.to >= state.today ? "have earned" : "earned"} ${money(sum(found.map((t) => t.amount)))} in interest ${when.says}.`
     return {
       text: `${when.from > state.today ? "I cannot see ahead, but your savings" : `${earned} They`} pay ${bold(`${cents((savings.rate ?? 0) * 100)}%`)} a year.`,
-      link: { label: savings.name, href: `/accounts/${savings.id}` },
+      link: { label: savings.name, href: accountHref(savings.id) },
       next: ["How much is in my savings?", "How are my goals doing?"],
     }
   },

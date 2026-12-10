@@ -13,16 +13,33 @@ export const accountsOf = ({ accounts }: State, ...kinds: Account["kind"][]) =>
   accounts.filter((account) => kinds.includes(account.kind))
 
 /**
+ * What an account held the night before the first day. When its opening balance is from a later one,
+ * what went through it until then is in that balance, and comes out of it again.
+ */
+function heldAtFirst({ transactions }: State, { id, opening, since }: Account) {
+  if (!since) return opening
+  return opening - sum(transactions.filter((t) => t.account === id && t.date < since).map((t) => t.amount))
+}
+
+/**
  * What an account held at the end of a day: what it opened with, what moved, and what its holdings
  * were worth. A credit card's balance is what it owes, below zero.
  */
 export function balanceOn(state: State, id: string, date = state.today) {
-  let balance = accountOf(state, id)?.opening ?? 0
+  const account = accountOf(state, id)
+  let balance = account ? heldAtFirst(state, account) : 0
   for (const t of state.transactions) if (t.account === id && t.date <= date) balance += t.amount
   return cents(balance + worthOn(state, heldIn(state, [id]), date))
 }
 
 const heldIn = ({ holdings }: State, ids: string[]) => holdings.filter((holding) => ids.includes(holding.account))
+
+/** The opening balance of an account that holds so much today, whatever has gone through it. */
+export function openingFor(state: State, id: string, holds: number): Pick<Account, "opening" | "since"> {
+  const { today, transactions } = state
+  const moved = sum(transactions.filter((t) => t.account === id && t.date === today).map((t) => t.amount))
+  return { opening: cents(holds - moved - worthOn(state, heldIn(state, [id]), today)), since: today }
+}
 
 /** What some accounts held together at the end of a day. */
 const together = (state: State, accounts: Account[], date: string) =>
@@ -41,15 +58,15 @@ export const inCreditOn = (state: State, date = state.today, cards = accountsOf(
 
 export const netWorthOn = (state: State, date = state.today) => together(state, state.accounts, date)
 
-/** What some accounts held together at the end of every day, from the first to today. */
+/** What some accounts held together at the end of every day, from the night before the first to today. */
 export function balanceHistory(state: State, ids: string[]): Point[] {
   const moved = new Map<string, number>()
   for (const t of state.transactions) {
     if (ids.includes(t.account)) moved.set(t.date, (moved.get(t.date) ?? 0) + t.amount)
   }
   const holdings = heldIn(state, ids)
-  let balance = sum(ids.map((id) => accountOf(state, id)?.opening ?? 0))
-  const first = dayNumber(state.since)
+  let balance = sum(state.accounts.filter(({ id }) => ids.includes(id)).map((account) => heldAtFirst(state, account)))
+  const first = dayNumber(state.since) - 1
   return Array.from({ length: dayNumber(state.today) - first + 1 }, (_, i) => {
     const date = dateOf(first + i)
     balance += moved.get(date) ?? 0

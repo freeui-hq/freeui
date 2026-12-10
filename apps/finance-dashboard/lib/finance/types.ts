@@ -11,13 +11,15 @@ export type Account = {
   name: string
   /** Checking and savings are cash, credit is money owed, brokerage is investments. */
   kind: "checking" | "savings" | "credit" | "brokerage"
-  last4: string
+  last4?: string
   /** Where the account is held. */
-  institution: string
+  institution?: string
   /** When it was opened. */
   opened?: string
   /** What it held the night before the state's first day. What a credit card owed is below zero. */
   opening: number
+  /** The day that is for, when it is not the state's first. What went through the account before then is in it already. */
+  since?: string
   /** Credit only: the credit limit. */
   limit?: number
   /** Savings only: interest a year, as a fraction. */
@@ -100,10 +102,11 @@ export type Goal = {
 export type Card = {
   id: string
   name: string
-  last4: string
-  holder: string
+  last4?: string
+  /** Who it is made out to, when that is not just the name in the profile. */
+  holder?: string
   /** As printed: "08/29". */
-  expires: string
+  expires?: string
   kind: "debit" | "credit"
   /** The id of the account it spends from. */
   account: string
@@ -111,7 +114,7 @@ export type Card = {
   /** Frozen because it was reported lost, so a new one is on its way. */
   lost?: boolean
   /** What it may spend in a month. */
-  monthlyLimit: number
+  monthlyLimit?: number
   online: boolean
   contactless: boolean
   abroad: boolean

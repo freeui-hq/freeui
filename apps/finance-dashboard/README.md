@@ -26,7 +26,7 @@ Open http://localhost:3000. You are Amara Mensah, and it is December 9, 2026. Ad
 | Overview | Net worth over time, what is left to spend this month, what needs doing, every account, cash flow, spending, bills, goals and the market |
 | Ask Halcyon | Answers questions about the money ("how much did I spend on dining in November?"), worked out in the browser with no model |
 | Transactions | Search, filter, sort, receipts, add, edit, delete with Undo, CSV import and export |
-| Accounts | What you have and owe, net worth over time, and a page for each account |
+| Accounts | What you have and owe, net worth over time, and a page for each account, to add, change and remove |
 | Cards | Freeze, monthly limits, where a card may be used |
 | Budgets | Each month against its limits, where it stands today, and the limits themselves |
 | Bills | A calendar of bills, subscriptions and pay, and paying what is due |

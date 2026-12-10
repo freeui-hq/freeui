@@ -25,8 +25,8 @@ export function CardLimit({ card, spent }: { card: Card; spent: number }) {
   // Where the thumb is while it is dragged. It is saved when it is let go.
   const [held, setHeld] = React.useState<number>()
   const limit = held ?? card.monthlyLimit
-  const most = Math.max(accountOf(state, card.account)?.limit ?? MOST, card.monthlyLimit)
-  const over = spent > limit
+  const most = Math.max(accountOf(state, card.account)?.limit ?? MOST, card.monthlyLimit ?? 0)
+  const over = limit !== undefined && spent > limit
 
   // Arrow keys save at every step, so the steps taken in one visit share a toast that undoes them all.
   const steps = React.useRef<Undo[]>([])
@@ -51,7 +51,7 @@ export function CardLimit({ card, spent }: { card: Card; spent: number }) {
         <span id={id} className="text-sm font-medium">
           Monthly limit
         </span>
-        <span className="text-lg font-semibold tracking-tight tabular-nums">{formatWhole(limit)}</span>
+        <span className="text-lg font-semibold tracking-tight tabular-nums">{limit === undefined ? "None" : formatWhole(limit)}</span>
       </p>
       <div className="relative isolate mt-3">
         <Slider
@@ -62,7 +62,8 @@ export function CardLimit({ card, spent }: { card: Card; spent: number }) {
           largeStep={500}
           locale={LOCALE}
           format={{ ...moneyOptions, maximumFractionDigits: 0 }}
-          value={[limit]}
+          // Without a limit it is as far as it goes.
+          value={[limit ?? most]}
           onValueChange={(value) => setHeld(only(value))}
           onValueCommitted={(value) => save(only(value))}
           className="**:data-[slot=slider-range]:bg-primary/25 **:data-[slot=slider-thumb]:z-10 **:data-[slot=slider-thumb]:size-4 **:data-[slot=slider-track]:h-2!"
@@ -77,9 +78,11 @@ export function CardLimit({ card, spent }: { card: Card; spent: number }) {
         <span>
           <span className="tabular-nums">{formatMoney(spent)}</span> spent in {formatDate(thisMonth(state), "month")}
         </span>
-        <span className={cn(over && "font-medium text-destructive")}>
-          <span className="tabular-nums">{formatMoney(Math.abs(limit - spent))}</span> {over ? "over, so nothing more can be charged" : "left"}
-        </span>
+        {limit === undefined ? null : (
+          <span className={cn(over && "font-medium text-destructive")}>
+            <span className="tabular-nums">{formatMoney(Math.abs(limit - spent))}</span> {over ? "over, so nothing more can be charged" : "left"}
+          </span>
+        )}
       </p>
     </div>
   )

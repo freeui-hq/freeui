@@ -4,7 +4,9 @@ import * as React from "react"
 import Link from "next/link"
 
 import { Panel } from "@/components/app/panel"
+import { Button } from "@/components/ui/button"
 import { CopyButton } from "@/components/ui/copy-button"
+import { openDialog } from "@/lib/dialogs"
 import type { Account } from "@/lib/finance/types"
 import { formatDate } from "@/lib/format"
 import { useStore } from "@/lib/store"
@@ -15,16 +17,25 @@ import { KINDS } from "./groups"
 export function Details({ account }: { account: Account }) {
   const cards = useStore("cards").filter((card) => card.account === account.id)
   return (
-    <Panel title="Details">
+    <Panel
+      title="Details"
+      actions={
+        <Button variant="ghost" className="-me-2.5 text-muted-foreground" onClick={() => openDialog({ kind: "account", account })}>
+          Change
+        </Button>
+      }
+    >
       <dl className="flex flex-col gap-3 text-sm">
-        <Detail label="Ends in">
-          <span className="-my-1 -me-2 flex items-center gap-1">
-            {account.last4}
-            <CopyButton value={account.last4} aria-label="Copy the last four digits" />
-          </span>
-        </Detail>
+        {account.last4 ? (
+          <Detail label="Ends in">
+            <span className="-my-1 -me-2 flex items-center gap-1">
+              {account.last4}
+              <CopyButton value={account.last4} aria-label="Copy the last four digits" />
+            </span>
+          </Detail>
+        ) : null}
         <Detail label="Kind">{KINDS[account.kind]}</Detail>
-        <Detail label="Held at">{account.institution}</Detail>
+        {account.institution ? <Detail label="Held at">{account.institution}</Detail> : null}
         {account.opened ? <Detail label="Opened">{formatDate(account.opened, "full")}</Detail> : null}
         {cards.map((card) => (
           <Detail key={card.id} label="Card">

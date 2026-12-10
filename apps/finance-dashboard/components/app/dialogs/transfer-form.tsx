@@ -72,11 +72,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <DialogHeader>
         <DialogTitle>Move money</DialogTitle>
-        <DialogDescription>
-          {destinations.length
-            ? "Between your own accounts. It arrives right away."
-            : "It takes two accounts to move money between."}
-        </DialogDescription>
+        <DialogDescription>Between your own accounts. It arrives right away.</DialogDescription>
       </DialogHeader>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -174,7 +170,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
 
       <div className="flex justify-end gap-2 border-t pt-4">
         <DialogClose render={<Button type="button" variant="outline" size="lg" />}>Cancel</DialogClose>
-        <Button type="submit" size="lg" disabled={!destinations.length}>
+        <Button type="submit" size="lg">
           {value ? (
             <>
               Move <Amount>{formatMoney(value)}</Amount>

@@ -9,6 +9,10 @@ export const KINDS: Record<Account["kind"], string> = {
   brokerage: "Investments",
 }
 
+/** What tells an account from the others: "Halcyon, ending in 2210" or, when nothing does, what kind it is. */
+export const markOf = ({ kind, institution, last4 }: Account) =>
+  [institution, last4 && `ending in ${last4}`].filter(Boolean).join(", ") || KINDS[kind]
+
 type Group = "cash" | "credit" | "investments"
 
 /** The kinds of money, in the order the pages show them. */

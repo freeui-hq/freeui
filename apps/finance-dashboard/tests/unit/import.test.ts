@@ -87,14 +87,14 @@ describe("a bank's export", () => {
     expect(rows[0]!.duplicate).toBe(true)
   })
   test("lines that cannot be read say which, what and why", () => {
-    const { rows, problems } = read("Date,Description,Amount\nsoon,A,-1\n2026-12-05,,-1\n2026-12-05,C,x\n\n2027-01-01,D,-1\n2020-01-01,E,-1\n2026-12-05,F,-1\n2026-12-05,G,0\n2026-12-05,H,-45,10")
+    const { rows, problems } = read("Date,Description,Amount\nsoon,A,-1\n2026-12-05,,-1\n2026-12-05,C,x\n\n2027-01-01,D,-1\n2016-12-08,E,-1\n2026-12-05,F,-1\n2026-12-05,G,0\n2026-12-05,H,-45,10")
     expect(rows.map((row) => row.description)).toEqual(["F"])
     expect(problems).toEqual([
       { line: 2, text: "soon,A,-1", reason: "The date could not be read." },
       { line: 3, text: "2026-12-05,,-1", reason: "There is no description." },
       { line: 4, text: "2026-12-05,C,x", reason: "The amount could not be read." },
       { line: 6, text: "2027-01-01,D,-1", reason: "The date is in the future." },
-      { line: 7, text: "2020-01-01,E,-1", reason: "The date is before your first transaction." },
+      { line: 7, text: "2016-12-08,E,-1", reason: "The date is more than ten years ago." },
       { line: 9, text: "2026-12-05,G,0", reason: "The amount is zero." },
       // It is not read as $45 and something.
       { line: 10, text: "2026-12-05,H,-45,10", reason: "It has more values than there are columns." },

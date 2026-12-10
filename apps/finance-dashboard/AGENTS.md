@@ -29,7 +29,7 @@ Halcyon is a personal finance app: accounts, spending, budgets, bills, goals and
 - `lib/finance/`: the arithmetic. Pure functions of the state, which is `State` in `types.ts`, with unit tests in `tests/unit`. No React, no clock, no randomness. `check.ts` there checks what comes from outside the app, so a new field of `State` has to be added to it.
 - `lib/store.ts`: the state in the browser, and every change to it. Read it with `useStore("transactions")` or `useAppState()`; change it by calling a function from there, which returns one that undoes it. Nothing else writes to localStorage except `lib/display.ts` (theme, hidden amounts).
 - `lib/categories.ts`: what money is spent on, in one list.
-- `lib/dialogs.ts`: opens the add-transaction and move-money dialogs from any page.
+- `lib/dialogs.ts`: opens the dialogs for a transaction, an account and moving money from any page.
 - `lib/address.tsx`: what a page is showing, such as its month, kept in its address for a reload, Back and links. `lib/paths.ts`: `transactionsPath()`, the way to the transactions behind a figure.
 - `lib/format.ts`: every number and date people see, and the amounts they type. `lib/config.ts`: the name, the currency and the locale.
 

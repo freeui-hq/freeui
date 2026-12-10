@@ -3,12 +3,15 @@
 import * as React from "react"
 
 import { DATA } from "@/lib/display-script"
+import { belongingTo, cardName } from "@/lib/finance/accounts"
 import { accountName, accountOf, owedOn } from "@/lib/finance/balances"
 import { cardPaidBy } from "@/lib/finance/bills"
 import { flawIn } from "@/lib/finance/check"
 import { monthOf } from "@/lib/finance/dates"
 import { cents } from "@/lib/finance/money"
-import type { Card, Goal, Occurrence, Preferences, Profile, State, Transaction } from "@/lib/finance/types"
+import { reachBack } from "@/lib/finance/since"
+import type { Account, Card, Goal, Occurrence, Preferences, Profile, State, Transaction } from "@/lib/finance/types"
+import { ADDED } from "@/lib/paths"
 
 /*
  * The app's state in the browser: what loadState() in lib/data.ts returned, and the changes people
@@ -185,6 +188,14 @@ export function useAppState() {
 /** Reads one part of it. */
 export const useStore = <Key extends keyof State>(key: Key): State[Key] => useAppState()[key]
 
+/** Whether what this browser has kept is in. Until it is, there is no saying that something is not there. */
+export const useHasStarted = () =>
+  React.useSyncExternalStore(
+    subscribe,
+    () => loaded !== undefined,
+    () => false
+  )
+
 /** Everything, as a file could hold it. */
 export const exportState = () => JSON.stringify(state, null, 2)
 
@@ -250,6 +261,58 @@ export const restore = changing("restore", ({ today }, copy: State) => ({
   transactions: newestFirst(copy.transactions),
 }))
 
+// ─── Accounts ───────────────────────────────────────────────────────────────
+
+/** Adds an account and, when it is one to spend from, its card. Undone, it takes with it what was done with it since. */
+export function addAccount(account: Omit<Account, "id">) {
+  const { name, kind } = account
+  const id = newId(ADDED)
+  const card: Card = {
+    id: newId("card"),
+    name: cardName(name),
+    kind: kind === "credit" ? "credit" : "debit",
+    account: id,
+    frozen: false,
+    online: true,
+    contactless: true,
+    abroad: true,
+  }
+  putAccount({ ...account, id }, kind === "checking" || kind === "credit" ? [card] : [])
+  return () => keep(changes.filter((change) => !JSON.stringify(change).includes(id)))
+}
+
+const putAccount = changing("addAccount", ({ accounts, cards }, account: Account, withCards: Card[]) => ({
+  accounts: [...accounts, changed(account, {})],
+  cards: [...cards, ...withCards],
+}))
+
+/** Changes an account. A card that is called after it still is. */
+export const updateAccount = changing(
+  "updateAccount",
+  (now, id: string, fields: Partial<Omit<Account, "id">>) => {
+    const before = cardName(accountName(now, id))
+    return {
+      accounts: changedIn(now.accounts, id, fields),
+      cards: now.cards.map((card) =>
+        fields.name && card.account === id && card.name === before ? { ...card, name: cardName(fields.name) } : card
+      ),
+    }
+  }
+)
+
+/** Removes an account, and all that belongs to it. What was moved between it and another stays in the other. */
+export const removeAccount = changing("removeAccount", (now, id: string) => {
+  const gone = belongingTo(now, id)
+  const rest = <Thing>(all: Thing[], gone: Thing[]) => all.filter((each) => !gone.includes(each))
+  return {
+    accounts: without(now.accounts, [id]),
+    transactions: rest(now.transactions, gone.transactions),
+    recurring: rest(now.recurring, gone.recurring),
+    cards: rest(now.cards, gone.cards),
+    holdings: rest(now.holdings, gone.holdings),
+  }
+})
+
 // ─── Transactions ───────────────────────────────────────────────────────────
 
 /** Transactions of the same day keep the order they arrived in. */
@@ -259,16 +322,18 @@ const newestFirst = (transactions: Transaction[]) =>
 export const addTransactions = (drafts: Omit<Transaction, "id">[]) =>
   putTransactions(drafts.map((draft) => ({ ...draft, id: newId("txn") })))
 
-const putTransactions = changing("addTransactions", ({ transactions }, added: Transaction[]) => ({
-  transactions: newestFirst([...added, ...transactions]),
+const putTransactions = changing("addTransactions", (now, added: Transaction[]) => ({
+  ...reachBack(now, added.map(({ date }) => date)),
+  transactions: newestFirst([...added, ...now.transactions]),
 }))
 
 /** Changes a transaction. The other side of a transfer takes its date and its amount. */
 export const updateTransaction = changing(
   "updateTransaction",
-  ({ transactions }, id: string, fields: Partial<Omit<Transaction, "id">>) => ({
+  (now, id: string, fields: Partial<Omit<Transaction, "id">>) => ({
+    ...reachBack(now, fields.date ? [fields.date] : []),
     transactions: newestFirst(
-      changedIn(transactions, id, fields).map((t) =>
+      changedIn(now.transactions, id, fields).map((t) =>
         t.otherSide === id ? { ...t, date: fields.date ?? t.date, amount: -(fields.amount ?? -t.amount) } : t
       )
     ),

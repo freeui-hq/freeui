@@ -2,9 +2,13 @@
 
 import * as React from "react"
 
-import { Dialog, DialogContent } from "@/components/ui/dialog"
-import { closeDialog, useOpenDialog } from "@/lib/dialogs"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { closeDialog, openDialog, useOpenDialog, type OpenDialog } from "@/lib/dialogs"
+import { accountsOf } from "@/lib/finance/balances"
+import { useAppState } from "@/lib/store"
 
+import { AccountForm } from "./account-form"
 import { TransactionForm } from "./transaction-form"
 import { TransferForm } from "./transfer-form"
 
@@ -26,12 +30,62 @@ export function Dialogs() {
         initialFocus={(by) => (by === "touch" ? true : (popup.current?.querySelector<HTMLElement>("[data-start]") ?? true))}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:max-w-md"
       >
-        {shown?.kind === "transaction" ? (
-          <TransactionForm transaction={shown.transaction} account={shown.account} />
-        ) : shown?.kind === "transfer" ? (
-          <TransferForm from={shown.from} to={shown.to} amount={shown.amount} />
-        ) : null}
+        {shown ? <Form dialog={shown} /> : null}
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** The form of a dialog or, while there is no account for it to be about, the way to one. */
+function Form({ dialog }: { dialog: OpenDialog }) {
+  const state = useAppState()
+  const cash = accountsOf(state, "checking", "savings").length
+  const cards = accountsOf(state, "credit").length
+
+  switch (dialog.kind) {
+    case "transaction":
+      if (!cash && !cards) {
+        return (
+          <AccountFirst title="Add a transaction" next={dialog}>
+            A transaction goes through an account, and there is none to choose from yet.
+          </AccountFirst>
+        )
+      }
+      return <TransactionForm transaction={dialog.transaction} account={dialog.account} />
+    case "transfer":
+      if (!cash || cash + cards < 2) {
+        return (
+          <AccountFirst title="Move money" next={dialog}>
+            {cash ? "It takes two accounts to move money between, and there is one so far." : "There is no checking or savings account to move it from yet."}
+          </AccountFirst>
+        )
+      }
+      return <TransferForm from={dialog.from} to={dialog.to} amount={dialog.amount} />
+    case "account":
+      return <AccountForm account={dialog.account} next={dialog.next} />
+  }
+}
+
+function AccountFirst({ title, next, children }: { title: string; next: OpenDialog; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-5">
+      <DialogHeader className="pe-8">
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>{children}</DialogDescription>
+      </DialogHeader>
+      <div className="flex justify-end gap-2 border-t pt-4">
+        <DialogClose render={<Button type="button" variant="outline" size="lg" />}>Cancel</DialogClose>
+        <Button
+          size="lg"
+          onClick={(event) => {
+            // This button goes away, and the dialog stays.
+            event.currentTarget.closest<HTMLElement>("[role=dialog]")?.focus()
+            openDialog({ kind: "account", next })
+          }}
+        >
+          Add an account
+        </Button>
+      </div>
+    </div>
   )
 }

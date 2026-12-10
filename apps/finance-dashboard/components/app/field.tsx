@@ -88,13 +88,15 @@ export function AmountInput({
 export function WhichAmount({ text, onChoose }: { text: string; onChoose: (text: string) => void }) {
   const [one, other] = readAmounts(text)
   if (other === undefined) return null
+  // Whichever it is, it is still below zero.
+  const minus = /^\s*[-−]/.test(text) ? "-" : ""
   const choice = (amount: number) => (
     <button
       type="button"
       onClick={(event) => {
         // It goes away with the question, so the focus goes on to what it answers.
         event.currentTarget.closest("[data-slot=field]")?.querySelector("input")?.focus()
-        onChoose(writeAmount(amount))
+        onChoose(minus + writeAmount(amount))
       }}
       className="rounded-sm underline underline-offset-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >

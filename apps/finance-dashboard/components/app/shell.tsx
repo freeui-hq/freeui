@@ -39,7 +39,7 @@ import { notices, type Notice } from "@/lib/finance/attention"
 import { late } from "@/lib/finance/bills"
 import { keepFocus } from "@/lib/focus"
 import { ago, formatDate, formatMoney } from "@/lib/format"
-import { anchor, route, transactionsPath } from "@/lib/paths"
+import { accountHref, anchor, route, transactionsPath } from "@/lib/paths"
 import { markRead, useAppState, useHadKept } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -203,9 +203,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
     ...state.accounts.map((account) => ({
       label: account.name,
       group: "Accounts",
-      href: anchor(`/accounts/${account.id}`),
+      href: anchor(accountHref(account.id)),
       icon: icon(Landmark),
-      keywords: `${account.kind} ${account.last4}`,
+      keywords: `${account.kind} ${account.last4 ?? ""}`,
     })),
     ...findable(state),
     ...state.securities.map((security) => ({

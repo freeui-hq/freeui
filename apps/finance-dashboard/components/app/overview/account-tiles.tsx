@@ -7,6 +7,7 @@ import { NumberTicker } from "@/components/ui/number-ticker"
 import { Sparkline } from "@/components/ui/sparkline"
 import { accountSummaries } from "@/lib/finance/balances"
 import { tickerMoney } from "@/lib/format"
+import { accountHref } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -24,7 +25,7 @@ export function AccountTiles() {
         return (
           <li key={account.id}>
             <Link
-              href={`/accounts/${account.id}`}
+              href={accountHref(account.id)}
               className="flex h-full flex-col gap-4 rounded-2xl border bg-card p-5 shadow-xs transition-colors outline-none hover:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               <span className="flex items-baseline justify-between gap-3 text-sm">

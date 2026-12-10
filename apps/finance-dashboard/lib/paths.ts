@@ -1,6 +1,16 @@
 import { BASE_PATH } from "@/lib/config"
 import { firstDay, lastDay, monthOf } from "@/lib/finance/dates"
 
+/**
+ * The page of the accounts people add in the app, which says which one in its address. Every other
+ * account has a page of its own, made when the app is built. Plain files cannot make more of them.
+ */
+export const ADDED = "added"
+
+/** The page of an account. */
+export const accountHref = (id: string) =>
+  id.startsWith(`${ADDED}-`) ? `/accounts/${ADDED}?id=${id}` : `/accounts/${id}`
+
 /** A page's address, for a plain anchor. Next.js adds the base path to its own links by itself. */
 export const anchor = (path: string) => BASE_PATH + path
 

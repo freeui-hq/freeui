@@ -1,31 +1,32 @@
 import * as React from "react"
 import type { Metadata } from "next"
 
-import { AccountPage } from "@/components/app/accounts/account"
+import { AccountPage, AccountPlaceholder, AddedAccountPage } from "@/components/app/accounts/account"
 import { loadState } from "@/lib/data"
 import { accountOf } from "@/lib/finance/balances"
+import { ADDED } from "@/lib/paths"
 
 type Props = PageProps<"/accounts/[id]">
 
 /**
  * A page for each account known when the app is built, which is none if it takes someone to be
- * signed in. Next.js wants at least one, and "none" is not found. The others are made when asked for.
+ * signed in, and one for the accounts that people add. The others are made when asked for.
  */
 export async function generateStaticParams() {
   const { accounts } = await loadState().catch(() => ({ accounts: [] }))
-  return accounts.length ? accounts.map(({ id }) => ({ id })) : [{ id: "none" }]
+  return [...accounts.map(({ id }) => ({ id })), { id: ADDED }]
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  return { title: accountOf(await loadState(), id)?.name ?? "Not found" }
+  return { title: accountOf(await loadState(), id)?.name ?? "Account" }
 }
 
 export default function Page({ params }: Props) {
   // Next.js wants what depends on the address inside Suspense, so that links to all the accounts can
   // share the rest.
   return (
-    <React.Suspense>
+    <React.Suspense fallback={<AccountPlaceholder />}>
       <Account params={params} />
     </React.Suspense>
   )
@@ -33,5 +34,5 @@ export default function Page({ params }: Props) {
 
 async function Account({ params }: Pick<Props, "params">) {
   const { id } = await params
-  return <AccountPage id={id} />
+  return id === ADDED ? <AddedAccountPage /> : <AccountPage id={id} />
 }

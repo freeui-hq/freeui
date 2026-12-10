@@ -8,6 +8,7 @@ import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
 import { chargesOn } from "@/lib/finance/accounts"
 import { accountName } from "@/lib/finance/balances"
+import { accountHref } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 
 import { CardControls } from "./card-controls"
@@ -41,7 +42,8 @@ export function Cards() {
                 className="sr-only"
               />
               <span className="sr-only">
-                {each.name}, ending in {each.last4}
+                {each.name}
+                {each.last4 ? `, ending in ${each.last4}` : ""}
                 {each.frozen ? ", frozen" : ""}
               </span>
               <PaymentCard
@@ -58,7 +60,7 @@ export function Cards() {
         <CardSpending card={card} charges={charges} />
         <Panel
           title="Latest transactions"
-          actions={<ViewAll href={`/accounts/${card.account}`} what={`of ${accountName(state, card.account)}`} />}
+          actions={<ViewAll href={accountHref(card.account)} what={`of ${accountName(state, card.account)}`} />}
         >
           {charges.length ? (
             <ul className="-mx-2.5 -mb-2 flex flex-col">

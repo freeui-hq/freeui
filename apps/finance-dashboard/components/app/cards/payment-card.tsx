@@ -6,6 +6,7 @@ import { Snowflake } from "lucide-react"
 
 import { TiltCard } from "@/components/ui/tilt-card"
 import type { Card } from "@/lib/finance/types"
+import { useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { Frost } from "./frost"
@@ -54,6 +55,7 @@ const SPRING = { stiffness: 220, damping: 22, mass: 0.6 }
 
 /** A payment card, drawn. It leans toward the pointer, and when it is frozen its water is ice. */
 export function PaymentCard({ card, className }: { card: Card; className?: string }) {
+  const { name } = useStore("profile")
   const reduce = useReducedMotion()
   const leanX = useSpring(0, SPRING)
   const leanY = useSpring(0, SPRING)
@@ -100,9 +102,9 @@ export function PaymentCard({ card, className }: { card: Card; className?: strin
             <Waves className={cn("transition-opacity", !card.contactless && "opacity-0")} />
           </div>
           <div>
-            <p className="mb-[2cqi] text-[3.9cqi] tracking-wider">•••• {card.last4}</p>
+            <p className="mb-[2cqi] text-[3.9cqi] tracking-wider">•••• {card.last4 ?? "••••"}</p>
             <p className="flex justify-between gap-[4cqi]">
-              <span className="truncate">{card.holder}</span>
+              <span className="truncate">{card.holder ?? name}</span>
               <span>{card.expires}</span>
             </p>
           </div>

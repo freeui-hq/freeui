@@ -30,7 +30,7 @@ export function ThisMonth({ account }: { account: Account }) {
       }
     >
       {account.kind === "brokerage" ? <Gains /> : <InAndOut account={account} />}
-      {account.kind === "savings" ? <Interest account={account} /> : null}
+      {account.rate ? <Interest account={account} rate={account.rate} /> : null}
       {account.kind === "credit" ? <Credit account={account} /> : null}
     </Panel>
   )
@@ -84,7 +84,7 @@ function InAndOut({ account }: { account: Account }) {
   )
 }
 
-function Interest({ account }: { account: Account }) {
+function Interest({ account, rate }: { account: Account; rate: number }) {
   const state = useAppState()
   return (
     <Figures className="border-t pt-5">
@@ -92,7 +92,7 @@ function Interest({ account }: { account: Account }) {
         label={`Interest in ${state.today.slice(0, 4)}`}
         note={
           <>
-            At <span className="tabular-nums">{formatRate(account.rate ?? 0)}</span> a year, paid on the last day of the month
+            At <span className="tabular-nums">{formatRate(rate)}</span> a year, paid on the last day of the month
           </>
         }
       >
@@ -106,21 +106,24 @@ function Credit({ account }: { account: Account }) {
   const state = useAppState()
   const { owed, credit, limit, left, used } = creditUsed(state, account)
   const payment = cardPayment(state, account)
+  if (!limit && !credit && !payment) return null
   return (
     <Figures className="border-t pt-5">
-      <Figure
-        label="Used"
-        note={
-          <>
-            <Bar value={used} color={COLORS.credit} className="my-2" />
-            <span className="tabular-nums">{formatPercent(used)}</span> of its{" "}
-            <span className="tabular-nums">{formatWhole(limit)}</span> limit, so{" "}
-            <span className="tabular-nums">{formatMoney(left)}</span> is left
-          </>
-        }
-      >
-        {formatMoney(owed)}
-      </Figure>
+      {limit > 0 ? (
+        <Figure
+          label="Used"
+          note={
+            <>
+              <Bar value={used} color={COLORS.credit} className="my-2" />
+              <span className="tabular-nums">{formatPercent(used)}</span> of its{" "}
+              <span className="tabular-nums">{formatWhole(limit)}</span> limit, so{" "}
+              <span className="tabular-nums">{formatMoney(left)}</span> is left
+            </>
+          }
+        >
+          {formatMoney(owed)}
+        </Figure>
+      ) : null}
       {credit > 0 ? (
         <Figure label="In credit" note="It was paid more than it owed.">
           {formatMoney(credit)}
