@@ -25,6 +25,13 @@ export function addMonths(month: string, months: number) {
   return `${String(Math.floor(index / 12)).padStart(4, "0")}-${String((index % 12) + 1).padStart(2, "0")}`
 }
 
+/** Every month from the one a day is in to the one another is in. */
+export function monthsFrom(from: string, to: string) {
+  const months: string[] = []
+  for (let month = monthOf(from); month <= monthOf(to); month = addMonths(month, 1)) months.push(month)
+  return months
+}
+
 export const daysInMonth = (month: string) => daysBetween(firstDay(month), firstDay(addMonths(month, 1)))
 export const lastDay = (month: string) => `${month}-${String(daysInMonth(month)).padStart(2, "0")}`
 

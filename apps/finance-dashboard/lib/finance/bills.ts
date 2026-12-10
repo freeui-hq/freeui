@@ -1,5 +1,5 @@
 import { accountOf, owedOn } from "./balances"
-import { addDays, addMonths, dayIn, isWeekend, monthOf } from "./dates"
+import { addDays, dayIn, isWeekend, monthsFrom } from "./dates"
 import { sum } from "./money"
 import { thisMonth } from "./spending"
 import type { Occurrence, Recurring, State } from "./types"
@@ -41,13 +41,10 @@ export function occurrences(state: State, month = thisMonth(state)): Occurrence[
 }
 
 /** Every recurring payment that falls due from one day to another, in order. */
-export function dueBetween(state: State, from: string, to: string) {
-  const found: Occurrence[] = []
-  for (let month = monthOf(from); month <= monthOf(to); month = addMonths(month, 1)) {
-    found.push(...occurrences(state, month))
-  }
-  return found.filter(({ due }) => due >= from && due <= to)
-}
+export const dueBetween = (state: State, from: string, to: string) =>
+  monthsFrom(from, to)
+    .flatMap((month) => occurrences(state, month))
+    .filter(({ due }) => due >= from && due <= to)
 
 /** Everything that should have been paid by now and was not, oldest first. Whatever counts what is late counts this. */
 export const late = (state: State) =>

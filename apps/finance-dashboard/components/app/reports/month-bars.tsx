@@ -18,6 +18,7 @@ export function MonthBars({
   period,
   label,
   format,
+  none = "None",
   colour = "var(--chart-1)",
   labelled = false,
   className,
@@ -27,6 +28,8 @@ export function MonthBars({
   /** What the bars show, for screen readers. */
   label: string
   format: (value: number) => string
+  /** What to say of a month that has no figure. */
+  none?: string
   colour?: string
   /** Writes the figures of the chosen months over their bars. */
   labelled?: boolean
@@ -39,7 +42,8 @@ export function MonthBars({
 
   const last = months.length - 1
   const read = active ? months[active.index] : undefined
-  const values = months.map(({ value }) => value)
+  const say = (value: number | null) => (value === null ? none : format(value))
+  const values = months.map(({ value }) => value ?? 0)
   const high = Math.max(0, ...values)
   const low = Math.min(0, ...values)
   const percent = (value: number) => `${Math.round((value / (high - low || 1)) * 1000) / 10}%`
@@ -73,12 +77,13 @@ export function MonthBars({
     >
       <p aria-hidden className={cn("text-xs", read ? "text-foreground" : "text-muted-foreground")}>
         {read ? `${formatDate(read.month, "monthYear")}: ` : "Up to "}
-        <span className="tabular-nums">{format(read ? read.value : high)}</span>
+        <span className="tabular-nums">{say(read ? read.value : high)}</span>
         {read ? null : " a month"}
       </p>
 
       <div aria-hidden className={cn("mt-2 grid auto-cols-fr grid-flow-col", labelled && "pt-5", className)}>
-        {months.map(({ month, value }, index) => {
+        {months.map(({ month, value: figure }, index) => {
+          const value = figure ?? 0
           const chosen = month >= monthOf(period.from) && month <= monthOf(period.to)
           const faded = active ? active.index !== index : !chosen
           const fade = cn("transition-opacity duration-150 motion-reduce:transition-none", faded && "opacity-35")
@@ -93,7 +98,7 @@ export function MonthBars({
                 className={cn("absolute inset-x-[22%]", value > 0 ? "min-h-0.5 rounded-t-[4px]" : "rounded-b-[4px]", fade)}
                 style={{ bottom: percent(Math.min(0, value) - low), height: percent(Math.abs(value)), background: colour }}
               />
-              {labelled && chosen ? (
+              {labelled && chosen && figure !== null ? (
                 <span
                   className={cn("absolute inset-x-0 mb-1 text-center text-[0.625rem] font-medium tabular-nums @md:text-xs", fade)}
                   style={{ bottom: percent(Math.max(0, value) - low) }}
@@ -117,12 +122,12 @@ export function MonthBars({
       <ul className="sr-only">
         {months.map(({ month, value }) => (
           <li key={month}>
-            {formatDate(month, "monthYear")}: {format(value)}
+            {formatDate(month, "monthYear")}: {say(value)}
           </li>
         ))}
       </ul>
       <p aria-live="polite" className="sr-only">
-        {active?.by === "keyboard" && read ? `${formatDate(read.month, "monthYear")}: ${format(read.value)}` : ""}
+        {active?.by === "keyboard" && read ? `${formatDate(read.month, "monthYear")}: ${say(read.value)}` : ""}
       </p>
     </div>
   )

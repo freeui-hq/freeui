@@ -1,7 +1,7 @@
 import { nextPay } from "@/lib/finance/bills"
 import { sum } from "@/lib/finance/money"
-import { isIncome } from "@/lib/finance/spending"
-import type { Transaction } from "@/lib/finance/types"
+import { inAndOut, isIncome } from "@/lib/finance/spending"
+import type { State } from "@/lib/finance/types"
 import { until } from "@/lib/format"
 
 import { aYear, dayName, within, type Period } from "../period"
@@ -47,8 +47,8 @@ export const pay: Topic = {
         next,
       }
     }
-    if (/ bonus /.test(q.words)) return earned(income, when ?? aYear(state))
-    if (when && when.from <= state.today && !q.cues.has("when")) return earned(income, when)
+    if (/ bonus /.test(q.words)) return cameIn(state, when ?? aYear(state))
+    if (when && when.from <= state.today && !q.cues.has("when")) return cameIn(state, when)
     if (q.cues.has("when") || / (payday|pay day|paycheck|next pay|paid next) /.test(q.words)) {
       return { text: soon ? `You are next paid on ${soon}` : "Nothing is due to come in.", link: BILLS, next }
     }
@@ -63,17 +63,14 @@ export const pay: Topic = {
   },
 }
 
-function earned(income: Transaction[], when: Period): Answer {
-  const found = within(income, when)
-  const sources = [...new Set(found.map((t) => t.description))]
-    .map((name) => ({ name, amount: sum(found.filter((t) => t.description === name).map((t) => t.amount)) }))
-    .sort((a, b) => b.amount - a.amount)
+function cameIn(state: State, when: Period): Answer {
+  const { income, sources } = inAndOut(within(state.transactions, when))
   return {
-    text: found.length
+    text: income
       ? sentences(
-          `You earned ${money(sum(found.map((t) => t.amount)))} ${when.says}.`,
+          `${money(income)} came in ${when.says}.`,
           sources.length > 1 &&
-            `That is ${list(sources.map(({ name, amount }) => `${money(amount)} in ${lower(name)}`))}.`
+            `That is ${list(sources.map(({ label, amount }) => `${money(amount)} in ${lower(label)}`))}.`
         )
       : `Nothing has come in ${when.says}.`,
     link: REPORTS,

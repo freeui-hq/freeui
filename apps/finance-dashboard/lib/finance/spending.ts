@@ -1,5 +1,6 @@
-import { addMonths, daysBetween, lastDay, monthOf } from "./dates"
+import { addMonths, daysBetween, lastDay, monthOf, monthsFrom } from "./dates"
 import { cents, sum } from "./money"
+import type { Flow } from "./streams"
 import type { State, Transaction } from "./types"
 
 type Transactions = State["transactions"]
@@ -14,23 +15,55 @@ export const lastMonth = ({ today }: Pick<State, "today">) => addMonths(monthOf(
 
 export const inMonth = (transactions: Transactions, month: string) => transactions.filter((t) => t.date.startsWith(month))
 
-/** What transactions cost: purchases less refunds. Subtracting from 0 keeps an empty month from reading -$0.00. */
-export const costOf = (transactions: Transactions) => cents(0 - sum(transactions.map((t) => t.amount)))
+/**
+ * What came in and what went out in some transactions: where it came from, and what it went on.
+ * Every figure of money in or out is worked out here, so that the pages agree and the parts of each
+ * add up to it.
+ *
+ * In a month, money back takes away from what its category cost. When more came back than it cost,
+ * the category has cost nothing and the rest came in. A longer time is the sum of its months.
+ */
+export function inAndOut(transactions: Transactions) {
+  const months = new Map<string, { name: string; source: string; amount: number }>()
+  for (const t of transactions) {
+    if (t.category === "Transfers") continue
+    const name = isIncome(t) ? t.description : t.category
+    const source = isIncome(t) ? name : `${name} refunds`
+    const key = `${monthOf(t.date)} ${source}`
+    months.set(key, { name, source, amount: cents((months.get(key)?.amount ?? 0) + t.amount) })
+  }
+  const sources = new Map<string, number>()
+  const uses = new Map<string, number>()
+  for (const { name, source, amount } of months.values()) {
+    if (amount > 0) sources.set(source, cents((sources.get(source) ?? 0) + amount))
+    if (amount < 0) uses.set(name, cents((uses.get(name) ?? 0) - amount))
+  }
+  const largestFirst = (way: "in" | "out", flows: Map<string, number>) =>
+    [...flows]
+      .map(([label, amount]): Flow => ({ id: `${way}:${label}`, label, amount }))
+      .sort((a, b) => b.amount - a.amount)
+  return {
+    income: sum([...sources.values()]),
+    spending: sum([...uses.values()]),
+    sources: largestFirst("in", sources),
+    uses: largestFirst("out", uses),
+  }
+}
+
+/** What transactions cost. */
+export const costOf = (transactions: Transactions) => inAndOut(transactions).spending
 
 export const spentIn = (transactions: Transactions, month: string, category?: string) =>
-  costOf(inMonth(transactions, month).filter((t) => isSpending(t) && (!category || t.category === category)))
+  costOf(inMonth(transactions, month).filter((t) => !category || t.category === category))
 
-export const earnedIn = (transactions: Transactions, month: string) =>
-  sum(inMonth(transactions, month).filter(isIncome).map((t) => t.amount))
+export const earnedIn = (transactions: Transactions, month: string) => inAndOut(inMonth(transactions, month)).income
 
-/** Every month with a transaction in it, oldest first. */
-export const monthsOf = (transactions: Transactions) => [...new Set(transactions.map((t) => monthOf(t.date)))].sort()
-
-/** Money in and out by month, for every whole month, oldest first. */
-export const cashFlow = ({ transactions, today }: State) =>
-  monthsOf(transactions)
-    .filter((month) => month < thisMonth({ today }))
-    .map((month) => ({ month, income: earnedIn(transactions, month), spending: spentIn(transactions, month) }))
+/** Money in and out by month, for every whole month since the first day, oldest first. */
+export const cashFlow = (state: State) =>
+  monthsFrom(state.since, lastDay(lastMonth(state))).map((month) => {
+    const { income, spending } = inAndOut(inMonth(state.transactions, month))
+    return { month, income, spending }
+  })
 
 /** What a month's money went on, in the order the budgets list it, with the month before for the change. */
 export const spendingByCategory = (state: State, month = lastMonth(state)) =>
@@ -62,11 +95,11 @@ export function merchants(transactions: Transactions) {
   return [...byName.values()].sort((a, b) => b.amount - a.amount)
 }
 
-/** What was spent on each day that had any spending, by date. */
+/** What was spent on each day there are transactions from, by date. */
 export function spendingByDay(transactions: Transactions) {
-  const days = new Map<string, number>()
-  for (const t of transactions) if (isSpending(t)) days.set(t.date, cents((days.get(t.date) ?? 0) - t.amount))
-  return days
+  const days = new Map<string, Transaction[]>()
+  for (const t of transactions) days.set(t.date, [...(days.get(t.date) ?? []), t])
+  return new Map([...days].map(([date, all]) => [date, costOf(all)]))
 }
 
 /** What the budgets leave for the rest of this month, and what that is a day, today included. */

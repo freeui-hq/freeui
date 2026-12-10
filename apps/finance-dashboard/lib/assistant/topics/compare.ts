@@ -1,6 +1,6 @@
 import { addDays, addMonths, dayIn, dayOfMonth, daysBetween, firstDay, lastDay, monthOf } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
-import { costOf, isIncome, isSpending, lastMonth, thisMonth } from "@/lib/finance/spending"
+import { costOf, inAndOut, isSpending, lastMonth, thisMonth } from "@/lib/finance/spending"
 import type { State, Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatSigned } from "@/lib/format"
 
@@ -84,11 +84,7 @@ export const share: Topic = {
       q.cues.has("pay") || q.words.includes(" pay ")
         ? [
             "earned",
-            sum(
-              within(state.transactions, when)
-                .filter(isIncome)
-                .map((t) => t.amount)
-            ),
+            inAndOut(within(state.transactions, when)).income,
           ]
         : ["spent", costIn(state.transactions.filter(isSpending), when)]
     return {

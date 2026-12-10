@@ -1,6 +1,6 @@
-import { addDays, addMonths, firstDay, lastDay, monthOf, sameDay, weekdayOf } from "./dates"
-import { cents, sum } from "./money"
-import { costOf, earnedIn, isIncome, isSpending, lastMonth, merchants, spendingByDay, spentIn, thisMonth } from "./spending"
+import { addDays, addMonths, firstDay, lastDay, monthOf, monthsFrom, sameDay, weekdayOf } from "./dates"
+import { cents } from "./money"
+import { costOf, inAndOut, lastMonth, merchants, spendingByDay, spentIn, thisMonth } from "./spending"
 import type { Flow } from "./streams"
 import type { State } from "./types"
 
@@ -20,11 +20,7 @@ export const lastMonths = (state: State, count: number): Period => ({
 })
 
 /** Every month a period touches, oldest first. */
-export function monthsIn({ from, to }: Period) {
-  const months: string[] = []
-  for (let month = monthOf(from); month <= monthOf(to); month = addMonths(month, 1)) months.push(month)
-  return months
-}
+export const monthsIn = ({ from, to }: Period) => monthsFrom(from, to)
 
 /**
  * What to hold a period against: as many months before it or, for this month so far, the same days
@@ -45,9 +41,7 @@ export const within = (transactions: Transactions, { from, to }: Period) =>
 
 /** What came in, what went out, and what that left. */
 export function totalsIn(transactions: Transactions, period: Period) {
-  const inside = within(transactions, period)
-  const income = sum(inside.filter(isIncome).map((t) => t.amount))
-  const spending = costOf(inside.filter(isSpending))
+  const { income, spending } = inAndOut(within(transactions, period))
   return { income, spending, kept: cents(income - spending) }
 }
 
@@ -62,21 +56,8 @@ export const SAVINGS = "savings"
  * was kept is one of the uses, and what came out of savings is one of the sources.
  */
 export function flowsIn(transactions: Transactions, period: Period): { sources: Flow[]; uses: Flow[] } {
-  const byId = new Map<string, Flow>()
-  for (const t of within(transactions, period)) {
-    if (!isIncome(t) && !isSpending(t)) continue
-    const label = isIncome(t) ? t.description : t.category
-    const id = `${t.category}:${label}`
-    byId.set(id, { id, label, amount: cents((byId.get(id)?.amount ?? 0) + t.amount) })
-  }
-  const flows = [...byId.values()].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
-  const sources = flows
-    .filter((flow) => flow.amount > 0)
-    // A category can come out ahead, when what came back is more than what was spent.
-    .map((flow) => (flow.id.startsWith("Income:") ? flow : { ...flow, label: `${flow.label} refunds` }))
-  const uses = flows.filter((flow) => flow.amount < 0).map((flow) => ({ ...flow, amount: -flow.amount }))
-
-  const { kept } = totalsIn(transactions, period)
+  const { sources, uses, income, spending } = inAndOut(within(transactions, period))
+  const kept = cents(income - spending)
   if (kept > 0) uses.unshift({ id: SAVINGS, label: "Kept", amount: kept })
   if (kept < 0) sources.unshift({ id: SAVINGS, label: "From savings", amount: -kept })
   return { sources, uses }
@@ -87,7 +68,8 @@ export function flowsIn(transactions: Transactions, period: Period): { sources: 
 /** The twelve months that end with a period, to show it among. */
 export const yearTo = ({ to }: Period) => Array.from({ length: 12 }, (_, i) => addMonths(monthOf(to), i - 11))
 
-export type MonthValue = { month: string; value: number }
+/** A month's figure. Null when there is nothing to work it out from. */
+export type MonthValue = { month: string; value: number | null }
 
 /** What each category came to in a period, in the one before it, and in each of twelve months. */
 export function trends(state: State, period: Period) {
@@ -98,18 +80,19 @@ export function trends(state: State, period: Period) {
       category,
       total: costOf(within(mine, period)),
       previous: earlier && costOf(within(mine, earlier)),
-      months: yearTo(period).map((month): MonthValue => ({ month, value: spentIn(mine, month) })),
+      months: yearTo(period).map((month) => ({ month, value: spentIn(mine, month) })),
     }
   })
 }
 
-/** What part of each month's income was kept, for twelve months. A month nothing came in has none. */
+/** What part of each month's income was kept, for twelve months. */
 export const keptByMonth = (transactions: Transactions, period: Period) =>
-  yearTo(period).flatMap((month): MonthValue[] => {
-    const income = earnedIn(transactions, month)
-    const value = shareKept({ income, kept: cents(income - spentIn(transactions, month)) })
-    return value === null ? [] : [{ month, value }]
-  })
+  yearTo(period).map(
+    (month): MonthValue => ({
+      month,
+      value: shareKept(totalsIn(transactions, { from: firstDay(month), to: lastDay(month) })),
+    })
+  )
 
 // ─── Day by day ─────────────────────────────────────────────────────────────
 

@@ -3,7 +3,7 @@ import { cardPaidBy, occurrences } from "./bills"
 import { addMonths, dayIn, daysBetween, lastDay, monthOf, sameDay } from "./dates"
 import { investedOn, positions } from "./investments"
 import { cents, changeBetween, sum } from "./money"
-import { costOf, inMonth, isIncome, isSpending, lastMonth, thisMonth } from "./spending"
+import { inAndOut, inMonth, isIncome, isSpending, lastMonth, thisMonth } from "./spending"
 import type { Account, Card, State, Transaction } from "./types"
 
 /** Net worth, and the parts that make it up. Every share is of what you have, so that what you owe can be weighed against it. */
@@ -36,17 +36,13 @@ export function lastMonths(points: Point[], months: number) {
   return months > 3 ? weekly(span) : span
 }
 
-/**
- * Money into and out of an account in a month, transfers included. Both are above zero. On a credit
- * card a refund is that much less spent, as it is everywhere else, and not money in.
- */
-export function moved(state: State, { id, kind }: Account, month = thisMonth(state)) {
+/** Money into and out of an account in a month, transfers included. Both are above zero. */
+export function moved(state: State, { id }: Account, month = thisMonth(state)) {
   const own = inMonth(state.transactions, month).filter((t) => t.account === id)
-  const isIn = (t: Transaction) => t.amount > 0 && !(kind === "credit" && isSpending(t))
-  return {
-    in: sum(own.filter(isIn).map((t) => t.amount)),
-    out: costOf(own.filter((t) => !isIn(t))),
-  }
+  const { income, spending } = inAndOut(own)
+  const transfers = (way: 1 | -1) =>
+    own.map((t) => (t.category === "Transfers" ? Math.max(0, t.amount * way) : 0))
+  return { in: sum([income, ...transfers(1)]), out: sum([spending, ...transfers(-1)]) }
 }
 
 /** What a savings account has earned since the year began. */

@@ -56,9 +56,12 @@ describe("in, out and kept", () => {
     expect(shareKept({ income: 200, kept: -50 })).toBe(-0.25)
     expect(shareKept({ income: 0, kept: -50 })).toBeNull()
   })
-  test("each month's part, leaving out a month nothing came in", () => {
+  test("each month's part", () => {
     const some = ledger(["2026-10-05", "Income", 100], ["2026-10-06", "Dining", -40], ["2026-11-06", "Dining", -40])
-    expect(keptByMonth(some, november)).toEqual([{ month: "2026-10", value: 0.6 }])
+    expect(keptByMonth(some, november).slice(-2)).toEqual([
+      { month: "2026-10", value: 0.6 },
+      { month: "2026-11", value: null },
+    ])
   })
 })
 
@@ -133,7 +136,8 @@ describe("the year by day", () => {
     expect(drawn[0]!.date).toBe("2025-12-01")
     expect(drawn.at(-1)!.date).toBe(sample.today)
     expect(drawn).toHaveLength(374)
-    expect(sum(drawn.map((day) => day.amount))).toBe(sum(transactions.filter(isSpending).map((t) => -t.amount)))
+    const bought = transactions.filter((t) => isSpending(t) && t.amount < 0)
+    expect(sum(drawn.map((day) => day.amount))).toBe(sum(bought.map((t) => -t.amount)))
   })
   test("a day is darker than the quarter, half, three quarters and 95% of days below it", () => {
     expect(shades(Array.from({ length: 101 }, (_, i) => i))).toEqual([26, 51, 76, 96])

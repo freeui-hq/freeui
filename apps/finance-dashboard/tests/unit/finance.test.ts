@@ -7,7 +7,7 @@ import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { allocation, investedOn, portfolioHistory, positions } from "@/lib/finance/investments"
 import { sum } from "@/lib/finance/money"
 import { sample } from "@/lib/finance/sample"
-import { budgetsFor, cashFlow, isSpending, leftToSpend, merchants, spendingByCategory, spendingByDay, spentIn } from "@/lib/finance/spending"
+import { budgetsFor, cashFlow, costOf, isSpending, leftToSpend, merchants, spendingByCategory, spendingByDay, spentIn } from "@/lib/finance/spending"
 
 const { transactions } = sample
 
@@ -70,10 +70,10 @@ describe("spending", () => {
     expect({ limit, spent, left, days }).toEqual({ limit: 4735, spent: 2516.07, left: 2218.93, days: 23 })
     expect(perDay).toBeCloseTo(left / days, 2)
   })
-  test("days and merchants add up to the year", () => {
-    const total = sum(transactions.filter(isSpending).map((t) => -t.amount))
-    expect(sum([...spendingByDay(transactions).values()])).toBe(total)
-    expect(sum(merchants(transactions).map((merchant) => merchant.amount))).toBe(total)
+  test("merchants add up to the year, and days to what was bought", () => {
+    const bought = transactions.filter((t) => isSpending(t) && t.amount < 0)
+    expect(sum([...spendingByDay(transactions).values()])).toBe(sum(bought.map((t) => -t.amount)))
+    expect(sum(merchants(transactions).map((merchant) => merchant.amount))).toBe(costOf(transactions))
   })
 })
 
