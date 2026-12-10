@@ -25,6 +25,9 @@ const USES = [
   { id: "abroad", icon: Plane, label: "Payments abroad", hint: "Shops and cash machines in other countries" },
 ] as const
 
+/** What a frozen card does. Bills paid in the app go out of its account, without it. */
+const FROZEN = "Shops and subscriptions cannot charge it. Bills you pay here still go through."
+
 /** Everything that can be done with a card. */
 export function CardControls({ card }: { card: Card }) {
   const state = useAppState()
@@ -55,15 +58,15 @@ export function CardControls({ card }: { card: Card }) {
         label="Freeze this card"
         hint={
           lost
-            ? "Reported lost. Nothing can be charged to it."
+            ? `Reported lost. ${FROZEN}`
             : card.frozen
-              ? "Frozen. Nothing can be charged to it until you unfreeze it."
-              : "Nothing can be charged to it until you unfreeze it."
+              ? `Frozen. ${FROZEN}`
+              : "Shops and subscriptions cannot charge it until you unfreeze it."
         }
         on={card.frozen}
         onChange={(frozen) =>
           frozen
-            ? change({ frozen, lost: false }, `${card.name} is frozen`, "Nothing can be charged to it.")
+            ? change({ frozen, lost: false }, `${card.name} is frozen`, FROZEN)
             : change({ frozen, lost: false }, `${card.name} is unfrozen`, lost ? "We have called off the new one." : undefined)
         }
         className={cn("-mx-3 rounded-xl px-3 py-3.5 transition-colors", card.frozen ? "bg-accent" : "bg-muted/70")}

@@ -45,7 +45,7 @@ export function CardSpending({ card, charges }: { card: Card; charges: Transacti
         </ul>
       ) : (
         <p className="text-sm text-muted-foreground">
-          {card.frozen ? "It is frozen, so nothing can be charged to it." : "Nothing charged to it yet."}
+          {card.frozen ? "It is frozen, so shops and subscriptions cannot charge it." : "Nothing charged to it yet."}
         </p>
       )}
     </Panel>
