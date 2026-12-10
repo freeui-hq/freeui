@@ -68,6 +68,14 @@ const installCopy = (entry: RegistryEntry, file: string) =>
 async function check(entry: RegistryEntry, names: Set<string>) {
   const problems: string[] = []
   if (entry.kind === "template" && !entry.pages?.length) problems.push("templates need pages")
+  // Install copies are named by file name, so two pages with one name would overwrite each other.
+  const copyNames = new Map<string, string>()
+  for (const page of entry.pages ?? []) {
+    const name = path.basename(page.path)
+    const other = copyNames.get(name)
+    if (other) problems.push(`pages ${other} and ${page.path} share the file name ${name}; give each a unique one`)
+    copyNames.set(name, page.path)
+  }
   if (entry.kind !== "template" && entry.pages) problems.push("only templates have pages")
   for (const file of [...sourceFiles(entry), entry.example]) {
     if (!existsSync(path.join(ROOT, file))) problems.push(`missing file ${file}`)
