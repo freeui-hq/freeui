@@ -25,9 +25,9 @@ const silk = (deep: number, pale: number, chroma: number) =>
 
 /** The cloth, its sheen and its shadow. */
 const DEFAULT_COLORS: [string, string, string] = [
-  silk(0.4, 0.88, 0.9),
-  silk(0.54, 0.99, 1),
-  silk(0.1, 0.72, 0.6),
+  silk(0.4, 0.9, 0.9),
+  silk(0.51, 0.99, 1),
+  silk(0.1, 0.8, 0.6),
 ]
 
 /** CSS pixels from one fold to the next, at scale 1. */

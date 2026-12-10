@@ -473,7 +473,7 @@ export const registry: RegistryEntry[] = [
         description:
           "WebGL 1 GLSL that defines vec3 paint(vec2 p): the colour at p, in CSS pixels from the top left. It can read u_size (the box in CSS pixels), u_time (seconds, times speed), u_colors[COLORS] (your colours) and u_pixel (CSS pixels per drawn pixel, for sharp edges), and call hash(vec2) (random, 0 to 1) and noise(vec2) (smooth hills about one unit wide, -1 to 1).",
       },
-      { name: "colors", type: "string[]", description: "CSS colours for u_colors, such as var(--primary). They follow the theme." },
+      { name: "colors", type: "string[]", description: "CSS colours for u_colors, such as var(--primary). They follow the theme. Transparency is dropped, so mix a see-through colour into the background first." },
       {
         name: "values",
         type: "Record<string, number | number[]> | ((time: number) => Record<string, number | number[]>)",
@@ -520,7 +520,7 @@ export const registry: RegistryEntry[] = [
     example: example("silk-background"),
     uses: ["shader-background"],
     whenToUse:
-      "The one panel a page is remembered by: a closing call to action, a hero or the top plan. Wrap the content in it and set the text in text-primary-foreground. The cloth takes its hue from --primary and is deep under light text and pale under dark, so that text reads on all of it, at 4.5:1 or better in FreeUI's theme and in shadcn/ui's neutral one. With colors of your own, check that the text reads on each of them. The cloth is strong, so use one per page. The server renders the same folds as a CSS gradient, the draught bends them, and the gradient stays where WebGL is missing. The cloth pauses off screen and holds still for visitors who prefer reduced motion. For soft colour under text in text-foreground, use Mesh Gradient.",
+      "The one panel a page is remembered by: a closing call to action, a hero or the top plan. Wrap the content in it and set the text in text-primary-foreground. The cloth takes its hue from --primary and is deep under light text and pale under dark, so that text reads on all of it, at 4.5:1 or better in FreeUI's theme and in each of shadcn/ui's. With colors of your own, check that the text reads on each of them. The cloth is strong, so use one per page. The server renders the same folds as a CSS gradient, the draught bends them, and the gradient stays where WebGL is missing. The cloth pauses off screen and holds still for visitors who prefer reduced motion. For soft colour under text in text-foreground, use Mesh Gradient.",
     props: [
       {
         name: "colors",
