@@ -1802,6 +1802,11 @@ export const registry: RegistryEntry[] = [
         type: "{ id: string; title: string; description?: string; time?: string; href?: string; unread?: boolean }[]",
         description: "A bell in the top bar, marked with a dot while any are unread, that opens a panel of these, newest first. time is shown as given, such as \"2h ago\". Leave it out to hide the bell.",
       },
+      {
+        name: "onNotificationsOpenChange",
+        type: "(open: boolean) => void",
+        description: "Called when the notifications open and when they close, such as to mark them read.",
+      },
       { name: "actions", type: "ReactNode", description: "More controls in the top bar, before the bell, such as the main action." },
       {
         name: "onNavigate",
@@ -1985,6 +1990,11 @@ export const registry: RegistryEntry[] = [
       { name: "description", type: "ReactNode", description: "Line under the heading." },
       { name: "today", type: "string", description: "ISO date the ranges count back from: the last 30 or 90 days, or since January 1. Defaults to the newest transaction's date, never the clock." },
       { name: "pageSize", type: "number", default: "10", description: "Rows per page." },
+      {
+        name: "onEdit",
+        type: "(transaction: Transaction) => void",
+        description: "Adds an Edit button to a transaction's receipt. It closes the receipt and calls this with the transaction.",
+      },
       { name: "currency", type: "string", default: '"USD"', description: "ISO currency code for every amount." },
       {
         name: "locale",
@@ -2411,14 +2421,21 @@ export const registry: RegistryEntry[] = [
     example: example("cta-aurora"),
     dependencies: ["motion"],
     uses: ["aurora-background", "magnetic", "shine-button"],
-    whenToUse: "The last section before the footer, repeating the page's main action in one sentence.",
+    whenToUse:
+      "The last section before the footer, repeating the page's main action in one sentence. One action should lead, with a quieter link beside it. When two are ways to the same thing and neither should lead, such as the two app stores, pass them as actions instead.",
     props: [
       { name: "title", type: "string", description: "Heading." },
       { name: "description", type: "string", description: "Supporting line." },
       { name: "primaryAction", type: "{ label: string; href: string }", description: "Shine button." },
       { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "Text link. null hides it." },
+      {
+        name: "actions",
+        type: "{ label: string; href: string; hint?: string; icon?: ReactNode }[]",
+        description:
+          "Buttons of the same size and weight, in place of primaryAction and secondaryAction. hint is a small line above the label, such as \"Download for iOS\" over \"App Store\".",
+      },
     ],
-    tags: ["cta", "conversion"],
+    tags: ["cta", "conversion", "app store"],
   },
   {
     name: "footer-columns",

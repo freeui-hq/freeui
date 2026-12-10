@@ -36,6 +36,8 @@ export interface TransactionsTableProps extends Omit<React.ComponentProps<"secti
   today?: string
   /** Rows per page. */
   pageSize?: number
+  /** Adds an Edit button to a transaction's receipt. It closes the receipt and calls this with the transaction. */
+  onEdit?: (transaction: Transaction) => void
   currency?: string
   locale?: string
 }
@@ -276,6 +278,7 @@ export function TransactionsTable({
   description,
   today: todayProp,
   pageSize = 10,
+  onEdit,
   currency = "USD",
   locale = "en-US",
   className,
@@ -291,6 +294,8 @@ export function TransactionsTable({
   const tableRef = React.useRef<HTMLDivElement>(null)
   const dialogRef = React.useRef<HTMLDialogElement>(null)
   const pressedBackdrop = React.useRef(false)
+  // The transaction to edit once its receipt has closed.
+  const editing = React.useRef<Transaction | undefined>(undefined)
 
   // Every date is read once, and the table shows, filters, sorts and marks up that reading.
   const dated: Dated[] = transactions.map((t) => {
@@ -496,15 +501,19 @@ export function TransactionsTable({
     return () => dialog.close()
   }, [isOpen])
 
-  // Focus goes back to the row's button, also when a click elsewhere on the row opened it.
+  // Focus goes back to the row's button, also when a click elsewhere on the row opened it. Editing
+  // starts after that, so a dialog it opens hands focus back to the row as well.
   function onDetailsClose() {
     const row = openedId
+    const edited = editing.current
+    editing.current = undefined
     setOpenedId(null)
     if (row === null) return
     tableRef.current
       ?.querySelector(`[data-transaction="${CSS.escape(row)}"]`)
       ?.closest("button")
       ?.focus()
+    if (edited) onEdit?.(edited)
   }
 
   const empty = transactions.length ? (
@@ -789,6 +798,21 @@ export function TransactionsTable({
                   <p className="mt-1 text-pretty">{opened.note}</p>
                 </div>
               </>
+            ) : null}
+
+            {onEdit ? (
+              <div className="px-6 pt-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    editing.current = transactions.find((t) => t.id === opened.id)
+                    dialogRef.current?.close()
+                  }}
+                  className={cn(pill, "w-full justify-center text-foreground")}
+                >
+                  Edit
+                </button>
+              </div>
             ) : null}
           </div>
         ) : null}
