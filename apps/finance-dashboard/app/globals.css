@@ -180,8 +180,18 @@
     break-inside: avoid;
     box-shadow: none;
   }
+  /* The cards of a grid run into each other where a page ends, so a page's own become one column. */
+  main > div > div.grid,
+  main > div > div.grid > .flex-col {
+    display: block;
+  }
+  main > div > div.grid > * + *,
+  main > div > div.grid > .flex-col > * + * {
+    margin-top: 1rem;
+  }
   /* The deep water below takes the page's own colours again. */
   :root main .sea {
+    --background: inherit;
     --foreground: inherit;
     --muted: inherit;
     --muted-foreground: inherit;

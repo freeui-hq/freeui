@@ -64,7 +64,13 @@ export function Overview() {
       <div className="grid gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
           {months.some(({ income, spending }) => income || spending) ? (
-            <CashFlowChart months={months} description="Every account, by month" className="flex-1" {...money} />
+            <CashFlowChart
+              months={months}
+              description="Every account, by month"
+              // Blue beside the spending's orange, rather than the green of money that comes in.
+              className="flex-1 [--positive:initial]"
+              {...money}
+            />
           ) : (
             <Panel title="Cash flow" className="flex-1">
               <p className="text-sm text-pretty text-muted-foreground">
