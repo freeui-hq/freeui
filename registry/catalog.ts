@@ -1840,7 +1840,7 @@ export const registry: RegistryEntry[] = [
       },
       {
         name: "notifications",
-        type: "{ id: string; title: string; description?: string; time?: string; href?: string; unread?: boolean }[]",
+        type: "{ id: string; title: string; description?: ReactNode; time?: string; href?: string; unread?: boolean }[]",
         description: "A bell in the top bar, marked with a dot while any are unread, that opens a panel of these, newest first. time is shown as given, such as \"2h ago\". Leave it out to hide the bell.",
       },
       {
