@@ -47,16 +47,17 @@ type Position = Holding & {
   gain: { amount: number; cost: number } | null
 }
 
-// Gains keep the text colour, because --primary text falls below 4.5:1 on dark cards. Losses mix
-// the destructive colour toward the text colour, which keeps 4.5:1 in light and dark themes.
+// Gains take the theme's --positive. Without one they keep the text colour, because --primary text
+// falls below 4.5:1 on dark cards. Losses mix the destructive colour toward the text colour, which
+// keeps 4.5:1 in light and dark themes.
 const TONES: Record<Direction, string> = {
-  up: "text-foreground",
+  up: "text-[color:var(--positive,var(--foreground))]",
   down: "text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]",
   flat: "text-muted-foreground",
 }
 
-/** The second line under an amount, its percentage: quiet unless it is a loss. */
-const QUIET: Record<Direction, string> = { up: "text-muted-foreground", down: TONES.down, flat: "text-muted-foreground" }
+/** The second line under an amount, its percentage. A gain's is quiet in a theme without --positive. */
+const QUIET: Record<Direction, string> = { ...TONES, up: "text-[color:var(--positive,var(--muted-foreground))]" }
 
 const ARROWS: Record<Direction, string> = {
   up: "M6 9.5v-7M3 5.5l3-3 3 3",
@@ -85,7 +86,7 @@ function Signed({ direction, children }: { direction: Direction; children: React
         viewBox="0 0 12 12"
         fill="none"
         aria-hidden
-        className={cn("size-[0.85em] shrink-0", direction === "up" && "text-primary")}
+        className={cn("size-[0.85em] shrink-0", direction === "up" && "text-[color:var(--positive,var(--primary))]")}
       >
         <path
           d={ARROWS[direction]}

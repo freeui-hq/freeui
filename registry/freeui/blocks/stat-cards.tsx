@@ -44,15 +44,16 @@ const FORMATS: Record<NonNullable<StatCard["format"]>, (value: number, currency:
 
 const CHANGE: Intl.NumberFormatOptions = { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }
 
-// The text is mixed toward the foreground, so it keeps 4.5:1 on its tint in light and dark themes.
+// Good news takes the theme's --positive, or --primary where it has none. The text is mixed toward the
+// foreground, so it keeps 4.5:1 on its tint in light and dark themes.
 const BADGES: Record<Tone, string> = {
-  good: "bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] text-[color-mix(in_srgb,var(--primary)_75%,var(--foreground))]",
+  good: "bg-[color-mix(in_srgb,var(--positive,var(--primary))_10%,var(--card))] text-[color-mix(in_srgb,var(--positive,var(--primary))_75%,var(--foreground))]",
   bad: "bg-[color-mix(in_srgb,var(--destructive)_10%,var(--card))] text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]",
   neutral: "bg-muted text-muted-foreground",
 }
 
 const LINES: Record<Tone, string> = {
-  good: "var(--primary)",
+  good: "var(--positive, var(--primary))",
   bad: "var(--destructive)",
   neutral: "var(--muted-foreground)",
 }
