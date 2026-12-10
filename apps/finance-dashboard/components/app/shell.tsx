@@ -24,6 +24,7 @@ import {
 
 import { Dialogs } from "@/components/app/dialogs/dialogs"
 import { Logo } from "@/components/app/logo"
+import { TabBar } from "@/components/app/tab-bar"
 import { DashboardShell, type NavGroup, type ShellNotification } from "@/components/dashboard-shell"
 import { Button } from "@/components/ui/button"
 import type { CommandPaletteItem } from "@/components/ui/command-palette"
@@ -210,6 +211,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
+      {/* Room at the end of the page for the tab bar, which floats over it on phones. */}
+      <div aria-hidden className="h-16 sm:hidden" />
+      <TabBar current={sectionOf(pathname)} />
       <Dialogs />
       <Toaster />
     </DashboardShell>
