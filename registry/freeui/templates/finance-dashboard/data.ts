@@ -425,7 +425,7 @@ export const holdings: Holding[] = owned.map((security) => ({
   shares: security.shares!,
   price: security.price,
   dayChange: dayChange(security.symbol),
-  cost: security.cost,
+  cost: security.cost!,
   history: recent(security.symbol),
 }))
 

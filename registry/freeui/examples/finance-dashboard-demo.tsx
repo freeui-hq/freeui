@@ -59,7 +59,7 @@ const NAV: NavGroup[] = [
       {
         label: "Transactions",
         href: "/dashboard/transactions",
-        badge: pendingCount ? String(pendingCount) : undefined,
+        ...(pendingCount ? { badge: String(pendingCount) } : {}),
         icon: (
           <Glyph>
             <path d="M2.5 5h10.5M10.5 2.5 13 5l-2.5 2.5M13.5 11H3M5.5 8.5 3 11l2.5 2.5" />
@@ -137,19 +137,31 @@ function Logo() {
 
 /**
  * The whole app in one preview. Links, search and notifications switch the page in place through
- * onNavigate, as the router does in an app. An address the app does not have shows its not-found
- * page, and links that leave the dashboard, such as Sign out, stay put.
+ * onNavigate, as the router does in an app, and a link with a #, such as the account menu's
+ * Security, scrolls to that section. Links that leave the dashboard, such as Sign out, stay put. An
+ * address with no page here shows the not-found page, which in an app shows when a page calls
+ * notFound().
  */
 export default function FinanceDashboardDemo() {
   const [path, setPath] = React.useState("/dashboard")
+  // The section a link names with a #. An object, so choosing the same link again scrolls again.
+  const [section, setSection] = React.useState<{ id: string } | null>(null)
   const Page = PAGES[path] ?? NotFound
 
   function open(href: string) {
-    const next = href.split("#")[0]!
+    const [next = "", id] = href.split("#")
     if (next !== "/dashboard" && !next.startsWith("/dashboard/")) return
     setPath(next)
+    setSection(id ? { id } : null)
     window.scrollTo(0, 0)
   }
+
+  // The section is on the page only once the page has rendered.
+  React.useEffect(() => {
+    if (!section) return
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    document.getElementById(section.id)?.scrollIntoView({ behavior: smooth ? "smooth" : "auto" })
+  }, [section])
 
   return (
     <DashboardShell

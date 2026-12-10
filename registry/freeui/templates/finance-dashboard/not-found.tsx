@@ -7,7 +7,11 @@ const PAGES = [
   { label: "Budgets", href: "/dashboard/budgets" },
 ]
 
-/** Shown inside the shell for an address the dashboard does not have, with the way back. */
+/**
+ * Shows inside the shell when a page under /dashboard calls notFound(), such as a detail page for an
+ * id that does not exist, with the way back. An address no page matches gets your app's own
+ * not-found page.
+ */
 export default function DashboardNotFound() {
   return (
     <NotFoundScramble
