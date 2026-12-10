@@ -8,6 +8,7 @@ import { budgetTotal, spendingUpTo } from "@/lib/finance/planning"
 import { flowsIn, KEPT, keptByMonth, lastMonths, reportCsv, totalsIn, trends } from "@/lib/finance/reports"
 import { budgetsFor, cashFlow, costOf, spendingByCategory, spendingByDay, spentIn } from "@/lib/finance/spending"
 import type { Account, State, Transaction } from "@/lib/finance/types"
+import { formatMoney } from "@/lib/format"
 
 import { aState } from "./a-state"
 
@@ -53,9 +54,9 @@ describe("money back", () => {
     expect(amounts(sources)).toEqual({ Salary: 1000, "Shopping refunds": 436.4 })
     expect(amounts(uses)).toEqual({ Kept: 1426.4, Dining: 10 })
     expect(moved(state(some), card, NOV)).toEqual({ in: 1436.4, out: 10 })
-    expect(answer(["How much did I spend on shopping in November?"], state(some)).text).toContain("$0.00")
-    expect(answer(["How much did I spend in November?"], state(some)).text).toContain("$10.00")
-    expect(answer(["How much came in in November?"], state(some)).text).toContain("$1,436.40")
+    expect(answer(["How much did I spend on shopping in November?"], state(some)).text).toContain(formatMoney(0))
+    expect(answer(["How much did I spend in November?"], state(some)).text).toContain(formatMoney(10))
+    expect(answer(["How much came in in November?"], state(some)).text).toContain(formatMoney(1436.4))
   })
 
   test("does not reach back into another month", () => {
@@ -124,9 +125,7 @@ describe("whatever happened, every page says the same", () => {
     const rows = reportCsv(all.transactions, both).split("\r\n")
     expect(rows).toContain(`In,Total,${totals.income.toFixed(2)}`)
     expect(rows).toContain(`Out,Total,${totals.spending.toFixed(2)}`)
-    expect(answer(["How much did I spend in October and November?"], all).text).toContain(
-      totals.spending.toLocaleString("en-US", { style: "currency", currency: "USD" })
-    )
+    expect(answer(["How much did I spend in October and November?"], all).text).toContain(formatMoney(totals.spending))
   })
 })
 
@@ -152,6 +151,6 @@ describe("a month with nothing in it", () => {
   })
   test("is in an average month", () => {
     // Of five whole months, $60 was kept in one and $10 more spent than earned in another.
-    expect(answer(["What's my savings rate?"], since).text).toContain("$50.00")
+    expect(answer(["What's my savings rate?"], since).text).toContain(formatMoney(50))
   })
 })

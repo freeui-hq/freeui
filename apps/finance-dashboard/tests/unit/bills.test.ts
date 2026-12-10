@@ -5,6 +5,7 @@ import { attention, notices } from "@/lib/finance/attention"
 import { late, occurrences, upcomingBills } from "@/lib/finance/bills"
 import { billTotals, canPay, isEstimate, leftToSpend } from "@/lib/finance/planning"
 import type { Account, Card, Recurring, State, Transaction } from "@/lib/finance/types"
+import { formatMoney } from "@/lib/format"
 
 import { aState } from "./a-state"
 
@@ -44,7 +45,7 @@ describe("a bill that has been paid", () => {
     expect(occurrences(state12)[0]).toMatchObject({ status: "paid", amount: 101.5 })
     expect(occurrences(state12, "2026-11")[0]).toMatchObject({ status: "paid", amount: 88 })
     expect(billTotals(state12).paid.amount).toBe(101.5)
-    expect(answer(["Did I pay Power?"], state12).text).toContain("$101.50")
+    expect(answer(["Did I pay Power?"], state12).text).toContain(formatMoney(101.5))
   })
   test("is no guess, even for a month nobody said an amount for", () => {
     const early = state([power], [paid("Power:2027-01", "2026-12-09", -105)])

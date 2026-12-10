@@ -18,7 +18,7 @@ const MONTHS = "january february march april june july august september october 
 const NUMBER = "\\d+|two|three|four|five|six|seven|eight|nine|ten"
 
 /** The amount in "$1,200.50", "400 dollars" and "3k". */
-const AMOUNT = / (?:\$ ?(\d+(?:\.\d+)?)(k?)|(\d+(?:\.\d+)?)(?:(k)| (?:dollars?|bucks)))(?= )/
+const AMOUNT = / (?:\$ ?(\d+(?:\.\d+)?)(k?)|(\d+(?:\.\d+)?)(?:(k)| (?:dollars?|bucks|euros?|pounds?)))(?= )/
 const COUNT = new RegExp(
   ` (?:top|biggest|latest|last) (${NUMBER}) | (${NUMBER}) (?:biggest|largest|most expensive|latest|last) `
 )

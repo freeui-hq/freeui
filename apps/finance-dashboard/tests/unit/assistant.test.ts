@@ -341,6 +341,8 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
 
   "can I afford it": [
     ["Can I afford a $400 desk?", "Yes", formatMoney(left)],
+    ["Can I afford a 400 € desk?", "Yes", formatMoney(left)],
+    ["Can I afford a £400 desk?", "Yes", formatMoney(left)],
     ["can i buy a 1200 dollar laptop", "Yes"],
     ["Could I spend 3k on a holiday?", formatMoney(cents(3000 - left)), formatMoney(cents(checking - fromChecking - 3000))],
     ["Can I afford a $30,000 car?", "No", formatMoney(cents(30000 - (checking - fromChecking)))],

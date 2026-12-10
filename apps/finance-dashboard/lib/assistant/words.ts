@@ -81,6 +81,9 @@ export function plain(text: string) {
     .replace(/[‘’]/g, "'")
     .replace(/&/g, " and ")
     .replace(/(\d),(?=\d{3})/g, "$1")
+    // Any currency's sign counts as a dollar's, and goes before its amount.
+    .replace(/(\d[\d.]*)\s*\p{Sc}(?!\s*\d)/gu, "$$$1")
+    .replace(/\p{Sc}/gu, "$$")
     .replace(/\b(what|how|when|where|who|that|it|there)'?s\b/g, "$1 is")
     .replace(/\b(do|does|did|is|are|was|were|has|have|had|ca|wo|would|could|should)n'?t\b/g, "$1 not")
     .replace(/\bi'?m\b/g, "i am")

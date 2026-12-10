@@ -6,8 +6,11 @@ import type { Goal } from "@/lib/finance/types"
 const number = (options: Intl.NumberFormatOptions) => new Intl.NumberFormat(LOCALE, options)
 const date = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE, { ...options, timeZone: "UTC" })
 
-/** For Number Ticker and the charts, which take the options themselves. */
+/** For what takes the options itself, beside a locale. */
 export const moneyOptions: Intl.NumberFormatOptions = { style: "currency", currency: CURRENCY }
+
+/** What Number Ticker takes to write an amount as formatMoney does. */
+export const tickerMoney = { format: moneyOptions, locales: LOCALE }
 
 const money = number(moneyOptions)
 const wholeMoney = number({ ...moneyOptions, maximumFractionDigits: 0 })

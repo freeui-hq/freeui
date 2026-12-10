@@ -7,7 +7,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control"
 import { lastDays, netWorthHistory, weekly } from "@/lib/finance/balances"
 import { daysBetween, sameDay } from "@/lib/finance/dates"
 import { cents, changeBetween } from "@/lib/finance/money"
-import { formatChange, formatMoney, formatSigned, moneyOptions } from "@/lib/format"
+import { formatChange, formatMoney, formatSigned, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 import { Waterline } from "./waterline"
@@ -44,7 +44,7 @@ export function NetWorth({ className }: { className?: string }) {
             Net worth
           </h2>
           <p className="mt-1.5 text-4xl font-semibold tracking-tight sm:text-5xl">
-            <NumberTicker value={now} format={moneyOptions} />
+            <NumberTicker value={now} {...tickerMoney} />
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             <span className="font-medium text-foreground tabular-nums">

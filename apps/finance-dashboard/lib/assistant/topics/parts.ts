@@ -3,7 +3,7 @@ import { monthOf } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
 import { costOf, isSpending, thisMonth } from "@/lib/finance/spending"
 import type { Account, Occurrence, Recurring, State, Transaction } from "@/lib/finance/types"
-import { formatDate, formatMoney, formatPercent, formatSigned } from "@/lib/format"
+import { formatDate, formatMoney, formatPercent, formatSigned, formatWhole } from "@/lib/format"
 
 import { aMonth, aYear, monthsIn, monthsTo, within, type Period } from "../period"
 import { payee } from "../question"
@@ -17,6 +17,9 @@ export const aboutSpending: Pick<Topic, "takes" | "among"> = {
   takes: ["categories", "merchants", "bill", "mention", "accounts", "periods", "stranger"],
   among: { what: "transactions", names: () => [] },
 }
+
+/** A question to try, in whatever the money is in. */
+export const DESK = `Can I afford a ${formatWhole(400)} desk?`
 
 export const TRANSACTIONS = { label: "Transactions", href: "/transactions" }
 export const BUDGETS = { label: "Budgets", href: "/budgets" }

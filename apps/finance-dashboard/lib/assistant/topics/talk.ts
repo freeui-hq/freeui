@@ -6,6 +6,7 @@ import type { State } from "@/lib/finance/types"
 import { monthName } from "../period"
 import { lower, money } from "../say"
 import type { Answer, Topic } from "../types"
+import { DESK } from "./parts"
 
 /* What is said to the assistant, or asked of it. */
 
@@ -14,7 +15,7 @@ export const starters = (state: State) => [
   `How much was dining in ${monthName(state, lastMonth(state))}?`,
   "How much is left this month?",
   "What bills are coming up?",
-  "Can I afford a $400 desk?",
+  DESK,
   "How are my goals doing?",
   "How has my net worth changed?",
 ]

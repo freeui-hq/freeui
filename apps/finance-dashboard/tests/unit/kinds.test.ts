@@ -8,6 +8,7 @@ import { occurrences, upcomingBills } from "@/lib/finance/bills"
 import { goalTotals } from "@/lib/finance/goals"
 import { monthlySaving } from "@/lib/finance/planning"
 import type { Account, Recurring, Transaction } from "@/lib/finance/types"
+import { formatMoney } from "@/lib/format"
 
 import { aState } from "./a-state"
 
@@ -79,11 +80,11 @@ describe("two savings accounts and two cards", () => {
   })
   test("are told apart by the assistant, and all meant when none is named", () => {
     const ask = (question: string) => answer([question], state).text
-    expect(ask("How much is in my savings?")).toContain("The rainy one holds **$500.00**")
-    expect(ask("How much is in my savings?")).toContain("The sunny one holds **$703.00**")
+    expect(ask("How much is in my savings?")).toContain(`The rainy one holds **${formatMoney(500)}**`)
+    expect(ask("How much is in my savings?")).toContain(`The sunny one holds **${formatMoney(703)}**`)
     expect(ask("How much is in the sunny one?")).not.toContain("rainy")
-    expect(ask("What do I owe on my cards?")).toContain("$120.00")
-    expect(ask("What do I owe on my cards?")).toContain("$45.00")
+    expect(ask("What do I owe on my cards?")).toContain(formatMoney(120))
+    expect(ask("What do I owe on my cards?")).toContain(formatMoney(45))
   })
 })
 

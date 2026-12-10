@@ -7,7 +7,7 @@ import { yearlyCost } from "@/lib/finance/bills"
 import { cents } from "@/lib/finance/money"
 import { billTotals } from "@/lib/finance/planning"
 import { thisMonth } from "@/lib/finance/spending"
-import { formatDate, formatMoney, moneyOptions } from "@/lib/format"
+import { formatDate, formatMoney, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -26,7 +26,7 @@ function Figure({
     <div className="flex flex-col bg-card p-4 sm:p-5">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className={cn("mt-1 text-xl font-semibold tracking-tight sm:text-2xl", late && "text-destructive")}>
-        <NumberTicker value={value} format={moneyOptions} />
+        <NumberTicker value={value} {...tickerMoney} />
       </dd>
       <dd className="mt-1 text-xs text-pretty text-muted-foreground">{children}</dd>
     </div>

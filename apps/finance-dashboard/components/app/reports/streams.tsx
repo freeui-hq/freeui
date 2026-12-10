@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "motion/react"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { flowsIn, KEPT, shareKept, totalsIn, type Period } from "@/lib/finance/reports"
 import { fold, layStreams, type Stream } from "@/lib/finance/streams"
-import { formatMoney, formatPercent, moneyOptions } from "@/lib/format"
+import { formatMoney, formatPercent, tickerMoney } from "@/lib/format"
 import { useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -193,7 +193,7 @@ function Figure({ term, value, note }: { term: React.ReactNode; value: number; n
     <div>
       <dt className="text-sm text-muted-foreground">{term}</dt>
       <dd className="mt-1 flex flex-col gap-x-2.5 text-xl font-semibold tracking-tight @min-[21rem]:text-2xl @4xl:flex-row @4xl:items-baseline @4xl:text-3xl">
-        <NumberTicker value={value} format={moneyOptions} />
+        <NumberTicker value={value} {...tickerMoney} />
         {note ? <span className="text-sm font-normal tracking-normal text-muted-foreground tabular-nums">{note}</span> : null}
       </dd>
     </div>

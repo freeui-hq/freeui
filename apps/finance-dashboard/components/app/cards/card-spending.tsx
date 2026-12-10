@@ -6,7 +6,7 @@ import { Panel } from "@/components/app/panel"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { costOf, inMonth, lastMonth, spendingByCategory, thisMonth } from "@/lib/finance/spending"
 import type { Card, Transaction } from "@/lib/finance/types"
-import { formatDate, formatMoney, moneyOptions } from "@/lib/format"
+import { formatDate, formatMoney, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 /** What a card spent this month, and on what. */
@@ -21,7 +21,7 @@ export function CardSpending({ card, charges }: { card: Card; charges: Transacti
     <Panel title={`Spent in ${formatDate(thisMonth(state), "month")}`}>
       <div>
         <p className="text-3xl font-semibold tracking-tight">
-          <NumberTicker value={costOf(inMonth(charges, thisMonth(state)))} format={moneyOptions} />
+          <NumberTicker value={costOf(inMonth(charges, thisMonth(state)))} {...tickerMoney} />
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
           <span className="tabular-nums">{formatMoney(costOf(inMonth(charges, lastMonth(state))))}</span> in all of{" "}

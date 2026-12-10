@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/toast-stack"
 import { APP_NAME } from "@/lib/config"
 import { setTheme, togglePrivate, usePrivate, useTheme, type Theme } from "@/lib/display"
 import type { Preferences } from "@/lib/finance/types"
+import { formatWhole } from "@/lib/format"
 import { updatePreferences, useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -105,7 +106,7 @@ function AppearanceSection() {
 }
 
 const ALERTS: { id: keyof Preferences["alerts"]; label: string; description: string }[] = [
-  { id: "large", label: "Large transactions", description: "Anything over $500, on any account." },
+  { id: "large", label: "Large transactions", description: `Anything over ${formatWhole(500)}, on any account.` },
   { id: "bills", label: "Bills", description: "Three days before one is due, and when one cannot be paid." },
   { id: "budgets", label: "Budgets", description: "When a category has used 80% of its month." },
   { id: "weekly", label: "Weekly summary", description: "By email, on Monday morning." },

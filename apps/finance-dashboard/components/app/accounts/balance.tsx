@@ -9,7 +9,7 @@ import { CURRENCY, LOCALE } from "@/lib/config"
 import { historyOf, lastMonths } from "@/lib/finance/accounts"
 import { cents, changeBetween } from "@/lib/finance/money"
 import type { Account } from "@/lib/finance/types"
-import { formatChange, formatSigned, moneyOptions } from "@/lib/format"
+import { formatChange, formatSigned, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 import { RangeControl, rangeInWords } from "./range"
@@ -29,7 +29,7 @@ export function Balance({ account }: { account: Account }) {
     <Panel title={TITLES[account.kind]} actions={<RangeControl months={months} onChange={setMonths} />}>
       <div>
         <p className="text-4xl font-semibold tracking-tight">
-          <NumberTicker value={now} format={moneyOptions} />
+          <NumberTicker value={now} {...tickerMoney} />
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
           <span className="font-medium text-foreground tabular-nums">

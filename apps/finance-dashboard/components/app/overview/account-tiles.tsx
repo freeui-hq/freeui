@@ -6,7 +6,7 @@ import { Change } from "@/components/app/change"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { Sparkline } from "@/components/ui/sparkline"
 import { accountSummaries } from "@/lib/finance/balances"
-import { moneyOptions } from "@/lib/format"
+import { tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 const KINDS = { checking: "Checking", savings: "Savings", credit: "Credit card", brokerage: "Investments" }
@@ -32,7 +32,7 @@ export function AccountTiles() {
               <span className="flex items-end justify-between gap-4">
                 <span className="min-w-0">
                   <span className="block text-2xl font-semibold tracking-tight">
-                    <NumberTicker value={Math.abs(account.balance)} format={moneyOptions} />
+                    <NumberTicker value={Math.abs(account.balance)} {...tickerMoney} />
                   </span>
                   <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Change value={account.change} goodWhen={owes ? "down" : "up"} />

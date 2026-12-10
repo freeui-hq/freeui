@@ -5,7 +5,7 @@ import { NumberTicker } from "@/components/ui/number-ticker"
 import { LOCALE } from "@/lib/config"
 import { budgetTotal } from "@/lib/finance/planning"
 import { budgetsFor, isOver, thisMonth } from "@/lib/finance/spending"
-import { formatDate, formatMoney, moneyOptions } from "@/lib/format"
+import { formatDate, formatMoney, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -37,7 +37,7 @@ export function MonthTotal({ month }: { month: string }) {
       <Panel title={`Spent in ${name}`}>
         <div>
           <p className="text-4xl font-semibold tracking-tight">
-            <NumberTicker value={spent} format={moneyOptions} />
+            <NumberTicker value={spent} {...tickerMoney} />
           </p>
           <p className="mt-1.5 text-sm text-pretty text-muted-foreground">
             Nothing has a limit yet. Give a category one, and what is left to spend shows here.
@@ -52,7 +52,7 @@ export function MonthTotal({ month }: { month: string }) {
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div>
           <p className={cn("text-4xl font-semibold tracking-tight", left < 0 && "text-warm")}>
-            <NumberTicker value={Math.abs(left)} format={moneyOptions} />
+            <NumberTicker value={Math.abs(left)} {...tickerMoney} />
           </p>
           <p className="mt-1.5 text-sm text-pretty text-muted-foreground">
             {now ? <LeftADay {...total} /> : ending(over, left)}

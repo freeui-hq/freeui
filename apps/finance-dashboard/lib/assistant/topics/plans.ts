@@ -9,7 +9,7 @@ import { formatDate, formatMoney, formatPercent, formatWhole, outlookIn } from "
 import { dayName, monthIn, monthName } from "../period"
 import { list, lower, money, sentences, some, whole } from "../say"
 import type { Answer, Question, Row, Topic } from "../types"
-import { inChecking } from "./parts"
+import { DESK, inChecking } from "./parts"
 import { keptAMonth } from "./saving"
 
 /* What the budgets leave, whether something can be afforded, and what savings are for. */
@@ -37,7 +37,7 @@ export const budgets: Topic = {
     const now = month === thisMonth(state)
     const during = now ? "this month" : `in ${monthName(state, month)}`
     const all = budgetsFor(state, month).filter(hasLimit)
-    const next = ["Can I afford a $400 desk?", "What bills are coming up?"]
+    const next = [DESK, "What bills are coming up?"]
 
     if (q.categories.length) {
       const found = all.filter((budget) => q.categories.includes(budget.category))
@@ -109,7 +109,7 @@ export const afford: Topic = {
       return {
         text: `That depends on how much it is. ${isPlanned ? `You have ${money(left)} left to spend this month, so ask` : "Ask"} me again with the price.`,
         link: BUDGETS,
-        next: ["Can I afford a $400 desk?", ...next],
+        next: [DESK, ...next],
       }
     }
     if (q.cues.has("rate")) return affordMonthly(price, state)

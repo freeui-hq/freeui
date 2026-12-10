@@ -12,7 +12,7 @@ import { nextPay, upcomingBills } from "@/lib/finance/bills"
 import { sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
 import { thisMonth } from "@/lib/finance/spending"
-import { formatDate, formatMoney, formatWhole, moneyOptions } from "@/lib/format"
+import { formatDate, formatMoney, formatWhole, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -32,7 +32,7 @@ export function LeftToSpend({ className }: { className?: string }) {
       {Object.keys(state.limits).length ? (
         <div>
           <p className={cn("text-3xl font-semibold tracking-tight", left < 0 && "text-destructive")}>
-            <NumberTicker value={left} format={moneyOptions} />
+            <NumberTicker value={left} {...tickerMoney} />
           </p>
           <p className="mt-1 text-sm text-pretty text-muted-foreground">
             <LeftADay {...total} />

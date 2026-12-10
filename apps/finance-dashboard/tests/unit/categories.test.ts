@@ -5,6 +5,7 @@ import { SPENDING } from "@/lib/categories"
 import { lastMonths, trends } from "@/lib/finance/reports"
 import { budgetsFor, spendingByCategory, spentIn } from "@/lib/finance/spending"
 import type { Transaction } from "@/lib/finance/types"
+import { formatMoney } from "@/lib/format"
 
 import { aState } from "./a-state"
 
@@ -36,7 +37,7 @@ describe.each(SPENDING.map((category, i) => [category, 10 + i] as const))("%s, l
   })
   test("is known to the assistant by its name", () => {
     const { text } = answer([`How much did I spend on ${category.toLowerCase()} in November?`], state)
-    expect(text).toContain(`$${cost}.00`)
+    expect(text).toContain(formatMoney(cost))
     expect(text).toContain(category.toLowerCase())
   })
 })

@@ -9,7 +9,7 @@ import { NumberTicker } from "@/components/ui/number-ticker"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { monthlyAsked, monthlySaving } from "@/lib/finance/planning"
 import type { Goal } from "@/lib/finance/types"
-import { formatMoney, formatPercent, moneyOptions } from "@/lib/format"
+import { formatMoney, formatPercent, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 /** A goal's part of the bar: one blue for them all, lighter for each. */
@@ -75,7 +75,7 @@ export function SharedOut({
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
           <p className="text-3xl font-semibold tracking-tight">
-            <NumberTicker value={savings} format={moneyOptions} />
+            <NumberTicker value={savings} {...tickerMoney} />
           </p>
           <Monthly />
         </div>

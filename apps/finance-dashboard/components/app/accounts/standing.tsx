@@ -4,7 +4,7 @@ import { Panel } from "@/components/app/panel"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { standing } from "@/lib/finance/accounts"
 import { cents, changeBetween } from "@/lib/finance/money"
-import { formatChange, formatMoney, formatPercent, formatSigned, moneyOptions } from "@/lib/format"
+import { formatChange, formatMoney, formatPercent, formatSigned, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 import { COLORS } from "./groups"
@@ -23,7 +23,7 @@ export function Standing() {
     <Panel title="Net worth">
       <div>
         <p className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          <NumberTicker value={netWorth} format={moneyOptions} />
+          <NumberTicker value={netWorth} {...tickerMoney} />
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
           <span className="font-medium text-foreground tabular-nums">
