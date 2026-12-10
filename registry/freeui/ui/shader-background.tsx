@@ -15,7 +15,7 @@ export interface ShaderBackgroundProps extends React.ComponentProps<"div"> {
    * -1 to 1).
    */
   paint: string
-  /** CSS colours for `u_colors`, such as `var(--primary)`. They follow the theme. */
+  /** CSS colours for `u_colors`, such as `var(--primary)`. They follow the theme, without transparency. */
   colors: string[]
   /**
    * Numbers for uniforms that `paint` declares itself, by name: one for a float, an array for a
