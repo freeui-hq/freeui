@@ -12,6 +12,10 @@
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
 
+# Live demos of the projects in apps/. Everyone in them is made up, so search engines leave them out.
+/demo/*
+  X-Robots-Tag: noindex
+
 # Sample photos. Installed blocks and templates load them from this origin until they are replaced.
 /images/*
   Access-Control-Allow-Origin: *

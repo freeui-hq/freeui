@@ -41,7 +41,13 @@ Starting a new site in Next.js? The SaaS landing template writes `app/page.tsx` 
 npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 ```
 
-The other templates work the same way: `ai-product` and `portfolio` replace the home page, `changelog-page` adds `app/changelog`, and `docs-site` adds `app/docs`. To restyle everything at once, pick a colour, greys and corners at [freeui.dev/themes](https://freeui.dev/themes) and paste the CSS it gives you into `globals.css`.
+Starting an app? [Halcyon](./apps/finance-dashboard) is a complete finance dashboard in a project of its own, with its data, its tests and every screen ([live demo](https://freeui.dev/demo/finance-dashboard)):
+
+```bash
+npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/freeui/tree/main/apps/finance-dashboard
+```
+
+The other templates work the same way as the landing page: `ai-product` and `portfolio` replace the home page, `changelog-page` adds `app/changelog`, and `docs-site` adds `app/docs`. To restyle everything at once, pick a colour, greys and corners at [freeui.dev/themes](https://freeui.dev/themes) and paste the CSS it gives you into `globals.css`.
 
 Blocks and templates that show people or photos come with sample images. They are AI-generated, so nobody in them is real, and they load from freeui.dev until you swap in your own.
 
@@ -54,7 +60,7 @@ Blocks and templates that show people or photos come with sample images. They ar
 
 ## What's inside
 
-**Templates:** SaaS Landing Page, AI Product Page, Event, Mobile App, Portfolio, Changelog Page, Blog, Docs Site, AI Chat App, Finance Dashboard. One command writes the pages and installs every block they use.
+**Templates:** SaaS Landing Page, AI Product Page, Event, Mobile App, Portfolio, Changelog Page, Blog, Docs Site, AI Chat App. One command writes the pages and installs every block they use.
 
 **Blocks:** Floating Navbar, Hero with Grid, Hero with Product Showcase, Hero with Prompt, App Showcase, Logo Marquee, Features Bento, Features with Tabs, Scroll Story, Stats with Ticker, Testimonials Wall, Pricing with Toggle, Comparison Table, FAQ with Accordion, Waitlist Sign-up, Newsletter Sign-up, Contact Form, Sign-in Card, Chat Thread, Prompt Composer, AI Answer, Agent Steps, Voice Mode, Dashboard Shell, Cash Flow, Spending Breakdown, Stat Cards, Watchlist, Transactions Table, Accounts Overview, Budget Progress, Upcoming Bills, Portfolio Performance, Holdings, Changelog Timeline, Blog Cards, Article, Docs Shell, Team Grid, Event Schedule, Bento Gallery, Call to Action with Aurora, Footer with Columns, Not Found with Scramble.
 

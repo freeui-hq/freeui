@@ -3,6 +3,7 @@ import path from "node:path"
 
 import { registryItemUrl, siteConfig } from "@/config/site"
 import { readSource, toInstalledPaths } from "@/lib/source"
+import { appCommand, appDemo, apps, appSource } from "@/registry/apps"
 import { kinds, registry, type RegistryEntry } from "@/registry/catalog"
 import { recipes } from "@/registry/recipes"
 
@@ -78,6 +79,18 @@ function pageRecipes() {
     .join("\n\n")
 }
 
+/** Projects to start a new app from, rather than items to add to one. */
+function wholeApps() {
+  return [
+    "Projects of their own, started with one command instead of installed into a project you have.",
+    "",
+    ...apps.map(
+      (app) =>
+        `- [${app.title}](${siteConfig.url}${appDemo(app)}): ${app.description} When to use: ${app.whenToUse} Start: \`${appCommand(app)}\`. Source: ${appSource(app)}`
+    ),
+  ].join("\n")
+}
+
 /** Install names first: an agent with this file in context needs the name to run the CLI. */
 function skillCatalogue(kind: RegistryEntry["kind"]) {
   return kinds[kind].categories
@@ -121,6 +134,10 @@ export function agentSkill() {
     RECIPES_INTRO,
     "",
     pageRecipes(),
+    "",
+    "## Whole apps",
+    "",
+    wholeApps(),
     "",
     "## Templates",
     "",
@@ -181,6 +198,10 @@ export function llmsIndex() {
     "## Templates",
     "",
     catalogue("template"),
+    "",
+    "## Whole apps",
+    "",
+    wholeApps(),
     "",
   ].join("\n")
 }

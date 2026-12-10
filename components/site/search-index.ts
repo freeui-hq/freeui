@@ -1,3 +1,4 @@
+import { apps } from "@/registry/apps"
 import { kinds, registry } from "@/registry/catalog"
 
 export type SearchEntry = {
@@ -36,4 +37,11 @@ export const searchEntries: SearchEntry[] = [
       keywords: [entry.name, category, ...(entry.tags ?? [])].join(" "),
     }
   }),
+  ...apps.map((app) => ({
+    href: `/templates#${app.name}`,
+    title: app.title,
+    description: app.description,
+    group: kinds.template.label,
+    keywords: `${app.name} app project dashboard starter demo`,
+  })),
 ]

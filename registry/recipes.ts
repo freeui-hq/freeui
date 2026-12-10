@@ -117,9 +117,8 @@ export const recipes: PageRecipe[] = [
       "portfolio-performance",
       "holdings-table",
     ],
-    template: "finance-dashboard",
     notes:
-      "Start from the template, which writes its pages under app/dashboard with the shell in the layout and every figure in app/dashboard/data.ts. Replace that module with calls to your API, keeping its shapes, and work totals out from the transactions as it does, so the overview, budgets and transactions agree. Pass currency and locale to the blocks for money that is not US dollars.",
+      "For a whole app, start from Halcyon instead, the project in apps/finance-dashboard that is made of these blocks: `npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/freeui/tree/main/apps/finance-dashboard`. To add a dashboard to an app you have, put Dashboard Shell in a layout and the other blocks on its pages. Work every figure out from one list of transactions, so the pages agree, and pass currency and locale to the blocks for money that is not US dollars.",
   },
   {
     id: "portfolio",

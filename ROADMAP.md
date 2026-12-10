@@ -51,7 +51,8 @@ Proposed for 1.1 and left out of its plan, so still open:
 
 Added since:
 
-- [x] Finance Dashboard: a six-page template (overview, transactions, accounts, investments, budgets, settings), five Charts and data components (Bar Chart, Donut Chart, Area Chart, Sparkline, Data Table) and eleven Dashboards blocks.
+- [x] Five Charts and data components (Bar Chart, Donut Chart, Area Chart, Sparkline, Data Table) and eleven Dashboards blocks.
+- [x] Halcyon, a complete finance dashboard made of them, as a project of its own in `apps/finance-dashboard`. It took the place of the six-page template of the same name.
 - [ ] Numbers and dates that format the same on the server and in the browser outside en-US. Today a non-US `locale` can differ between Node's and the browser's Intl data, which React reports as a hydration mismatch.
 
 ## Later: community

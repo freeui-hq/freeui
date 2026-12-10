@@ -7,7 +7,7 @@
 // failed requests or horizontal overflow. Also checks a few things that differ between
 // engines: the spotlight ring mask, the number ticker and the aurora colours.
 // Screenshots go to smoke-shots/ for review.
-import { mkdir, readFile } from "node:fs/promises"
+import { access, mkdir, readFile, readdir } from "node:fs/promises"
 import path from "node:path"
 import { chromium, firefox, webkit } from "playwright"
 
@@ -25,6 +25,12 @@ const fullPageItems = registryIndex.items
   .filter((item) => item.type === "registry:block" || item.type === "registry:ui")
   .map((item) => `/view/${item.name}`)
 
+// The projects in apps/, when `pnpm build:apps` has put their demos in out/.
+const demos = await access(path.join(OUT, "demo")).then(
+  async () => (await readdir(path.join(OUT, "demo"))).map((name) => `/demo/${name}`),
+  () => []
+)
+
 const PAGES = [
   "/",
   "/components",
@@ -36,6 +42,7 @@ const PAGES = [
   "/components/aurora-background",
   "/blocks/pricing-toggle",
   ...fullPageItems,
+  ...demos,
 ]
 const VIEWPORTS = [
   { label: "desktop", width: 1440, height: 900 },

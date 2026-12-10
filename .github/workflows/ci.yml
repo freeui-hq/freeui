@@ -44,6 +44,10 @@ jobs:
       - name: Build the registry and the site
         run: pnpm build
 
+      # The projects in apps/, as live demos at /demo/<name>.
+      - name: Build the demos
+        run: pnpm build:apps
+
       - name: Type-check
         run: pnpm typecheck
 
