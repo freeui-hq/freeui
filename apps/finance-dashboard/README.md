@@ -52,13 +52,50 @@ npx shadcn@latest add https://freeui.dev/r/waitlist-signup.json
 
 ## Connect your own data
 
-The app is in three layers, and only one of them knows where data comes from.
+`lib/data.ts` fetches the data, `lib/store.ts` makes the changes people ask for, and `lib/finance` works out every figure from the two. Putting your own data behind the app takes three steps, and leaves the pages and the arithmetic as they are.
 
-1. **`lib/finance`** is the arithmetic: balances, cash flow, budgets, bills, goals, positions. Pure functions over the shapes in `types.ts`. Keep it.
-2. **`lib/store.ts`** is the state, and every change that can be made to it. Replace the body of each function with a call to your API, and fill the first state from it. The pages do not change.
-3. **`lib/finance/sample`** is Amara's year. Delete it when your own data arrives. `TODAY` in `lib/config.ts` goes with it.
+### 1. Fetch it
 
-**Sign-in.** The forms in `app/(auth)` accept anything. Send them to your provider, then keep people out of `app/(app)` until they have signed in: check the session in [`app/(app)/layout.tsx`](https://nextjs.org/docs/app/guides/authentication), or in a proxy.
+`loadState()` in `lib/data.ts` returns everything the app knows about whoever is signed in, as one object: the `State` in `lib/finance/types.ts`. Have it ask your API in place of the sample:
+
+```ts
+import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
+import { cache } from "react"
+
+import type { State } from "@/lib/finance/types"
+
+export const loadState = cache(async (): Promise<State> => {
+  const session = (await cookies()).get("session")
+  if (!session) redirect("/sign-in")
+
+  const response = await fetch(`${process.env.API_URL}/state`, {
+    headers: { Authorization: `Bearer ${session.value}` },
+  })
+  if (!response.ok) throw new Error(`The API answered with ${response.status}.`)
+  return response.json()
+})
+```
+
+The app shows its outline until that returns, and a way to try again if it throws. `today` is the date where the person is, and `since` is the first day you know anything about. Any list may be empty, and its page then says what will be there. The currency and the locale are in `lib/config.ts`.
+
+### 2. Take out the sample
+
+Delete the folder `lib/finance/sample`, the browser tests in `tests/e2e`, which are all about Amara, and the unit tests that count on her figures. This lists those:
+
+```bash
+grep -l finance/sample tests/unit/*
+```
+
+The others stay: they hold the arithmetic to its rules, whoever's money it is. Settings has two parts that go as well, "Put the sample data back" in `data-section.tsx` and "Make it yours" in `settings.tsx`.
+
+Now `pnpm lint && pnpm typecheck && pnpm test && pnpm build` should pass, and every page be about your own data.
+
+### 3. Send the changes
+
+Every change people make is a function in the second half of `lib/store.ts`. It shows the change at once and returns a function that undoes it, so send the change to your API as well, and undo it if your API says no. The top of the file has an example to copy. When your API keeps all of them, stop the browser from keeping them too, as it says there.
+
+**Sign-in.** The forms in `app/(auth)` accept anything. Send them to your provider, and have it set the cookie that `loadState()` looks for. Who may see what is for your API to check, on every request.
 
 **A model for Ask Halcyon.** `lib/assistant` answers by matching words. To use a language model, replace its `answer()` with a call that streams text. Give the model the figures from `lib/finance` as tools rather than the transactions, and the numbers stay right.
 
@@ -67,7 +104,7 @@ The app is in three layers, and only one of them knows where data comes from.
 ```bash
 pnpm lint        # ESLint, as a new Next.js app sets it up
 pnpm typecheck
-pnpm test        # the arithmetic
+pnpm test        # the arithmetic, and the assistant's answers
 pnpm test:e2e    # the app in Chromium, WebKit and on a phone
 ```
 
@@ -75,7 +112,7 @@ The first time, `pnpm exec playwright install chromium webkit`.
 
 ## Put it online
 
-Any host for Next.js takes it as it is. Every page is static, so it also runs as plain files on any static host:
+Any host for Next.js takes it as it is. Until it has to know who is signed in, it also runs as plain files on any static host:
 
 ```bash
 STATIC_EXPORT=1 pnpm build   # writes out/

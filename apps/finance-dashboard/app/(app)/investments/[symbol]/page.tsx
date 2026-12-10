@@ -7,9 +7,13 @@ import { securityAt } from "@/lib/finance/investments"
 
 type Props = PageProps<"/investments/[symbol]">
 
-/** A page for each security, at its symbol in lower case, made when the app is built. Next.js wants at least one, and "none" is not found. */
+/**
+ * A page for each security known when the app is built, at its symbol in lower case, which is none
+ * if it takes someone to be signed in. Next.js wants at least one, and "none" is not found. The
+ * others are made when asked for.
+ */
 export async function generateStaticParams() {
-  const { securities } = await loadState()
+  const { securities } = await loadState().catch(() => ({ securities: [] }))
   return securities.length ? securities.map(({ symbol }) => ({ symbol: symbol.toLowerCase() })) : [{ symbol: "none" }]
 }
 

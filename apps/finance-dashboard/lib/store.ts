@@ -12,9 +12,28 @@ import type { Card, Goal, Occurrence, Preferences, Profile, State, Transaction }
  * The app's state in the browser: what loadState() in lib/data.ts returned, and the changes people
  * have made to it since. Read it with useStore or useAppState. Change it with the functions in the
  * second half of this file: each shows its change at once, and returns a function that undoes that
- * change and no other.
+ * change and no other. This browser keeps the list of changes, and makes them again on the next
+ * visit.
  *
- * This browser keeps the list of changes, and makes them again on the next visit.
+ * To keep them with your API instead, have each function send its change there, and undo it if that
+ * fails. This would be updateCard, once the one below is called showCard:
+ *
+ *   export function updateCard(id: string, fields: Partial<Omit<Card, "id">>): Undo {
+ *     const undo = showCard(id, fields)
+ *     // After a change or its undo, `state` has the card as it should be from now on.
+ *     const save = () => put(`/cards/${id}`, state.cards.find((card) => card.id === id))
+ *     save().catch(() => {
+ *       undo()
+ *       toast("The card could not be changed", { type: "error" })
+ *     })
+ *     return () => {
+ *       undo()
+ *       save()
+ *     }
+ *   }
+ *
+ * When loadState() returns what your API has kept, the browser should not keep it as well: leave
+ * only the first line of keep(), and take out the tests of what the browser keeps.
  */
 
 const KEY = "halcyon-data"

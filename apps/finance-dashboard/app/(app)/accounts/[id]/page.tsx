@@ -7,9 +7,12 @@ import { accountOf } from "@/lib/finance/balances"
 
 type Props = PageProps<"/accounts/[id]">
 
-/** A page for each account, made when the app is built. Next.js wants at least one, and "none" is not found. */
+/**
+ * A page for each account known when the app is built, which is none if it takes someone to be
+ * signed in. Next.js wants at least one, and "none" is not found. The others are made when asked for.
+ */
 export async function generateStaticParams() {
-  const { accounts } = await loadState()
+  const { accounts } = await loadState().catch(() => ({ accounts: [] }))
   return accounts.length ? accounts.map(({ id }) => ({ id })) : [{ id: "none" }]
 }
 
