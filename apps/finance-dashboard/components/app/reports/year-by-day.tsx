@@ -6,11 +6,10 @@ import { Panel } from "@/components/app/panel"
 import { addDays, dateOf, dayOfMonth, sameDay } from "@/lib/finance/dates"
 import { quietDays, shades, yearOfDays, type Period } from "@/lib/finance/reports"
 import { isSpending } from "@/lib/finance/spending"
-import { formatDate, formatMoney, formatWhole } from "@/lib/format"
+import { formatDate, formatMoney, formatPeriod, formatWhole } from "@/lib/format"
 import { useAppState, useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-import { periodName } from "./period"
 import { useTapOutside } from "./use-tap-outside"
 
 /** How much of the colour a day's square takes, from the least spent to the most. */
@@ -200,8 +199,8 @@ function Quiet({ period }: { period: Period }) {
   return (
     <span className="block text-pretty">
       {count === 0
-        ? `Something was spent every day, ${periodName(period)}.`
-        : `${periodName(period)} had ${count === 1 ? "1 day" : `${count} days`} with nothing spent.`}
+        ? `Something was spent every day, ${formatPeriod(period)}.`
+        : `${formatPeriod(period)} had ${count === 1 ? "1 day" : `${count} days`} with nothing spent.`}
       {longest.days > 1 ? ` The longest run was ${longest.days}, from ${formatDate(longest.from)}.` : null}
     </span>
   )

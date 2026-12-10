@@ -5,11 +5,11 @@ import { Change } from "@/components/app/change"
 import { Panel } from "@/components/app/panel"
 import { changeBetween } from "@/lib/finance/money"
 import { before, trends, type Period } from "@/lib/finance/reports"
-import { formatMoney, formatWhole } from "@/lib/format"
+import { formatMoney, formatPeriod, formatWhole } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 import { MonthBars } from "./month-bars"
-import { periodBefore, periodName } from "./period"
+import { periodBefore } from "./period"
 
 /** A small chart for each category: what it came to, how that changed, and its twelve months. */
 export function CategoryTrends({ period }: { period: Period }) {
@@ -20,7 +20,7 @@ export function CategoryTrends({ period }: { period: Period }) {
       title="Categories over time"
       description={
         <span className="block text-pretty">
-          {`${periodName(period)}${earlier ? `, against ${periodBefore(period)}` : ""}.`}
+          {`${formatPeriod(period)}${earlier ? `, against ${periodBefore(period)}` : ""}.`}
         </span>
       }
     >

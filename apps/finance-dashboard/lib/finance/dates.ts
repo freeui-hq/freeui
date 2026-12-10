@@ -19,6 +19,10 @@ export const monthOf = (date: string) => date.slice(0, 7)
 export const dayOfMonth = (date: string) => Number(date.slice(8, 10))
 export const firstDay = (month: string) => `${month}-01`
 
+/** Whether some text is a day there is. February 30 reads as March 2, so one that comes back as another is not. */
+export const isDay = (text: string) => Number.isFinite(dayNumber(text)) && dateOf(dayNumber(text)) === text
+export const isMonth = (text: string) => isDay(firstDay(text))
+
 export function addMonths(month: string, months: number) {
   const [year = 0, number = 1] = month.split("-").map(Number)
   const index = year * 12 + number - 1 + months

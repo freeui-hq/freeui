@@ -1,5 +1,5 @@
 import { CURRENCY, LOCALE } from "@/lib/config"
-import { daysBetween } from "@/lib/finance/dates"
+import { dayOfMonth, daysBetween, firstDay, lastDay, monthOf } from "@/lib/finance/dates"
 import { goalOutlook } from "@/lib/finance/goals"
 import type { Goal } from "@/lib/finance/types"
 
@@ -74,6 +74,20 @@ const dates = {
 /** A date, "2026-12-09", or a month, "2026-12", written out. */
 export const formatDate = (iso: string, style: keyof typeof dates = "short") =>
   dates[style].format(Date.parse(iso.length === 7 ? `${iso}-01` : iso))
+
+/** Some days, by the first and the last: "June to November 2026", "December 1 to 9, 2026" or "Nov 28 to Dec 4, 2026". */
+export function formatPeriod({ from, to }: { from: string; to: string }) {
+  const [first, last] = [monthOf(from), monthOf(to)]
+  const year = to.slice(0, 4)
+  const isThatYear = from.startsWith(year)
+  if (from === firstDay(first) && to === lastDay(last)) {
+    const until = formatDate(last, "monthYear")
+    return first === last ? until : `${formatDate(first, isThatYear ? "month" : "monthYear")} to ${until}`
+  }
+  if (from === to) return formatDate(to, "full")
+  if (first === last) return `${formatDate(last, "month")} ${dayOfMonth(from)} to ${dayOfMonth(to)}, ${year}`
+  return `${formatDate(from, isThatYear ? "short" : "full")} to ${formatDate(to, "full")}`
+}
 
 /** "Today", "Yesterday", "3 days ago" or "Dec 1", counted back from today. */
 export function ago(iso: string, today: string) {

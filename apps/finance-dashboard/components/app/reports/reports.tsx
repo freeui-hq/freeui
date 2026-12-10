@@ -7,18 +7,21 @@ import { PageHeader } from "@/components/app/page-header"
 import { Button } from "@/components/ui/button"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { toast } from "@/components/ui/toast-stack"
+import { useAddress } from "@/lib/address"
 import { lastMonths, monthSoFar, reportCsv, totalsIn } from "@/lib/finance/reports"
 import { lastMonth, thisMonth } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
-import { formatDate, formatMoney } from "@/lib/format"
+import { formatDate, formatMoney, formatPeriod } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 import { CategoryTrends } from "./category-trends"
 import { Kept } from "./kept"
-import { periodName } from "./period"
 import { Streams } from "./streams"
 import { TopPlaces } from "./top-places"
 import { YearByDay } from "./year-by-day"
+
+/** The period shown until another is chosen. */
+const USUAL = "6"
 
 /** The periods to choose from, each with a name short enough for a phone. */
 const periodsOf = (state: State) => [
@@ -44,16 +47,17 @@ function save(name: string, text: string) {
 export function Reports() {
   const state = useAppState()
   const periods = periodsOf(state)
-  const [id, setId] = React.useState("6")
+  const [asked, ask] = useAddress()
   // Nothing is announced until the period changes: what the page shows on arrival is not news.
   const [changed, setChanged] = React.useState(false)
-  const { period } = periods.find((each) => each.id === id)!
+  const called = (id: string | null) => periods.find((each) => each.id === id)
+  const { id, period } = called(asked.get("period")) ?? called(USUAL)!
   const { income, spending } = totalsIn(state.transactions, period)
 
   function exportCsv() {
     const name = `halcyon-${period.from}-to-${period.to}.csv`
     save(name, reportCsv(state.transactions, period))
-    toast(`Exported ${periodName(period)}`, { type: "success", description: `Saved as ${name}.` })
+    toast(`Exported ${formatPeriod(period)}`, { type: "success", description: `Saved as ${name}.` })
   }
 
   return (
@@ -68,7 +72,7 @@ export function Reports() {
               aria-label="Period"
               value={id}
               onValueChange={(next) => {
-                setId(next)
+                ask({ period: next === USUAL ? null : next })
                 setChanged(true)
               }}
               options={periods.map(({ id: value, label, short }) => ({
@@ -94,7 +98,7 @@ export function Reports() {
         }
       />
       <p role="status" className="sr-only">
-        {changed ? `${periodName(period)}: ${formatMoney(income)} came in and ${formatMoney(spending)} went out.` : ""}
+        {changed ? `${formatPeriod(period)}: ${formatMoney(income)} came in and ${formatMoney(spending)} went out.` : ""}
       </p>
 
       <Streams period={period} />

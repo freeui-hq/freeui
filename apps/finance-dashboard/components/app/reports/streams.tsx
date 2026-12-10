@@ -6,11 +6,10 @@ import { motion, useReducedMotion } from "motion/react"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { flowsIn, KEPT, shareKept, totalsIn, type Period } from "@/lib/finance/reports"
 import { fold, layStreams, type Stream } from "@/lib/finance/streams"
-import { formatMoney, formatPercent, tickerMoney } from "@/lib/format"
+import { formatMoney, formatPercent, formatPeriod, tickerMoney } from "@/lib/format"
 import { useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-import { periodName } from "./period"
 import { useTapOutside } from "./use-tap-outside"
 
 /** The water the streams run through, in px. Its width stretches to the panel's. */
@@ -96,7 +95,7 @@ export function Streams({ period }: { period: Period }) {
     <section aria-labelledby={`${id}-title`} className="sea @container min-w-0 overflow-hidden rounded-3xl print:border">
       <div className="flex flex-col justify-between gap-x-10 gap-y-4 p-6 sm:p-7 @2xl:flex-row-reverse @2xl:pb-4">
         <h2 id={`${id}-title`} className="shrink-0 text-sm font-medium text-muted-foreground">
-          {periodName(period)}
+          {formatPeriod(period)}
         </h2>
         <div>
           <dl className="flex flex-wrap gap-x-6 gap-y-4 @4xl:gap-x-12">
