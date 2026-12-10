@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { Amount } from "@/components/app/amount"
-import { AmountInput, Field } from "@/components/app/field"
+import { AmountField, Field } from "@/components/app/field"
 import { Button } from "@/components/ui/button"
 import { DialogClose, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -12,7 +12,7 @@ import { toast } from "@/components/ui/toast-stack"
 import { closeDialog } from "@/lib/dialogs"
 import { accountName, accountsOf, balanceOn, inCreditOn, owedOn } from "@/lib/finance/balances"
 import { takenFromGoals } from "@/lib/finance/goals"
-import { currencySymbol, formatMoney, parseAmount } from "@/lib/format"
+import { formatMoney, parseAmount, writeAmount } from "@/lib/format"
 import { transfer, useAppState } from "@/lib/store"
 
 /** Moves money between checking and savings, or pays the card. */
@@ -22,7 +22,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
   const cards = accountsOf(state, "credit")
   const [from, setFrom] = React.useState(initial.from ?? cash.find(({ id }) => id !== initial.to)?.id ?? "")
   const [to, setTo] = React.useState(initial.to ?? [...cash, ...cards].find(({ id }) => id !== from)?.id ?? "")
-  const [amount, setAmount] = React.useState(initial.amount ? initial.amount.toFixed(2) : "")
+  const [amount, setAmount] = React.useState(initial.amount ? writeAmount(initial.amount) : "")
   const [note, setNote] = React.useState("")
   const [error, setError] = React.useState<React.ReactNode>()
   const input = React.useRef<HTMLInputElement>(null)
@@ -141,21 +141,17 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
         </Field>
       </div>
 
-      <Field label="Amount" error={error}>
-        {(control) => (
-          <AmountInput
-            {...control}
-            ref={input}
-            symbol={currencySymbol}
-            data-start=""
-            value={amount}
-            onChange={(event) => {
-              setAmount(event.target.value)
-              setError(undefined)
-            }}
-          />
-        )}
-      </Field>
+      <AmountField
+        label="Amount"
+        error={error}
+        ref={input}
+        data-start=""
+        value={amount}
+        onChange={(text) => {
+          setAmount(text)
+          setError(undefined)
+        }}
+      />
       {/* There before it has anything to say, so that it is heard as well as seen. */}
       <div role="status" className="-mt-5 text-xs font-medium text-warm">
         {fromGoals > 0 ? (
@@ -165,7 +161,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
         ) : null}
       </div>
       {owed > 0 ? (
-        <Button type="button" variant="secondary" className="-mt-2 self-start" onClick={() => setAmount(owed.toFixed(2))}>
+        <Button type="button" variant="secondary" className="-mt-2 self-start" onClick={() => setAmount(writeAmount(owed))}>
           Pay it all, <Amount>{formatMoney(owed)}</Amount>
         </Button>
       ) : null}

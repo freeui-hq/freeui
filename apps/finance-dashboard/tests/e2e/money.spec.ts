@@ -72,6 +72,23 @@ test("a form that is not filled in says what is missing", async ({ page }) => {
   await expect(dialog.getByLabel("Description")).toHaveAccessibleDescription("Say what it was for.")
 })
 
+test("an amount is read as it was meant, and asked about when it could mean two things", async ({ page }) => {
+  await page.goto("/transactions")
+  await page.getByRole("button", { name: "Add transaction" }).click()
+  const dialog = page.getByRole("dialog", { name: "Add a transaction" })
+  const amount = dialog.getByLabel("Amount")
+  await dialog.getByLabel("Description").fill("A test of the till")
+  await amount.fill("1.250")
+  await dialog.getByRole("button", { name: "Add transaction" }).click()
+  await expect(amount).toHaveAccessibleDescription(/^Is that \$1,250\.00 or \$1\.25/)
+  await dialog.getByRole("button", { name: "$1,250.00" }).click()
+  await expect(amount).toBeFocused()
+  await expect(amount).toHaveValue("1,250.00")
+  await amount.fill("1.250,50")
+  await dialog.getByRole("button", { name: "Add transaction" }).click()
+  await expect(page.getByText("$1,250.50 from halcyon card.").first()).toBeVisible()
+})
+
 test("a transaction can be changed and deleted from its receipt", async ({ page }) => {
   await page.goto("/transactions")
   await page.getByRole("searchbox", { name: "Search transactions" }).fill("Thanksgiving")

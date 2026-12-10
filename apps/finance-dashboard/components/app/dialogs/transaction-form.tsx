@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { Amount } from "@/components/app/amount"
-import { AmountInput, Field } from "@/components/app/field"
+import { AmountField, Field } from "@/components/app/field"
 import { Button } from "@/components/ui/button"
 import { DialogClose, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -16,7 +16,7 @@ import { closeDialog } from "@/lib/dialogs"
 import { accountName, accountsOf } from "@/lib/finance/balances"
 import { isSpending } from "@/lib/finance/spending"
 import type { Transaction } from "@/lib/finance/types"
-import { currencySymbol, formatMoney, parseAmount } from "@/lib/format"
+import { formatMoney, parseAmount, writeAmount } from "@/lib/format"
 import { addTransactions, removeTransactions, updateTransaction, useAppState } from "@/lib/store"
 
 type Errors = { amount?: string; description?: string; date?: string }
@@ -25,7 +25,7 @@ type Errors = { amount?: string; description?: string; date?: string }
 export function TransactionForm({ transaction, account }: { transaction?: Transaction | undefined; account?: string | undefined }) {
   const state = useAppState()
   const [direction, setDirection] = React.useState(transaction && transaction.amount > 0 ? "in" : "out")
-  const [amount, setAmount] = React.useState(transaction ? Math.abs(transaction.amount).toFixed(2) : "")
+  const [amount, setAmount] = React.useState(transaction ? writeAmount(Math.abs(transaction.amount)) : "")
   const [description, setDescription] = React.useState(transaction?.description ?? "")
   // People often add a few of a kind, so it begins with what the last one was.
   const usually = state.transactions.find(isSpending)?.category ?? SPENDING[0]!
@@ -55,7 +55,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     event.preventDefault()
     const value = parseAmount(amount)
     const found: Errors = {}
-    if (!value) found.amount = "Enter an amount above zero, such as 12.50."
+    if (!value) found.amount = `Enter an amount above zero, such as ${writeAmount(12.5)}.`
     if (!description.trim()) found.description = "Say what it was for."
     if (!date || date > state.today) found.date = "Choose today or a day before."
     else if (date < state.since) found.date = "That is before your first transaction."
@@ -135,18 +135,17 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
         }}
       />
 
-      <Field label="Amount" error={errors.amount}>
-        {(control) => (
-          <AmountInput
-            {...control}
-            name="amount"
-            symbol={currencySymbol}
-            data-start={transaction ? undefined : ""}
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-          />
-        )}
-      </Field>
+      <AmountField
+        label="Amount"
+        name="amount"
+        error={errors.amount}
+        data-start={transaction ? undefined : ""}
+        value={amount}
+        onChange={(text) => {
+          setAmount(text)
+          setErrors({ ...errors, amount: undefined })
+        }}
+      />
 
       <Field label="Description" error={errors.description}>
         {(control) => (

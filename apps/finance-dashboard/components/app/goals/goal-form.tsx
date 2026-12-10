@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { AmountInput, Field } from "@/components/app/field"
+import { AmountField, Field } from "@/components/app/field"
 import { Button } from "@/components/ui/button"
 import { DialogClose } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -14,7 +14,7 @@ import { cents } from "@/lib/finance/money"
 import { monthlyAsked, monthlySaving } from "@/lib/finance/planning"
 import { thisMonth } from "@/lib/finance/spending"
 import type { Goal } from "@/lib/finance/types"
-import { currencySymbol, formatDate, formatMoney, parseAmount } from "@/lib/format"
+import { formatDate, formatMoney, parseAmount, writeAmount } from "@/lib/format"
 import { addGoal, removeGoal, updateGoal, useAppState } from "@/lib/store"
 
 import { Outlook } from "./outlook"
@@ -25,9 +25,9 @@ type Errors = { name?: string; target?: string; monthly?: string }
 export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: () => void }) {
   const state = useAppState()
   const [name, setName] = React.useState(goal?.name ?? "")
-  const [target, setTarget] = React.useState(goal ? goal.target.toFixed(2) : "")
+  const [target, setTarget] = React.useState(goal ? writeAmount(goal.target) : "")
   const [by, setBy] = React.useState(goal?.by ?? "")
-  const [monthly, setMonthly] = React.useState(goal ? goal.monthly.toFixed(2) : "")
+  const [monthly, setMonthly] = React.useState(goal ? writeAmount(goal.monthly) : "")
   const [errors, setErrors] = React.useState<Errors>({})
   const form = React.useRef<HTMLFormElement>(null)
 
@@ -102,18 +102,17 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
         )}
       </Field>
       <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
-        <Field label="How much you need" error={errors.target}>
-          {(control) => (
-            <AmountInput
-              {...control}
-              compact
-              name="target"
-              symbol={currencySymbol}
-              value={target}
-              onChange={(event) => setTarget(event.target.value)}
-            />
-          )}
-        </Field>
+        <AmountField
+          label="How much you need"
+          name="target"
+          compact
+          error={errors.target}
+          value={target}
+          onChange={(text) => {
+            setTarget(text)
+            setErrors({ ...errors, target: undefined })
+          }}
+        />
         <Field label="By when">
           {(control) => (
             <NativeSelect
@@ -138,8 +137,10 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
           )}
         </Field>
       </div>
-      <Field
+      <AmountField
         label="Set aside each month"
+        name="monthly"
+        compact
         error={errors.monthly}
         hint={
           spare > 0 ? (
@@ -150,18 +151,12 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
             "The other goals share all of each month's savings."
           ) : undefined
         }
-      >
-        {(control) => (
-          <AmountInput
-            {...control}
-            compact
-            name="monthly"
-            symbol={currencySymbol}
-            value={monthly}
-            onChange={(event) => setMonthly(event.target.value)}
-          />
-        )}
-      </Field>
+        value={monthly}
+        onChange={(text) => {
+          setMonthly(text)
+          setErrors({ ...errors, monthly: undefined })
+        }}
+      />
 
       <div tabIndex={-1} className="flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 outline-none">
         <div aria-live="polite" className="min-w-0 flex-1 basis-52">
@@ -178,7 +173,7 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
             onClick={(event) => {
               // This button goes away once it is in time, so focus moves to what says so.
               event.currentTarget.parentElement?.focus()
-              setMonthly(needed.toFixed(2))
+              setMonthly(writeAmount(needed))
             }}
           >
             Use that

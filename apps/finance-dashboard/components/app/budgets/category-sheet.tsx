@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { CategoryMark } from "@/components/app/category-mark"
-import { AmountInput, Field } from "@/components/app/field"
+import { AmountField } from "@/components/app/field"
 import { ViewAll } from "@/components/app/view-all"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -12,19 +12,19 @@ import type { Spending } from "@/lib/categories"
 import { openDialog, useOpenDialog } from "@/lib/dialogs"
 import { usualSpending } from "@/lib/finance/planning"
 import { inMonth, spentIn } from "@/lib/finance/spending"
-import { currencySymbol, formatDate, formatMoney, formatSigned, formatWhole } from "@/lib/format"
+import { formatDate, formatMoney, formatSigned, formatWhole } from "@/lib/format"
 import { transactionsPath } from "@/lib/paths"
 import { setLimits, useAppState, useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { BudgetBar } from "./budget-bar"
-import { limitFrom } from "./limit-from"
+import { limitFrom, typed } from "./limit-from"
 import { MonthBars } from "./month-bars"
 import { Remaining } from "./remaining"
 
 function LimitForm({ category, limit, onDone }: { category: Spending; limit: number | undefined; onDone: () => void }) {
   const state = useAppState()
-  const [text, setText] = React.useState(limit === undefined ? "" : String(limit))
+  const [text, setText] = React.useState(typed(limit))
   const [error, setError] = React.useState<string>()
   const input = React.useRef<HTMLInputElement>(null)
 
@@ -52,36 +52,30 @@ function LimitForm({ category, limit, onDone }: { category: Spending; limit: num
 
   return (
     <form onSubmit={submit} noValidate>
-      <Field
-        label="Monthly limit"
-        error={error}
-        hint={
-          <>
-            It averaged <span className="tabular-nums">{formatWhole(usualSpending(state, category))}</span> over the last
-            three months.
-          </>
-        }
-      >
-        {(control) => (
-          <div className="grid grid-cols-[1fr_auto] gap-2">
-            <AmountInput
-              {...control}
-              ref={input}
-              compact
-              symbol={currencySymbol}
-              placeholder="None"
-              value={text}
-              onChange={(event) => {
-                setText(event.target.value)
-                setError(undefined)
-              }}
-            />
-            <Button type="submit" size="lg" variant="outline">
-              Save
-            </Button>
-          </div>
-        )}
-      </Field>
+      <div className="grid grid-cols-[1fr_auto] gap-2">
+        <AmountField
+          label="Monthly limit"
+          error={error}
+          hint={
+            <>
+              It averaged <span className="tabular-nums">{formatWhole(usualSpending(state, category))}</span> over the
+              last three months.
+            </>
+          }
+          ref={input}
+          compact
+          placeholder="None"
+          value={text}
+          onChange={(next) => {
+            setText(next)
+            setError(undefined)
+          }}
+        />
+        {/* Under a label's height, beside the limit. */}
+        <Button type="submit" size="lg" variant="outline" className="mt-5.5">
+          Save
+        </Button>
+      </div>
     </form>
   )
 }

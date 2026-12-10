@@ -23,7 +23,7 @@ Halcyon is a personal finance app: accounts, spending, budgets, bills, goals and
 ### Where things are
 
 - `app/(app)/<page>/page.tsx`: a server file with the page's `metadata`, rendering one client component from `components/app/<page>/`. `app/(auth)` holds sign-in. The sidebar is the `nav` list in `components/app/shell.tsx`.
-- `components/app/`: the app's own components, a folder for each page. Shared ones sit at the top: `Panel` (every card), `PageHeader` (the top of every page), `ViewAll`, `Change` (a rise or fall), `CategoryMark`, `Field` and `AmountInput` (forms).
+- `components/app/`: the app's own components, a folder for each page. Shared ones sit at the top: `Panel` (every card), `PageHeader` (the top of every page), `ViewAll`, `Change` (a rise or fall), `CategoryMark`, `Field` and `AmountField` (forms).
 - `components/ui/` and `components/*.tsx`: installed from FreeUI (https://freeui.dev) and shadcn/ui. Installing one again overwrites it, so change the app's own components instead when you can.
 - `lib/data.ts`: `loadState()`, the one place the data comes from. Only that reads the sample, in `lib/finance/sample/`.
 - `lib/finance/`: the arithmetic. Pure functions of the state, which is `State` in `types.ts`, with unit tests in `tests/unit`. No React, no clock, no randomness. `check.ts` there checks what comes from outside the app, so a new field of `State` has to be added to it.
@@ -31,7 +31,7 @@ Halcyon is a personal finance app: accounts, spending, budgets, bills, goals and
 - `lib/categories.ts`: what money is spent on, in one list.
 - `lib/dialogs.ts`: opens the add-transaction and move-money dialogs from any page.
 - `lib/address.tsx`: what a page is showing, such as its month, kept in its address for a reload, Back and links. `lib/paths.ts`: `transactionsPath()`, the way to the transactions behind a figure.
-- `lib/format.ts`: every number and date people see. `lib/config.ts`: the name, the currency and the locale.
+- `lib/format.ts`: every number and date people see, and the amounts they type. `lib/config.ts`: the name, the currency and the locale.
 
 ### Rules
 

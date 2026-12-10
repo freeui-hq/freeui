@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { CategoryMark } from "@/components/app/category-mark"
-import { AmountInput } from "@/components/app/field"
+import { AmountInput, WhichAmount } from "@/components/app/field"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
@@ -11,19 +11,19 @@ import { toast } from "@/components/ui/toast-stack"
 import { SPENDING } from "@/lib/categories"
 import { cents, sum } from "@/lib/finance/money"
 import { monthlyPay, usualSpending } from "@/lib/finance/planning"
-import { currencySymbol, formatMoney, formatWhole } from "@/lib/format"
+import { formatMoney, formatWhole, readAmounts } from "@/lib/format"
 import { setLimits, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { BudgetBar } from "./budget-bar"
-import { limitFrom } from "./limit-from"
+import { limitFrom, typed } from "./limit-from"
 
 function LimitsForm({ onDone }: { onDone: () => void }) {
   const state = useAppState()
   const id = React.useId()
   const { limits } = state
   const [texts, setTexts] = React.useState(() =>
-    Object.fromEntries(SPENDING.map((category) => [category, String(limits[category] ?? "")]))
+    Object.fromEntries(SPENDING.map((category) => [category, typed(limits[category])]))
   )
   const [wrong, setWrong] = React.useState<string[]>([])
   const form = React.useRef<HTMLFormElement>(null)
@@ -64,21 +64,25 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
           const usual = Math.round(usualSpending(state, category))
           const error = wrong.includes(category)
           return (
-            <li key={category} tabIndex={-1} className="flex items-center gap-3.5 py-2.5 outline-none">
+            <li key={category} tabIndex={-1} data-slot="field" className="flex items-center gap-3.5 py-2.5 outline-none">
               <CategoryMark category={category} />
               <div className="min-w-0 flex-1">
                 <Label htmlFor={`${id}-${i}`}>{category}</Label>
-                <div className="mt-0.5 flex h-6 items-center text-xs text-muted-foreground">
+                <div className="mt-0.5 flex min-h-6 items-center text-xs text-muted-foreground">
                   <p id={`${id}-${i}-note`} className={cn(error && "font-medium text-destructive")}>
                     {error ? (
-                      "Enter an amount, or nothing."
+                      readAmounts(texts[category] ?? "").length > 1 ? (
+                        <WhichAmount text={texts[category] ?? ""} onChoose={(text) => change(category, text)} />
+                      ) : (
+                        "Enter an amount, or nothing."
+                      )
                     ) : (
                       <>
                         Averaged <span className="tabular-nums">{formatWhole(usual)}</span>
                       </>
                     )}
                   </p>
-                  {amountOf(category) === usual ? null : (
+                  {error || amountOf(category) === usual ? null : (
                     <Button
                       type="button"
                       size="xs"
@@ -87,7 +91,7 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
                         // This button goes away, so focus moves to its row. Not to the limit, which would
                         // bring up a phone's keyboard.
                         event.currentTarget.closest("li")?.focus()
-                        change(category, String(usual))
+                        change(category, typed(usual))
                       }}
                     >
                       Use it<span className="sr-only"> for {category}</span>
@@ -102,7 +106,6 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
                   name={category}
                   aria-describedby={`${id}-${i}-note`}
                   aria-invalid={error || undefined}
-                  symbol={currencySymbol}
                   placeholder="None"
                   value={texts[category] ?? ""}
                   onChange={(event) => change(category, event.target.value)}
