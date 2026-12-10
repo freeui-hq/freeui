@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { PasswordInput } from "@/components/app/auth/password-input"
+import { toast } from "@/components/app/toast"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -13,7 +14,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { OtpField } from "@/components/ui/otp-field"
-import { toast } from "@/components/ui/toast-stack"
 import { checkForm, isFilledIn, isNewPassword, type FormErrors } from "@/lib/check-form"
 import { APP_NAME } from "@/lib/config"
 import { formatDate } from "@/lib/format"
@@ -177,24 +177,16 @@ function ChangePassword() {
 function Devices() {
   const today = useStore("today")
   const devices = useStore("devices")
-  const list = React.useRef<HTMLUListElement>(null)
 
   function signOut(id: string, name: string) {
     const undo = signOutDevice(id)
-    // Its button goes with it, so focus goes to the list.
-    list.current?.focus()
     toast(`${name} is signed out`, { action: { label: "Undo", onClick: undo } })
   }
 
   return (
     <div className="border-t pt-4">
       <p className="text-sm font-medium">Where you are signed in</p>
-      <ul
-        ref={list}
-        tabIndex={-1}
-        aria-label="Where you are signed in"
-        className="mt-3 flex flex-col gap-3 outline-none"
-      >
+      <ul aria-label="Where you are signed in" className="mt-3 flex flex-col gap-3">
         {devices.map(({ id, name, lastUsed, current }) => (
           <li key={id} className="flex items-center justify-between gap-4">
             <div className="min-w-0 text-sm">

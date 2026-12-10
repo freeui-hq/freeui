@@ -147,6 +147,10 @@
   ::selection {
     background: color-mix(in oklab, var(--primary) 22%, transparent);
   }
+  /* A heading takes the focus when what had it has gone (lib/focus.ts). */
+  :is(h1, h2, h3):focus-visible {
+    @apply rounded-sm outline-3 outline-offset-2;
+  }
 }
 
 /*

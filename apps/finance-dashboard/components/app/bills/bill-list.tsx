@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { Check } from "lucide-react"
 
 import { CategoryMark } from "@/components/app/category-mark"
@@ -107,10 +106,6 @@ export function BillList({
   onShowAll: () => void
 }) {
   const state = useAppState()
-  const list = React.useRef<HTMLDivElement>(null)
-  // A button that goes away with what it does leaves the focus to the list.
-  const focusList = () => list.current?.focus()
-
   const shown = day ? items.filter((item) => item.due === day) : items
   const groups = [
     { title: "Overdue", items: shown.filter((item) => item.status === "overdue") },
@@ -127,10 +122,7 @@ export function BillList({
           <Button
             variant="ghost"
             className="-me-2.5 text-muted-foreground"
-            onClick={() => {
-              onShowAll()
-              focusList()
-            }}
+            onClick={onShowAll}
           >
             Show all
           </Button>
@@ -138,7 +130,7 @@ export function BillList({
       }
       {...props}
     >
-      <div ref={list} tabIndex={-1} className="-mb-2 flex flex-col gap-5 outline-none">
+      <div className="-mb-2 flex flex-col gap-5">
         {groups.map((group) => (
           <div key={group.title}>
             {day ? null : <h3 className="mb-1 text-xs font-medium text-muted-foreground">{group.title}</h3>}
@@ -151,10 +143,7 @@ export function BillList({
                     key={item.id}
                     item={item}
                     mark={day ? <CategoryMark category={item.recurring.category} /> : <Day item={item} />}
-                    onPay={() => {
-                      pay(state, item)
-                      focusList()
-                    }}
+                    onPay={() => pay(state, item)}
                   />
                 )
               )}

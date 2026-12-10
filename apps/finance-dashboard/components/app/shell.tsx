@@ -37,6 +37,7 @@ import { openDialog } from "@/lib/dialogs"
 import { setTheme, toggleTheme, togglePrivate, useDark, usePrivate } from "@/lib/display"
 import { notices, type Notice } from "@/lib/finance/attention"
 import { late } from "@/lib/finance/bills"
+import { keepFocus } from "@/lib/focus"
 import { ago, formatDate, formatMoney } from "@/lib/format"
 import { anchor, route, transactionsPath } from "@/lib/paths"
 import { markRead, useAppState, useHadKept } from "@/lib/store"
@@ -180,6 +181,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const state = useAppState()
   const hadKept = useHadKept()
+
+  React.useEffect(() => {
+    const page = document.getElementById("main-content")
+    return page ? keepFocus(page) : undefined
+  }, [pathname])
 
   const pending = state.transactions.filter((t) => t.status === "pending").length
   const overdue = late(state).length

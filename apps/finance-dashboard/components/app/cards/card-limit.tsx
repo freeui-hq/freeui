@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
+import { toast } from "@/components/app/toast"
 import { Slider } from "@/components/ui/slider"
-import { toast } from "@/components/ui/toast-stack"
 import { LOCALE } from "@/lib/config"
 import { accountOf } from "@/lib/finance/balances"
 import { thisMonth } from "@/lib/finance/spending"

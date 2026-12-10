@@ -3,10 +3,10 @@
 import * as React from "react"
 
 import { AmountField } from "@/components/app/field"
+import { toast } from "@/components/app/toast"
 import { Button } from "@/components/ui/button"
 import { DialogClose } from "@/components/ui/dialog"
 import { Slider } from "@/components/ui/slider"
-import { toast } from "@/components/ui/toast-stack"
 import { LOCALE } from "@/lib/config"
 import { openDialog } from "@/lib/dialogs"
 import { accountsOf } from "@/lib/finance/balances"

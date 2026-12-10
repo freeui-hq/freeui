@@ -2,9 +2,9 @@
 
 import * as React from "react"
 
+import { toast } from "@/components/app/toast"
 import { AnimatedInput } from "@/components/ui/animated-input"
 import { Button } from "@/components/ui/button"
-import { toast } from "@/components/ui/toast-stack"
 import { checkForm, isEmail, isFilledIn, type FormErrors } from "@/lib/check-form"
 import type { Profile } from "@/lib/finance/types"
 import { initials } from "@/lib/format"

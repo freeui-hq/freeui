@@ -3,11 +3,11 @@
 import * as React from "react"
 
 import { AmountField, Field } from "@/components/app/field"
+import { toast } from "@/components/app/toast"
 import { Button } from "@/components/ui/button"
 import { DialogClose } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select"
-import { toast } from "@/components/ui/toast-stack"
 import { addMonths } from "@/lib/finance/dates"
 import { goalOutlook } from "@/lib/finance/goals"
 import { cents } from "@/lib/finance/money"

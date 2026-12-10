@@ -23,7 +23,7 @@ Halcyon is a personal finance app: accounts, spending, budgets, bills, goals and
 ### Where things are
 
 - `app/(app)/<page>/page.tsx`: a server file with the page's `metadata`, rendering one client component from `components/app/<page>/`. `app/(auth)` holds sign-in. The sidebar is the `nav` list in `components/app/shell.tsx`.
-- `components/app/`: the app's own components, a folder for each page. Shared ones sit at the top: `Panel` (every card), `PageHeader` (the top of every page), `ViewAll`, `Change` (a rise or fall), `CategoryMark`, `Field` and `AmountField` (forms).
+- `components/app/`: the app's own components, a folder for each page. Shared ones sit at the top: `Panel` (every card), `PageHeader` (the top of every page), `ViewAll`, `Change` (a rise or fall), `CategoryMark`, `Field` and `AmountField` (forms), `toast()`.
 - `components/ui/` and `components/*.tsx`: installed from FreeUI (https://freeui.dev) and shadcn/ui. Installing one again overwrites it, so change the app's own components instead when you can.
 - `lib/data.ts`: `loadState()`, the one place the data comes from. Only that reads the sample, in `lib/finance/sample/`.
 - `lib/finance/`: the arithmetic. Pure functions of the state, which is `State` in `types.ts`, with unit tests in `tests/unit`. No React, no clock, no randomness. `check.ts` there checks what comes from outside the app, so a new field of `State` has to be added to it.
@@ -42,6 +42,7 @@ Halcyon is a personal finance app: accounts, spending, budgets, bills, goals and
 - Set figures in `tabular-nums`. That lines them up and is also what Hide amounts blurs.
 - A change people make answers with a toast, and one that removes something offers Undo.
 - Every control works with the keyboard, has a visible focus ring and a name. Colour never carries meaning alone.
+- When what has the focus goes, as a bill's Pay button does, `lib/focus.ts` passes it to the next one in the list or to the heading. So lists are `<ul>` or `<table>`, in a `Panel` or another `<section>` with a heading.
 - Motion answers an action or draws the eye once. Ease `[0.22, 1, 0.36, 1]`. `useReducedMotion` or a media query turns it off.
 - Every page works at 360px wide without scrolling sideways, in light and dark.
 - Copy is plain and short, in sentence case. Say what to do next when something is empty or wrong.

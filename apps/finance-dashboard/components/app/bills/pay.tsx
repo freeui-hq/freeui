@@ -1,5 +1,5 @@
 import { Amount } from "@/components/app/amount"
-import { toast } from "@/components/ui/toast-stack"
+import { toast } from "@/components/app/toast"
 import { accountName } from "@/lib/finance/balances"
 import type { Occurrence, State } from "@/lib/finance/types"
 import { formatMoney } from "@/lib/format"

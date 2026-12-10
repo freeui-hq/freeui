@@ -54,19 +54,8 @@ export function GoalDialog({ opened, onClose }: { opened: Opened | null; onClose
   const [shown, setShown] = React.useState(opened)
   if (opened && opened !== shown) setShown(opened)
 
-  /** What opened it may have gone, with a goal that was deleted, and then the focus goes to the page. */
-  function keepFocus() {
-    requestAnimationFrame(() => {
-      if (document.activeElement === document.body) document.getElementById("main-content")?.focus()
-    })
-  }
-
   return (
-    <Dialog
-      open={opened !== null}
-      onOpenChange={(next) => !next && onClose()}
-      onOpenChangeComplete={(open) => !open && keepFocus()}
-    >
+    <Dialog open={opened !== null} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto p-5 sm:max-w-md">
         {shown?.goal ? (
           <GoalTasks key={shown.goal.id} {...shown} goal={shown.goal} onDone={onClose} />

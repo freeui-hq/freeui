@@ -2,9 +2,9 @@
 
 import { Download } from "lucide-react"
 
+import { toast } from "@/components/app/toast"
 import { Button } from "@/components/ui/button"
 import { HoldButton } from "@/components/ui/hold-button"
-import { toast } from "@/components/ui/toast-stack"
 import { APP_NAME } from "@/lib/config"
 import { exportState, reset, useAppState } from "@/lib/store"
 
