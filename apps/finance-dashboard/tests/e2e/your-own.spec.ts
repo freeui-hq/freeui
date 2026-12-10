@@ -229,3 +229,70 @@ for (const theme of ["light", "dark"] as const) {
     }
   })
 }
+
+test("someone can begin with nothing, and every page is about them", async ({ page }) => {
+  test.slow()
+  await startWithNothing(page)
+  const main = page.getByRole("main")
+  const dialog = page.getByRole("dialog")
+  /** Fills in the form that is open, by the names of its fields, and sends it off from the last of them. */
+  const fill = async (fields: Record<string, string>, choices: Record<string, string> = {}) => {
+    for (const [name, choice] of Object.entries(choices)) await dialog.getByLabel(name).selectOption(choice)
+    for (const [name, text] of Object.entries(fields)) await dialog.getByLabel(name).fill(text)
+    await dialog.getByLabel(Object.keys(fields).at(-1)!).press("Enter")
+    await expect(dialog).toBeHidden()
+  }
+
+  await press(main.getByRole("button", { name: "Add an account" }))
+  await fill({ Name: "Everyday", "What is in it now": "2400" })
+  await expect(main.getByRole("region", { name: "Net worth" })).toContainText("$2,400.00")
+
+  await press(main.getByRole("button", { name: /^Add your pay/ }))
+  await fill({ Name: "Wages", Amount: "1900" }, { "Day of the month": "15" })
+  await press(main.getByRole("button", { name: /^Add your bills/ }))
+  await fill({ Name: "Rent", Amount: "950" }, { "Day of the month": "28" })
+  for (const [Description, Amount, Category] of [
+    ["Corner cafe", "4.50", "Dining"],
+    ["Green grocer", "46.20", "Groceries"],
+    ["The 38 bus", "8", "Transport"],
+  ] as const) {
+    await press(page.getByRole("button", { name: /^Add( a transaction)?$/ }).first())
+    await fill({ Amount, Description }, { Category })
+  }
+  await expect(main.getByRole("region", { name: "Net worth" })).toContainText("$2,341.30")
+
+  await press(main.getByRole("link", { name: /^Set a budget What/ }))
+  await press(main.getByRole("button", { name: "Set limits" }))
+  await fill({ Groceries: "300" })
+  await page.goto("/")
+  await press(main.getByRole("link", { name: /^Make a goal/ }))
+  await press(main.getByRole("button", { name: "Make a goal" }))
+  await fill({ Name: "A bicycle", "How much you need": "600", "Set aside each month": "50" })
+
+  const story: Record<string, string[]> = {
+    // Groceries have $300, over twenty-three days.
+    "/": ["$2,341.30", "$253.80", "$11.03 a day", "+$1,900.00", "Corner cafe", "$950", "A bicycle"],
+    "/transactions": ["3 transactions", "The 38 bus", "Everyday"],
+    "/accounts": ["$2,341.30", "Everyday", "100%"],
+    "/cards": ["Spent in December", "$58.70", "Green grocer"],
+    "/budgets": ["$253.80", "$46.20 of $300.00", "$12.50"],
+    "/bills": ["$950.00", "December's only bill", "Arrives on Dec 15", "Due on Dec 28"],
+    "/goals": ["A bicycle", "of $600.00", "December 2027"],
+    "/investments": ["Nothing invested yet"],
+    "/reports": ["December 1 to 9, 2026", "$58.70", "Green grocer"],
+    "/settings": ["1 account, 3 transactions, 2 monthly payments, 1 budget, and 1 goal"],
+    "/assistant": ["How much was dining in December?"],
+  }
+  for (const [path, says] of Object.entries(story)) {
+    await page.goto(path)
+    for (const text of says) await expect(main, path).toContainText(text)
+    await expect(main, path).not.toContainText(/NaN|undefined|Infinity|Invalid|What comes next|Kestrel|Juniper|Lantern|Rainy|Lisbon/)
+    expect(await overflow(page), path).toBeLessThanOrEqual(0)
+    expect(await obstacles(page), path).toEqual([])
+  }
+
+  await main.getByPlaceholder("Ask a question").fill("How am I doing?")
+  await main.getByPlaceholder("Ask a question").press("Enter")
+  await expect(main).toContainText("You have $253.80 left to spend this month")
+  await expect(main).toContainText("Your net worth is $2,341.30")
+})
