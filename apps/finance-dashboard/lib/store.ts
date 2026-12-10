@@ -226,6 +226,30 @@ export function reset(): Undo {
   return () => keep([...before, ...without(changes, ids)])
 }
 
+/** Clears everything but who you are and how you like things, so that you can begin with your own. */
+export const startWithNothing = () => clear(state.today)
+
+const clear = changing("startWithNothing", (_, since: string) => ({
+  since,
+  accounts: [],
+  transactions: [],
+  recurring: [],
+  limits: {},
+  goals: [],
+  cards: [],
+  securities: [],
+  holdings: [],
+  prices: { days: [], closes: {} },
+  read: [],
+}))
+
+/** Puts a copy that readCopy() has checked in the place of everything. Today is still today. */
+export const restore = changing("restore", ({ today }, copy: State) => ({
+  ...copy,
+  today,
+  transactions: newestFirst(copy.transactions),
+}))
+
 // ─── Transactions ───────────────────────────────────────────────────────────
 
 /** Transactions of the same day keep the order they arrived in. */

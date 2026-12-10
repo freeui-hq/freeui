@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest"
 import { answer } from "@/lib/assistant/answer"
 import { accountSummaries, balanceHistory, balanceOn, cashOn, netWorthHistory, netWorthOn, owedOn } from "@/lib/finance/balances"
 import { nextPay, occurrences, upcomingBills } from "@/lib/finance/bills"
+import { readCopy } from "@/lib/finance/copy"
 import { addMonths, dayIn, daysInMonth, sameDay } from "@/lib/finance/dates"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { allocation, investedOn, portfolioHistory, positions } from "@/lib/finance/investments"
@@ -149,4 +150,8 @@ describe("investments", () => {
     expect(sum(allocation(sample).map((part) => part.value))).toBe(43369.23)
     expect(positions(sample).reduce((total, position) => total + position.weight, 0)).toBeCloseTo(1, 6)
   })
+})
+
+test("a copy of the sample can be read back in", () => {
+  expect(readCopy(JSON.stringify(sample), sample.today)).toEqual({ copy: sample })
 })

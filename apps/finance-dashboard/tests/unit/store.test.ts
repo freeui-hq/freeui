@@ -202,8 +202,12 @@ describe("every kind of change is undone in any order", () => {
     updateProfile: (tab) => tab.updateProfile({ name: "Nina", image: undefined }),
     updatePreferences: (tab) => tab.updatePreferences({ twoStep: true }),
     signOutDevice: (tab) => tab.signOutDevice("phone"),
+    startWithNothing: (tab) => tab.startWithNothing(),
+    restore: (tab) => tab.restore({ ...everything, goals: [goal("kite", 5)], limits: { Dining: 10 } }),
   }
   const NAMES = Object.keys(CHANGES)
+  /** Those that take the place of everything. Until they are undone there is nothing else to see. */
+  const WHOLE = ["startWithNothing", "restore"]
   /** What there is, whatever ids the store has made up for it. */
   const plain = (tab: Tab) => JSON.stringify(tab.now(), null, 1).replace(/"(txn|goal)-\w+"/g, '"an id"')
 
@@ -213,7 +217,7 @@ describe("every kind of change is undone in any order", () => {
   })
 
   test.each([1, 23, 41, 60, 96])("order %#", async (seed) => {
-    const place = (name: string) => ((NAMES.indexOf(name) + 1) * seed) % 97
+    const place = (name: string) => (WHOLE.includes(name) ? -1 : ((NAMES.indexOf(name) + 1) * seed) % 97)
     const order = [...NAMES].sort((a, b) => place(a) - place(b))
 
     const tab = await aTab(everything)
@@ -233,6 +237,65 @@ describe("every kind of change is undone in any order", () => {
       expect(after, `once ${undone.join(", ")} are undone`).toBe(plain(other))
       other.close()
     }
+  })
+})
+
+describe("starting with nothing", () => {
+  const some = {
+    ...loaded,
+    accounts: [{ id: "checking", name: "Checking", kind: "checking", last4: "1", institution: "A bank", opening: 500 }],
+    securities: [{ symbol: "KITE", name: "Kite Labs", assetClass: "stocks", about: "Kites.", watched: true }],
+    prices: { days: ["2026-12-08"], closes: { KITE: [42] } },
+  } satisfies State
+
+  test("clears everything but who you are and how you like things", async () => {
+    const { now, startWithNothing, updatePreferences } = await aTab(some)
+    updatePreferences({ twoStep: true })
+    startWithNothing()
+    // There is nothing to look back on before today.
+    expect(now()).toEqual(
+      aState({
+        since: "2026-12-09",
+        profile: loaded.profile,
+        preferences: { ...loaded.preferences, twoStep: true },
+        devices: loaded.devices,
+      })
+    )
+  })
+
+  test("can be undone, with what came after it", async () => {
+    const { now, startWithNothing, addGoal } = await aTab(some)
+    const undo = startWithNothing()
+    addGoal({ name: "A kite", target: 50, saved: 0, monthly: 5 })
+    expect(now().goals.map(({ name }) => name)).toEqual(["A kite"])
+    undo()
+    expect(now().goals.map(({ name }) => name)).toEqual(["boat", "bike", "home", "A kite"])
+  })
+
+  test("is nothing on the next visit too, and from the day it was done", async () => {
+    const before = await aTab(some)
+    before.startWithNothing()
+    const after = await aTab({ ...some, today: "2026-12-20" })
+    expect(after.now()).toEqual({ ...before.now(), today: "2026-12-20" })
+  })
+})
+
+describe("a copy that is brought back", () => {
+  const copy = { ...loaded, today: "2026-11-30", goals: [goal("kite", 5)], profile: { name: "Nina", email: "n@example.com" } }
+
+  test("takes the place of everything but the day it is", async () => {
+    const { now, restore, removeGoal } = await aTab()
+    removeGoal("boat")
+    const undo = restore({ ...copy, transactions: copy.transactions.toReversed() })
+    expect(now()).toEqual({ ...copy, today: "2026-12-09", transactions: [loaded.transactions[1], loaded.transactions[0], loaded.transactions[2]] })
+    undo()
+    expect(ids(now().goals)).toEqual(["bike", "home"])
+  })
+
+  test("is there on the next visit", async () => {
+    const before = await aTab()
+    before.restore(copy)
+    expect((await aTab()).now()).toEqual({ ...copy, today: "2026-12-09" })
   })
 })
 

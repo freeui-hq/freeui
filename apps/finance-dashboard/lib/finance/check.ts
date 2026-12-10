@@ -1,5 +1,6 @@
 import { CATEGORIES } from "@/lib/categories"
 
+import { isDay, isMonth } from "./dates"
 import type {
   Account,
   Card,
@@ -31,7 +32,8 @@ const is =
 const text = is((value) => typeof value === "string")
 const number = is(Number.isFinite)
 const flag = is((value) => typeof value === "boolean")
-const date = is((value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value))
+const date = is((value) => typeof value === "string" && isDay(value))
+const month = is((value) => typeof value === "string" && isMonth(value))
 const oneOf = (...choices: readonly unknown[]) => is((value) => choices.includes(value))
 
 /** Something that can be left out. */
@@ -120,7 +122,7 @@ const parts: Record<keyof State, Check> = {
       target: number,
       saved: number,
       monthly: number,
-      by: maybe(text),
+      by: maybe(month),
       note: maybe(text),
     })
   ),
@@ -167,9 +169,12 @@ export const flawIn = (some: Partial<Record<keyof State, unknown>>) =>
     .map(([part, value]) => parts[part as keyof State]?.(value, part))
     .find(Boolean)
 
+/** Where something is not a state, such as "state.goals[2].target", and nothing when it is one. */
+export const flawOf = (value: unknown) => object<State>(parts)(value, "state")
+
 /** Hands on a state that was loaded, unless it is not one. */
 export function checked(loaded: State) {
-  const flaw = object<State>(parts)(loaded, "state")
+  const flaw = flawOf(loaded)
   if (flaw) throw new Error(`What loadState() returned is not a State. Look at ${flaw}.`)
   return loaded
 }

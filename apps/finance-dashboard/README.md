@@ -17,7 +17,7 @@ cd my-dashboard
 npm run dev
 ```
 
-Open http://localhost:3000. You are Amara Mensah, and it is December 9, 2026. Add a transaction, move money, pay a bill, set a budget: what you change stays in your browser, and Settings puts the sample data back.
+Open http://localhost:3000. You are Amara Mensah, and it is December 9, 2026. Add a transaction, move money, pay a bill, set a budget: what you change stays in your browser. Settings can put the sample data back, or clear it all, so that you can begin with your own.
 
 ## What is in it
 
@@ -33,7 +33,7 @@ Open http://localhost:3000. You are Amara Mensah, and it is December 9, 2026. Ad
 | Goals | Savings shared out between goals, and when each will be reached |
 | Investments | The portfolio, what is in it, and a page for each holding |
 | Reports | Where the money came from and went, day by day and month by month, to print or export |
-| Settings | Profile, theme, alerts, two-step sign-in, your data |
+| Settings | Profile, theme, alerts, two-step sign-in, your data in a file and back, and starting with nothing |
 | Sign in, sign up, forgot password | The screens, ready for your authentication |
 
 Also: search over everything (<kbd>⌘K</kbd>), an eye in the top bar that hides every amount, notifications, and a page for what cannot be found.
