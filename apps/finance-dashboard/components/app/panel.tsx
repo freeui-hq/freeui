@@ -27,7 +27,7 @@ export function Panel({ title, description, actions, className, children, ...pro
           <h2 id={id} className="text-sm font-medium">
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          {description ? <p className="mt-1 text-sm text-pretty text-muted-foreground">{description}</p> : null}
         </div>
         {/* The negative margins keep a 2rem control on the title's line without making the header taller. */}
         {actions ? <div className="-my-1.5 flex shrink-0 items-center gap-2">{actions}</div> : null}

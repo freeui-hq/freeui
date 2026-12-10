@@ -38,6 +38,7 @@ import { occurrences } from "@/lib/finance/bills"
 import { securities } from "@/lib/finance/sample/market"
 import { ago, formatDate, formatMoney } from "@/lib/format"
 import { markRead, useAppState } from "@/lib/store"
+import { cn } from "@/lib/utils"
 
 const icon = (Icon: React.ComponentType<{ strokeWidth?: number }>) => <Icon strokeWidth={1.75} />
 
@@ -113,14 +114,27 @@ function notification(notice: Notice): Omit<ShellNotification, "id" | "unread"> 
   }
 }
 
-function BarButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+function BarButton({
+  label,
+  onClick,
+  className,
+  children,
+}: {
+  label: string
+  onClick: () => void
+  className?: string
+  children: React.ReactNode
+}) {
   return (
     <button
       type="button"
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4"
+      className={cn(
+        "grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4",
+        className
+      )}
     >
       {children}
     </button>
@@ -139,7 +153,8 @@ function BarActions() {
       <BarButton label={hidden ? "Show amounts" : "Hide amounts"} onClick={togglePrivate}>
         {hidden ? <EyeOff aria-hidden strokeWidth={1.75} /> : <Eye aria-hidden strokeWidth={1.75} />}
       </BarButton>
-      <BarButton label={dark ? "Switch to light" : "Switch to dark"} onClick={toggleTheme}>
+      {/* On the narrowest phones it would squeeze the name beside it. Settings and search have it too. */}
+      <BarButton label={dark ? "Switch to light" : "Switch to dark"} onClick={toggleTheme} className="max-[25rem]:hidden">
         {dark ? <Moon aria-hidden strokeWidth={1.75} /> : <Sun aria-hidden strokeWidth={1.75} />}
       </BarButton>
     </>

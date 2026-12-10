@@ -42,7 +42,7 @@ export function TabBar({ current }: { current: string }) {
   return (
     <nav
       aria-label="Shortcuts"
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden print:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-5 items-center px-1">
         {TABS.slice(0, 2).map(tab)}
