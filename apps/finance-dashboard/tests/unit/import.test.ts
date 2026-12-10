@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest"
 
-import { parseCsv, readBankAmounts, readDate, readTransactions } from "@/lib/finance/import"
+import { isSamePlace, parseCsv, readBankAmounts, readDate, readTransactions } from "@/lib/finance/import"
 import { sample } from "@/lib/finance/sample"
+
+import { aState } from "./a-state"
 
 const read = (text: string, isTurned = false) => readTransactions(text, sample, isTurned)
 
@@ -129,6 +131,7 @@ describe("a bank's export", () => {
 describe("what a bank calls things", () => {
   const one = (description: string, amount: number, isTurned = false) =>
     read(`Date,Description,Amount\n2026-12-05,"${description}",${amount}`, isTurned).rows[0]!
+  const row = (description: string) => one(description, -5)
 
   test("has a shop in it that people spend at", () => {
     expect(one("POS DEBIT VISA CHECK CARD PURCHASE 12/05 JUNIPER MARKET #123", -41.2)).toMatchObject({
@@ -145,6 +148,35 @@ describe("what a bank calls things", () => {
     const state = { ...sample, transactions: [before, ...sample.transactions] }
     const { rows } = readTransactions("Date,Description,Amount\n2026-12-05,SQ *9942,-8.50", state)
     expect(rows[0]).toMatchObject({ category: "Groceries", merchant: "Juniper Market" })
+  })
+  test("is remembered by its name, whatever number came with it", () => {
+    const before = { ...sample.transactions[0]!, description: "CARD 11/03 OLD MILL 0042", merchant: "Old Mill", category: "Health" as const }
+    const state = { ...sample, transactions: [before] }
+    const [row] = readTransactions("Date,Description,Amount\n2026-12-05,CARD 12/05 OLD MILL 0077,-8.50", state).rows
+    expect(row).toMatchObject({ category: "Health", merchant: "Old Mill" })
+  })
+  test.each([
+    ["ORBIT MOBILE 4402 AUTOPAY", -45, "Bills"],
+    ["SQ *BLUE DOOR COFFEE", -4.5, "Dining"],
+    ["Green Lane Grocers Ltd", -31, "Groceries"],
+    ["CITY DENTAL", -80, "Health"],
+    ["TFR Transfer to 2210", -200, "Transfers"],
+    ["PAYMENT THANK YOU-MOBILE", 320, "Transfers"],
+    ["ACME INC PAYROLL 1120", 1900, "Income"],
+    ["INTEREST PAID", 2.1, "Income"],
+    // Whole words: neither a market nor a bar.
+    ["MARKETPLACE 99", -12, "Shopping"],
+    ["BARBER", -12, "Shopping"],
+    ["A cheque from Gran", 50, "Income"],
+    // Money back from somewhere that people spend at.
+    ["CITY DENTAL REFUND", 20, "Health"],
+  ])("is guessed by its words, for someone who has only begun: %s", (description, amount, category) => {
+    const [row] = readTransactions(`Date,Description,Amount\n2026-12-05,${description},${amount}`, aState()).rows
+    expect(row?.category).toBe(category)
+  })
+  test("is one place under two numbers, and not under two names", () => {
+    const [one, two, three, four] = [row("OLD MILL 0042"), row("Old Mill 77 12/05"), row("OLD MILL CAFE"), row("0042")]
+    expect([isSamePlace(one, two), isSamePlace(one, three), isSamePlace(one, four)]).toEqual([true, false, false])
   })
   test("money back from one is a refund, not income", () => {
     expect(one("Refund from Linden & Co", 28)).toMatchObject({ category: "Shopping", merchant: "Linden & Co", amount: 28 })

@@ -1,4 +1,4 @@
-import { CATEGORIES, type Category } from "@/lib/categories"
+import { categories, CATEGORIES, SPENDING, type Category } from "@/lib/categories"
 import { LOCALE } from "@/lib/config"
 import { formatDate, readAmounts } from "@/lib/format"
 
@@ -145,26 +145,46 @@ const wordsOf = (text: string) =>
 
 const same = (a: string, b: string) => wordsOf(a) === wordsOf(b)
 
+/** The same without the numbers that banks put in, such as the day or the branch, unless there is nothing else. */
+function placeIn(text: string) {
+  const words = wordsOf(text)
+  const named = words.split(" ").filter((word) => !/\d/.test(word)).join(" ")
+  return named.trim() ? named : words
+}
+
+/** Whether two rows are from one place, as far as their names say. */
+export const isSamePlace = (a: ImportedRow, b: ImportedRow) =>
+  placeIn(a.merchant ?? a.description) === placeIn(b.merchant ?? b.description)
+
 /** Finds the last transaction like one a bank describes: called the same, or at a shop whose name is in it. */
 function remembering(known: Transaction[]) {
   const called = new Map<string, Transaction>()
   const shops = new Map<string, Transaction>()
   for (const t of [...known].reverse()) {
-    for (const name of [t.description, nameOf(t)]) called.set(wordsOf(name), t)
-    if (isSpending(t)) shops.set(wordsOf(nameOf(t)), t)
+    for (const name of [t.description, nameOf(t)]) called.set(placeIn(name), t)
+    if (isSpending(t)) shops.set(placeIn(nameOf(t)), t)
   }
   // The longest first, so that "Harbor Home" is not taken for a shop called "Harbor". One called "A" is in anything.
   const named = [...shops].filter(([words]) => words.length > 5).sort(([a], [b]) => b.length - a.length)
   return (description: string) => {
-    const words = wordsOf(description)
+    const words = placeIn(description)
     return called.get(words) ?? named.find(([name]) => words.includes(name))?.[1]
   }
+}
+
+/** What a description says it is, by words that banks use: "HARBOR PHARMACY 042" is Health. */
+function guess(description: string) {
+  const words = wordsOf(description)
+  const says = (category: Category) => categories[category].banks?.split(", ").some((name) => words.includes(` ${name} `))
+  // "Payment, thank you (mobile)" is no phone bill.
+  return (["Transfers", "Income", ...SPENDING] as const).find(says)
 }
 
 /**
  * Reads a bank's CSV export. Its columns are found by their names, and a description that has been
  * seen before, or has a shop's name in it, gets the category that had. So money back from a shop is
- * a refund, not income. `isTurned` is for a bank that writes what people spend as above zero.
+ * a refund, not income. Any other is a guess. `isTurned` is for a bank that writes what people spend
+ * as above zero.
  */
 export function readTransactions(
   file: string,
@@ -218,14 +238,14 @@ export function readTransactions(
     const like = recall(description)
     const shop = like && isSpending(like) ? nameOf(like) : description
     const named = CATEGORIES.find((category) => same(category, cell(line, "category")))
-    const guess = named ?? like?.category ?? "Income"
+    const category = named ?? like?.category ?? guess(description) ?? "Income"
     const note = cell(line, "note")
     return {
       date,
       description,
       ...(shop === description ? {} : { merchant: shop }),
       // Nothing that goes out is income.
-      category: amount < 0 && guess === "Income" ? "Shopping" : guess,
+      category: amount < 0 && category === "Income" ? "Shopping" : category,
       amount,
       ...(note ? { note } : {}),
       duplicate: known.some(

@@ -203,3 +203,11 @@ test("a bank's file that has what was spent as money in can be turned round", as
   await dialog.getByRole("button", { name: "Add 1 transaction" }).click()
   await expect(page.getByRole("row").filter({ hasText: "Somewhere new" })).toContainText("−$41.17")
 })
+
+test("what one row of a bank's file is said to be, others from the same place are too", async ({ page }) => {
+  const dialog = await importFile(page, ["2026-12-08,OLD MILL 0042,-8", "2026-12-06,Harbor Home,-20", "2026-12-05,OLD MILL 0077,-9"])
+  const category = (name: string) => dialog.getByLabel(`Category of ${name}`)
+  await category("OLD MILL 0077").selectOption("Dining")
+  await expect(category("OLD MILL 0042")).toHaveValue("Dining")
+  await expect(category("Harbor Home")).toHaveValue("Shopping")
+})

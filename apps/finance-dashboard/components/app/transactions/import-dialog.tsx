@@ -14,7 +14,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { CATEGORIES, type Category } from "@/lib/categories"
 import { openDialog } from "@/lib/dialogs"
 import { accountName, accountsOf } from "@/lib/finance/balances"
-import { readTransactions, type ImportedRow, type ImportResult, type Problem } from "@/lib/finance/import"
+import { isSamePlace, readTransactions, type ImportedRow, type ImportResult, type Problem } from "@/lib/finance/import"
 import { formatDate, formatMoney, formatSigned } from "@/lib/format"
 import { addTransactions, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -102,8 +102,11 @@ function Import({ onDone }: { onDone: () => void }) {
   const duplicates = rows.filter((row) => row.duplicate).length
   const isMostlyIn = rows.filter((row) => row.amount > 0).length > rows.length / 2
 
-  const change = (row: Row, to: Partial<Row>) =>
-    setFile({ ...file, rows: rows.map((each) => (each === row ? { ...row, ...to } : each)) })
+  /** Changes a row. Others from the same place are what it is said to be, too. */
+  const change = (row: Row, to: Partial<Row>) => {
+    const isToo = (each: Row) => to.category && isSamePlace(each, row) && (to.category !== "Income" || each.amount > 0)
+    setFile({ ...file, rows: rows.map((each) => (each === row || isToo(each) ? { ...each, ...to } : each)) })
+  }
 
   function add() {
     const undo = addTransactions(
