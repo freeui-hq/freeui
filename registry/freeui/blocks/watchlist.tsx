@@ -30,13 +30,17 @@ export interface WatchlistProps extends Omit<React.ComponentProps<"section">, "c
   /** Heading of the card, which also names the section. */
   title?: string
   /** Line under the heading. */
-  description?: string
+  description?: React.ReactNode
+  /** Controls at the end of the header, such as a link to the full list. */
+  actions?: React.ReactNode
   /** The order shown first. */
   defaultSort?: WatchlistSort
   /** ISO 4217 currency of the prices. */
   currency?: string
   /** Locale of every number. */
   locale?: string
+  /** Called with a row's href when it is clicked without a modifier key, or chosen with Enter. Pass router.push to stay on the client. Without it, rows load the page. */
+  onNavigate?: (href: string) => void
 }
 
 type Direction = "up" | "down" | "flat"
@@ -92,7 +96,17 @@ function changeOf(change: number, locale: string) {
   }
 }
 
-function Row({ item, currency, locale }: { item: WatchItem; currency: string; locale: string }) {
+function Row({
+  item,
+  price,
+  locale,
+  onFollow,
+}: {
+  item: WatchItem
+  price: Intl.NumberFormatOptions
+  locale: string
+  onFollow?: React.MouseEventHandler<HTMLAnchorElement>
+}) {
   const change = changeOf(item.change, locale)
   const body = (
     <>
@@ -103,12 +117,7 @@ function Row({ item, currency, locale }: { item: WatchItem; currency: string; lo
       {/* The sparkline takes the colour of the day's change, so each row reads one way at a glance. */}
       <Sparkline values={item.history} color={LINES[change.direction]} className="h-8" />
       <span className="flex flex-col items-end gap-1">
-        <NumberTicker
-          value={item.price}
-          format={{ style: "currency", currency }}
-          locales={locale}
-          className="text-sm font-medium"
-        />
+        <NumberTicker value={item.price} format={price} locales={locale} className="text-sm font-medium" />
         <span
           data-slot="watchlist-change"
           data-direction={change.direction}
@@ -138,6 +147,7 @@ function Row({ item, currency, locale }: { item: WatchItem; currency: string; lo
   return item.href ? (
     <a
       href={item.href}
+      onClick={onFollow}
       className={cn(
         layout,
         "transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
@@ -159,9 +169,11 @@ export function Watchlist({
   items,
   title = "Watchlist",
   description,
+  actions,
   defaultSort = "symbol",
   currency = "USD",
   locale = "en-US",
+  onNavigate,
   className,
   ...props
 }: WatchlistProps) {
@@ -170,6 +182,23 @@ export function Watchlist({
   const [sort, setSort] = React.useState(defaultSort)
   const [announcement, setAnnouncement] = React.useState("")
   const rows = [...items].sort(SORTS[sort].compare)
+
+  // A price below the currency's smallest unit keeps four significant digits: $0.0042, not $0.00.
+  const money: Intl.NumberFormatOptions = { style: "currency", currency }
+  const minorUnit = 10 ** -(new Intl.NumberFormat(locale, money).resolvedOptions().maximumFractionDigits ?? 2)
+  const priceFormat = (price: number) =>
+    price !== 0 && Math.abs(price) < minorUnit ? { ...money, maximumSignificantDigits: 4 } : money
+
+  // A plain click on a row goes through onNavigate. Modifier and middle clicks, and clicks a handler
+  // further out already took, keep the browser's way.
+  const follow: React.MouseEventHandler<HTMLAnchorElement> | undefined = onNavigate
+    ? (event) => {
+        if (event.defaultPrevented || event.button !== 0) return
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        onNavigate(event.currentTarget.getAttribute("href") ?? "")
+      }
+    : undefined
 
   function choose(value: string) {
     const next = value as WatchlistSort
@@ -182,12 +211,12 @@ export function Watchlist({
     <section
       data-slot="watchlist"
       aria-labelledby={headingId}
-      className={cn("@container overflow-hidden rounded-2xl border bg-card text-card-foreground", className)}
+      className={cn("@container overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs", className)}
       {...props}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 pt-5 pb-4">
         <div className="min-w-0 flex-1 basis-48">
-          <h2 id={headingId} className="font-semibold">
+          <h2 id={headingId} className="text-sm font-medium">
             {title}
           </h2>
           {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
@@ -195,6 +224,7 @@ export function Watchlist({
         {items.length > 1 ? (
           <SegmentedControl aria-label="Sort by" size="sm" value={sort} onValueChange={choose} options={OPTIONS} />
         ) : null}
+        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
       {rows.length ? (
         <ul role="list" className="divide-y border-t">
@@ -206,7 +236,7 @@ export function Watchlist({
               transition={{ layout: reduce ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 32 } }}
               className="bg-card"
             >
-              <Row item={item} currency={currency} locale={locale} />
+              <Row item={item} price={priceFormat(item.price)} locale={locale} onFollow={follow} />
             </motion.li>
           ))}
         </ul>
