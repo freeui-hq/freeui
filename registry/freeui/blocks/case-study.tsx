@@ -51,6 +51,14 @@ export type CaseStudyQuote = {
 
 export type CaseStudySection = CaseStudyText | CaseStudyPictures | CaseStudyResults | CaseStudyQuote
 
+export type CaseStudyCover = {
+  src: string
+  /** What the picture shows, for people who cannot see it. */
+  alt: string
+  /** The part of the photo to keep when it is cropped, as CSS writes it, such as "top". */
+  position?: string
+}
+
 /** A project in a Work Grid is one of these too. */
 export type CaseStudyNext = {
   id?: string
@@ -59,6 +67,8 @@ export type CaseStudyNext = {
   href: string
   /** Photo URL. Without one, or until it loads, a picture drawn from the theme colour shows. */
   image?: string
+  /** The part of the photo to keep when it is cropped, as CSS writes it, such as "top". */
+  position?: string
   /** The words beside the client. */
   label?: string
 }
@@ -71,7 +81,7 @@ export interface CaseStudyProps extends Omit<React.ComponentProps<"article">, "t
   /** Up to four: the year, what you did, the team, a link. */
   facts?: CaseStudyFact[]
   /** The large picture under the header, loaded first. null hides it. */
-  cover?: { src: string; alt: string } | null
+  cover?: CaseStudyCover | null
   sections?: CaseStudySection[]
   /** The project to read next. null hides it. */
   next?: CaseStudyNext | null
@@ -202,7 +212,7 @@ function Frame({ name, ...props }: React.ComponentProps<"div"> & { name?: string
 }
 
 /** Fills its box with a photo, over a low sun drawn in the theme colour, which a missing photo leaves. */
-function Photo({ src }: { src?: string }) {
+function Photo({ src, position }: { src?: string; position?: string }) {
   return (
     <>
       <svg
@@ -230,7 +240,7 @@ function Photo({ src }: { src?: string }) {
       {src ? (
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url("${src}")` }}
+          style={{ backgroundImage: `url("${src}")`, backgroundPosition: position }}
         />
       ) : null}
     </>
@@ -462,7 +472,7 @@ export function CaseStudy({
           aria-label={cover.alt}
           className={cn(bleed, "mt-10 lg:mt-12")}
         >
-          <Photo src={cover.src} />
+          <Photo src={cover.src} position={cover.position} />
         </Frame>
       ) : null}
 
@@ -503,7 +513,7 @@ export function CaseStudy({
           </div>
           <Frame aria-hidden name={nameOf(next.id)} className={bleed}>
             <div className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.025] motion-safe:group-focus-visible:scale-[1.025]">
-              <Photo src={next.image} />
+              <Photo src={next.image} position={next.position} />
             </div>
           </Frame>
         </Link>

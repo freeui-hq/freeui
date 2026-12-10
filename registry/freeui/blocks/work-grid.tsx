@@ -14,6 +14,8 @@ export type WorkGridProject = {
   meta?: string
   /** Photo URL. Without one, or until it loads, a picture drawn from the theme colour shows. */
   image?: string
+  /** The part of the photo to keep when it is cropped, as CSS writes it, such as "top". Defaults to the centre. */
+  position?: string
   href: string
 }
 
@@ -203,7 +205,10 @@ export function WorkGrid({
                         {project.image ? (
                           <div
                             className="absolute inset-0 bg-cover bg-center"
-                            style={{ backgroundImage: `url("${project.image}")` }}
+                            style={{
+                              backgroundImage: `url("${project.image}")`,
+                              backgroundPosition: project.position,
+                            }}
                           />
                         ) : null}
                       </div>
