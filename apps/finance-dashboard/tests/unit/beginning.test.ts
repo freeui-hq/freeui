@@ -61,10 +61,12 @@ describe("spending in the first month", () => {
       { id: "dining", label: "Dining", amount: 12 },
     ])
     const before = [...some, bought("2026-11-30", "Dining", 8)]
-    expect(spendingByCategory(state({ transactions: before }), "2026-12")).toMatchObject([
+    expect(spendingByCategory(state({ since: "2026-11-01", transactions: before }), "2026-12")).toMatchObject([
       { label: "Groceries", amount: 46, previous: 0 },
       { label: "Dining", amount: 12, previous: 8 },
     ])
+    // Nor against half a month.
+    expect(spendingByCategory(state({ since: "2026-11-20", transactions: before }), "2026-12")[0]).not.toHaveProperty("previous")
   })
   test("averages out over the months there have been", () => {
     const lunches = [bought("2026-11-30", "Dining", 90), bought("2026-10-30", "Dining", 30)]

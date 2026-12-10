@@ -1,6 +1,6 @@
 import { SPENDING, type Spending } from "@/lib/categories"
 
-import { addMonths, lastDay, monthOf, monthsFrom } from "./dates"
+import { addMonths, firstDay, lastDay, monthOf, monthsFrom } from "./dates"
 import { cents, sum } from "./money"
 import type { Flow } from "./streams"
 import type { State, Transaction } from "./types"
@@ -77,10 +77,11 @@ export const listed = (...all: Map<string, number>[]) =>
 export const monthBehind = (state: State) =>
   spentIn(state.transactions, lastMonth(state)) > 0 ? lastMonth(state) : thisMonth(state)
 
-/** What a month's money went on, with the month before for the change when there was one. */
-export function spendingByCategory({ transactions, today }: State, month = lastMonth({ today })) {
+/** What a month's money went on, with the month before for the change when there was all of one. */
+export function spendingByCategory({ transactions, today, since }: State, month = lastMonth({ today })) {
+  const monthBefore = addMonths(month, -1)
   const now = costs(inMonth(transactions, month))
-  const before = costs(inMonth(transactions, addMonths(month, -1)))
+  const before = costs(firstDay(monthBefore) < since ? [] : inMonth(transactions, monthBefore))
   return listed(now, before)
     .map((category) => ({
       id: category.toLowerCase(),

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { useAddress } from "@/lib/address"
 import { APP_NAME } from "@/lib/config"
+import { monthOf } from "@/lib/finance/dates"
 import { firstMonth } from "@/lib/finance/planning"
 import { lastMonths, monthSoFar, reportCsv, totalsIn } from "@/lib/finance/reports"
 import { lastMonth, thisMonth } from "@/lib/finance/spending"
@@ -24,17 +25,18 @@ import { Streams } from "./streams"
 import { TopPlaces } from "./top-places"
 import { YearByDay } from "./year-by-day"
 
-/** The period shown until another is chosen. */
+/** The period shown until another is chosen, once there are as many months. */
 const USUAL = "6"
 
-/** The periods to choose from, each with a name short enough for a phone. */
-const periodsOf = (state: State) => [
-  { id: "this", label: "This month", short: formatDate(thisMonth(state), "shortMonth"), period: monthSoFar(state) },
-  { id: "last", label: "Last month", short: formatDate(lastMonth(state), "shortMonth"), period: lastMonths(state, 1) },
-  { id: "3", label: "3 months", short: "3M", period: lastMonths(state, 3) },
-  { id: "6", label: "6 months", short: "6M", period: lastMonths(state, 6) },
-  { id: "12", label: "12 months", short: "12M", period: lastMonths(state, 12) },
-]
+/** The periods to choose from, each with a name short enough for a phone. One that goes no further back than another is left out. */
+const periodsOf = (state: State) =>
+  [
+    { id: "this", label: "This month", short: formatDate(thisMonth(state), "shortMonth"), period: monthSoFar(state) },
+    { id: "last", label: "Last month", short: formatDate(lastMonth(state), "shortMonth"), period: lastMonths(state, 1) },
+    { id: "3", label: "3 months", short: "3M", period: lastMonths(state, 3) },
+    { id: "6", label: "6 months", short: "6M", period: lastMonths(state, 6) },
+    { id: "12", label: "12 months", short: "12M", period: lastMonths(state, 12) },
+  ].filter(({ period: { from } }, i, all) => i === 0 || (from < all[i - 1]!.period.from && monthOf(from) >= firstMonth(state)))
 
 /** Hands the browser a file to save. */
 function save(name: string, text: string) {
@@ -57,9 +59,10 @@ export function Reports() {
   // Nothing is announced until the period changes: what the page shows on arrival is not news.
   const [changed, setChanged] = React.useState(false)
   // Until there is a month to look back on, there is only this one.
-  const isFirst = firstMonth(state) === thisMonth(state)
+  const isFirst = periods.length === 1
   const called = (id: string | null) => periods.find((each) => each.id === id)
-  const { id, period } = called(isFirst ? "this" : asked.get("period")) ?? called(USUAL)!
+  const usual = called(USUAL) ?? periods.at(-1)!
+  const { id, period } = called(asked.get("period")) ?? usual
   const { income, spending } = totalsIn(state.transactions, period)
 
   function exportCsv() {
@@ -89,7 +92,7 @@ export function Reports() {
               aria-label="Period"
               value={id}
               onValueChange={(next) => {
-                ask({ period: next === USUAL ? null : next })
+                ask({ period: next === usual.id ? null : next })
                 setChanged(true)
               }}
               options={periods.map(({ id: value, label, short }) => ({

@@ -14,14 +14,20 @@ import { useAppState } from "@/lib/store"
 import { COLORS, idsIn } from "./groups"
 import { RangeControl } from "./range"
 
-/** Cash, investments and net worth, day by day. */
+/** Net worth day by day and, where it is made of more than one of them, cash and investments. */
 export function OverTime() {
   const state = useAppState()
   const [months, setMonths] = React.useState(12)
+  const [cash, investments] = [idsIn(state, "cash"), idsIn(state, "investments")]
+  const isAll = (ids: string[]) => ids.length === state.accounts.length
   const series = [
     { id: "net-worth", label: "Net worth", color: "var(--foreground)", history: netWorthHistory(state) },
-    { id: "investments", label: "Investments", color: COLORS.investments, history: balanceHistory(state, idsIn(state, "investments")) },
-    { id: "cash", label: "Cash", color: COLORS.cash, history: balanceHistory(state, idsIn(state, "cash")) },
+    ...(investments.length && !isAll(investments)
+      ? [{ id: "investments", label: "Investments", color: COLORS.investments, history: balanceHistory(state, investments) }]
+      : []),
+    ...(cash.length && !isAll(cash)
+      ? [{ id: "cash", label: "Cash", color: COLORS.cash, history: balanceHistory(state, cash) }]
+      : []),
   ].map(({ history, ...line }) => ({ ...line, points: lastMonths(history, months) }))
 
   return (
@@ -48,7 +54,7 @@ export function OverTime() {
         series={series}
         variant="line"
         legend={false}
-        label={`Net worth, investments and cash ${inThePast(state, months)}`}
+        label={`${series.map(({ label }) => label).join(", ")} ${inThePast(state, months)}`}
         height={264}
         currency={CURRENCY}
         locale={LOCALE}

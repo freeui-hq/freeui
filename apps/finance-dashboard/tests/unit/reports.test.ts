@@ -47,6 +47,13 @@ describe("periods", () => {
     expect(monthSoFar(sample)).toEqual({ from: "2026-12-01", to: sample.today })
     expect(monthsIn({ from: "2025-11-01", to: "2026-02-28" })).toEqual(["2025-11", "2025-12", "2026-01", "2026-02"])
   })
+  test("go no further back than there is anything to look back on", () => {
+    const since = (day: string) => ({ ...sample, since: day })
+    expect(lastMonths(since("2026-10-14"), 6)).toEqual({ from: "2026-10-01", to: "2026-11-30" })
+    expect(lastMonths(since("2026-10-14"), 1)).toEqual(november)
+    // The first month is not over, and until it is there is none to look back on.
+    expect(lastMonths(since("2026-12-03"), 1)).toEqual(november)
+  })
   test("are held against the same length of time before", () => {
     expect(before(sample, lastMonths(sample, 6))).toEqual({ from: "2025-12-01", to: "2026-05-31" })
     expect(before(sample, { from: "2026-03-01", to: "2026-03-31" })).toEqual({ from: "2026-02-01", to: "2026-02-28" })

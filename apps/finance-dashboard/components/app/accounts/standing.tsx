@@ -5,19 +5,22 @@ import { NumberTicker } from "@/components/ui/number-ticker"
 import { standing } from "@/lib/finance/accounts"
 import { formatMoney, formatPercent, formatRise, inThePast, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
+import { cn } from "@/lib/utils"
 
-import { COLORS } from "./groups"
+import { COLORS, idsIn } from "./groups"
 
 /** Net worth, and one bar of everything behind it. */
 export function Standing() {
   const state = useAppState()
   const { netWorth, before, cash, investments, owed, credit } = standing(state)
   const cards = owed.amount || !credit.amount ? { label: "Owed", ...owed } : { label: "In credit", ...credit }
-  const parts = [
+  const all = [
     { id: "cash", label: "Cash", ...cash },
     { id: "investments", label: "Investments", ...investments },
     { id: "credit", ...cards },
   ] as const
+  const parts = all.filter(({ id }) => idsIn(state, id).length > 0)
+  const [first, ...others] = parts
 
   return (
     <Panel title="Net worth">
@@ -47,11 +50,18 @@ export function Standing() {
         </div>
         {/* Wide enough, and each part's figures start where its stretch of the bar does. What is owed ends where the bar does. */}
         <ul
-          style={{ "--parts": `minmax(11rem,${Math.max(0, cash.share)}fr) minmax(22rem,${investments.share + cards.share}fr)` } as React.CSSProperties}
-          className="mt-4 grid gap-3 @2xl:grid-cols-(--parts) @2xl:gap-1 @2xl:*:row-start-1 @2xl:*:nth-2:col-start-2 @2xl:*:nth-3:col-start-2 @2xl:*:nth-3:justify-self-end"
+          style={
+            {
+              "--parts": `minmax(11rem,${Math.max(0, first?.share ?? 0)}fr) minmax(${others.length * 11}rem,${others.reduce((share, part) => share + part.share, 0)}fr)`,
+            } as React.CSSProperties
+          }
+          className="mt-4 grid gap-3 @2xl:grid-cols-(--parts) @2xl:gap-1 @2xl:*:row-start-1 @2xl:*:not-first:col-start-2"
         >
           {parts.map(({ id, label, amount, share }) => (
-            <li key={id} className="flex items-baseline justify-between gap-4 text-sm @2xl:block">
+            <li
+              key={id}
+              className={cn("flex items-baseline justify-between gap-4 text-sm @2xl:block", id === "credit" && "@2xl:not-first:justify-self-end")}
+            >
               <p className="flex items-center gap-2 font-medium">
                 <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: COLORS[id] }} />
                 {label}

@@ -24,11 +24,11 @@ export type Period = { from: string; to: string }
 
 export const monthSoFar = (state: State): Period => ({ from: firstDay(thisMonth(state)), to: state.today })
 
-/** The last so many whole months. */
-export const lastMonths = (state: State, count: number): Period => ({
-  from: firstDay(addMonths(thisMonth(state), -count)),
-  to: lastDay(lastMonth(state)),
-})
+/** The last so many whole months or, for someone who has not been here as long, as many as there have been. */
+export function lastMonths(state: State, count: number): Period {
+  const [from, first, last] = [addMonths(thisMonth(state), -count), monthOf(state.since), lastMonth(state)]
+  return { from: firstDay(from < first && first <= last ? first : from), to: lastDay(last) }
+}
 
 /** Every month a period touches, oldest first. */
 export const monthsIn = ({ from, to }: Period) => monthsFrom(from, to)
