@@ -12,9 +12,9 @@ import type { Goal } from "@/lib/finance/types"
 import { formatMoney, formatPercent, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
-/** A goal's part of the bar: one blue for them all, lighter for each. */
+/** A goal's part of the bar: one blue for them all, paler for each, and never as pale as the card. */
 const shade = (i: number, count: number) =>
-  `color-mix(in oklab, var(--primary) ${Math.round(100 - (64 * i) / Math.max(1, count - 1))}%, var(--card))`
+  `color-mix(in oklab, var(--primary) ${Math.round(100 - (38 * i) / Math.max(1, count - 1))}%, var(--card))`
 
 /** What no goal has claimed: there, but not filled in. */
 const UNCLAIMED =
