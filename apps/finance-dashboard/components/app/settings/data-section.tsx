@@ -48,8 +48,7 @@ export function DataSection() {
           variant="destructive"
           onConfirm={putBack}
           confirmedLabel="It is back"
-          // The colour that fills it is a light one in the dark, where white words on it cannot be read.
-          className="h-9 rounded-lg px-3 dark:[&>.bg-destructive]:text-background"
+          className="h-9 rounded-lg px-3"
         >
           Hold to start again
         </HoldButton>
