@@ -670,6 +670,27 @@ export const registry: RegistryEntry[] = [
     ],
     tags: ["scroll", "progress", "reading", "article", "spring"],
   },
+  {
+    name: "page-transition",
+    kind: "component",
+    title: "Page Transition",
+    description: "Animates the change from one page to the next with one of five presets, and lets a cover on one page grow into its place on the next.",
+    category: "motion",
+    file: ui("page-transition"),
+    example: example("page-transition"),
+    whenToUse:
+      "A site whose pages should feel like one place, such as a portfolio, a blog or a marketing site. In a Next.js app, wrap what each page.tsx returns in one PageTransition and leave the header and footer in layout.tsx. It has to be in the page: a layout stays mounted, so nothing plays there; app/template.tsx misses the move from /work/one to /work/two; and a wrapper in the layout keyed by the pathname throws away the pages Next.js keeps ready, with what people typed in them. A loading.tsx needs no wrapper: it shows at once, and the page plays when it arrives. Link the pages with next/link, because a plain a tag loads a whole new document and nothing plays. On links that lead back, add transitionTypes={[\"nav-back\"]}, and slide and wipe play the other way. To grow a cover into the next page, put it in a SharedElement of the same name on both pages; the next page has to show it right away, not after a loading state. Whatever the pages share, such as a sticky header, stays still and above the moving page, and clicks land while it plays. Only a growing cover can pass over the header; data-fui-still on the header keeps it above that too. The browser's Back and Forward stay instant, and reduced motion gets a short crossfade. It needs React 19.3, which the Next.js 16.5 App Router includes; with an older React or a browser without view transitions, pages change as usual. Another router has to change pages inside startTransition. Skip it in an app people work in all day, or use fade there. For content that enters as it scrolls into view, use Reveal. To switch views inside a page, use Animated Tabs.",
+    props: [
+      { name: "preset", type: '"rise" | "fade" | "slide" | "scale" | "wipe"', default: '"rise"', description: "How this page arrives, whichever page it follows. rise moves up as it fades in, fade only fades, slide comes in from the right, scale grows a little as it fades in and wipe uncovers it from the right. After a link of the nav-back type, slide and wipe come from the left; in a right-to-left page, the other way round." },
+      { ...classNameProp, description: "Classes for the div around the page, merged last so they win, such as flex-1." },
+      { name: "children", type: "ReactNode", description: "The page. Its children move together, so anything fixed to the window belongs in the layout." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute." },
+      { name: "SharedElement name", type: "string", description: "Pairs this box with the one of the same name on the next page. On each page, use a name once. A plain img inside holds the page back until it has loaded, for up to 1.3 seconds; give it loading=\"lazy\", or use next/image or a background." },
+      { name: "SharedElement className", type: "string", description: "The box's shape, such as aspect-4/3 overflow-hidden rounded-xl. It may differ on the two pages. It also takes any native div attribute." },
+      { name: "data-fui-still", type: "attribute", description: "For the sticky header in your layout, so that growing covers pass under it. One element per page." },
+    ],
+    tags: ["route", "navigation", "view transition", "shared element", "morph"],
+  },
 
   // ─── Navigation ───────────────────────────────────────────────────────────
   {
