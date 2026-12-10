@@ -42,8 +42,8 @@ export function Assistant() {
   }
 
   return (
-    // As tall as what is left of the window under the top bar, with the page's own padding.
-    <div className="mx-auto -mb-6 flex h-[calc(100dvh-5rem-1px)] min-h-128 w-full max-w-180 flex-col lg:-mb-8 lg:h-[calc(100dvh-5.5rem-1px)]">
+    // As tall as what is left of the window between the bars, with the page's own padding.
+    <div className="mx-auto -mb-6 flex h-[calc(100dvh-5rem-1px-var(--tab-bar))] min-h-112 w-full max-w-180 flex-col lg:-mb-8 lg:h-[calc(100dvh-5.5rem-1px)]">
       <PageHeader
         title={`Ask ${APP_NAME}`}
         description={started ? undefined : "Ask about your money in your own words."}

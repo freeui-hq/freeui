@@ -1,11 +1,13 @@
 import AxeBuilder from "@axe-core/playwright"
 
+import { APP_NAME } from "@/lib/config"
+
 import { expect, overflow, PAGES, test } from "./helpers"
 
 for (const { path, title, heading } of PAGES) {
   test(`${path} is titled, fits the window and can be read by everyone`, async ({ page }) => {
     await page.goto(path)
-    await expect(page).toHaveTitle(`${title} · Halcyon`)
+    await expect(page).toHaveTitle(`${title} · ${APP_NAME}`)
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)
     expect(await overflow(page)).toBeLessThanOrEqual(0)
 

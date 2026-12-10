@@ -1,3 +1,5 @@
+import { APP_NAME } from "@/lib/config"
+
 import { expect, test } from "./helpers"
 
 test("search finds a page, an account and a thing to do", async ({ page }) => {
@@ -8,7 +10,7 @@ test("search finds a page, an account and a thing to do", async ({ page }) => {
     ["move money", () => expect(page.getByRole("dialog", { name: "Move money" })).toBeVisible()],
   ] as const) {
     await page.keyboard.press("ControlOrMeta+k")
-    await page.getByRole("dialog", { name: "Search Halcyon" }).getByRole("combobox").fill(words)
+    await page.getByRole("dialog", { name: `Search ${APP_NAME}` }).getByRole("combobox").fill(words)
     await page.keyboard.press("Enter")
     await check()
   }
@@ -21,11 +23,11 @@ test("the menu reaches every page without loading it anew", async ({ page, isMob
     if (isMobile) await page.getByRole("button", { name: "Menu", exact: true }).click()
     const menu = isMobile ? page.getByRole("dialog", { name: "Menu" }) : page.getByRole("complementary")
     await menu.getByRole("link", { name: new RegExp(`^${name}`) }).click()
-    await expect(page).toHaveTitle(`${name} · Halcyon`)
+    await expect(page).toHaveTitle(`${name} · ${APP_NAME}`)
     expect(await page.evaluate(() => "kept" in window)).toBe(true)
   }
   await page.goBack()
-  await expect(page).toHaveTitle("Settings · Halcyon")
+  await expect(page).toHaveTitle(`Settings · ${APP_NAME}`)
 })
 
 test("amounts can be hidden, and stay hidden", async ({ page }) => {

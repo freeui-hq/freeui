@@ -244,10 +244,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
     >
       {children}
       {/* Room at the end of the page for the tab bar, which floats over it on phones. */}
-      <div aria-hidden className="h-16 sm:hidden" />
+      <div aria-hidden className="h-(--tab-bar) print:hidden" />
       <TabBar current={sectionOf(pathname)} />
       <Dialogs />
-      <Toaster />
+      <Toaster className="max-sm:bottom-[calc(var(--tab-bar)+0.75rem)]" />
     </DashboardShell>
   )
 }

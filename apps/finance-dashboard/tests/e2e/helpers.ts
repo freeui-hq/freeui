@@ -1,5 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test"
 
+import { APP_NAME } from "@/lib/config"
+
 export { expect }
 
 /** Waits until React has taken the page over, so that what a test types and presses is heard. */
@@ -47,7 +49,7 @@ export const test = base.extend<{ quiet: void }>({
 
 export const PAGES = [
   { path: "/", title: "Overview", heading: /^Welcome back/ },
-  { path: "/assistant", title: "Ask Halcyon", heading: /Ask Halcyon/ },
+  { path: "/assistant", title: `Ask ${APP_NAME}`, heading: `Ask ${APP_NAME}` },
   { path: "/transactions", title: "Transactions", heading: "Transactions" },
   { path: "/accounts", title: "Accounts", heading: "Accounts" },
   { path: "/accounts/savings", title: "Rainy day savings", heading: "Rainy day savings" },

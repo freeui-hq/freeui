@@ -46,8 +46,9 @@
 }
 
 /*
- * Halcyon is named for the kingfisher, and for the calm days its legend promises: deep water blue,
- * sea mist for paper, and a little of the bird's orange. Change these to make the app yours.
+ * The theme, in shadcn/ui's tokens. Change these, or paste a theme over :root and .dark here, to
+ * make the app yours. Halcyon is named for the kingfisher, and for the calm days its legend
+ * promises: deep water blue, sea mist for paper, and a little of the bird's orange.
  */
 :root {
   --radius: 0.625rem;
@@ -74,10 +75,6 @@
   --chart-3: oklch(0.62 0.095 185);
   --chart-4: oklch(0.43 0.1 278);
   --chart-5: oklch(0.66 0.11 85);
-  --positive: oklch(0.53 0.11 163);
-  --warm: oklch(0.57 0.14 50);
-  --sea: oklch(0.3 0.06 237);
-  --sea-foreground: oklch(0.97 0.012 215);
 }
 
 /* For screens. A page is printed in the light theme. */
@@ -106,16 +103,43 @@
     --chart-3: oklch(0.76 0.1 183);
     --chart-4: oklch(0.68 0.12 285);
     --chart-5: oklch(0.84 0.09 90);
+  }
+}
+
+/*
+ * What Halcyon adds to a theme: good news, things to look at, and the deep water behind the
+ * headline figure. The water is the theme's own colour, so a new theme changes it too.
+ */
+:root {
+  --positive: oklch(0.53 0.11 163);
+  --warm: oklch(0.57 0.14 50);
+  --sea: oklch(from var(--primary) 0.3 min(c * 0.61, 0.1) calc(h + 5));
+  --sea-foreground: oklch(from var(--sea) 0.97 min(c * 0.2, 0.012) calc(h - 22));
+}
+@media screen {
+  .dark {
     --positive: oklch(0.76 0.13 163);
     --warm: oklch(0.78 0.14 60);
-    --sea: oklch(0.255 0.05 238);
-    --sea-foreground: oklch(0.97 0.012 215);
+    --sea: oklch(from var(--primary) 0.255 min(c * 0.46, 0.08) calc(h + 16));
+  }
+}
+
+/* The bar of tabs at the bottom of a phone's screen, which what scrolls has to clear. */
+:root {
+  --tab-bar: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+}
+@media (min-width: 40rem) {
+  :root {
+    --tab-bar: 0px;
   }
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-padding-block: 4.5rem calc(var(--tab-bar) + 1rem);
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
@@ -182,16 +206,17 @@
   --card: color-mix(in oklab, var(--sea-foreground) 10%, var(--sea));
   --popover: oklch(0.985 0.004 220);
   --popover-foreground: oklch(0.225 0.032 240);
-  --primary: oklch(0.84 0.09 205);
-  --primary-foreground: oklch(0.19 0.035 240);
-  --ring: oklch(0.84 0.09 205);
-  --chart-1: oklch(0.82 0.1 205);
+  --primary: oklch(from var(--sea) 0.84 min(c * 1.5, 0.12) calc(h - 32));
+  --primary-foreground: oklch(from var(--sea) 0.19 min(c * 0.6, 0.04) h);
+  --ring: var(--primary);
+  --chart-1: oklch(from var(--sea) 0.82 min(c * 1.7, 0.13) calc(h - 32));
   --warm: oklch(0.79 0.15 62);
   color: var(--foreground);
-  background: linear-gradient(170deg, oklch(0.345 0.07 234), oklch(0.255 0.055 240));
-}
-.dark .sea {
-  background: linear-gradient(170deg, oklch(0.295 0.058 236), oklch(0.215 0.04 241));
+  background: linear-gradient(
+    170deg,
+    oklch(from var(--sea) calc(l + 0.045) calc(c * 1.16) calc(h - 3)),
+    oklch(from var(--sea) calc(l - 0.045) calc(c * 0.9) calc(h + 3))
+  );
 }
 .sea [class*="bg-popover"] {
   --muted-foreground: oklch(0.5 0.028 235);
@@ -202,13 +227,12 @@
  * slow swell on it, and a sky that goes from night to dawn when the goal is reached.
  */
 .porthole {
-  --sky: oklch(0.255 0.055 240), oklch(0.36 0.068 232);
-  --dawn: oklch(0.36 0.07 240), oklch(0.55 0.06 230) 37%, oklch(0.78 0.07 75) 82%, oklch(0.87 0.09 80);
-  --water: oklch(0.82 0.1 205);
+  --sky: oklch(from var(--sea) calc(l - 0.045) c h), oklch(from var(--sea) calc(l + 0.06) calc(c * 1.13) calc(h - 5));
+  --dawn:
+    oklch(from var(--sea) 0.36 calc(c * 1.15) h), oklch(from var(--sea) 0.55 c calc(h - 7)) 37%,
+    oklch(0.78 0.07 75) 82%, oklch(0.87 0.09 80);
+  --water: oklch(from var(--sea) 0.82 min(c * 1.7, 0.13) calc(h - 32));
   --sun: oklch(0.79 0.15 62);
-}
-.dark .porthole {
-  --sky: oklch(0.215 0.04 241), oklch(0.31 0.058 236);
 }
 @keyframes swell {
   to {

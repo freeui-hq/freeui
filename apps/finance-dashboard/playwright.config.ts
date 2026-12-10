@@ -16,7 +16,7 @@ export default defineConfig({
     { name: "phone", use: devices["iPhone 15"] },
   ],
   webServer: {
-    command: `pnpm build && pnpm start --port ${PORT} --hostname 127.0.0.1`,
+    command: `npx next build && npx next start --port ${PORT} --hostname 127.0.0.1`,
     url: `http://127.0.0.1:${PORT}`,
     timeout: 240_000,
     reuseExistingServer: !process.env.CI,
