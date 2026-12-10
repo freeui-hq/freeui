@@ -1,2 +1,3 @@
 # The Finance Dashboard template became a whole app.
 /templates/finance-dashboard /templates 301
+/view/finance-dashboard /demo/finance-dashboard 301
