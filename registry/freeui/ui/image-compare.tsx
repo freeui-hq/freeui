@@ -80,7 +80,7 @@ export function ImageCompare({
     }
     const controls = animate(shown, position, SPRING)
     return () => controls.stop()
-  }, [position])
+  }, [position, reduce, shown])
 
   function move(next: number, spring: boolean) {
     next = clamp(next)
