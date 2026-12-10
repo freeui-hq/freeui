@@ -38,9 +38,12 @@ export function lastMonths(points: Point[], months: number) {
   return months > 3 ? weekly(span) : span
 }
 
-/** Money into and out of an account in a month, transfers included. Both are above zero. */
-export function moved(state: State, { id }: Account, month = thisMonth(state)) {
-  const own = inMonth(state.transactions, month).filter((t) => t.account === id)
+/** Money into and out of an account in a month. */
+export const moved = (state: State, { id }: Account, month = thisMonth(state)) =>
+  movedBy(inMonth(state.transactions, month).filter((t) => t.account === id))
+
+/** What some of an account's transactions moved into it and out of it, transfers included. Both are above zero. */
+export function movedBy(own: Transaction[]) {
   const { income, spending } = inAndOut(own)
   const transfers = (way: 1 | -1) =>
     own.map((t) => (t.category === "Transfers" ? Math.max(0, t.amount * way) : 0))

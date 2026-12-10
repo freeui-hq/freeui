@@ -9,7 +9,12 @@ export function CategoryMark({ category, className }: { category: string; classN
   return (
     <span
       aria-hidden
-      className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground", className)}
+      className={cn(
+        "grid size-9 shrink-0 place-items-center rounded-full",
+        // Money that only moved between your own accounts is quieter than money that came or went.
+        category === "Transfers" ? "bg-muted text-muted-foreground" : "bg-accent text-accent-foreground",
+        className
+      )}
     >
       <Icon className="size-4" strokeWidth={1.75} />
     </span>
