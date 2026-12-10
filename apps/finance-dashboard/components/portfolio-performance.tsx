@@ -65,10 +65,11 @@ const RANGES: Record<PortfolioRange, { label: string; name: string; phrase: stri
 }
 const ORDER = Object.keys(RANGES) as PortfolioRange[]
 
-// Gains keep the text colour, because --primary text falls below 4.5:1 on dark cards. Losses mix
-// the destructive colour toward the text colour, which keeps 4.5:1 in light and dark themes.
+// Gains take the theme's --positive. Without one they keep the text colour, because --primary text
+// falls below 4.5:1 on dark cards. Losses mix the destructive colour toward the text colour, which
+// keeps 4.5:1 in light and dark themes.
 const TONES: Record<Direction, string> = {
-  up: "text-foreground",
+  up: "text-[color:var(--positive,var(--foreground))]",
   down: "text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]",
   flat: "text-muted-foreground",
 }
@@ -111,7 +112,7 @@ function Arrow({ direction }: { direction: Direction }) {
       viewBox="0 0 12 12"
       fill="none"
       aria-hidden
-      className={cn("size-[0.85em] shrink-0", direction === "up" && "text-primary")}
+      className={cn("size-[0.85em] shrink-0", direction === "up" && "text-[color:var(--positive,var(--primary))]")}
     >
       <path
         d={ARROWS[direction]}

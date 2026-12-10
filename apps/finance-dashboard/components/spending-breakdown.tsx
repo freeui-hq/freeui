@@ -9,7 +9,7 @@ import { DonutChart } from "@/components/ui/donut-chart"
 export type SpendingCategory = {
   id: string
   label: string
-  /** Spent in the period. Either sign works, so -612 and 612 both mean 612 spent. */
+  /** Spent in the period. Below zero, more came back than was spent: -40 is listed as a refund of 40. */
   amount: number
   /** Spent in the period before, to show the change. */
   previous?: number
@@ -53,7 +53,7 @@ function chartColor(index: number) {
   return `color-mix(in srgb, ${base} ${round < 3 ? 60 : 35}%, ${toward})`
 }
 
-const spent = (amount: number) => (Number.isFinite(amount) ? Math.abs(amount) : 0)
+const atLeastZero = (amount: number) => (Number.isFinite(amount) ? Math.max(0, amount) : 0)
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
 
 function changeOf(amount: number, previous: number | undefined, percent: Intl.NumberFormat): Change | null {
@@ -69,8 +69,8 @@ function changeOf(amount: number, previous: number | undefined, percent: Intl.Nu
 
 /**
  * Where the money went: a donut of spending by category beside a list ranked largest first, with
- * each category's amount, share and change against the period before. Hovering, focusing or
- * tapping a row highlights its slice, and hovering or tapping a slice highlights its row.
+ * each category's amount, share and change against the period before, and refunds last. Hovering,
+ * focusing or tapping a row highlights its slice, and hovering or tapping a slice highlights its row.
  */
 export function SpendingBreakdown({
   categories,
@@ -95,23 +95,27 @@ export function SpendingBreakdown({
   const ranked = categories
     .map((category) => ({
       ...category,
-      amount: spent(category.amount),
-      previous: category.previous === undefined ? undefined : spent(category.previous),
+      amount: atLeastZero(category.amount),
+      refund: atLeastZero(-category.amount),
+      previous: category.previous === undefined ? undefined : atLeastZero(category.previous),
     }))
-    .sort((a, b) => b.amount - a.amount)
+    .sort((a, b) => b.amount - a.amount || a.refund - b.refund)
   const total = ranked.reduce((sum, category) => sum + category.amount, 0)
-  const whole = ranked.every((category) => Number.isInteger(category.amount))
-  const money = new Intl.NumberFormat(locale, {
+  const whole = ranked.every((category) => Number.isInteger(category.amount) && Number.isInteger(category.refund))
+  const currencyFormat: Intl.NumberFormatOptions = {
     style: "currency",
     currency,
     ...(whole ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}),
-  })
+  }
+  const money = new Intl.NumberFormat(locale, currencyFormat)
+  const signed = new Intl.NumberFormat(locale, { ...currencyFormat, signDisplay: "always" })
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 })
   const rows = ranked.map((category, i) => {
+    const row = { ...category, color: chartColor(i) }
+    if (category.refund > 0) return { ...row, money: signed.format(category.refund), share: "Refund", change: null }
     const fraction = total ? category.amount / total : 0
     return {
-      ...category,
-      color: chartColor(i),
+      ...row,
       money: money.format(category.amount),
       share: fraction > 0 && fraction < 0.005 ? `<${percent.format(0.01)}` : percent.format(fraction),
       change: changeOf(category.amount, category.previous, percent),
@@ -204,7 +208,7 @@ export function SpendingBreakdown({
                 key={row.id}
                 tabIndex={i === tabStop ? 0 : -1}
                 suppressHydrationWarning
-                aria-label={`${row.label}, ${row.money}, ${row.share} of spending${row.change ? `, ${row.change.spoken}` : ""}`}
+                aria-label={`${row.label}, ${row.money}, ${row.refund > 0 ? "refund" : `${row.share} of spending`}${row.change ? `, ${row.change.spoken}` : ""}`}
                 data-active={activeId === row.id || undefined}
                 onFocus={(event) => {
                   setStop(i)
@@ -219,14 +223,25 @@ export function SpendingBreakdown({
                 }}
                 className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-md px-2 py-1.5 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-muted motion-reduce:transition-none @min-[21rem]:grid-cols-[auto_minmax(0,1fr)_auto_2.75rem_4.25rem]"
               >
-                <span aria-hidden className="size-2.5 rounded-full" style={{ background: row.color }} />
+                {/* Hollow where there is no slice. */}
+                <span
+                  aria-hidden
+                  className={cn("size-2.5 rounded-full", row.amount === 0 && "border border-muted-foreground")}
+                  style={row.amount > 0 ? { background: row.color } : undefined}
+                />
                 <span className="min-w-0 break-words">{row.label}</span>
-                <span suppressHydrationWarning className="text-right font-medium tabular-nums">
+                <span
+                  suppressHydrationWarning
+                  className={cn(
+                    "text-right font-medium tabular-nums",
+                    row.refund > 0 && "text-[color:var(--positive,inherit)]"
+                  )}
+                >
                   {row.money}
                 </span>
                 <span
                   suppressHydrationWarning
-                  className="col-start-2 text-xs text-muted-foreground tabular-nums @min-[21rem]:col-start-auto @min-[21rem]:text-right @min-[21rem]:text-sm"
+                  className="col-start-2 text-xs text-muted-foreground tabular-nums @min-[21rem]:col-start-auto @min-[21rem]:justify-self-end @min-[21rem]:text-sm"
                 >
                   {row.share}
                 </span>

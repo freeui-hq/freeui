@@ -18,7 +18,7 @@ export interface SparklineProps extends Omit<React.ComponentProps<"div">, "child
 }
 
 const COLORS: Record<SparklineTrend, string> = {
-  up: "var(--primary)",
+  up: "var(--positive, var(--primary))",
   down: "var(--destructive)",
   flat: "var(--muted-foreground)",
 }

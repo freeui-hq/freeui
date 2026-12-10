@@ -67,6 +67,21 @@ function settle(input: HTMLInputElement, length: number): Span {
 }
 
 /**
+ * Where the next key lands: the caret a deletion left between characters, or the settled slot. A
+ * caret that has moved since no longer counts.
+ */
+function place(
+  input: HTMLInputElement,
+  between: React.RefObject<number | null>,
+  length: number
+): Span {
+  const at = between.current
+  if (at !== null && input.selectionStart === at && input.selectionEnd === at) return [at, at]
+  between.current = null
+  return settle(input, length)
+}
+
+/**
  * A one-time code field. One real input lies transparent over a row of slots, so paste, SMS
  * autofill, Backspace and every input method work natively. Characters pop into their slots, the
  * active slot carries a ring and a blinking caret, and an invalid code shakes.
@@ -102,19 +117,11 @@ export function OtpField({
   // there rather than overwriting the character that slid into the slot.
   const between = React.useRef<number | null>(null)
 
-  /** Where the next key lands: the caret left by a deletion, or the settled slot. */
-  function place(input: HTMLInputElement): Span {
-    const at = between.current
-    if (at !== null && input.selectionStart === at && input.selectionEnd === at) return [at, at]
-    between.current = null
-    return settle(input, length)
-  }
-
   // Typing, paste, autofill and the parent all change the value; once it is in the DOM, read
   // the caret again.
   React.useLayoutEffect(() => {
     const input = rootRef.current?.querySelector("input")
-    if (input && input === document.activeElement) setSpan(place(input))
+    if (input && input === document.activeElement) setSpan(place(input, between, length))
   }, [value, length])
 
   function commit(next: string) {
@@ -253,12 +260,12 @@ export function OtpField({
         onPaste={handlePaste}
         onSelect={(event) => {
           onSelect?.(event)
-          setSpan(place(event.currentTarget))
+          setSpan(place(event.currentTarget, between, length))
         }}
         onClick={handleClick}
         onFocus={(event) => {
           onFocus?.(event)
-          setSpan(place(event.currentTarget))
+          setSpan(place(event.currentTarget, between, length))
         }}
         onBlur={(event) => {
           onBlur?.(event)
