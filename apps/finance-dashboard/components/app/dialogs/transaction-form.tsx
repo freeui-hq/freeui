@@ -64,14 +64,11 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     }
     closeDialog()
     if (transaction) {
-      updateTransaction(transaction.id, draft)
-      toast("Transaction saved", {
-        type: "success",
-        action: { label: "Undo", onClick: () => updateTransaction(transaction.id, transaction) },
-      })
+      const undo = updateTransaction(transaction.id, draft)
+      toast("Transaction saved", { type: "success", action: { label: "Undo", onClick: undo } })
       return
     }
-    const added = addTransactions([{ ...draft, status: "posted" }])
+    const undo = addTransactions([{ ...draft, status: "posted" }])
     toast(`Added ${draft.description}`, {
       description: (
         <>
@@ -79,7 +76,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
         </>
       ),
       type: "success",
-      action: { label: "Undo", onClick: () => removeTransactions(added.map((t) => t.id)) },
+      action: { label: "Undo", onClick: undo },
     })
   }
 

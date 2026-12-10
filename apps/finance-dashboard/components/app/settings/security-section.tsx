@@ -61,8 +61,8 @@ function TwoStep() {
   }
 
   function turnOff() {
-    updatePreferences({ twoStep: false })
-    toast("Two-step sign-in is off", { action: { label: "Undo", onClick: () => updatePreferences({ twoStep: true }) } })
+    const undo = updatePreferences({ twoStep: false })
+    toast("Two-step sign-in is off", { action: { label: "Undo", onClick: undo } })
   }
 
   if (settingUp) {

@@ -1,0 +1,198 @@
+import { beforeEach, describe, expect, test, vi } from "vitest"
+
+import type { Goal, State, Transaction } from "@/lib/finance/types"
+
+import { aState } from "./a-state"
+
+const goal = (id: string, saved: number): Goal => ({ id, name: id, target: 1000, saved, monthly: 50 })
+const bought = (id: string, date: string, amount: number): Transaction => ({
+  id,
+  date,
+  description: id,
+  category: "Dining",
+  account: "checking",
+  amount,
+  status: "posted",
+})
+
+const loaded = aState({
+  transactions: [bought("cake", "2026-12-08", -8), bought("tea", "2026-12-08", -3), bought("lunch", "2026-12-01", -12)],
+  goals: [goal("boat", 100), goal("bike", 200), goal("home", 300)],
+  limits: { Dining: 300, Travel: 100 },
+  devices: ["here", "phone", "work"].map((id) => ({ id, name: id, lastUsed: "2026-12-09" })),
+  profile: { name: "Nina Petrova", email: "nina@example.com", image: "/nina.webp" },
+})
+
+/** Opens the app in a browser tab of its own, where the store starts afresh. */
+async function aTab(from: State = loaded) {
+  vi.resetModules()
+  const store = await import("@/lib/store")
+  const close = store.start(from)
+  return { ...store, close, now: () => JSON.parse(store.exportState()) as State }
+}
+
+const ids = (things: { id: string }[]) => things.map(({ id }) => id)
+
+beforeEach(() => {
+  const kept = new Map<string, string>()
+  const window = new EventTarget()
+  vi.stubGlobal("window", window)
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => kept.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      kept.set(key, value)
+      // Tabs hear of what another one keeps.
+      window.dispatchEvent(Object.assign(new Event("storage"), { key }))
+    },
+  })
+})
+
+describe("undoing takes back one change, whatever has happened since", () => {
+  test("two goals that were deleted come back one at a time, to where they were", async () => {
+    const { now, removeGoal } = await aTab()
+    const undoBoat = removeGoal("boat")
+    const undoBike = removeGoal("bike")
+    expect(ids(now().goals)).toEqual(["home"])
+    undoBoat()
+    expect(ids(now().goals)).toEqual(["boat", "home"])
+    undoBike()
+    expect(now().goals).toEqual(loaded.goals)
+  })
+
+  test("a goal that comes back leaves the others as they are now", async () => {
+    const { now, removeGoal, fillGoal } = await aTab()
+    const undo = removeGoal("boat")
+    fillGoal("home", 100)
+    undo()
+    expect(now().goals.map(({ id, saved }) => [id, saved])).toEqual([
+      ["boat", 100],
+      ["bike", 200],
+      ["home", 400],
+    ])
+  })
+
+  test("money put into a goal twice is taken back in either order", async () => {
+    const { now, fillGoal } = await aTab()
+    const saved = () => now().goals[0]!.saved
+    const undoFirst = fillGoal("boat", 100)
+    const undoSecond = fillGoal("boat", 250)
+    undoFirst()
+    expect(saved()).toBe(350)
+    undoSecond()
+    expect(saved()).toBe(100)
+  })
+
+  test("a transaction that was changed has exactly the fields it had", async () => {
+    const { now, updateTransaction } = await aTab()
+    const undo = updateTransaction("tea", { date: "2026-12-01", amount: -4, note: "With Hana." })
+    expect(now().transactions.find(({ id }) => id === "tea")).toMatchObject({ amount: -4, note: "With Hana." })
+    undo()
+    expect(now().transactions).toEqual(loaded.transactions)
+  })
+
+  test("of two changes to one thing, the later stays when the earlier is undone", async () => {
+    const { now, updateTransaction, setLimits } = await aTab()
+    const undoAmount = updateTransaction("tea", { amount: -4 })
+    updateTransaction("tea", { amount: -5, description: "Two teas" })
+    undoAmount()
+    expect(now().transactions.find(({ id }) => id === "tea")).toMatchObject({ amount: -5, description: "Two teas" })
+
+    const undoLow = setLimits({ Dining: 50 })
+    const undoHigh = setLimits({ Dining: 500 })
+    undoLow()
+    expect(now().limits).toEqual({ Dining: 500, Travel: 100 })
+    undoHigh()
+    expect(now().limits).toEqual(loaded.limits)
+  })
+
+  test("a transaction that was deleted comes back once, to its place in the day", async () => {
+    const { now, removeTransactions } = await aTab()
+    const undo = removeTransactions(["cake"])
+    undo()
+    undo()
+    expect(now().transactions).toEqual(loaded.transactions)
+  })
+
+  test("starting again and what came after are undone in either order, and nothing is there twice", async () => {
+    const { now, addTransactions, removeTransactions, reset } = await aTab()
+    addTransactions([bought("", "2026-12-09", -20)])
+    const undoReset = reset()
+    expect(now()).toEqual(loaded)
+    const undoDelete = removeTransactions(["tea"])
+    undoReset()
+    expect(now().transactions.map(({ description }) => description)).toEqual(["", "cake", "lunch"])
+    undoReset()
+    undoDelete()
+    expect(now().transactions.map(({ description }) => description)).toEqual(["", "cake", "tea", "lunch"])
+  })
+
+  test("two devices that were signed out are signed in again in turn", async () => {
+    const { now, signOutDevice } = await aTab()
+    const undoPhone = signOutDevice("phone")
+    const undoWork = signOutDevice("work")
+    undoPhone()
+    expect(ids(now().devices)).toEqual(["here", "phone"])
+    undoWork()
+    expect(now().devices).toEqual(loaded.devices)
+  })
+
+  test("cards, the profile and preferences go back to what they were", async () => {
+    const { now, updateProfile, updatePreferences } = await aTab()
+    const undoName = updateProfile({ name: "Nina" })
+    const undoPhoto = updateProfile({ image: undefined })
+    const undoTwoStep = updatePreferences({ twoStep: true })
+    expect(now().profile).toEqual({ name: "Nina", email: "nina@example.com" })
+    undoName()
+    expect(now().profile).toEqual({ name: "Nina Petrova", email: "nina@example.com" })
+    undoPhoto()
+    undoTwoStep()
+    expect(now()).toEqual(loaded)
+  })
+})
+
+describe("what the browser keeps", () => {
+  test("is there on the next visit", async () => {
+    const before = await aTab()
+    before.addTransactions([bought("", "2026-12-09", -20)])
+    before.updateProfile({ image: undefined })
+    const after = await aTab()
+    expect(after.now()).toEqual(before.now())
+    expect(after.now().profile).not.toHaveProperty("image")
+  })
+
+  test("is nothing to someone else", async () => {
+    const { removeGoal } = await aTab()
+    removeGoal("boat")
+    const other = { ...loaded, profile: { name: "Tomas Novak", email: "tomas@example.com" } }
+    expect((await aTab(other)).now()).toEqual(other)
+  })
+
+  test("is the same in every tab, and can be undone in each", async () => {
+    const one = await aTab()
+    const two = await aTab()
+    const undo = one.removeGoal("boat")
+    two.fillGoal("bike", 100)
+    expect(one.now()).toEqual(two.now())
+    undo()
+    expect(one.now().goals.map(({ saved }) => saved)).toEqual([100, 300, 300])
+    expect(two.now()).toEqual(one.now())
+  })
+
+  test("is no news to a tab that has gone", async () => {
+    const one = await aTab()
+    one.close()
+    const two = await aTab()
+    two.removeGoal("boat")
+    expect(one.now().goals).toHaveLength(3)
+  })
+
+  test("says whether the sign-in page wants a code", async () => {
+    const { isTwoStep, updatePreferences } = await aTab()
+    expect(isTwoStep()).toBe(false)
+    const undo = updatePreferences({ twoStep: true })
+    updatePreferences({ alerts: loaded.preferences.alerts })
+    expect(isTwoStep()).toBe(true)
+    undo()
+    expect(isTwoStep()).toBe(false)
+  })
+})

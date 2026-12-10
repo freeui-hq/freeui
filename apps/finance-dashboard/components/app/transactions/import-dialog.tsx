@@ -14,7 +14,7 @@ import { CATEGORIES } from "@/lib/categories"
 import { accountName, accountsOf } from "@/lib/finance/balances"
 import { readTransactions, type ImportResult } from "@/lib/finance/import"
 import { formatDate, formatMoney, formatSigned } from "@/lib/format"
-import { addTransactions, removeTransactions, useAppState } from "@/lib/store"
+import { addTransactions, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 const transactionsWord = (n: number) => (n === 1 ? "1 transaction" : `${n} transactions`)
@@ -69,7 +69,7 @@ function Import({ onDone }: { onDone: () => void }) {
   const duplicates = rows.filter((row) => row.duplicate).length
 
   function add() {
-    const added = addTransactions(
+    const undo = addTransactions(
       chosen.map(({ date, description, category, amount, note }) => ({
         date,
         description,
@@ -81,10 +81,10 @@ function Import({ onDone }: { onDone: () => void }) {
       }))
     )
     onDone()
-    toast(`Added ${transactionsWord(added.length)}`, {
+    toast(`Added ${transactionsWord(chosen.length)}`, {
       description: `To ${accountName(state, account).toLowerCase()}.`,
       type: "success",
-      action: { label: "Undo", onClick: () => removeTransactions(added.map((t) => t.id)) },
+      action: { label: "Undo", onClick: undo },
     })
   }
 

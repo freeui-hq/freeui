@@ -9,7 +9,7 @@ import { accountOf } from "@/lib/finance/balances"
 import { thisMonth } from "@/lib/finance/spending"
 import type { Card } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatWhole, moneyOptions } from "@/lib/format"
-import { updateCard, useAppState } from "@/lib/store"
+import { updateCard, useAppState, type Undo } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 /** As far as the slider goes on a card whose account has no limit of its own. */
@@ -29,24 +29,24 @@ export function CardLimit({ card, spent }: { card: Card; spent: number }) {
   const over = spent > limit
 
   // Arrow keys save at every step, so the steps taken in one visit share a toast that undoes them all.
-  const before = React.useRef<number>(null)
+  const steps = React.useRef<Undo[]>([])
   const last = React.useRef(0)
   function save(next: number) {
     setHeld(undefined)
     if (next === card.monthlyLimit) return
-    const from = (before.current ??= card.monthlyLimit)
-    updateCard(card.id, { monthlyLimit: next })
+    const taken = steps.current
+    taken.push(updateCard(card.id, { monthlyLimit: next }))
     toast.dismiss(last.current)
     last.current = toast(
       <>
         {card.name} can spend <span className="tabular-nums">{formatWhole(next)}</span> a month
       </>,
-      { action: { label: "Undo", onClick: () => updateCard(card.id, { monthlyLimit: from }) } }
+      { action: { label: "Undo", onClick: () => taken.forEach((undo) => undo()) } }
     )
   }
 
   return (
-    <div onBlur={() => (before.current = null)}>
+    <div onBlur={() => (steps.current = [])}>
       <p className="flex items-baseline justify-between gap-4">
         <span id={id} className="text-sm font-medium">
           Monthly limit

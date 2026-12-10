@@ -11,7 +11,7 @@ import { toast } from "@/components/ui/toast-stack"
 import { cents, sum } from "@/lib/finance/money"
 import { monthlyPay, usualSpending } from "@/lib/finance/planning"
 import { currencySymbol, formatMoney, formatWhole, parseAmount } from "@/lib/format"
-import { setLimit, useAppState } from "@/lib/store"
+import { setLimits, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { BudgetBar } from "./budget-bar"
@@ -48,15 +48,10 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
     onDone()
     const changed = categories.filter((category) => amountOf(category) !== limits[category])
     if (!changed.length) return
-    for (const category of changed) setLimit(category, amountOf(category)!)
+    const undo = setLimits(Object.fromEntries(changed.map((category) => [category, amountOf(category)!])))
     toast(changed.length === 1 ? `${changed[0]} has a new limit` : `${changed.length} categories have new limits`, {
       type: "success",
-      action: {
-        label: "Undo",
-        onClick: () => {
-          for (const category of changed) setLimit(category, limits[category]!)
-        },
-      },
+      action: { label: "Undo", onClick: undo },
     })
   }
 

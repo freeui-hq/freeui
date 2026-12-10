@@ -14,7 +14,7 @@ import { cents } from "@/lib/finance/money"
 import { progressOf } from "@/lib/finance/planning"
 import type { Goal } from "@/lib/finance/types"
 import { currencySymbol, formatMoney, formatPercent, moneyOptions, parseAmount } from "@/lib/format"
-import { updateGoal, useAppState } from "@/lib/store"
+import { fillGoal, useAppState } from "@/lib/store"
 
 import { Outlook } from "./outlook"
 import { Porthole } from "./porthole"
@@ -73,7 +73,7 @@ export function MoveForm({
     if (found) return input.current?.focus()
 
     onDone()
-    updateGoal(goal.id, { saved: after.saved })
+    const undo = fillGoal(goal.id, adding ? amount : -amount)
     toast(adding ? `Added to ${goal.name}` : `Taken back from ${goal.name}`, {
       description: (
         <>
@@ -81,7 +81,7 @@ export function MoveForm({
         </>
       ),
       type: "success",
-      action: { label: "Undo", onClick: () => updateGoal(goal.id, { saved: goal.saved }) },
+      action: { label: "Undo", onClick: undo },
     })
   }
 

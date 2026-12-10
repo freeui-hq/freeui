@@ -35,9 +35,8 @@ export function CardControls({ card }: { card: Card }) {
 
   /** Changes the card, and says so with a way back. */
   function change(next: Partial<Card>, message: string, description?: string) {
-    const before = Object.fromEntries(Object.keys(next).map((key) => [key, card[key as keyof Card]]))
-    updateCard(card.id, next)
-    toast(message, { description, action: { label: "Undo", onClick: () => updateCard(card.id, before) } })
+    const undo = updateCard(card.id, next)
+    toast(message, { description, action: { label: "Undo", onClick: undo } })
   }
 
   return (

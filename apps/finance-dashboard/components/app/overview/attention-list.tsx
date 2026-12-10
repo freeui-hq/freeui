@@ -33,10 +33,8 @@ function wording(item: Attention): { title: React.ReactNode; body: React.ReactNo
               <Button
                 variant="ghost"
                 onClick={() => {
-                  updateCard(frozenCard.id, { frozen: false })
-                  toast(`${frozenCard.name} is unfrozen`, {
-                    action: { label: "Undo", onClick: () => updateCard(frozenCard.id, { frozen: true }) },
-                  })
+                  const undo = updateCard(frozenCard.id, { frozen: false })
+                  toast(`${frozenCard.name} is unfrozen`, { action: { label: "Undo", onClick: undo } })
                 }}
               >
                 Unfreeze card

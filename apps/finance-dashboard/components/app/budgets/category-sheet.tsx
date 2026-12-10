@@ -11,7 +11,7 @@ import { openDialog, useOpenDialog } from "@/lib/dialogs"
 import { usualSpending } from "@/lib/finance/planning"
 import { inMonth, spentIn } from "@/lib/finance/spending"
 import { currencySymbol, formatDate, formatMoney, formatSigned, formatWhole, parseAmount } from "@/lib/format"
-import { setLimit, useAppState, useStore } from "@/lib/store"
+import { setLimits, useAppState, useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { BudgetBar } from "./budget-bar"
@@ -34,7 +34,7 @@ function LimitForm({ category, limit, onDone }: { category: string; limit: numbe
     }
     onDone()
     if (value === limit) return
-    setLimit(category, value)
+    const undo = setLimits({ [category]: value })
     toast(`${category} has a new limit`, {
       description: (
         <>
@@ -42,7 +42,7 @@ function LimitForm({ category, limit, onDone }: { category: string; limit: numbe
         </>
       ),
       type: "success",
-      action: { label: "Undo", onClick: () => setLimit(category, limit) },
+      action: { label: "Undo", onClick: undo },
     })
   }
 

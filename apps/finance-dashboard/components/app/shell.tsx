@@ -222,7 +222,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       notifications={notifications}
       // Seen once the list has been open, and still marked new while it is.
       onNotificationsOpenChange={(open) => {
-        if (!open) markRead(notifications.map((each) => each.id))
+        const unread = notifications.filter((each) => each.unread).map((each) => each.id)
+        if (!open && unread.length) markRead(unread)
       }}
       actions={<BarActions />}
       onNavigate={(href) => router.push(route(href))}

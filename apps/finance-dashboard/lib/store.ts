@@ -8,63 +8,91 @@ import type { Card, Goal, Occurrence, Preferences, Profile, State, Transaction }
 
 /*
  * The app's state in the browser: what loadState() in lib/data.ts returned, and the changes people
- * have made to it. Read it with useStore or useAppState, and change it with the functions below.
- * The changes are kept in localStorage and read back on the next visit.
+ * have made to it since. Read it with useStore or useAppState. Change it with the functions in the
+ * second half of this file: each shows its change at once, and returns a function that undoes that
+ * change and no other.
+ *
+ * This browser keeps the list of changes, and makes them again on the next visit.
  */
-
-/** The parts of the state that people change here, which is what this browser keeps. */
-const PARTS = ["transactions", "limits", "goals", "cards", "read", "profile", "preferences", "devices"] as const
 
 const KEY = "halcyon-data"
-/** Raise it when State changes shape, and what browsers have kept is thrown away. */
+/** Raise it when State or a change looks different, and what browsers have kept is thrown away. */
 const VERSION = 2
 
+/** A change someone made: its name, and what it was given. */
+type Change = { id: string; name: string; given: unknown[] }
+
+/** Takes a change back. */
+export type Undo = () => void
+
+/** What each change does, by its name: the parts of the state that are different after it. */
+const doing = new Map<string, (state: State, ...given: unknown[]) => Partial<State>>()
+
 /*
- * What was loaded, and what it has become. Both are only set in the browser. On a server, two
- * people's requests would share them.
+ * What was loaded, the changes made to it, and what they make of it. They are only set in the
+ * browser: on a server, two people's requests would share them.
  */
 let loaded: State | undefined
+let changes: Change[] = []
 let state!: State
+
 const listeners = new Set<() => void>()
 
-/** The parts this browser kept. */
-function kept(): Partial<State> {
-  try {
-    const found = JSON.parse(localStorage.getItem(KEY) ?? "null") as { version: number; state: Partial<State> } | null
-    return found?.version === VERSION ? found.state : {}
-  } catch {
-    return {}
-  }
-}
-
-function show(next: State) {
-  state = next
+function show(next: Change[]) {
+  changes = next
+  state = changes.reduce((now, { name, given }) => ({ ...now, ...doing.get(name)?.(now, ...given) }), loaded!)
   for (const listener of listeners) listener()
 }
 
-function set(change: Partial<State>) {
-  show({ ...state, ...change })
+// ─── Keeping the changes ────────────────────────────────────────────────────
+
+type Kept = { version: number; whose: string | undefined; changes: Change[] }
+
+/** What this browser has kept, and whose money it was made to. */
+function kept(): Kept {
+  const none = { version: VERSION, whose: loaded?.profile.email, changes: [] }
   try {
-    const parts = Object.fromEntries(PARTS.map((part) => [part, state[part]]))
-    localStorage.setItem(KEY, JSON.stringify({ version: VERSION, state: parts }))
+    const found = JSON.parse(localStorage.getItem(KEY) ?? "null") as Kept | null
+    return found?.version === VERSION ? found : none
+  } catch {
+    // Storage is turned off, and then the changes last until the page reloads.
+    return { ...none, changes }
+  }
+}
+
+function keep(next: Change[]) {
+  show(next)
+  try {
+    const all: Kept = { version: VERSION, whose: loaded?.profile.email, changes }
+    // A field is taken away by changing it to undefined, which JSON would leave out.
+    localStorage.setItem(KEY, JSON.stringify(all, (_, value: unknown) => value ?? null))
   } catch {}
 }
 
-function start(from: State) {
+/** Begins with what was loaded, and follows what other tabs change. Returns a function that stops. */
+export function start(from: State) {
   loaded = from
-  show({ ...from, ...kept() })
-  // Another tab changed something.
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === KEY) show({ ...from, ...kept() })
+  const follow = () => {
+    const { whose, changes } = kept()
+    show(whose === from.profile.email ? changes : [])
   }
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === KEY) follow()
+  }
+  follow()
   window.addEventListener("storage", onStorage)
   return () => window.removeEventListener("storage", onStorage)
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  return () => void listeners.delete(listener)
+/** Whether two-step sign-in was turned on here. The sign-in page asks, as it opens before anything is loaded. */
+export function isTwoStep() {
+  const said = kept().changes.flatMap(({ name, given }) =>
+    name === "updatePreferences" ? ((given[0] as Partial<Preferences>).twoStep ?? []) : []
+  )
+  return said.at(-1) === true
 }
+
+// ─── Reading it ─────────────────────────────────────────────────────────────
 
 const Loaded = React.createContext<State | null>(null)
 
@@ -74,12 +102,17 @@ export function StoreProvider({ state: from, children }: { state: State; childre
   return React.createElement(Loaded, { value: from }, children)
 }
 
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
+}
+
 function useRead<Read>(read: (state: State) => Read) {
   const from = React.useContext(Loaded)
   if (!from) throw new Error("The store is read inside StoreProvider, which app/(app)/layout.tsx puts around its pages.")
   return React.useSyncExternalStore(
     subscribe,
-    // Before the browser has started, as on the server, it is what was loaded.
+    // Until the browser has started, as on the server, it is what was loaded.
     () => read(loaded === from ? state : from),
     () => read(from)
   )
@@ -91,35 +124,72 @@ export const useStore = <Key extends keyof State>(key: Key): State[Key] => useRe
 /** Reads all of it, for what is worked out from several parts. */
 export const useAppState = () => useRead((all) => all)
 
-/** Whether two-step sign-in was turned on here, for the sign-in page, which opens before there is anyone to load for. */
-export const isTwoStep = () => kept().preferences?.twoStep === true
+/** Everything, as a file could hold it. */
+export const exportState = () => JSON.stringify(state, null, 2)
+
+// ─── Changing it ────────────────────────────────────────────────────────────
 
 /** Short ids that do not repeat within a visit or between two. */
-const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`
+const newId = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`
+
+/**
+ * Makes a function that changes the state. `change` is given the state, and returns the parts of it
+ * that are different after. It is run again after an undo and on the next visit, so it goes by what
+ * it is given and by nothing else, such as the time or chance.
+ */
+function changing<Given extends unknown[]>(name: string, change: (state: State, ...given: Given) => Partial<State>) {
+  doing.set(name, change as (state: State, ...given: unknown[]) => Partial<State>)
+  return (...given: Given): Undo => {
+    const made: Change = { id: newId("change"), name, given }
+    keep([...changes, made])
+    return () => keep(without(changes, [made.id]))
+  }
+}
+
+const without = <Thing extends { id: string }>(things: Thing[], ids: string[]) =>
+  things.filter(({ id }) => !ids.includes(id))
+
+/** Something with some of its fields changed. One that is changed to nothing is taken away. */
+const changed = <Thing extends object>(thing: Thing, fields: Partial<Thing>) =>
+  Object.fromEntries(Object.entries({ ...thing, ...fields }).filter(([, value]) => value != null)) as Thing
+
+/** The same, of one thing in a list. */
+const changedIn = <Thing extends { id: string }>(things: Thing[], id: string, fields: Partial<NoInfer<Thing>>) =>
+  things.map((thing) => (thing.id === id ? changed(thing, fields) : thing))
+
+/** Puts everything back as it was loaded. */
+export function reset(): Undo {
+  const before = changes
+  const ids = before.map(({ id }) => id)
+  keep([])
+  return () => keep([...before, ...without(changes, ids)])
+}
 
 // ─── Transactions ───────────────────────────────────────────────────────────
 
-/** Newest first. Transactions of the same day keep the order they arrived in. */
-const sorted = (transactions: Transaction[]) => [...transactions].sort((a, b) => b.date.localeCompare(a.date))
+/** Transactions of the same day keep the order they arrived in. */
+const newestFirst = (transactions: Transaction[]) =>
+  [...transactions].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
 
-export function addTransactions(drafts: Omit<Transaction, "id">[]) {
-  const added = drafts.map((draft): Transaction => ({ ...draft, id: newId("txn") }))
-  set({ transactions: sorted([...added, ...state.transactions]) })
-  return added
-}
+export const addTransactions = (drafts: Omit<Transaction, "id">[]) =>
+  putTransactions(drafts.map((draft) => ({ ...draft, id: newId("txn") })))
 
-export function updateTransaction(id: string, change: Partial<Omit<Transaction, "id">>) {
-  set({ transactions: sorted(state.transactions.map((t) => (t.id === id ? { ...t, ...change } : t))) })
-}
+const putTransactions = changing("addTransactions", ({ transactions }, added: Transaction[]) => ({
+  transactions: newestFirst([...added, ...transactions]),
+}))
 
-/** Removes transactions, and returns a function that puts them back. */
-export function removeTransactions(ids: string[]) {
-  const removed = state.transactions.filter((t) => ids.includes(t.id))
-  set({ transactions: state.transactions.filter((t) => !ids.includes(t.id)) })
-  return () => set({ transactions: sorted([...removed, ...state.transactions]) })
-}
+export const updateTransaction = changing(
+  "updateTransaction",
+  ({ transactions }, id: string, fields: Partial<Omit<Transaction, "id">>) => ({
+    transactions: newestFirst(changedIn(transactions, id, fields)),
+  })
+)
 
-/** Moves money between two of your accounts. Returns a function that undoes it. */
+export const removeTransactions = changing("removeTransactions", ({ transactions }, ids: string[]) => ({
+  transactions: without(transactions, ids),
+}))
+
+/** Moves money between two of your accounts. */
 export function transfer({
   from,
   to,
@@ -138,7 +208,7 @@ export function transfer({
   const toCard = to === "card"
   // Paying all the card owes settles this month's payment, however it came about.
   const settled = settles ?? (toCard && amount >= owedOn(state) ? `card:${today.slice(0, 7)}` : undefined)
-  const added = addTransactions([
+  return addTransactions([
     {
       date: today,
       description: toCard ? "Halcyon card payment" : `Transfer to ${accountName(state, to).toLowerCase()}`,
@@ -158,14 +228,13 @@ export function transfer({
       status: "posted",
     },
   ])
-  return () => void removeTransactions(added.map((t) => t.id))
 }
 
-/** Pays a bill from its account now. Returns a function that undoes it. */
+/** Pays a bill from its account now. */
 export function payBill({ id, recurring, amount }: Occurrence) {
   if (recurring.kind === "transfer")
     return transfer({ from: recurring.account, to: recurring.id === "card" ? "card" : "savings", amount, settles: id })
-  const added = addTransactions([
+  return addTransactions([
     {
       date: state.today,
       description: recurring.name,
@@ -177,54 +246,50 @@ export function payBill({ id, recurring, amount }: Occurrence) {
       settles: id,
     },
   ])
-  return () => void removeTransactions(added.map((t) => t.id))
 }
 
 // ─── Budgets and goals ──────────────────────────────────────────────────────
 
-export const setLimit = (category: string, limit: number) => set({ limits: { ...state.limits, [category]: limit } })
+/** Sets what some categories may spend in a month. */
+export const setLimits = changing("setLimits", ({ limits }, to: Record<string, number>) => ({
+  limits: changed(limits, to),
+}))
 
-export function addGoal(goal: Omit<Goal, "id">) {
-  const added: Goal = { ...goal, id: newId("goal") }
-  set({ goals: [...state.goals, added] })
-  return added
-}
+export const addGoal = (goal: Omit<Goal, "id">) => putGoal({ ...goal, id: newId("goal") })
 
-export const updateGoal = (id: string, change: Partial<Omit<Goal, "id">>) =>
-  set({ goals: state.goals.map((goal) => (goal.id === id ? { ...goal, ...change } : goal)) })
+const putGoal = changing("addGoal", ({ goals }, goal: Goal) => ({ goals: [...goals, goal] }))
 
-/** Removes a goal, which hands what it held back to savings. Returns a function that brings it back. */
-export function removeGoal(id: string) {
-  const before = state.goals
-  set({ goals: before.filter((goal) => goal.id !== id) })
-  return () => set({ goals: before })
-}
+export const updateGoal = changing("updateGoal", ({ goals }, id: string, fields: Partial<Omit<Goal, "id">>) => ({
+  goals: changedIn(goals, id, fields),
+}))
+
+/** Puts some of the savings into a goal or, below zero, takes some back out. */
+export const fillGoal = changing("fillGoal", ({ goals }, id: string, amount: number) => ({
+  goals: goals.map((goal) =>
+    goal.id === id ? { ...goal, saved: Math.max(0, cents(goal.saved + amount)) } : goal
+  ),
+}))
+
+/** Removes a goal, which hands what it held back to savings. */
+export const removeGoal = changing("removeGoal", ({ goals }, id: string) => ({ goals: without(goals, [id]) }))
 
 // ─── Cards, notifications and settings ──────────────────────────────────────
 
-export const updateCard = (id: string, change: Partial<Omit<Card, "id">>) =>
-  set({ cards: state.cards.map((card) => (card.id === id ? { ...card, ...change } : card)) })
+export const updateCard = changing("updateCard", ({ cards }, id: string, fields: Partial<Omit<Card, "id">>) => ({
+  cards: changedIn(cards, id, fields),
+}))
 
-export const markRead = (ids: string[]) => set({ read: [...new Set([...state.read, ...ids])] })
+/** Marks notifications as read. */
+export const markRead = changing("markRead", ({ read }, ids: string[]) => ({ read: [...new Set([...read, ...ids])] }))
 
-export const updateProfile = (change: Partial<Profile>) => set({ profile: { ...state.profile, ...change } })
+export const updateProfile = changing("updateProfile", ({ profile }, fields: Partial<Profile>) => ({
+  profile: changed(profile, fields),
+}))
 
-export const updatePreferences = (change: Partial<Preferences>) =>
-  set({ preferences: { ...state.preferences, ...change } })
+export const updatePreferences = changing("updatePreferences", ({ preferences }, fields: Partial<Preferences>) => ({
+  preferences: changed(preferences, fields),
+}))
 
-/** Signs a device out. Returns a function that signs it back in. */
-export function signOutDevice(id: string) {
-  const before = state.devices
-  set({ devices: before.filter((device) => device.id !== id) })
-  return () => set({ devices: before })
-}
-
-/** Everything, as a file could hold it. */
-export const exportState = () => JSON.stringify(state, null, 2)
-
-/** Puts back what was loaded. Returns a function that undoes it. */
-export function reset() {
-  const before = state
-  set(loaded!)
-  return () => set(before)
-}
+export const signOutDevice = changing("signOutDevice", ({ devices }, id: string) => ({
+  devices: without(devices, [id]),
+}))

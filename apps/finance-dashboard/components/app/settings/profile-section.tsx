@@ -19,9 +19,7 @@ export function ProfileSection() {
   const { name, email } = { ...profile, ...draft }
 
   function change(next: Partial<Profile>, message: string) {
-    updateProfile(next)
-    // Without a photo before, there is none again.
-    const undo = () => updateProfile({ image: undefined, ...profile })
+    const undo = updateProfile(next)
     toast(message, { type: "success", action: { label: "Undo", onClick: undo } })
   }
 

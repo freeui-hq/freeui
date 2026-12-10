@@ -63,19 +63,12 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
 
     onDone()
     if (goal) {
-      const before = { name: goal.name, target: goal.target, monthly: goal.monthly, by: goal.by }
-      updateGoal(goal.id, typed)
-      toast(`Changed ${typed.name}`, {
-        type: "success",
-        action: { label: "Undo", onClick: () => updateGoal(goal.id, before) },
-      })
+      const undo = updateGoal(goal.id, typed)
+      toast(`Changed ${typed.name}`, { type: "success", action: { label: "Undo", onClick: undo } })
       return
     }
-    const added = addGoal({ ...typed, saved: 0 })
-    toast(`${typed.name} is a goal now`, {
-      type: "success",
-      action: { label: "Undo", onClick: () => void removeGoal(added.id) },
-    })
+    const undo = addGoal({ ...typed, saved: 0 })
+    toast(`${typed.name} is a goal now`, { type: "success", action: { label: "Undo", onClick: undo } })
   }
 
   function remove() {
