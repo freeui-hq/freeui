@@ -102,9 +102,9 @@ describe("flows", () => {
     expect(uses.map((flow) => flow.label)).toEqual(["Kept", "Housing", "Dining"])
     expect(amounts(uses)).toEqual({ Kept: 1075, Housing: 900, Dining: 30 })
   })
-  test("what there was not enough for is drawn from savings", () => {
+  test("what there was not enough for comes from what there was already", () => {
     const { sources, uses } = flowsIn(ledger(["2026-11-01", "Income", 100, "Salary"], ["2026-11-02", "Dining", -150]), november)
-    expect(amounts(sources)).toEqual({ "From savings": 50, Salary: 100 })
+    expect(amounts(sources)).toEqual({ "From what you had": 50, Salary: 100 })
     expect(amounts(uses)).toEqual({ Dining: 150 })
   })
   test("a category that comes out ahead is money in", () => {
@@ -203,11 +203,11 @@ describe("the file", () => {
       ].join("\r\n")
     )
   })
-  test("says by how much more went out, and does not count savings as money in", () => {
+  test("says by how much more went out, and does not count that as money in", () => {
     const rows = reportCsv(ledger(["2026-11-01", "Income", 100, "Salary"], ["2026-11-02", "Dining", -150]), november).split("\r\n")
     expect(rows).toContain("In,Total,100.00")
     expect(rows).toContain("Kept,Total,-50.00")
-    expect(rows.join()).not.toContain("savings")
+    expect(rows.join()).not.toContain("had")
   })
   test("quotes what would break a row, and defuses what a spreadsheet would run", () => {
     const rows = reportCsv(

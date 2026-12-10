@@ -5,7 +5,7 @@ import type { Category } from "@/lib/categories"
 import { moved } from "@/lib/finance/accounts"
 import { sum } from "@/lib/finance/money"
 import { budgetTotal, spendingUpTo } from "@/lib/finance/planning"
-import { flowsIn, keptByMonth, lastMonths, reportCsv, SAVINGS, totalsIn, trends } from "@/lib/finance/reports"
+import { flowsIn, KEPT, keptByMonth, lastMonths, reportCsv, totalsIn, trends } from "@/lib/finance/reports"
 import { budgetsFor, cashFlow, costOf, spendingByCategory, spendingByDay, spentIn } from "@/lib/finance/spending"
 import type { Account, State, Transaction } from "@/lib/finance/types"
 
@@ -115,7 +115,7 @@ describe("whatever happened, every page says the same", () => {
     expect(costOf(all.transactions)).toBe(totals.spending)
 
     const { sources, uses } = flowsIn(all.transactions, both)
-    const listed = (flows: { id: string; amount: number }[]) => sum(flows.filter(({ id }) => id !== SAVINGS).map(({ amount }) => amount))
+    const listed = (flows: { id: string; amount: number }[]) => sum(flows.filter(({ id }) => id !== KEPT).map(({ amount }) => amount))
     expect(listed(sources)).toBe(totals.income)
     expect(listed(uses)).toBe(totals.spending)
     expect(sum(sources.map(({ amount }) => amount))).toBe(sum(uses.map(({ amount }) => amount)))

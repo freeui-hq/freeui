@@ -4,7 +4,7 @@ import * as React from "react"
 import { motion, useReducedMotion } from "motion/react"
 
 import { NumberTicker } from "@/components/ui/number-ticker"
-import { flowsIn, SAVINGS, shareKept, totalsIn, type Period } from "@/lib/finance/reports"
+import { flowsIn, KEPT, shareKept, totalsIn, type Period } from "@/lib/finance/reports"
 import { fold, layStreams, type Stream } from "@/lib/finance/streams"
 import { formatMoney, formatPercent, moneyOptions } from "@/lib/format"
 import { useStore } from "@/lib/store"
@@ -23,7 +23,7 @@ const BASIN = {
   uses: { room: 22, gap: 8 },
 }
 const WATER = "var(--chart-1)"
-/** The colour of what is kept, and of what comes out of savings. */
+/** The colour of what is kept, and of what comes out of what there was. */
 const SUN = "var(--warm)"
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -72,7 +72,7 @@ export function Streams({ period }: { period: Period }) {
     },
   })
 
-  const water = (stream: Stream) => `${id}-${stream.id === SAVINGS ? "sun" : "water"}`
+  const water = (stream: Stream) => `${id}-${stream.id === KEPT ? "sun" : "water"}`
   const first = streams[0]?.id
 
   const labels = (side: "source" | "use") =>
@@ -106,7 +106,7 @@ export function Streams({ period }: { period: Period }) {
               term={
                 <>
                   <Sun />
-                  {kept < 0 ? "From savings" : "Kept"}
+                  {kept < 0 ? "From what you had" : "Kept"}
                 </>
               }
               value={Math.abs(kept)}
@@ -115,7 +115,7 @@ export function Streams({ period }: { period: Period }) {
           </dl>
           {kept < 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">
-              More went out than came in, so the rest came out of savings.
+              More went out than came in, so the rest came from what you had.
             </p>
           ) : null}
         </div>
@@ -270,7 +270,7 @@ function StreamLabel({
   share: number
   state: "rest" | "active" | "faded"
 }) {
-  const saved = stream.id === SAVINGS
+  const saved = stream.id === KEPT
   return (
     <li
       className={cn(

@@ -48,18 +48,18 @@ export function totalsIn(transactions: Transactions, period: Period) {
 /** What was kept of what came in, as a fraction. Null when nothing came in. */
 export const shareKept = ({ income, kept }: { income: number; kept: number }) => (income > 0 ? kept / income : null)
 
-/** The id of what was kept and, when more went out than came in, of what was drawn from savings. */
-export const SAVINGS = "savings"
+/** The id of what was kept and, when more went out than came in, of what that took from what there was. */
+export const KEPT = "kept"
 
 /**
  * Where the money came from and what it became, largest first. Both sides come to the same: what
- * was kept is one of the uses, and what came out of savings is one of the sources.
+ * was kept is one of the uses, and what there was already is one of the sources.
  */
 export function flowsIn(transactions: Transactions, period: Period): { sources: Flow[]; uses: Flow[] } {
   const { sources, uses, income, spending } = inAndOut(within(transactions, period))
   const kept = cents(income - spending)
-  if (kept > 0) uses.unshift({ id: SAVINGS, label: "Kept", amount: kept })
-  if (kept < 0) sources.unshift({ id: SAVINGS, label: "From savings", amount: -kept })
+  if (kept > 0) uses.unshift({ id: KEPT, label: "Kept", amount: kept })
+  if (kept < 0) sources.unshift({ id: KEPT, label: "From what you had", amount: -kept })
   return { sources, uses }
 }
 
@@ -153,7 +153,7 @@ export function reportCsv(transactions: Transactions, period: Period) {
   const { sources, uses } = flowsIn(transactions, period)
   const { income, spending, kept } = totalsIn(transactions, period)
   const listed = (kind: string, flows: Flow[]) =>
-    flows.filter((flow) => flow.id !== SAVINGS).map((flow) => [kind, flow.label, flow.amount])
+    flows.filter((flow) => flow.id !== KEPT).map((flow) => [kind, flow.label, flow.amount])
   return [
     ["Kind", "Name", "Amount"],
     ...listed("In", sources),
