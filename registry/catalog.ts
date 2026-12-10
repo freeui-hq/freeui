@@ -2095,12 +2095,12 @@ export default function Spring() {
     example: example("spending-breakdown"),
     uses: ["donut-chart"],
     whenToUse:
-      "The overview or budgets page of a personal finance app, to show where a month's money went and what changed since the month before. Pass each category's amount and, for the change, previous; the card ranks them itself. What was spent is a positive amount. An amount of zero or less was not spent, so it has no slice and adds nothing to the total, and one below zero is listed last as a refund, in --positive if your theme defines it. A rise shows ▲ in the destructive colour and a fall ▼ in a quiet one, because less spending is the good direction, and the arrow carries the direction so it never rests on colour alone. Keep it to about eight categories and fold the rest into Other. Hovering, focusing or tapping a row highlights its slice and shows it in the donut's hole, and hovering or tapping a slice highlights its row. The list is one tab stop with the arrow keys, Home and End between rows, and each row reads its amount, share and change, with the change's direction in words. Every prop can come from a server page. For income against spending over months use Cash Flow, and for a split without changes, such as a portfolio by asset class, Donut Chart alone.",
+      "The overview or budgets page of a personal finance app, to show where a month's money went and what changed since the month before. Pass each category's amount and, for the change, previous; the card ranks them itself. What was spent is a positive amount. An amount of zero or less was not spent, so it has no slice and adds nothing to the total, and one below zero is listed last as a refund, in --positive if your theme defines it. A rise shows ▲ in the destructive colour and a fall ▼ in a quiet one, because less spending is the good direction, and the arrow carries the direction so it never rests on colour alone. Keep it to about eight categories and fold the rest into Other. Hovering, focusing or tapping a row highlights its slice and shows it in the donut's hole, and hovering or tapping a slice highlights its row. The list is one tab stop with the arrow keys, Home and End between rows, and each row reads its amount, share and change, with the change's direction in words. Give a category href, such as the way to its transactions, and its row is a link with a tab stop of its own. Inside an app's shell, pass onNavigate={router.push} from a client component, so a plain click or Enter on a row moves on the client and the shell keeps its state. Every other prop can come from a server page. For income against spending over months use Cash Flow, and for a split without changes, such as a portfolio by asset class, Donut Chart alone.",
     props: [
       {
         name: "categories",
-        type: "{ id: string; label: string; amount: number; previous?: number }[]",
-        description: "The categories, in any order; the list ranks them, largest first. amount is what was spent, and below zero it is a refund. previous is the amount in the period before, for the change.",
+        type: "{ id: string; label: string; amount: number; previous?: number; href?: string }[]",
+        description: "The categories, in any order; the list ranks them, largest first. amount is what was spent, and below zero it is a refund. previous is the amount in the period before, for the change. href makes the row a link.",
       },
       { name: "period", type: "string", description: 'The period shown, such as "November", beside the heading and in the chart\'s name.' },
       { name: "title", type: "string", default: '"Spending by category"', description: "Heading of the card, which also names it for screen readers." },
@@ -2113,6 +2113,11 @@ export default function Spring() {
         default: '"en-US"',
         description:
           `Locale of the amounts and shares. ${localeNote}`,
+      },
+      {
+        name: "onNavigate",
+        type: "(href: string) => void",
+        description: "Called with a row's href on a plain click or Enter, instead of loading the page. Pass router.push to stay on the client. Clicks with a modifier key and middle clicks keep the browser's way.",
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
