@@ -1364,6 +1364,28 @@ export const registry: RegistryEntry[] = [
     tags: ["mobile", "app", "download", "phone", "landing", "above-the-fold"],
   },
   {
+    name: "hero-statement",
+    kind: "block",
+    title: "Hero with Statement",
+    description:
+      "One sentence set very large on the page's grid, arriving word by word in the soft light of a tall window, with a ruled row of facts and one link under it.",
+    category: "hero",
+    file: block("hero-statement"),
+    example: example("hero-statement"),
+    uses: ["parallax", "text-reveal"],
+    whenToUse:
+      "The top of a site for a studio, an agency, a freelancer or anyone whose words and pictures should do the selling. Say what you do in one sentence under 90 characters. A longer one is set smaller, and over 180 smaller again, so it still fits a screen. Give two to four facts people look for first, such as where you are, how many you are and when you are free. The light is drawn from your background and primary colours, so it follows your theme, and it moves a little behind the page as it scrolls. Reduced motion holds it still, and light={false} takes it away. The section is most of a screen tall, with the words at its foot, so a navbar fits above it. For a product that needs a description, two buttons or a screenshot at first sight, use Hero with Grid or Hero with Product Showcase instead.",
+    props: [
+      { name: "statement", type: "string", description: "One sentence, the page's h1. Its words arrive one by one when the page loads, and screen readers get it whole." },
+      { name: "facts", type: "{ label: string; value: string }[]", description: "Two to four short facts in a ruled row, a list on phones. An empty array hides them." },
+      { name: "action", type: "{ label: string; href: string } | null", description: "The one link, at the end of the facts. null hides it." },
+      { name: "light", type: "boolean", default: "true", description: "The light of a tall window on the wall behind the words." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["studio", "agency", "portfolio", "editorial", "typography", "above-the-fold"],
+  },
+  {
     name: "logo-marquee",
     kind: "block",
     title: "Logo Marquee",
