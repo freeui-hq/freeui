@@ -1,10 +1,10 @@
 import { upcomingBills } from "@/lib/finance/bills"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { cents, sum } from "@/lib/finance/money"
-import { leftToSpend } from "@/lib/finance/planning"
+import { leftToSpend, progressOf } from "@/lib/finance/planning"
 import { budgetsFor, hasLimit, isOver, thisMonth, type Budget } from "@/lib/finance/spending"
 import type { Goal, State } from "@/lib/finance/types"
-import { formatDate, formatMoney, formatPercent, formatWhole } from "@/lib/format"
+import { formatDate, formatMoney, formatPercent, formatWhole, outlookIn } from "@/lib/format"
 
 import { dayName, monthIn, monthName } from "../period"
 import { list, lower, money, sentences, some, whole } from "../say"
@@ -174,19 +174,8 @@ function affordMonthly(price: number, state: State): Answer {
 // ─── Goals ──────────────────────────────────────────────────────────────────
 
 const goalRow = (goal: Goal, today: string): Row => {
-  const { left, reachedBy, onTrack } = goalOutlook(goal, today)
-  const progress = goal.target > 0 ? Math.min(1, goal.saved / goal.target) : 1
-  return {
-    label: goal.name,
-    note:
-      left === 0
-        ? "Reached"
-        : reachedBy
-          ? `${onTrack ? "By" : "Late:"} ${formatDate(reachedBy, "monthYear")}`
-          : "Nothing set aside",
-    values: [formatPercent(progress)],
-    bar: progress,
-  }
+  const progress = progressOf(goal)
+  return { label: goal.name, note: outlookIn(goal, today), values: [formatPercent(progress)], bar: progress }
 }
 
 /** "When will I reach my Lisbon goal?", "How are my goals doing?" and "What if I saved $500 a month for the bike?" */
@@ -207,21 +196,24 @@ export const goals: Topic = {
 }
 
 function oneGoal({ today }: State, goal: Goal, q: Question): Answer {
-  const { left, reachedBy, onTrack, needed } = goalOutlook(goal, today)
+  const { left, reachedBy, isFar, onTrack, needed } = goalOutlook(goal, today)
   const arrives = reachedBy && formatDate(reachedBy, "monthYear")
   const isYesOrNo = /^ (am|is|will|are) /.test(q.words) && goal.by !== undefined
   const says = () => {
     if (left === 0) return `${goal.name} is there: all ${whole(goal.target)} of it.`
     if (q.amount && (q.cues.has("rate") || / (if|about) /.test(q.words))) {
       const instead = goalOutlook({ ...goal, monthly: q.amount }, today).reachedBy
-      return `${goal.name} would get there in ${formatDate(instead ?? today, "monthYear")} at ${whole(q.amount)} a month${arrives && instead !== reachedBy ? `, rather than in ${arrives}` : ""}.`
+      const when = instead ? `get there in ${formatDate(instead, "monthYear")}` : "take more than a hundred years"
+      return `${goal.name} would ${when} at ${whole(q.amount)} a month${arrives && instead !== reachedBy ? `, rather than in ${arrives}` : ""}.`
     }
     return sentences(
       isYesOrNo && (onTrack ? "Yes." : "No."),
       `${goal.name} has ${whole(goal.saved)} of ${whole(goal.target)}, with ${whole(left)} to go.`,
       arrives
         ? `At ${money(goal.monthly)} a month it gets there in ${arrives}${goal.by && onTrack ? ", in time" : ""}.`
-        : "Nothing is set aside for it each month, so it stays there.",
+        : isFar
+          ? `At ${money(goal.monthly)} a month it takes more than a hundred years.`
+          : "Nothing is set aside for it each month, so it stays there.",
       goal.by && !onTrack && `To make ${formatDate(goal.by, "monthYear")} it needs ${money(needed)} a month.`
     )
   }

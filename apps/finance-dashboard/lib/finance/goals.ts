@@ -10,13 +10,23 @@ export function goalTotals(state: State) {
   return { savings, saved, unassigned: cents(savings - saved) }
 }
 
-/** The month a goal is reached at its monthly rate, and whether that is in time. */
+/** A hundred years, in months. Which one a goal is reached in after that is not worth saying. */
+const FAR = 1200
+
+/**
+ * The month a goal is reached at its monthly rate, and whether that is in time. There is no such
+ * month when nothing is set aside, or when so little is that it takes more than a hundred years.
+ */
 export function goalOutlook(goal: Goal, today: string) {
+  const now = monthOf(today)
   const left = cents(Math.max(0, goal.target - goal.saved))
-  if (left === 0) return { left, reachedBy: monthOf(today), onTrack: true, needed: 0 }
-  const reachedBy = goal.monthly > 0 ? addMonths(monthOf(today), Math.ceil(left / goal.monthly)) : null
-  if (!goal.by) return { left, reachedBy, onTrack: reachedBy !== null, needed: goal.monthly }
-  let months = 1
-  while (addMonths(monthOf(today), months) < goal.by) months++
-  return { left, reachedBy, onTrack: reachedBy !== null && reachedBy <= goal.by, needed: cents(Math.ceil((left / months) * 100) / 100) }
+  if (left === 0) return { left, reachedBy: now, isFar: false, onTrack: true, needed: 0 }
+  const months = goal.monthly > 0 ? Math.ceil(left / goal.monthly) : Infinity
+  const isFar = goal.monthly > 0 && months > FAR
+  const reachedBy = months > FAR ? null : addMonths(now, months)
+  if (!goal.by) return { left, reachedBy, isFar, onTrack: reachedBy !== null, needed: goal.monthly }
+  let until = 1
+  while (addMonths(now, until) < goal.by) until++
+  const needed = cents(Math.ceil((left / until) * 100) / 100)
+  return { left, reachedBy, isFar, onTrack: reachedBy !== null && reachedBy <= goal.by, needed }
 }

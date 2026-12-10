@@ -11,14 +11,14 @@ import { cn } from "@/lib/utils"
 /** When a goal is reached at what it sets aside, whether that is in time, and what a month it takes when it is not. */
 export function Outlook({ goal, className }: { goal: Goal; className?: string }) {
   const today = useStore("today")
-  const { left, reachedBy, onTrack, needed } = goalOutlook(goal, today)
+  const { left, reachedBy, isFar, onTrack, needed } = goalOutlook(goal, today)
   const late = reachedBy && goal.by ? monthsBetween(goal.by, reachedBy) : 0
 
   const [Icon, tone, words] =
     left === 0
       ? [Sunrise, "text-positive", "Reached"]
       : !reachedBy
-        ? [Clock, "text-muted-foreground", "Nothing set aside each month yet"]
+        ? [Clock, "text-muted-foreground", isFar ? "More than a hundred years away" : "Nothing set aside each month yet"]
         : late > 0
           ? [Clock, "text-warm", `There by ${formatDate(reachedBy, "monthYear")}, ${late === 1 ? "a month" : `${late} months`} late`]
           : [Check, "text-positive", `There by ${formatDate(reachedBy, "monthYear")}${goal.by ? ", in time" : ""}`]

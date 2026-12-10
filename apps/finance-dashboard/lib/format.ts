@@ -1,5 +1,7 @@
 import { CURRENCY, LOCALE } from "@/lib/config"
 import { daysBetween } from "@/lib/finance/dates"
+import { goalOutlook } from "@/lib/finance/goals"
+import type { Goal } from "@/lib/finance/types"
 
 const number = (options: Intl.NumberFormatOptions) => new Intl.NumberFormat(LOCALE, options)
 const date = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE, { ...options, timeZone: "UTC" })
@@ -94,6 +96,14 @@ export function until(iso: string, today: string) {
   if (days === 1) return "tomorrow"
   if (days === -1) return "yesterday"
   return days > 0 ? `in ${days} days` : `${-days} days ago`
+}
+
+/** When a goal is reached, in a few words: "By May 2027" or "Reached". */
+export function outlookIn(goal: Goal, today: string) {
+  const { left, reachedBy, isFar, onTrack } = goalOutlook(goal, today)
+  if (left === 0) return "Reached"
+  if (isFar) return "In more than a hundred years"
+  return reachedBy ? `${onTrack ? "By" : "Late:"} ${formatDate(reachedBy, "monthYear")}` : "Nothing set aside"
 }
 
 /** The first letters of the first two capitalised words, so "Transfer to savings" is "T". */

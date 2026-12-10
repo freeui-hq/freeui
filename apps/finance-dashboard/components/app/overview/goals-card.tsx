@@ -3,7 +3,7 @@
 import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
 import { goalOutlook } from "@/lib/finance/goals"
-import { formatDate, formatPercent, formatWhole } from "@/lib/format"
+import { formatPercent, formatWhole, outlookIn } from "@/lib/format"
 import { useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -17,7 +17,7 @@ export function GoalsCard({ className }: { className?: string }) {
         <ul className="grid grid-cols-1 gap-5 @2xl:grid-cols-2 @2xl:gap-x-8">
           {goals.slice(0, 4).map((goal) => {
             const progress = goal.target === 0 ? 1 : Math.min(1, goal.saved / goal.target)
-            const { reachedBy, onTrack } = goalOutlook(goal, today)
+            const { onTrack } = goalOutlook(goal, today)
             return (
               <li key={goal.id}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -39,13 +39,7 @@ export function GoalsCard({ className }: { className?: string }) {
                   <span>
                     {formatWhole(goal.saved)} of {formatWhole(goal.target)}
                   </span>
-                  <span className={cn(!onTrack && "font-medium text-warm")}>
-                    {progress === 1
-                      ? "Reached"
-                      : reachedBy
-                        ? `${onTrack ? "By" : "Late:"} ${formatDate(reachedBy, "monthYear")}`
-                        : "Nothing set aside"}
-                  </span>
+                  <span className={cn("text-end", !onTrack && "font-medium text-warm")}>{outlookIn(goal, today)}</span>
                 </p>
               </li>
             )

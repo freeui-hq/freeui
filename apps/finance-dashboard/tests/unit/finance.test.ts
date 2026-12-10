@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest"
 
+import { answer } from "@/lib/assistant/answer"
 import { accountSummaries, balanceHistory, balanceOn, cashOn, netWorthHistory, netWorthOn, owedOn } from "@/lib/finance/balances"
 import { nextPay, occurrences, upcomingBills } from "@/lib/finance/bills"
 import { addMonths, dayIn, daysInMonth, sameDay } from "@/lib/finance/dates"
@@ -9,6 +10,7 @@ import { sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
 import { sample } from "@/lib/finance/sample"
 import { budgetsFor, cashFlow, costOf, isSpending, merchants, spendingByCategory, spendingByDay, spentIn } from "@/lib/finance/spending"
+import { outlookIn } from "@/lib/format"
 
 const { transactions } = sample
 
@@ -126,7 +128,17 @@ describe("goals", () => {
     expect(goalOutlook(goal, sample.today)).toMatchObject({ left: 600, reachedBy: "2027-04", onTrack: true, needed: 150 })
     expect(goalOutlook({ ...goal, monthly: 100 }, sample.today)).toMatchObject({ reachedBy: "2027-06", onTrack: false })
     expect(goalOutlook({ ...goal, saved: 1000 }, sample.today)).toMatchObject({ left: 0, onTrack: true })
-    expect(goalOutlook({ ...goal, monthly: 0 }, sample.today)).toMatchObject({ reachedBy: null, onTrack: false })
+    expect(goalOutlook({ ...goal, monthly: 0 }, sample.today)).toMatchObject({ reachedBy: null, isFar: false, onTrack: false })
+  })
+  test("a goal that takes more than a hundred years has no month to be reached in", () => {
+    const goal = { id: "x", name: "A castle", target: 5000000, saved: 0, monthly: 1 }
+    expect(goalOutlook(goal, sample.today)).toMatchObject({ reachedBy: null, isFar: true, onTrack: false })
+    expect(outlookIn(goal, sample.today)).toBe("In more than a hundred years")
+    const { text, figure } = answer(["When will I reach my castle?"], { ...sample, goals: [goal] })
+    expect(text).toContain("more than a hundred years")
+    expect(figure).toMatchObject({ rows: [{ note: "In more than a hundred years" }] })
+    expect(outlookIn({ ...goal, target: 1200 }, sample.today)).toBe("By December 2126")
+    expect(outlookIn({ ...goal, target: 1201 }, sample.today)).toBe("In more than a hundred years")
   })
 })
 
