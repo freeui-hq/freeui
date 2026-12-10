@@ -21,6 +21,8 @@ for (const entry of await readdir(APPS, { withFileTypes: true })) {
   pnpm("build")
   await rm(target, { recursive: true, force: true })
   await cp(path.join(app, "out"), target, { recursive: true })
+  // The router asks for the front page's data beside the folder, where Next.js does not write it.
+  await cp(path.join(app, "out", "index.txt"), `${target}.txt`)
   await rm(path.join(app, "out"), { recursive: true, force: true })
   console.log(`apps/${entry.name} → /demo/${entry.name}`)
 }
