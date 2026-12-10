@@ -13,6 +13,7 @@ import { CURRENCY, LOCALE } from "@/lib/config"
 import { openDialog } from "@/lib/dialogs"
 import { accountsOf } from "@/lib/finance/balances"
 import { allocation, portfolioHistory, watchlist } from "@/lib/finance/investments"
+import { route } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 
 import { Holdings } from "./holdings"
@@ -56,7 +57,7 @@ export function Investments() {
       ) : null}
       <div className="grid items-start gap-4 @4xl:has-[>:nth-child(2)]:grid-cols-[minmax(0,1fr)_20rem] @5xl:has-[>:nth-child(2)]:grid-cols-[minmax(0,1fr)_22rem]">
         {state.holdings.length ? <Holdings /> : null}
-        {watched.length ? <Watchlist items={watched} onNavigate={(href) => router.push(href)} {...money} /> : null}
+        {watched.length ? <Watchlist items={watched} onNavigate={(href) => router.push(route(href))} {...money} /> : null}
       </div>
     </div>
   )

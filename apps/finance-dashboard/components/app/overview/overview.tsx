@@ -13,7 +13,7 @@ import { upcomingBills } from "@/lib/finance/bills"
 import { allocation, portfolioHistory, watchlist } from "@/lib/finance/investments"
 import { cashFlow } from "@/lib/finance/spending"
 import { formatDate } from "@/lib/format"
-import { anchor, billsPath } from "@/lib/paths"
+import { anchor, billsPath, route } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 
 import { AccountTiles } from "./account-tiles"
@@ -142,7 +142,7 @@ export function Overview() {
           <Watchlist
             items={watched}
             description="At today's close"
-            onNavigate={(href) => router.push(href)}
+            onNavigate={(href) => router.push(route(href))}
             {...money}
           />
         ) : null}

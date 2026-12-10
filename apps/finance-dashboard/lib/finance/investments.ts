@@ -1,3 +1,5 @@
+import { anchor } from "@/lib/paths"
+
 import { cents, changeBetween, sum } from "./money"
 import type { Holding, Security, State } from "./types"
 
@@ -96,5 +98,5 @@ export const watchlist = (state: State) =>
       price: priceOf(state, symbol),
       change: dayChange(state, symbol),
       history: closesOf(state, symbol).slice(-30),
-      href: `/investments/${symbol.toLowerCase()}`,
+      href: anchor(`/investments/${symbol.toLowerCase()}`),
     }))
