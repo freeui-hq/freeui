@@ -1,3 +1,4 @@
+import { BASE_PATH } from "@/lib/config"
 import type { State } from "@/lib/finance/types"
 
 import { transactions } from "./ledger"
@@ -28,6 +29,6 @@ export const sample: State = {
     { id: "debit", name: "Halcyon Debit", last4: "7730", holder: "Amara Mensah", expires: "08/29", kind: "debit", account: "checking", frozen: true, monthlyLimit: 1500, online: true, contactless: true, abroad: false },
   ],
   read: [],
-  profile: { name: "Amara Mensah", email: "amara.mensah@example.com", image: "/people/amara-mensah.webp" },
+  profile: { name: "Amara Mensah", email: "amara.mensah@example.com", image: `${BASE_PATH}/people/amara-mensah.webp` },
   preferences: { alerts: { large: true, bills: true, budgets: true, weekly: false }, twoStep: false },
 }

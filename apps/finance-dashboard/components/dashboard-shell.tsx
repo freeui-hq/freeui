@@ -67,6 +67,8 @@ export interface DashboardShellProps extends React.ComponentProps<"div"> {
   search?: ShellSearch | null
   /** A bell in the top bar, marked while any are unread, that opens these, newest first. Leave it out to hide the bell. */
   notifications?: ShellNotification[]
+  /** Called when the notifications open and when they close, such as to mark them read. */
+  onNotificationsOpenChange?: (open: boolean) => void
   /** More controls in the top bar, before the bell. */
   actions?: React.ReactNode
   /** Called with the href when one of the shell's links or a search result is chosen with a plain click or Enter. Pass router.push to move on the client. Without it, links load the page. */
@@ -341,18 +343,27 @@ function BarMenu({
   trigger,
   triggerClassName,
   panelClassName,
+  onOpenChange,
   children,
 }: {
   label: string
   trigger: React.ReactNode
   triggerClassName: string
   panelClassName: string
+  onOpenChange?: ((open: boolean) => void) | undefined
   children: React.ReactNode
 }) {
   const [open, setOpen] = React.useState(false)
+  const wasOpen = React.useRef(false)
   const rootRef = React.useRef<HTMLDivElement>(null)
   const buttonRef = React.useRef<HTMLButtonElement>(null)
   const panelId = React.useId()
+
+  React.useEffect(() => {
+    if (wasOpen.current === open) return
+    wasOpen.current = open
+    onOpenChange?.(open)
+  }, [open, onOpenChange])
 
   React.useEffect(() => {
     if (!open) return
@@ -411,7 +422,15 @@ function BarMenu({
   )
 }
 
-function Notifications({ items, onFollow }: { items: ShellNotification[]; onFollow: Follow }) {
+function Notifications({
+  items,
+  onFollow,
+  onOpenChange,
+}: {
+  items: ShellNotification[]
+  onFollow: Follow
+  onOpenChange?: ((open: boolean) => void) | undefined
+}) {
   const titleId = React.useId()
   const unread = items.filter((item) => item.unread).length
 
@@ -426,6 +445,7 @@ function Notifications({ items, onFollow }: { items: ShellNotification[]; onFoll
       }
       triggerClassName={iconButton}
       panelClassName="sm:w-80"
+      onOpenChange={onOpenChange}
     >
       <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
         <h2 id={titleId} className="text-sm font-semibold">
@@ -535,6 +555,7 @@ export function DashboardShell({
   userMenu = [],
   search = {},
   notifications,
+  onNotificationsOpenChange,
   actions,
   onNavigate,
   className,
@@ -694,7 +715,9 @@ export function DashboardShell({
                 </CommandPalette>
               ) : null}
               {actions}
-              {notifications ? <Notifications items={notifications} onFollow={follow} /> : null}
+              {notifications ? (
+                <Notifications items={notifications} onFollow={follow} onOpenChange={onNotificationsOpenChange} />
+              ) : null}
               <AccountMenu user={user} items={userMenu} onFollow={follow} />
             </div>
           </div>

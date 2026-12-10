@@ -1,0 +1,59 @@
+import { expect, test } from "./helpers"
+
+test("search finds a page, an account and a thing to do", async ({ page }) => {
+  await page.goto("/")
+  for (const [words, check] of [
+    ["budg", () => expect(page).toHaveURL("/budgets")],
+    ["rainy", () => expect(page).toHaveURL("/accounts/savings")],
+    ["move money", () => expect(page.getByRole("dialog", { name: "Move money" })).toBeVisible()],
+  ] as const) {
+    await page.keyboard.press("ControlOrMeta+k")
+    await page.getByRole("combobox").fill(words)
+    await page.keyboard.press("Enter")
+    await check()
+  }
+})
+
+test("the menu reaches every page without loading it anew", async ({ page, isMobile }) => {
+  await page.goto("/")
+  await page.evaluate(() => Object.assign(window, { kept: true }))
+  for (const name of ["Transactions", "Accounts", "Cards", "Budgets", "Bills", "Goals", "Investments", "Reports", "Settings", "Overview"]) {
+    if (isMobile) await page.getByRole("button", { name: "Menu" }).click()
+    const menu = isMobile ? page.getByRole("dialog", { name: "Menu" }) : page.getByRole("complementary")
+    await menu.getByRole("link", { name: new RegExp(`^${name}`) }).click()
+    await expect(page).toHaveTitle(`${name} · Halcyon`)
+    expect(await page.evaluate(() => "kept" in window)).toBe(true)
+  }
+  await page.goBack()
+  await expect(page).toHaveTitle("Settings · Halcyon")
+})
+
+test("amounts can be hidden, and stay hidden", async ({ page }) => {
+  await page.goto("/")
+  const figure = page.getByRole("region", { name: /^Net worth/ }).locator('[data-slot="number-ticker"]')
+  await expect(figure).toHaveCSS("filter", "none")
+  await page.getByRole("button", { name: "Hide amounts" }).click()
+  await expect(figure).toHaveCSS("filter", /blur/)
+  await page.reload()
+  await expect(figure).toHaveCSS("filter", /blur/)
+  await page.getByRole("button", { name: "Show amounts" }).click()
+  await expect(figure).toHaveCSS("filter", "none")
+})
+
+test("the theme follows the system until one is chosen", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.goto("/")
+  await expect(page.locator("html")).toHaveClass(/dark/)
+  await page.getByRole("button", { name: "Switch to light" }).click()
+  await expect(page.locator("html")).not.toHaveClass(/dark/)
+  await page.reload()
+  await expect(page.locator("html")).not.toHaveClass(/dark/)
+})
+
+test("notifications are new until the list has been looked at", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: /^Notifications, \d unread/ }).click()
+  await expect(page.getByText("Kestrel Fitness could not take its payment").last()).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("button", { name: "Notifications", exact: true })).toBeVisible()
+})
