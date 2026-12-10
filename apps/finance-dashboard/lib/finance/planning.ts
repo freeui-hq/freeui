@@ -50,8 +50,8 @@ export const canPay = (state: State, item: Occurrence) =>
   (isBill(item) || cardPaidBy(state, item.recurring) !== undefined)
 
 /** Whether its amount is a guess: a bill that differs from month to month, for a month that has not come. */
-export const isEstimate = ({ recurring: item, due }: Occurrence) =>
-  item.amounts !== undefined && !(monthOf(due) in item.amounts)
+export const isEstimate = ({ recurring: item, due, status }: Occurrence) =>
+  status !== "paid" && item.amounts !== undefined && !(monthOf(due) in item.amounts)
 
 /** This month's bills and subscriptions: what is left to pay, how much of that is late, and what is paid. */
 export function billTotals(state: State) {

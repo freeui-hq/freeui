@@ -54,7 +54,10 @@ describe("bills", () => {
     expect(overdue.bills.map((bill) => bill.id)).toEqual(["gym:2026-12"])
   })
   test("paying the late one takes it from one side to the other", () => {
-    const after = billTotals({ ...sample, transactions: [{ ...transactions[0]!, id: "new", settles: "gym:2026-12" }, ...transactions] })
+    const after = billTotals({
+      ...sample,
+      transactions: [{ ...transactions[0]!, id: "new", amount: -39, settles: "gym:2026-12" }, ...transactions],
+    })
     expect(after).toMatchObject({ toPay: { amount: 362.98 }, overdue: { amount: 0 }, paid: { amount: 2285.4 } })
   })
   test("only bills and the card can be paid, and only when they wait for it", () => {

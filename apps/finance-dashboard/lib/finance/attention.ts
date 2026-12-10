@@ -1,5 +1,5 @@
 import { accountName } from "./balances"
-import { amountIn, occurrences } from "./bills"
+import { occurrences } from "./bills"
 import { daysBetween, firstDay } from "./dates"
 import { goalTotals } from "./goals"
 import { budgetsFor, lastMonth, thisMonth } from "./spending"
@@ -56,7 +56,7 @@ export function notices(state: State): Notice[] {
         date: bill.due,
         kind: "failed",
         name: bill.recurring.name,
-        amount: amountIn(bill.recurring, thisMonth(state)),
+        amount: bill.amount,
         frozen: state.cards.some((card) => card.frozen && card.account === bill.recurring.account),
       })
     )

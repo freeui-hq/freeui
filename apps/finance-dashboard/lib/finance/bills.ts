@@ -4,7 +4,8 @@ import { sum } from "./money"
 import { thisMonth } from "./spending"
 import type { Occurrence, Recurring, State } from "./types"
 
-export const amountIn = (item: Recurring, month: string) => item.amounts?.[month] ?? item.amount
+/** What it is expected to come to in a month. */
+const amountIn = (item: Recurring, month: string) => item.amounts?.[month] ?? item.amount
 
 /** The credit card that something pays off, if that is what it does. */
 export function cardPaidBy(state: State, item: Recurring) {
@@ -30,8 +31,7 @@ export function occurrences(state: State, month = thisMonth(state)): Occurrence[
       const card = cardPaidBy(state, item)
       // What a card will owe in a month that has not come is not known yet.
       if (card && !paidBy && month !== thisMonth(state)) return []
-      const amount =
-        paidBy && card ? Math.abs(paidBy.amount) : card ? owedOn(state, today, [card]) : amountIn(item, month)
+      const amount = paidBy ? Math.abs(paidBy.amount) : card ? owedOn(state, today, [card]) : amountIn(item, month)
       const status = paidBy ? "paid" : due < today ? "overdue" : item.autopay && due > today ? "scheduled" : "due"
       return [{ id, recurring: item, due, amount, status, ...(paidBy ? { paidBy } : {}) }]
     })

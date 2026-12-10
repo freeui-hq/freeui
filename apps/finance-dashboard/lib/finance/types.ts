@@ -71,6 +71,7 @@ export type Occurrence = {
   id: string
   recurring: Recurring
   due: string
+  /** What was paid or, before it has been, what it is expected to come to. */
   amount: number
   /** "scheduled" pays itself on the day; "due" waits for you; "overdue" has passed its day. */
   status: "paid" | "scheduled" | "due" | "overdue"
