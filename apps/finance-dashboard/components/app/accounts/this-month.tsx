@@ -3,13 +3,12 @@
 import * as React from "react"
 
 import { Panel } from "@/components/app/panel"
-import { TODAY } from "@/lib/config"
 import { cardPayment, creditUsed, interestThisYear, investmentGains, moved } from "@/lib/finance/accounts"
 import { accountName } from "@/lib/finance/balances"
-import { LAST_MONTH, THIS_MONTH } from "@/lib/finance/spending"
+import { lastMonth, thisMonth } from "@/lib/finance/spending"
 import type { Account } from "@/lib/finance/types"
 import { formatChange, formatDate, formatMoney, formatPercent, formatRate, formatSigned, formatWhole } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { Bar } from "./bar"
@@ -17,8 +16,9 @@ import { COLORS } from "./groups"
 
 /** What this month has done to an account so far. */
 export function ThisMonth({ account }: { account: Account }) {
+  const state = useAppState()
   return (
-    <Panel title={`${formatDate(THIS_MONTH, "month")} so far`}>
+    <Panel title={`${formatDate(thisMonth(state), "month")} so far`}>
       {account.kind === "brokerage" ? <Gains /> : <InAndOut account={account} />}
       {account.kind === "savings" ? <Interest rate={account.rate} /> : null}
       {account.kind === "credit" ? <Credit account={account} /> : null}
@@ -46,9 +46,9 @@ const OUT = { way: "out", color: "var(--chart-1)" } as const
 
 /** Money in and money out, on one scale. */
 function InAndOut({ account }: { account: Account }) {
-  const transactions = useStore("transactions")
-  const now = moved(transactions, account)
-  const before = moved(transactions, account, LAST_MONTH)
+  const state = useAppState()
+  const now = moved(state, account)
+  const before = moved(state, account, lastMonth(state))
   const most = Math.max(now.in, now.out)
   const ways =
     account.kind === "credit"
@@ -63,7 +63,7 @@ function InAndOut({ account }: { account: Account }) {
           note={
             <>
               <Bar value={most ? now[way] / most : 0} color={color} className="my-2" />
-              <span className="tabular-nums">{formatMoney(before[way])}</span> in all of {formatDate(LAST_MONTH, "month")}
+              <span className="tabular-nums">{formatMoney(before[way])}</span> in all of {formatDate(lastMonth(state), "month")}
             </>
           }
         >
@@ -75,26 +75,27 @@ function InAndOut({ account }: { account: Account }) {
 }
 
 function Interest({ rate = 0 }: { rate?: number | undefined }) {
+  const state = useAppState()
   return (
     <Figures className="border-t pt-5">
       <Figure
-        label={`Interest in ${TODAY.slice(0, 4)}`}
+        label={`Interest in ${state.today.slice(0, 4)}`}
         note={
           <>
             At <span className="tabular-nums">{formatRate(rate)}</span> a year, paid on the last day of the month
           </>
         }
       >
-        {formatMoney(interestThisYear(useStore("transactions")))}
+        {formatMoney(interestThisYear(state))}
       </Figure>
     </Figures>
   )
 }
 
 function Credit({ account }: { account: Account }) {
-  const transactions = useStore("transactions")
-  const { owed, limit, left, used } = creditUsed(transactions, account)
-  const { paidBy, due, next, amount, recurring } = cardPayment(transactions)
+  const state = useAppState()
+  const { owed, limit, left, used } = creditUsed(state, account)
+  const { paidBy, due, next, amount, recurring } = cardPayment(state)
   return (
     <Figures className="border-t pt-5">
       <Figure
@@ -115,7 +116,7 @@ function Credit({ account }: { account: Account }) {
         note={
           paidBy
             ? `The next payment is on ${formatDate(next)}.`
-            : `It pays itself from ${accountName(recurring.account).toLowerCase()}.`
+            : `It pays itself from ${accountName(state, recurring.account).toLowerCase()}.`
         }
       >
         {formatMoney(amount)}
@@ -126,14 +127,15 @@ function Credit({ account }: { account: Account }) {
 
 /** What the market has done. */
 function Gains() {
-  const { month, total, cost } = investmentGains()
+  const state = useAppState()
+  const { month, total, cost } = investmentGains(state)
   return (
     <Figures>
       <Figure
         label="This month"
         note={
           <>
-            <span className="tabular-nums">{formatChange(month.change)}</span> since {formatDate(LAST_MONTH, "month")}
+            <span className="tabular-nums">{formatChange(month.change)}</span> since {formatDate(lastMonth(state), "month")}
           </>
         }
       >

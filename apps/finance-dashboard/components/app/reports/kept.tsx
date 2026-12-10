@@ -3,17 +3,18 @@
 import { Panel } from "@/components/app/panel"
 import { before, keptByMonth, shareKept, totalsIn, type Period } from "@/lib/finance/reports"
 import { formatMoney, formatPercent } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { MonthBars } from "./month-bars"
 import { periodBefore } from "./period"
 
 /** What part of the income was kept, in the period and in each of twelve months. */
 export function Kept({ period }: { period: Period }) {
-  const transactions = useStore("transactions")
+  const state = useAppState()
+  const { transactions } = state
   const { income, kept } = totalsIn(transactions, period)
   const rate = shareKept({ income, kept })
-  const earlier = before(period)
+  const earlier = before(state, period)
   const then = earlier && shareKept(totalsIn(transactions, earlier))
 
   return (

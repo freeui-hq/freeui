@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { answer, STARTERS } from "@/lib/assistant/answer"
-import { TODAY } from "@/lib/config"
+import { answer, starters } from "@/lib/assistant/answer"
 import { balanceOn, cashOn, lastDays, netWorthHistory, netWorthOn, owedOn, weekly } from "@/lib/finance/balances"
 import { occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
 import { daysBetween, sameDay } from "@/lib/finance/dates"
@@ -49,19 +48,19 @@ const cost = (from: string, to: string, which?: Test) => formatMoney(costOf(spen
 /** What a category comes to in an average month of the last six. */
 const monthly = (category: string) => formatMoney(cents(costOf(spending("2026-06-01", "2026-11-30", on(category))) / 6))
 
-const checking = balanceOn(transactions, "checking")
-const owed = formatMoney(owedOn(transactions))
-const due = sum(upcomingBills(transactions).map((bill) => bill.amount))
+const checking = balanceOn(sample, "checking")
+const owed = formatMoney(owedOn(sample))
+const due = sum(upcomingBills(sample).map((bill) => bill.amount))
 const { left, perDay } = leftToSpend(sample)
 const goal = (id: string) => goals.find((each) => each.id === id)!
-const reached = (id: string) => formatDate(goalOutlook(goal(id)).reachedBy!, "monthYear")
-const gained = sum(positions().map((position) => position.gain))
+const reached = (id: string) => formatDate(goalOutlook(goal(id), sample.today).reachedBy!, "monthYear")
+const gained = sum(positions(sample).map((position) => position.gain))
 const kept = (months: { income: number; spending: number }[]) =>
   sum(months.map((month) => month.income - month.spending))
-const lastMonth = cashFlow(transactions).slice(-1)
-const halfYear = cashFlow(transactions).slice(-6)
+const lastMonth = cashFlow(sample).slice(-1)
+const halfYear = cashFlow(sample).slice(-6)
 /** As the overview's headline has it. */
-const worth = weekly(lastDays(netWorthHistory(transactions), daysBetween(sameDay(TODAY, -6), TODAY)))
+const worth = weekly(lastDays(netWorthHistory(sample), daysBetween(sameDay(sample.today, -6), sample.today)))
 const earnedThisYear = sum(
   transactions.filter((t) => t.category === "Income" && t.date >= "2026-01-01").map((t) => t.amount)
 )
@@ -79,7 +78,7 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     [
       "What have I spent on food this year?",
       "groceries and dining",
-      cost("2026-01-01", TODAY, on("Groceries", "Dining")),
+      cost("2026-01-01", sample.today, on("Groceries", "Dining")),
     ],
     ["how much did i spend on grocieries in novemeber", "groceries", "in November", spent(NOV, "Groceries")],
     [
@@ -87,7 +86,7 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
       "Juniper Market",
       cost("2026-11-01", "2026-11-30", at("Juniper Market")),
     ],
-    ["how much at juniper this year", "Juniper Market", cost("2026-01-01", TODAY, at("Juniper Market"))],
+    ["how much at juniper this year", "Juniper Market", cost("2026-01-01", sample.today, at("Juniper Market"))],
     ["What did coffee cost me last month?", "Lantern Coffee", cost("2026-11-01", "2026-11-30", at("Lantern Coffee"))],
     ["how much was the dentist", "Brightsmile Dental", "$640.00"],
     [
@@ -96,9 +95,9 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
       cost("2026-11-01", "2026-11-30", at("Café Mirabel")),
     ],
     ["What did I spend yesterday?", "yesterday", "$23.99"],
-    ["how much have I spent today?", "today", cost(TODAY, TODAY)],
+    ["how much have I spent today?", "today", cost(sample.today, sample.today)],
     ["spending last week", "last week", cost("2026-11-29", "2026-12-05")],
-    ["How much have I spent since October?", "since October", cost("2026-10-01", TODAY)],
+    ["How much have I spent since October?", "since October", cost("2026-10-01", sample.today)],
     ["How much did I spend between June and August?", "June", "August", cost("2026-06-01", "2026-08-31")],
     ["What did the last 3 months cost me?", "September", "November", cost("2026-09-01", "2026-11-30")],
     ["how much did we spend over the summer", cost("2026-06-01", "2026-08-31")],
@@ -132,8 +131,8 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     ["How much did I spend on Christmas presents?", "$253.14"],
     ["How much did the rain jacket cost?", "$156.00", "$148.00"],
     ["november summary", spent(NOV)],
-    ["how much money did I waste on coffee", "Lantern Coffee", cost("2026-01-01", TODAY, at("Lantern Coffee"))],
-    ["how much have I paid in rent this year", "on rent", cost("2026-01-01", TODAY, on("Housing"))],
+    ["how much money did I waste on coffee", "Lantern Coffee", cost("2026-01-01", sample.today, at("Lantern Coffee"))],
+    ["how much have I paid in rent this year", "on rent", cost("2026-01-01", sample.today, on("Housing"))],
     ["what was I charged on november 27", cost("2026-11-27", "2026-11-27")],
     [
       "how much do I spend on average per day",
@@ -152,15 +151,15 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     ],
     ["what did I spend in march, april and may", "from March to May", cost("2026-03-01", "2026-05-31")],
     ["jan to mar", "from January to March", cost("2026-01-01", "2026-03-31")],
-    ["how much have I spent since the summer", "since June", cost("2026-06-01", TODAY)],
+    ["how much have I spent since the summer", "since June", cost("2026-06-01", sample.today)],
     ["how much did I spend before november", "before November", cost("2025-12-01", "2026-10-31")],
-    ["how much have I spent after october", "after October", cost("2026-11-01", TODAY)],
+    ["how much have I spent after october", "after October", cost("2026-11-01", sample.today)],
     ["how much goes out every month", "a month", formatMoney(cents(costOf(spending("2026-06-01", "2026-11-30")) / 6))],
     ["how much did I spend a day in october", "a day in October", formatMoney(cents(spentIn(transactions, OCT) / 31))],
     // The jacket that went back is not a purchase.
     ["how much did I spend on shopping in november", spent(NOV, "Shopping"), "over 3 purchases"],
-    ["how much did the trip cost", "on travel this year", cost("2026-01-01", TODAY, on("Travel"))],
-    ["what were my flights home", "on travel this year", cost("2026-01-01", TODAY, on("Travel"))],
+    ["how much did the trip cost", "on travel this year", cost("2026-01-01", sample.today, on("Travel"))],
+    ["what were my flights home", "on travel this year", cost("2026-01-01", sample.today, on("Travel"))],
     [
       "how much did I spend on coffee and groceries last month",
       "on groceries and at Lantern Coffee",
@@ -168,9 +167,9 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     ],
     ["what did I spend in the first week of december", cost("2026-12-01", "2026-12-07")],
     ["how much did I spend between the 1st and the 5th", cost("2026-12-01", "2026-12-05")],
-    ["how much have I spent since my last paycheck", "since", cost("2026-12-01", TODAY)],
+    ["how much have I spent since my last paycheck", "since", cost("2026-12-01", sample.today)],
     ["how much did I spend two months ago", "in October", spent(OCT)],
-    ["how much did I spend in the last 30 days", "in the last 30 days", cost("2026-11-10", TODAY)],
+    ["how much did I spend in the last 30 days", "in the last 30 days", cost("2026-11-10", sample.today)],
   ],
 
   "one time against another": [
@@ -260,20 +259,20 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     [
       "Which shops do I spend the most at?",
       "Juniper Market",
-      formatMoney(merchants(spending("2026-01-01", TODAY, at("Juniper Market")))[0]!.amount),
+      formatMoney(merchants(spending("2026-01-01", sample.today, at("Juniper Market")))[0]!.amount),
     ],
-    ["Where do I eat out the most?", merchants(spending("2026-01-01", TODAY, on("Dining")))[0]!.name],
-    ["what's my favorite restaurant", merchants(spending("2026-01-01", TODAY, on("Dining")))[0]!.name],
+    ["Where do I eat out the most?", merchants(spending("2026-01-01", sample.today, on("Dining")))[0]!.name],
+    ["what's my favorite restaurant", merchants(spending("2026-01-01", sample.today, on("Dining")))[0]!.name],
     ["where do I get coffee", "Lantern Coffee"],
   ],
 
   "when and how often": [
-    ["How often do I go to Lantern Coffee?", `${spending("2026-01-01", TODAY, at("Lantern Coffee")).length} times`],
+    ["How often do I go to Lantern Coffee?", `${spending("2026-01-01", sample.today, at("Lantern Coffee")).length} times`],
     ["How many times did I eat out in November?", `${spending("2026-11-01", "2026-11-30", on("Dining")).length} times`],
     ["When did I last go to Juniper Market?", "December 5", "$111.05"],
     ["What did I buy on November 27?", "November 27", cost("2026-11-27", "2026-11-27")],
     ["Show me everything over $200 in November", "$200", cost("2026-11-01", "2026-11-30", (t) => t.amount < -200)],
-    ["What is still pending?", "3", cost("2026-12-01", TODAY, (t) => t.status === "pending")],
+    ["What is still pending?", "3", cost("2026-12-01", sample.today, (t) => t.status === "pending")],
     ["Does Hana owe me anything?", "Juniper Market", "$131.09"],
     ["What was that $264.50 charge?", "Harbor Home", "November 27"],
     ["when did I last pay the phone bill", "November 28", "$45.00"],
@@ -282,13 +281,13 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
       "a time",
       formatMoney(
         cents(
-          costOf(spending("2026-01-01", TODAY, on("Groceries"))) / spending("2026-01-01", TODAY, on("Groceries")).length
+          costOf(spending("2026-01-01", sample.today, on("Groceries"))) / spending("2026-01-01", sample.today, on("Groceries")).length
         )
       ),
     ],
-    ["Show me everything under $5", cost("2025-12-01", TODAY, (t) => t.amount < 0 && t.amount > -5)],
+    ["Show me everything under $5", cost("2025-12-01", sample.today, (t) => t.amount < 0 && t.amount > -5)],
     ["when was the last time I flew", "Skylark Air", "November 12"],
-    ["how many transactions do I have this year", `${spending("2026-01-01", TODAY, (t) => t.amount < 0).length} times`],
+    ["how many transactions do I have this year", `${spending("2026-01-01", sample.today, (t) => t.amount < 0).length} times`],
     ["what was my last purchase", "The last", "Wednesday, December 9"],
   ],
 
@@ -304,14 +303,14 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     ["What's due tomorrow?", "tomorrow", "Northline Transit", "$98.00"],
     ["bills in january", "January 2027", "Rent"],
     ["what did I pay in bills last month", "November"],
-    ["How much are my bills a month?", formatMoney(yearlyCost("bill") / 12)],
+    ["How much are my bills a month?", formatMoney(yearlyCost(sample, "bill") / 12)],
     ["What do I have to pay before payday?", "$232.00"],
     ["When is my phone bill due", "Orbit Mobile", "December 28", "$45.00"],
     ["When is my credit card due?", "December 20", owed],
     ["How much was the power bill in October?", "Brightwater Utilities", "$79.65"],
     ["what's due by friday", "by Friday, December 11", "$137.00"],
     ["is anything due on saturday", "Harbor Fiber", "$65.00"],
-    ["what are my fixed costs", formatMoney(yearlyCost("bill") / 12)],
+    ["what are my fixed costs", formatMoney(yearlyCost(sample, "bill") / 12)],
     ["when is my card paid", "December 20", owed],
     ["do i have enough to pay my bills", formatMoney(checking), formatMoney(due)],
     ["will I run out of money?", "enough", formatMoney(checking), formatMoney(cents(checking - due))],
@@ -364,34 +363,34 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     [
       "What if I saved $800 a month for the home?",
       "$800",
-      formatDate(goalOutlook({ ...goal("home"), monthly: 800 }).reachedBy!, "monthYear"),
+      formatDate(goalOutlook({ ...goal("home"), monthly: 800 }, sample.today).reachedBy!, "monthYear"),
     ],
     ["How much of my savings has no goal?", formatMoney(goalTotals(sample).unassigned)],
     ["how long until I can buy a house", "A place of our own", reached("home")],
     [
       "what if I put 300 toward the bike",
       "$300",
-      formatDate(goalOutlook({ ...goal("bike"), monthly: 300 }).reachedBy!, "monthYear"),
+      formatDate(goalOutlook({ ...goal("bike"), monthly: 300 }, sample.today).reachedBy!, "monthYear"),
     ],
   ],
 
   "what there is": [
     [
       "What's my net worth?",
-      formatMoney(netWorthOn(transactions)),
+      formatMoney(netWorthOn(sample)),
       formatMoney(cents(worth.at(-1)!.value - worth[0]!.value)),
     ],
     [
       "How has my net worth changed this year?",
-      formatMoney(netWorthOn(transactions)),
-      formatMoney(cents(netWorthOn(transactions) - netWorthOn(transactions, "2025-12-31"))),
+      formatMoney(netWorthOn(sample)),
+      formatMoney(cents(netWorthOn(sample) - netWorthOn(sample, "2025-12-31"))),
     ],
-    ["what was my net worth in june", "June", formatMoney(netWorthOn(transactions, "2026-06-30"))],
-    ["How much money do I have?", formatMoney(cashOn(transactions)), formatMoney(checking)],
-    ["how much is in my savings", formatMoney(balanceOn(transactions, "savings"))],
+    ["what was my net worth in june", "June", formatMoney(netWorthOn(sample, "2026-06-30"))],
+    ["How much money do I have?", formatMoney(cashOn(sample)), formatMoney(checking)],
+    ["how much is in my savings", formatMoney(balanceOn(sample, "savings"))],
     ["checking balance", formatMoney(checking)],
     ["What do I owe on my card?", owed, "December 20"],
-    ["How much credit do I have left?", formatMoney(cents(8000 - owedOn(transactions)))],
+    ["How much credit do I have left?", formatMoney(cents(8000 - owedOn(sample)))],
     [
       "How much interest have I earned this year?",
       "4.2%",
@@ -400,23 +399,23 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
       ),
     ],
     ["Is my debit card frozen?", "Yes", "7730"],
-    ["how much is my brokerage account worth", formatMoney(investedOn())],
-    ["what was I worth a year ago", "Dec 9, 2025", formatMoney(netWorthOn(transactions, "2025-12-09"))],
-    ["how much have I saved", formatMoney(balanceOn(transactions, "savings"))],
+    ["how much is my brokerage account worth", formatMoney(investedOn(sample))],
+    ["what was I worth a year ago", "Dec 9, 2025", formatMoney(netWorthOn(sample, "2025-12-09"))],
+    ["how much have I saved", formatMoney(balanceOn(sample, "savings"))],
     ["how much did I put in savings last month", "$1,285.62"],
     ["how much have I moved to savings", "this year", "$15,097.72"],
-    ["how much cash do I have left", formatMoney(cashOn(transactions))],
+    ["how much cash do I have left", formatMoney(cashOn(sample))],
     [
       "how much money did I have in june",
       "June",
-      formatMoney(cashOn(transactions, "2026-06-30")),
-      formatMoney(netWorthOn(transactions, "2026-06-30")),
+      formatMoney(cashOn(sample, "2026-06-30")),
+      formatMoney(netWorthOn(sample, "2026-06-30")),
     ],
-    ["what is my biggest asset", formatMoney(netWorthOn(transactions))],
+    ["what is my biggest asset", formatMoney(netWorthOn(sample))],
   ],
 
   investments: [
-    ["How are my investments doing?", formatMoney(investedOn()), formatMoney(gained)],
+    ["How are my investments doing?", formatMoney(investedOn(sample)), formatMoney(gained)],
     ["How is Kite doing?", "Kite Labs", "$9,484.80", "$3,244.80"],
     ["what's my best stock", "Kite Labs"],
     ["how much did Kite make me", "Kite Labs", "$3,244.80"],
@@ -425,14 +424,14 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     ["What's Northpeak trading at?", "$48.72"],
     ["Do I own any Tidewater?", "not own", "$112.36"],
     ["Should I sell Lumio?", "advice", "Lumio"],
-    ["did my stocks go up today?", formatMoney(cents(investedOn() - investedOn("2026-12-08")))],
+    ["did my stocks go up today?", formatMoney(cents(investedOn(sample) - investedOn(sample, "2026-12-08")))],
     ["how's my bond fund doing", "Global Bond Fund", "25%"],
     ["will the market go up next year?", "advice"],
   ],
 
   subscriptions: [
-    ["What subscriptions do I have?", "Lumio TV", "Cadence Music", formatMoney(cents(yearlyCost("subscription") / 12))],
-    ["how much do my subs cost a year", formatMoney(yearlyCost("subscription"))],
+    ["What subscriptions do I have?", "Lumio TV", "Cadence Music", formatMoney(cents(yearlyCost(sample, "subscription") / 12))],
+    ["how much do my subs cost a year", formatMoney(yearlyCost(sample, "subscription"))],
   ],
 
   pay: [
@@ -461,13 +460,13 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     ["Do I spend more than I earn?", "No"],
     [
       "did I save more in november than october",
-      formatMoney(kept(cashFlow(transactions).slice(-2, -1))),
+      formatMoney(kept(cashFlow(sample).slice(-2, -1))),
       formatMoney(kept(lastMonth)),
     ],
     [
       "which month did I save the most",
       "March",
-      formatMoney(Math.max(...cashFlow(transactions).map((month) => kept([month])))),
+      formatMoney(Math.max(...cashFlow(sample).map((month) => kept([month])))),
     ],
     [
       "how long will it take to save $5,000?",
@@ -477,7 +476,7 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
   ],
 
   "the whole of it": [
-    ["How am I doing?", formatMoney(left), formatMoney(netWorthOn(transactions)), "Kestrel Fitness"],
+    ["How am I doing?", formatMoney(left), formatMoney(netWorthOn(sample)), "Kestrel Fitness"],
     ["anything i should look at", "Kestrel Fitness"],
     ["am I doing ok?", formatMoney(left)],
     ["anything I need to do?", "Kestrel Fitness"],
@@ -629,7 +628,7 @@ describe("a question that follows on", () => {
   test("starts afresh when it is about something else", () => {
     expect(ask("What's my net worth?", "what about groceries?")).toContain(spent(DEC, "Groceries"))
     expect(ask("How much did I spend on dining in November?", "What's my net worth?")).toContain(
-      formatMoney(netWorthOn(transactions))
+      formatMoney(netWorthOn(sample))
     )
     expect(ask("How much did I spend on dining in November?", "How much did I spend last month?")).toContain(spent(NOV))
   })
@@ -646,7 +645,7 @@ describe("answers follow the money", () => {
           description: "Blue Heron Diner",
           category: "Dining",
           amount: -100,
-          date: TODAY,
+          date: sample.today,
         },
         ...transactions,
       ],
@@ -666,7 +665,7 @@ describe("answers follow the money", () => {
     )
   })
   test("a bill paid is paid", () => {
-    const gym = occurrences(transactions).find((bill) => bill.id === "gym:2026-12")!
+    const gym = occurrences(sample).find((bill) => bill.id === "gym:2026-12")!
     const paid: State = {
       ...sample,
       transactions: [
@@ -708,7 +707,7 @@ describe("every answer", () => {
     ...Object.values(QUESTIONS)
       .flat()
       .map(([question]) => question),
-    ...STARTERS,
+    ...starters(sample),
   ]
 
   // Hide amounts blurs what is bold in an answer, so a figure that is not would still show.
@@ -725,7 +724,7 @@ describe("every answer", () => {
   })
 
   test("offers questions it can answer", () => {
-    const offered = new Set([...STARTERS, ...all.flatMap((question) => answer([question], sample).next)])
+    const offered = new Set([...starters(sample), ...all.flatMap((question) => answer([question], sample).next)])
     expect(offered.size).toBeGreaterThan(10)
     for (const question of offered)
       expect(answer([question], sample).text, question).not.toMatch(/do not know|do not have|could not find/)

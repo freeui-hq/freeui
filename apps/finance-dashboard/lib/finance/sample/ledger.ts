@@ -1,25 +1,23 @@
-import { TODAY } from "@/lib/config"
 import { addDays, dayNumber, dateOf, dayOfMonth, isWeekend, monthOf, weekdayOf } from "@/lib/finance/dates"
 import type { Account, Recurring, Transaction } from "@/lib/finance/types"
 
 /*
- * A year of Amara Mensah's money, from December 1, 2025 to TODAY. The transactions are the source:
- * every balance, total and chart in the app is worked out from them, so the pages always agree. The
- * numbers come from a seeded generator and plain arithmetic, so the server and every browser write
- * the same ledger to the cent.
+ * A year of Amara Mensah's money, from December 1, 2025 to December 9, 2026. The transactions are
+ * the source: every balance, total and chart in the app is worked out from them, so the pages
+ * always agree. The numbers come from a seeded generator and plain arithmetic, so every machine
+ * writes the same ledger to the cent.
  */
 
-export const FIRST_DAY = "2025-12-01"
+export const SINCE = "2025-12-01"
+export const TODAY = "2026-12-09"
 
 export const accounts: Account[] = [
-  { id: "checking", name: "Everyday checking", kind: "checking", last4: "2210", institution: "Halcyon" },
-  { id: "savings", name: "Rainy day savings", kind: "savings", last4: "9034", institution: "Halcyon", rate: 0.042 },
-  { id: "card", name: "Halcyon card", kind: "credit", last4: "4821", institution: "Halcyon", limit: 8000 },
-  { id: "brokerage", name: "Brokerage", kind: "brokerage", last4: "5517", institution: "Halcyon Invest" },
+  { id: "checking", name: "Everyday checking", kind: "checking", last4: "2210", institution: "Halcyon", opened: "2019-03-14", opening: 4180.35 },
+  { id: "savings", name: "Rainy day savings", kind: "savings", last4: "9034", institution: "Halcyon", opened: "2020-01-06", opening: 9412.8, rate: 0.042 },
+  // It owed for what was bought since its last payment.
+  { id: "card", name: "Halcyon card", kind: "credit", last4: "4821", institution: "Halcyon", opened: "2021-09-20", opening: -612.4, limit: 8000 },
+  { id: "brokerage", name: "Brokerage", kind: "brokerage", last4: "5517", institution: "Halcyon Invest", opened: "2022-05-02", opening: 0 },
 ]
-
-/** What each account held the night before the first day. The card owed for what was bought since its last payment. */
-export const opening: Record<string, number> = { checking: 4180.35, savings: 9412.8, card: -612.4 }
 
 const SALARY = 2650
 const TO_SAVINGS = 1200
@@ -60,8 +58,6 @@ export const recurring: Recurring[] = [
   // The card is paid in full, so the amount is whatever it owes on the day.
   { id: "card", name: "Halcyon card payment", kind: "transfer", category: "Transfers", account: "checking", day: 20, amount: 0, autopay: true },
 ]
-
-export const amountIn = (item: Recurring, month: string) => item.amounts?.[month] ?? item.amount
 
 /** The order the ledger posts a day's bills in, checking's before the card's. */
 const CHECKING_BILLS = recurring.filter((item) => item.kind === "bill" && item.account === "checking")
@@ -130,7 +126,7 @@ function everyday(date: string, random: () => number): Draft[] {
 }
 
 /** Pay lands on the 1st and the 15th, or the Monday after when that is a weekend. */
-export function payday(date: string): "pay-1" | "pay-2" | null {
+function payday(date: string): "pay-1" | "pay-2" | null {
   if (isWeekend(date)) return null
   const day = dayOfMonth(date)
   const late = weekdayOf(date) === 1 ? [day - 1, day - 2] : []
@@ -145,14 +141,14 @@ export function payday(date: string): "pay-1" | "pay-2" | null {
  */
 function runLedger(): Draft[] {
   const random = seeded(20261209)
-  const balances: Record<string, number> = { ...opening }
+  const balances = Object.fromEntries(accounts.map((account) => [account.id, account.opening]))
   const drafts: Draft[] = []
   const post = (draft: Draft) => {
     drafts.push(draft)
     balances[draft.account] = cents((balances[draft.account] ?? 0) + draft.amount)
   }
 
-  for (let n = dayNumber(FIRST_DAY); n <= dayNumber(TODAY); n++) {
+  for (let n = dayNumber(SINCE); n <= dayNumber(TODAY); n++) {
     const date = dateOf(n)
     const month = monthOf(date)
     const day = dayOfMonth(date)
@@ -167,7 +163,7 @@ function runLedger(): Draft[] {
         ...(item.merchant ? { merchant: item.merchant } : {}),
         category: item.category,
         account: item.account,
-        amount: -amountIn(item, month),
+        amount: -(item.amounts?.[month] ?? item.amount),
         settles: `${item.id}:${month}`,
       })
     }

@@ -11,19 +11,19 @@ import { attention } from "@/lib/finance/attention"
 import { accountName } from "@/lib/finance/balances"
 import { dayOfMonth } from "@/lib/finance/dates"
 import { canPay } from "@/lib/finance/planning"
-import type { Occurrence } from "@/lib/finance/types"
+import type { Occurrence, State } from "@/lib/finance/types"
 import { formatDate, formatMoney } from "@/lib/format"
 import { payBill, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { amountOf, lookOf, standingOf } from "./standing"
 
-function pay(bill: Occurrence) {
+function pay(state: State, bill: Occurrence) {
   const undo = payBill(bill)
   toast(`Paid ${bill.recurring.name}`, {
     description: (
       <>
-        <span className="tabular-nums">{formatMoney(bill.amount)}</span> from {accountName(bill.recurring.account).toLowerCase()}.
+        <span className="tabular-nums">{formatMoney(bill.amount)}</span> from {accountName(state, bill.recurring.account).toLowerCase()}.
       </>
     ),
     type: "success",
@@ -66,6 +66,7 @@ function Row({
   note: string | undefined
   onPay: () => void
 }) {
+  const state = useAppState()
   const late = item.status === "overdue"
   return (
     <li className="flex items-center gap-3.5 py-2">
@@ -73,13 +74,13 @@ function Row({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{item.recurring.name}</p>
         <p className={cn("mt-0.5 text-xs", late ? "font-medium text-destructive" : "text-muted-foreground")}>
-          {standingOf(item)}
+          {standingOf(item, state.today)}
         </p>
         {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
         <Amount item={item} />
-        {canPay(item) ? (
+        {canPay(state, item) ? (
           <Button size="sm" variant={late ? "default" : "outline"} onClick={onPay}>
             Pay now<span className="sr-only"> for {item.recurring.name}</span>
           </Button>
@@ -172,7 +173,7 @@ export function BillList({
                     mark={day ? <CategoryMark category={item.recurring.category} /> : <Day item={item} />}
                     note={notes.get(item.id)}
                     onPay={() => {
-                      pay(item)
+                      pay(state, item)
                       focusList()
                     }}
                   />

@@ -4,12 +4,11 @@ import * as React from "react"
 
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { SegmentedControl } from "@/components/ui/segmented-control"
-import { TODAY } from "@/lib/config"
 import { lastDays, netWorthHistory, weekly } from "@/lib/finance/balances"
 import { daysBetween, sameDay } from "@/lib/finance/dates"
 import { cents, changeBetween } from "@/lib/finance/money"
 import { formatChange, formatMoney, formatSigned, moneyOptions } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { Waterline } from "./waterline"
 
@@ -22,12 +21,12 @@ const RANGES = [
 
 /** The headline: what everything comes to, and how it got there. */
 export function NetWorth({ className }: { className?: string }) {
-  const transactions = useStore("transactions")
+  const state = useAppState()
   const [months, setMonths] = React.useState("6")
   const range = RANGES.find((each) => each.value === months)!
 
-  const daily = netWorthHistory(transactions)
-  const period = lastDays(daily, daysBetween(sameDay(TODAY, -Number(months)), TODAY))
+  const daily = netWorthHistory(state)
+  const period = lastDays(daily, daysBetween(sameDay(state.today, -Number(months)), state.today))
   // A year of days would be a thicket, so the longer ranges show the ends of weeks.
   const points = Number(months) > 3 ? weekly(period) : period
   const first = points[0]?.value ?? 0

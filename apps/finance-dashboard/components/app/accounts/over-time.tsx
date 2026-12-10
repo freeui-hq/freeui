@@ -9,19 +9,19 @@ import { lastMonths } from "@/lib/finance/accounts"
 import { balanceHistory, netWorthHistory } from "@/lib/finance/balances"
 import { cents } from "@/lib/finance/money"
 import { formatSigned } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { COLORS, idsIn } from "./groups"
 import { RangeControl, rangeInWords } from "./range"
 
 /** Cash, investments and net worth, day by day. */
 export function OverTime() {
-  const transactions = useStore("transactions")
+  const state = useAppState()
   const [months, setMonths] = React.useState(12)
   const series = [
-    { id: "net-worth", label: "Net worth", color: "var(--foreground)", history: netWorthHistory(transactions) },
-    { id: "investments", label: "Investments", color: COLORS.investments, history: balanceHistory(transactions, idsIn("investments")) },
-    { id: "cash", label: "Cash", color: COLORS.cash, history: balanceHistory(transactions, idsIn("cash")) },
+    { id: "net-worth", label: "Net worth", color: "var(--foreground)", history: netWorthHistory(state) },
+    { id: "investments", label: "Investments", color: COLORS.investments, history: balanceHistory(state, idsIn(state, "investments")) },
+    { id: "cash", label: "Cash", color: COLORS.cash, history: balanceHistory(state, idsIn(state, "cash")) },
   ].map(({ history, ...line }) => ({ ...line, points: lastMonths(history, months) }))
 
   return (

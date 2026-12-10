@@ -5,8 +5,9 @@ import * as React from "react"
 import { MonthSwitcher } from "@/components/app/month-switcher"
 import { PageHeader } from "@/components/app/page-header"
 import { Button } from "@/components/ui/button"
-import { FIRST_MONTH } from "@/lib/finance/planning"
-import { THIS_MONTH } from "@/lib/finance/spending"
+import { firstMonth } from "@/lib/finance/planning"
+import { thisMonth } from "@/lib/finance/spending"
+import { useAppState } from "@/lib/store"
 
 import { CategoryList } from "./category-list"
 import { CategorySheet } from "./category-sheet"
@@ -15,7 +16,8 @@ import { MonthTotal } from "./month-total"
 
 /** What a month may spend, all together and by category, against what it has. */
 export function Budgets() {
-  const [month, setMonth] = React.useState(THIS_MONTH)
+  const state = useAppState()
+  const [month, setMonth] = React.useState(thisMonth(state))
   const [opened, setOpened] = React.useState<{ category: string } | "limits" | null>(null)
   const close = () => setOpened(null)
 
@@ -29,7 +31,7 @@ export function Budgets() {
         description="What is left to spend, and on what."
         actions={
           <>
-            <MonthSwitcher month={month} first={FIRST_MONTH} last={THIS_MONTH} onChange={setMonth} />
+            <MonthSwitcher month={month} first={firstMonth(state)} last={thisMonth(state)} onChange={setMonth} />
             <Button size="lg" variant="outline" onClick={() => setOpened("limits")}>
               Change limits
             </Button>

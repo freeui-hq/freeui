@@ -4,10 +4,9 @@ import * as React from "react"
 import { flushSync } from "react-dom"
 
 import { PageHeader } from "@/components/app/page-header"
-import { TODAY } from "@/lib/config"
 import { occurrences } from "@/lib/finance/bills"
 import { monthOf } from "@/lib/finance/dates"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { BillList } from "./bill-list"
 import { Calendar } from "./calendar"
@@ -15,13 +14,13 @@ import { Glance } from "./glance"
 
 /** What is due, what is paid and what comes next: the month in figures, on a calendar and in a list. */
 export function Bills() {
-  const transactions = useStore("transactions")
+  const state = useAppState()
   // The day the calendar is on, which is also the month the page shows.
-  const [day, setDay] = React.useState(TODAY)
+  const [day, setDay] = React.useState(state.today)
   const [chosen, setChosen] = React.useState<string | null>(null)
   const list = React.useRef<HTMLElement>(null)
   const month = monthOf(day)
-  const items = occurrences(transactions, month)
+  const items = occurrences(state, month)
 
   function move(next: string) {
     setDay(next)

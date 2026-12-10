@@ -11,7 +11,7 @@ import { openDialog, useOpenDialog } from "@/lib/dialogs"
 import { usualSpending } from "@/lib/finance/planning"
 import { inMonth, spentIn } from "@/lib/finance/spending"
 import { currencySymbol, formatDate, formatMoney, formatSigned, formatWhole, parseAmount } from "@/lib/format"
-import { setLimit, useStore } from "@/lib/store"
+import { setLimit, useAppState, useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { BudgetBar } from "./budget-bar"
@@ -19,7 +19,7 @@ import { MonthBars } from "./month-bars"
 import { Remaining } from "./remaining"
 
 function LimitForm({ category, limit, onDone }: { category: string; limit: number; onDone: () => void }) {
-  const transactions = useStore("transactions")
+  const state = useAppState()
   const [text, setText] = React.useState(String(limit))
   const [error, setError] = React.useState<string>()
   const input = React.useRef<HTMLInputElement>(null)
@@ -53,7 +53,7 @@ function LimitForm({ category, limit, onDone }: { category: string; limit: numbe
         error={error}
         hint={
           <>
-            It averaged <span className="tabular-nums">{formatWhole(usualSpending(transactions, category))}</span> over the last
+            It averaged <span className="tabular-nums">{formatWhole(usualSpending(state, category))}</span> over the last
             three months.
           </>
         }

@@ -15,6 +15,7 @@ const PAGE = 15
 
 /** Everything that went through an account, by day, a page at a time. */
 export function AccountTransactions({ account }: { account: Account }) {
+  const today = useStore("today")
   const transactions = useStore("transactions").filter((t) => t.account === account.id)
   const [count, setCount] = React.useState(PAGE)
   const list = React.useRef<HTMLDivElement>(null)
@@ -32,7 +33,7 @@ export function AccountTransactions({ account }: { account: Account }) {
         <div ref={list} className="-mx-2.5 -mb-2 flex flex-col gap-4">
           {byDay(transactions.slice(0, count)).map((day) => (
             <div key={day.date}>
-              <h3 className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{dayName(day.date)}</h3>
+              <h3 className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{dayName(day.date, today)}</h3>
               <ul className="flex flex-col">
                 {day.transactions.map((t) => (
                   <li key={t.id}>

@@ -6,9 +6,9 @@ import { NumberTicker } from "@/components/ui/number-ticker"
 import { yearlyCost } from "@/lib/finance/bills"
 import { cents } from "@/lib/finance/money"
 import { billTotals } from "@/lib/finance/planning"
-import { THIS_MONTH } from "@/lib/finance/spending"
+import { thisMonth } from "@/lib/finance/spending"
 import { formatDate, formatMoney, moneyOptions } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 function Figure({
@@ -35,11 +35,11 @@ function Figure({
 
 /** What this month's bills come to, and what they all come to in a year. */
 export function Glance() {
-  const transactions = useStore("transactions")
-  const { count, toPay, overdue, paid } = billTotals(transactions)
-  const month = formatDate(THIS_MONTH, "month")
-  const bills = yearlyCost("bill")
-  const subscriptions = yearlyCost("subscription")
+  const state = useAppState()
+  const { count, toPay, overdue, paid } = billTotals(state)
+  const month = formatDate(thisMonth(state), "month")
+  const bills = yearlyCost(state, "bill")
+  const subscriptions = yearlyCost(state, "subscription")
   const [late, ...others] = overdue.bills
 
   return (

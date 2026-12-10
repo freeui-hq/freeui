@@ -1,11 +1,16 @@
-import { BASE_PATH, TODAY } from "@/lib/config"
+import { BASE_PATH } from "@/lib/config"
 import type { State } from "@/lib/finance/types"
 
-import { transactions } from "./ledger"
+import { accounts, recurring, SINCE, TODAY, transactions } from "./ledger"
+import { holdings, prices, securities } from "./market"
 
 /** What the app starts with. Goals are pots inside the savings account, so together they never hold more than it does. */
 export const sample: State = {
+  today: TODAY,
+  since: SINCE,
+  accounts,
   transactions,
+  recurring,
   // Last month, Black Friday and flights home took shopping and travel past theirs.
   limits: {
     Housing: 2150,
@@ -28,6 +33,9 @@ export const sample: State = {
     { id: "credit", name: "Halcyon Credit", last4: "4821", holder: "Amara Mensah", expires: "03/28", kind: "credit", account: "card", frozen: false, monthlyLimit: 3000, online: true, contactless: true, abroad: true },
     { id: "debit", name: "Halcyon Debit", last4: "7730", holder: "Amara Mensah", expires: "08/29", kind: "debit", account: "checking", frozen: true, monthlyLimit: 3000, online: true, contactless: true, abroad: false },
   ],
+  securities,
+  holdings,
+  prices,
   read: [],
   profile: { name: "Amara Mensah", email: "amara.mensah@example.com", image: `${BASE_PATH}/people/amara-mensah.webp` },
   preferences: { alerts: { large: true, bills: true, budgets: true, weekly: false }, twoStep: false },

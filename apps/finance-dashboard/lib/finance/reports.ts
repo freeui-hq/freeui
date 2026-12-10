@@ -1,9 +1,6 @@
-import { TODAY } from "@/lib/config"
-
 import { addDays, addMonths, firstDay, lastDay, monthOf, sameDay, weekdayOf } from "./dates"
 import { cents, sum } from "./money"
-import { FIRST_DAY } from "./sample/ledger"
-import { costOf, earnedIn, isIncome, isSpending, LAST_MONTH, merchants, spendingByDay, spentIn, THIS_MONTH } from "./spending"
+import { costOf, earnedIn, isIncome, isSpending, lastMonth, merchants, spendingByDay, spentIn, thisMonth } from "./spending"
 import type { Flow } from "./streams"
 import type { State } from "./types"
 
@@ -14,12 +11,12 @@ type Transactions = State["transactions"]
 /** The days a report covers, the first and the last in it: whole months, or this month so far. */
 export type Period = { from: string; to: string }
 
-export const thisMonth: Period = { from: firstDay(THIS_MONTH), to: TODAY }
+export const monthSoFar = (state: State): Period => ({ from: firstDay(thisMonth(state)), to: state.today })
 
 /** The last so many whole months. */
-export const lastMonths = (count: number): Period => ({
-  from: firstDay(addMonths(THIS_MONTH, -count)),
-  to: lastDay(LAST_MONTH),
+export const lastMonths = (state: State, count: number): Period => ({
+  from: firstDay(addMonths(thisMonth(state), -count)),
+  to: lastDay(lastMonth(state)),
 })
 
 /** Every month a period touches, oldest first. */
@@ -33,10 +30,10 @@ export function monthsIn({ from, to }: Period) {
  * What to hold a period against: as many months before it or, for this month so far, the same days
  * of the last. Null when the ledger does not go back that far.
  */
-export function before({ from, to }: Period): Period | null {
+export function before({ since }: State, { from, to }: Period): Period | null {
   const months = monthsIn({ from, to }).length
   const start = firstDay(addMonths(monthOf(from), -months))
-  if (start < FIRST_DAY) return null
+  if (start < since) return null
   const whole = to === lastDay(monthOf(to))
   return { from: start, to: whole ? addDays(from, -1) : sameDay(to, -months) }
 }
@@ -93,10 +90,10 @@ export const yearTo = ({ to }: Period) => Array.from({ length: 12 }, (_, i) => a
 export type MonthValue = { month: string; value: number }
 
 /** What each category came to in a period, in the one before it, and in each of twelve months. */
-export function trends({ transactions, limits }: Pick<State, "transactions" | "limits">, period: Period) {
-  const earlier = before(period)
-  return Object.keys(limits).map((category) => {
-    const mine = transactions.filter((t) => t.category === category)
+export function trends(state: State, period: Period) {
+  const earlier = before(state, period)
+  return Object.keys(state.limits).map((category) => {
+    const mine = state.transactions.filter((t) => t.category === category)
     return {
       category,
       total: costOf(within(mine, period)),
@@ -117,16 +114,17 @@ export const keptByMonth = (transactions: Transactions, period: Period) =>
 // ─── Day by day ─────────────────────────────────────────────────────────────
 
 /** The year's days in weeks that start on Sunday, with what was spent on each. Null is outside it. */
-export function yearOfDays(transactions: Transactions) {
-  const spent = spendingByDay(transactions)
-  const yearAgo = firstDay(addMonths(THIS_MONTH, -12))
-  const first = yearAgo > FIRST_DAY ? yearAgo : FIRST_DAY
+export function yearOfDays(state: State) {
+  const { since, today } = state
+  const spent = spendingByDay(state.transactions)
+  const yearAgo = firstDay(addMonths(thisMonth(state), -12))
+  const first = yearAgo > since ? yearAgo : since
   const weeks: ({ date: string; amount: number } | null)[][] = []
-  for (let sunday = addDays(first, -weekdayOf(first)); sunday <= TODAY; sunday = addDays(sunday, 7)) {
+  for (let sunday = addDays(first, -weekdayOf(first)); sunday <= today; sunday = addDays(sunday, 7)) {
     weeks.push(
       Array.from({ length: 7 }, (_, i) => {
         const date = addDays(sunday, i)
-        return date < first || date > TODAY ? null : { date, amount: spent.get(date) ?? 0 }
+        return date < first || date > today ? null : { date, amount: spent.get(date) ?? 0 }
       })
     )
   }

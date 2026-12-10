@@ -3,12 +3,11 @@
 import * as React from "react"
 
 import { Panel } from "@/components/app/panel"
-import { TODAY } from "@/lib/config"
 import { addDays, dateOf, dayOfMonth, sameDay } from "@/lib/finance/dates"
 import { quietDays, shades, yearOfDays, type Period } from "@/lib/finance/reports"
 import { isSpending } from "@/lib/finance/spending"
 import { formatDate, formatMoney, formatWhole } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState, useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { periodName } from "./period"
@@ -32,13 +31,14 @@ type Reading = { date: string; by: "pointer" | "keyboard"; x: number; y: number;
  * nothing spent. The chosen period stands out. Hover, tap or use the arrow keys to read a day.
  */
 export function YearByDay({ period }: { period: Period }) {
+  const state = useAppState()
+  const { today } = state
   const id = React.useId()
   const chart = React.useRef<HTMLDivElement>(null)
-  const transactions = useStore("transactions")
   const [reading, setReading] = React.useState<Reading | null>(null)
   useTapOutside(chart, reading !== null, () => setReading(null))
 
-  const weeks = yearOfDays(transactions)
+  const weeks = yearOfDays(state)
   const days = weeks.flat().filter((day) => day !== null)
   const steps = shades(days.map((day) => day.amount))
   const first = days[0]!.date
@@ -57,7 +57,7 @@ export function YearByDay({ period }: { period: Period }) {
 
   function onKeyDown(event: React.KeyboardEvent) {
     if (event.key === "Escape") return setReading(null)
-    const from = reading?.date ?? TODAY
+    const from = reading?.date ?? today
     const to = {
       ArrowUp: addDays(from, -1),
       ArrowDown: addDays(from, 1),
@@ -66,11 +66,11 @@ export function YearByDay({ period }: { period: Period }) {
       PageUp: sameDay(from, -1),
       PageDown: sameDay(from, 1),
       Home: first,
-      End: TODAY,
+      End: today,
     }[event.key]
     if (to === undefined) return
     event.preventDefault()
-    show(to < first ? first : to > TODAY ? TODAY : to, "keyboard")
+    show(to < first ? first : to > today ? today : to, "keyboard")
   }
 
   return (
@@ -79,12 +79,12 @@ export function YearByDay({ period }: { period: Period }) {
         ref={chart}
         role="group"
         aria-roledescription="chart"
-        aria-label={`Spending on each day from ${formatDate(first, "full")} to ${formatDate(TODAY, "full")}`}
+        aria-label={`Spending on each day from ${formatDate(first, "full")} to ${formatDate(today, "full")}`}
         aria-describedby={`${id}-hint`}
         tabIndex={0}
         onKeyDown={onKeyDown}
         onFocus={(event) => {
-          if (!reading && event.currentTarget.matches(":focus-visible")) show(TODAY, "keyboard")
+          if (!reading && event.currentTarget.matches(":focus-visible")) show(today, "keyboard")
         }}
         onBlur={() => setReading(null)}
         onPointerDown={point}

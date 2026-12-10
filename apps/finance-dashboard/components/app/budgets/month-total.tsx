@@ -4,9 +4,9 @@ import { Panel } from "@/components/app/panel"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { LOCALE } from "@/lib/config"
 import { budgetTotal } from "@/lib/finance/planning"
-import { budgetsFor, THIS_MONTH } from "@/lib/finance/spending"
+import { budgetsFor, thisMonth } from "@/lib/finance/spending"
 import { formatDate, formatMoney, moneyOptions } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { BudgetBar } from "./budget-bar"
@@ -22,14 +22,13 @@ function ending(over: string[], left: number) {
 
 /** The month's budgets taken together: what is left, and what that is a day, or how the month ended. */
 export function MonthTotal({ month }: { month: string }) {
-  const transactions = useStore("transactions")
-  const limits = useStore("limits")
-  const { limit, spent, left, days, perDay } = budgetTotal({ transactions, limits }, month)
-  const over = budgetsFor({ transactions, limits }, month)
+  const state = useAppState()
+  const { limit, spent, left, days, perDay } = budgetTotal(state, month)
+  const over = budgetsFor(state, month)
     .filter((budget) => budget.spent > budget.limit)
     .map((budget) => budget.category)
   const name = formatDate(month, "month")
-  const now = month === THIS_MONTH
+  const now = month === thisMonth(state)
 
   return (
     <Panel title={`${left < 0 ? "Over budget in" : now ? "Left to spend in" : "Left over from"} ${name}`}>

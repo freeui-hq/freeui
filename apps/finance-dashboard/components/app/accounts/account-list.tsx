@@ -7,14 +7,15 @@ import { Sparkline } from "@/components/ui/sparkline"
 import { cardPayment, creditUsed, historyOf } from "@/lib/finance/accounts"
 import { accountSummaries, lastDays, type AccountSummary } from "@/lib/finance/balances"
 import { formatDate, formatMoney, formatPercent, formatRate, formatWhole } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { Bar } from "./bar"
 import { COLORS, GROUPS } from "./groups"
 
 /** Every account, by the kind of money it holds, each a way into its page. */
 export function AccountList() {
-  const summaries = accountSummaries(useStore("transactions"))
+  const state = useAppState()
+  const summaries = accountSummaries(state)
   return (
     <div className="flex min-w-0 flex-col divide-y rounded-2xl border bg-card shadow-xs">
       {GROUPS.map(({ id, label, kinds }) => (
@@ -39,9 +40,9 @@ export function AccountList() {
 }
 
 function Row({ account, color }: { account: AccountSummary; color: string }) {
-  const transactions = useStore("transactions")
+  const state = useAppState()
   const owes = account.kind === "credit"
-  const history = lastDays(historyOf(transactions, account), 90)
+  const history = lastDays(historyOf(state, account), 90)
   return (
     <Link
       href={`/accounts/${account.id}`}
@@ -79,8 +80,8 @@ function Row({ account, color }: { account: AccountSummary; color: string }) {
 
 /** How much of a card's limit is used, and when it is paid off. */
 function Credit({ account }: { account: AccountSummary }) {
-  const transactions = useStore("transactions")
-  const { limit, used } = creditUsed(transactions, account)
+  const state = useAppState()
+  const { limit, used } = creditUsed(state, account)
   return (
     <span className="block">
       <Bar value={used} color={COLORS.credit} />
@@ -96,7 +97,8 @@ function Credit({ account }: { account: AccountSummary }) {
 
 /** When the card is paid off. */
 function Payment() {
-  const { status, due, amount, paidBy, next } = cardPayment(useStore("transactions"))
+  const state = useAppState()
+  const { status, due, amount, paidBy, next } = cardPayment(state)
   const sum = <span className="tabular-nums">{formatMoney(amount)}</span>
   if (paidBy) return <span>Paid on {formatDate(paidBy.date)}, next on {formatDate(next)}</span>
   if (amount <= 0) return <span>Nothing to pay on {formatDate(due)}</span>

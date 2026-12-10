@@ -4,11 +4,13 @@ import { CategoryMark } from "@/components/app/category-mark"
 import { openDialog } from "@/lib/dialogs"
 import type { Transaction } from "@/lib/finance/types"
 import { ago, formatMoney, formatSigned } from "@/lib/format"
+import { useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 /** A transaction in a list, as a button that opens it. `dated` adds its day, where no heading says it. */
 export function TransactionRow({ transaction: t, dated = false }: { transaction: Transaction; dated?: boolean }) {
-  const note = t.status === "pending" ? "Pending" : dated ? ago(t.date) : null
+  const today = useStore("today")
+  const note = t.status === "pending" ? "Pending" : dated ? ago(t.date, today) : null
   return (
     <button
       type="button"

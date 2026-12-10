@@ -1,5 +1,3 @@
-import { TODAY } from "@/lib/config"
-
 import { addMonths, daysBetween, lastDay, monthOf } from "./dates"
 import { cents, sum } from "./money"
 import type { State, Transaction } from "./types"
@@ -10,9 +8,9 @@ type Transactions = State["transactions"]
 export const isSpending = (t: Transaction) => t.category !== "Income" && t.category !== "Transfers"
 export const isIncome = (t: Transaction) => t.category === "Income"
 
-export const THIS_MONTH = monthOf(TODAY)
+export const thisMonth = ({ today }: Pick<State, "today">) => monthOf(today)
 /** The last whole month, which the overview looks back on. */
-export const LAST_MONTH = addMonths(THIS_MONTH, -1)
+export const lastMonth = ({ today }: Pick<State, "today">) => addMonths(monthOf(today), -1)
 
 export const inMonth = (transactions: Transactions, month: string) => transactions.filter((t) => t.date.startsWith(month))
 
@@ -29,13 +27,13 @@ export const earnedIn = (transactions: Transactions, month: string) =>
 export const monthsOf = (transactions: Transactions) => [...new Set(transactions.map((t) => monthOf(t.date)))].sort()
 
 /** Money in and out by month, for every whole month, oldest first. */
-export const cashFlow = (transactions: Transactions) =>
+export const cashFlow = ({ transactions, today }: State) =>
   monthsOf(transactions)
-    .filter((month) => month < THIS_MONTH)
+    .filter((month) => month < thisMonth({ today }))
     .map((month) => ({ month, income: earnedIn(transactions, month), spending: spentIn(transactions, month) }))
 
 /** What a month's money went on, in the order the budgets list it, with the month before for the change. */
-export const spendingByCategory = (state: Pick<State, "transactions" | "limits">, month = LAST_MONTH) =>
+export const spendingByCategory = (state: State, month = lastMonth(state)) =>
   Object.keys(state.limits)
     .map((category) => ({
       id: category.toLowerCase(),
@@ -45,7 +43,7 @@ export const spendingByCategory = (state: Pick<State, "transactions" | "limits">
     }))
     .filter((category) => category.amount > 0 || category.previous > 0)
 
-export const budgetsFor = (state: Pick<State, "transactions" | "limits">, month = LAST_MONTH) =>
+export const budgetsFor = (state: State, month = lastMonth(state)) =>
   Object.entries(state.limits).map(([category, limit]) => ({
     category,
     limit,
@@ -72,10 +70,10 @@ export function spendingByDay(transactions: Transactions) {
 }
 
 /** What the budgets leave for the rest of this month, and what that is a day, today included. */
-export function leftToSpend(state: Pick<State, "transactions" | "limits">) {
+export function leftToSpend(state: State) {
   const limit = sum(Object.values(state.limits))
-  const spent = spentIn(state.transactions, THIS_MONTH)
+  const spent = spentIn(state.transactions, thisMonth(state))
   const left = cents(limit - spent)
-  const days = daysBetween(TODAY, lastDay(THIS_MONTH)) + 1
+  const days = daysBetween(state.today, lastDay(thisMonth(state))) + 1
   return { limit, spent, left, days, perDay: cents(Math.max(0, left) / days) }
 }

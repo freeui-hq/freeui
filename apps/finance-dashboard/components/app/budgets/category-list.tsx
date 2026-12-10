@@ -2,33 +2,31 @@
 
 import { CategoryMark } from "@/components/app/category-mark"
 import { Panel } from "@/components/app/panel"
-import { TODAY } from "@/lib/config"
 import { dayOfMonth, daysInMonth } from "@/lib/finance/dates"
 import { monthGone } from "@/lib/finance/planning"
-import { budgetsFor, THIS_MONTH } from "@/lib/finance/spending"
+import { budgetsFor, thisMonth } from "@/lib/finance/spending"
 import { formatDate, formatMoney } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { BudgetBar } from "./budget-bar"
 import { Remaining } from "./remaining"
 
 /** Every category against its limit. This month, a line through them all is today. Choosing one opens it. */
 export function CategoryList({ month, onOpen }: { month: string; onOpen: (category: string) => void }) {
-  const transactions = useStore("transactions")
-  const limits = useStore("limits")
-  const now = month === THIS_MONTH
+  const state = useAppState()
+  const now = month === thisMonth(state)
 
   return (
     <Panel
       title="By category"
       description={
         now
-          ? `The line is today, with ${dayOfMonth(TODAY)} of ${formatDate(month, "month")}'s ${daysInMonth(month)} days gone.`
+          ? `The line is today, with ${dayOfMonth(state.today)} of ${formatDate(month, "month")}'s ${daysInMonth(month)} days gone.`
           : "Against the limits you have now."
       }
     >
       <ul className="-mx-2.5 -mb-2">
-        {budgetsFor({ transactions, limits }, month).map(({ category, spent, limit }) => (
+        {budgetsFor(state, month).map(({ category, spent, limit }) => (
           <li key={category}>
             {/* Three lines beside the mark, or one where the panel is wide. */}
             <button
@@ -49,7 +47,7 @@ export function CategoryList({ month, onOpen }: { month: string; onOpen: (catego
                   <span
                     aria-hidden
                     className="absolute -inset-y-1 w-0.5 bg-foreground/60 shadow-[1px_0_var(--card),-1px_0_var(--card)] @3xl:-inset-y-6.5 @3xl:w-px @3xl:bg-foreground/35"
-                    style={{ left: `${monthGone * 100}%` }}
+                    style={{ left: `${monthGone(state) * 100}%` }}
                   />
                 ) : null}
               </span>

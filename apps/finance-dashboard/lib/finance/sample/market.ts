@@ -1,8 +1,7 @@
-import { TODAY } from "@/lib/config"
 import { dateOf, dayNumber, isWeekend } from "@/lib/finance/dates"
-import type { Holding, Security } from "@/lib/finance/types"
+import type { Holding, Prices, Security } from "@/lib/finance/types"
 
-import { FIRST_DAY, seeded } from "./ledger"
+import { seeded, SINCE, TODAY } from "./ledger"
 
 /* Every company and fund here is made up. Prices come from a seeded generator, as the ledger does. */
 
@@ -18,12 +17,12 @@ export const securities: Security[] = [
 ]
 
 export const holdings: Holding[] = [
-  { symbol: "KITE", shares: 52, cost: 6240 },
-  { symbol: "FERN", shares: 140, cost: 8100 },
-  { symbol: "LUMO", shares: 180, cost: 5760 },
-  { symbol: "NPK", shares: 85, cost: 3570 },
-  { symbol: "HLGBX", shares: 1038.226, cost: 10600 },
-  { symbol: "HLREX", shares: 154.12, cost: 4620 },
+  { symbol: "KITE", account: "brokerage", shares: 52, cost: 6240 },
+  { symbol: "FERN", account: "brokerage", shares: 140, cost: 8100 },
+  { symbol: "LUMO", account: "brokerage", shares: 180, cost: 5760 },
+  { symbol: "NPK", account: "brokerage", shares: 85, cost: 3570 },
+  { symbol: "HLGBX", account: "brokerage", shares: 1038.226, cost: 10600 },
+  { symbol: "HLREX", account: "brokerage", shares: 154.12, cost: 4620 },
 ]
 
 /**
@@ -53,8 +52,8 @@ const MARKET: [string, number][] = [
 ]
 
 /** The days the market was open: every weekday from the first day to today. */
-export const marketDays: string[] = []
-for (let n = dayNumber(FIRST_DAY); n <= dayNumber(TODAY); n++) {
+const marketDays: string[] = []
+for (let n = dayNumber(SINCE); n <= dayNumber(TODAY); n++) {
   if (!isWeekend(dateOf(n))) marketDays.push(dateOf(n))
 }
 
@@ -87,5 +86,7 @@ function closesOf({ from, price, beta, noise }: (typeof PATHS)[number], seed: nu
   return raw.map((value, i) => (i === raw.length - 1 ? price : cents(((from * value) / first) * (1 + (bend * i) / (raw.length - 1)))))
 }
 
-/** Every security's closing prices, one for each market day. */
-export const closes = new Map(PATHS.map((path, i) => [path.symbol, closesOf(path, 7001 + i * 131)]))
+export const prices: Prices = {
+  days: marketDays,
+  closes: Object.fromEntries(PATHS.map((path, i) => [path.symbol, closesOf(path, 7001 + i * 131)])),
+}

@@ -8,13 +8,15 @@ import { ViewAll } from "@/components/app/view-all"
 import { Sparkline } from "@/components/ui/sparkline"
 import { positions } from "@/lib/finance/investments"
 import { formatMoney, formatPercent } from "@/lib/format"
+import { useAppState } from "@/lib/store"
 
 /** What the brokerage account is made of, each a way into its own page. */
 export function Holdings() {
+  const state = useAppState()
   return (
     <Panel title="Holdings" description="At today's close" actions={<ViewAll href="/investments" what="investments" />}>
       <ul className="-mx-2.5 -mb-2 flex flex-col">
-        {positions().map(({ symbol, name, value, weight, dayChange, history }) => (
+        {positions(state).map(({ symbol, name, value, weight, dayChange, history }) => (
           <li key={symbol}>
             <Link
               href={`/investments/${symbol.toLowerCase()}`}

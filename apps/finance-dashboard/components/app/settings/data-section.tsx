@@ -5,18 +5,18 @@ import { Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { HoldButton } from "@/components/ui/hold-button"
 import { toast } from "@/components/ui/toast-stack"
-import { APP_NAME, TODAY } from "@/lib/config"
+import { APP_NAME } from "@/lib/config"
 import { exportState, reset, useAppState } from "@/lib/store"
 
 import { Setting } from "./setting"
 
 /** Taking what the app holds away with you, and putting the sample back. */
 export function DataSection() {
-  const { transactions, goals, limits } = useAppState()
+  const { today, transactions, goals, limits } = useAppState()
 
   function download() {
     const url = URL.createObjectURL(new Blob([exportState()], { type: "application/json" }))
-    const name = `${APP_NAME.toLowerCase()}-${TODAY}.json`
+    const name = `${APP_NAME.toLowerCase()}-${today}.json`
     Object.assign(document.createElement("a"), { href: url, download: name }).click()
     // Not before the browser has begun to read it.
     setTimeout(() => URL.revokeObjectURL(url), 1000)

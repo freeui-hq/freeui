@@ -9,12 +9,12 @@ import { PortfolioPerformance } from "@/components/portfolio-performance"
 import { SpendingBreakdown } from "@/components/spending-breakdown"
 import { UpcomingBills } from "@/components/upcoming-bills"
 import { Watchlist } from "@/components/watchlist"
-import { CURRENCY, LOCALE, TODAY } from "@/lib/config"
+import { CURRENCY, LOCALE } from "@/lib/config"
 import { upcomingBills } from "@/lib/finance/bills"
 import { allocation, portfolioHistory, watchlist } from "@/lib/finance/investments"
-import { cashFlow, LAST_MONTH, spendingByCategory } from "@/lib/finance/spending"
+import { cashFlow, lastMonth, spendingByCategory } from "@/lib/finance/spending"
 import { formatDate } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { AccountTiles } from "./account-tiles"
 import { AttentionList } from "./attention-list"
@@ -31,11 +31,8 @@ const money = { currency: CURRENCY, locale: LOCALE }
  */
 export function Overview() {
   const router = useRouter()
-  const transactions = useStore("transactions")
-  const limits = useStore("limits")
-  const profile = useStore("profile")
-  const lastMonth = formatDate(LAST_MONTH, "month")
-  const bills = upcomingBills(transactions).map(({ id, recurring, due, amount, status }) => ({
+  const state = useAppState()
+  const bills = upcomingBills(state).map(({ id, recurring, due, amount, status }) => ({
     id,
     name: recurring.name,
     due,
@@ -46,8 +43,8 @@ export function Overview() {
   return (
     <div className="@container flex flex-col gap-6">
       <PageHeader
-        title={`Welcome back, ${profile.name.split(" ")[0]}`}
-        description={`Here is your money on ${formatDate(TODAY, "long")}.`}
+        title={`Welcome back, ${state.profile.name.split(" ")[0]}`}
+        description={`Here is your money on ${formatDate(state.today, "long")}.`}
       />
 
       {/* A wide column beside a 22rem one, all the way down the page. */}
@@ -62,7 +59,7 @@ export function Overview() {
       <div className="grid gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <CashFlowChart
-            months={cashFlow(transactions)}
+            months={cashFlow(state)}
             description="Every account, by month"
             className="flex-1"
             {...money}
@@ -70,27 +67,27 @@ export function Overview() {
           <GoalsCard />
         </div>
         <SpendingBreakdown
-          categories={spendingByCategory({ transactions, limits })}
-          period={lastMonth}
+          categories={spendingByCategory(state)}
+          period={formatDate(lastMonth(state), "month")}
           className="content-start"
           {...money}
         />
         <RecentTransactions count={8} />
         <UpcomingBills
           bills={bills}
-          today={TODAY}
+          today={state.today}
           actions={<ViewAll href="/bills" what="bills" />}
           {...money}
         />
         <PortfolioPerformance
-          history={portfolioHistory}
-          allocation={allocation()}
+          history={portfolioHistory(state)}
+          allocation={allocation(state)}
           title="Investments"
           actions={<ViewAll href="/investments" what="investments" />}
           {...money}
         />
         <Watchlist
-          items={watchlist()}
+          items={watchlist(state)}
           description="At today's close"
           onNavigate={(href) => router.push(href)}
           {...money}

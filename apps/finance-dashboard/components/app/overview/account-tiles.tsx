@@ -7,16 +7,16 @@ import { NumberTicker } from "@/components/ui/number-ticker"
 import { Sparkline } from "@/components/ui/sparkline"
 import { accountSummaries } from "@/lib/finance/balances"
 import { moneyOptions } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 const KINDS = { checking: "Checking", savings: "Savings", credit: "Credit card", brokerage: "Investments" }
 
 /** Every account, each the way into its own page. */
 export function AccountTiles() {
-  const transactions = useStore("transactions")
+  const state = useAppState()
   return (
     <ul aria-label="Accounts" className="grid gap-4 @xl:grid-cols-2 @5xl:grid-cols-4">
-      {accountSummaries(transactions).map((account) => {
+      {accountSummaries(state).map((account) => {
         const owes = account.kind === "credit"
         return (
           <li key={account.id}>

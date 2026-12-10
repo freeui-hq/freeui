@@ -5,13 +5,14 @@ import { NumberTicker } from "@/components/ui/number-ticker"
 import { standing } from "@/lib/finance/accounts"
 import { cents, changeBetween } from "@/lib/finance/money"
 import { formatChange, formatMoney, formatPercent, formatSigned, moneyOptions } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { COLORS } from "./groups"
 
 /** Net worth, and one bar of everything behind it. */
 export function Standing() {
-  const { netWorth, before, cash, investments, owed } = standing(useStore("transactions"))
+  const state = useAppState()
+  const { netWorth, before, cash, investments, owed } = standing(state)
   const parts = [
     { id: "cash", label: "Cash", ...cash },
     { id: "investments", label: "Investments", ...investments },

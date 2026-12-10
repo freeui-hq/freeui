@@ -1,7 +1,6 @@
-import { TODAY } from "@/lib/config"
 import { addDays, addMonths, dayIn, dayOfMonth, daysBetween, firstDay, lastDay, monthOf } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
-import { costOf, isIncome, isSpending, LAST_MONTH, THIS_MONTH } from "@/lib/finance/spending"
+import { costOf, isIncome, isSpending, lastMonth, thisMonth } from "@/lib/finance/spending"
 import type { State, Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatSigned } from "@/lib/format"
 
@@ -56,16 +55,16 @@ export const trend: Topic = {
     ((q.cues.has("most") || q.cues.has("biggest")) && / in (a|one|any) (single )?month /.test(q.words)),
   answer(q, state) {
     const all = spendingOn(q, state)
-    const months = monthsTo(LAST_MONTH, 12).map((month) => ({ month, cost: costIn(all, aMonth(month)) }))
+    const months = monthsTo(state, lastMonth(state), 12).map((month) => ({ month, cost: costIn(all, aMonth(state, month)) }))
     const ranked = [...months].sort((a, b) => b.cost - a.cost)
     const [most, least] = [ranked[0], ranked[ranked.length - 1]]
     const average = (some: typeof months) => cents(sum(some.map(({ cost }) => cost)) / Math.max(1, some.length))
     const [lately, before] = [average(months.slice(-3)), average(months.slice(-6, -3))]
-    const ends = `You spent the most${subject(q)} in ${monthName(most.month)}, ${money(most.cost)}, and the least in ${monthName(least.month)}, ${money(least.cost)}.`
+    const ends = `You spent the most${subject(state, q)} in ${monthName(state, most.month)}, ${money(most.cost)}, and the least in ${monthName(state, least.month)}, ${money(least.cost)}.`
     const course = `The last three months came to ${money(lately)} each on average, ${lately < before ? "down" : "up"} from ${money(before)} in the three before.`
     return {
       text: / month /.test(q.words) ? sentences(ends, course) : sentences(course, ends),
-      figure: monthsFigure(q, all, monthsTo(LAST_MONTH, 12), [most.month]),
+      figure: monthsFigure(state, q, all, monthsTo(state, lastMonth(state), 12), [most.month]),
       link: REPORTS,
       next: ["Why was last month so expensive?", "How much do I usually spend in a month?"],
     }
@@ -78,7 +77,7 @@ export const share: Topic = {
   hears: (q) =>
     q.cues.has("share") && isNarrow(q) && !(["invest", "budget", "left"] as const).some((cue) => q.cues.has(cue)),
   answer(q, state) {
-    const when = q.periods[0] ?? aMonth(LAST_MONTH)
+    const when = q.periods[0] ?? aMonth(state, lastMonth(state))
     const all = spendingOn(q, state)
     const cost = costIn(all, when)
     const [did, whole] =
@@ -95,9 +94,9 @@ export const share: Topic = {
     return {
       text:
         whole > 0
-          ? `Of the ${money(whole)} you ${did} ${when.says}, ${moneyAnd(cost, cost / whole)} went${subject(q).replace(/^ at /, " to ")}.`
+          ? `Of the ${money(whole)} you ${did} ${when.says}, ${moneyAnd(cost, cost / whole)} went${subject(state, q).replace(/^ at /, " to ")}.`
           : `You ${did} nothing ${when.says}.`,
-      figure: theMonths(q, all, when),
+      figure: theMonths(state, q, all, when),
       link: linkFor(q),
       next: ["Where does my money go?", "How much did I save last month?"],
     }
@@ -105,7 +104,7 @@ export const share: Topic = {
 }
 
 function twoThings(q: Question, state: State): Answer {
-  const when = q.periods[0] ?? aMonth(LAST_MONTH)
+  const when = q.periods[0] ?? aMonth(state, lastMonth(state))
   const all = within(spendingOn({ ...q, categories: [], merchants: [], apart: false }, state), when)
   const [first, second] = [
     ...q.categories.map((name) => ({
@@ -116,7 +115,7 @@ function twoThings(q: Question, state: State): Answer {
     ...q.merchants.map((name) => ({ name, on: `at ${name}`, cost: costOf(all.filter((t) => payee(t) === name)) })),
   ].sort((a, b) => b.cost - a.cost)
   return {
-    text: `${youSpent(when)} more ${first.on} ${when.says}: ${money(first.cost)}, against ${money(second.cost)} ${second.on}.`,
+    text: `${youSpent(state, when)} more ${first.on} ${when.says}: ${money(first.cost)}, against ${money(second.cost)} ${second.on}.`,
     figure: {
       kind: "rows",
       title: `Spent ${when.says}`,
@@ -133,12 +132,12 @@ function twoThings(q: Question, state: State): Answer {
 
 /** A month against an average one, or as much of one when it is not over. */
 function thanUsual(q: Question, state: State): Answer {
-  const month = (q.periods[0] && monthIn(q.periods[0])) ?? THIS_MONTH
-  const now = month === THIS_MONTH
+  const month = (q.periods[0] && monthIn(q.periods[0])) ?? thisMonth(state)
+  const now = month === thisMonth(state)
   const all = spendingOn(q, state)
-  const cost = costIn(all, aMonth(month))
-  const before = monthsTo(addMonths(month, -1), 6).map((each) =>
-    costIn(all, { from: firstDay(each), to: now ? dayIn(each, dayOfMonth(TODAY)) : lastDay(each) })
+  const cost = costIn(all, aMonth(state, month))
+  const before = monthsTo(state, addMonths(month, -1), 6).map((each) =>
+    costIn(all, { from: firstDay(each), to: now ? dayIn(each, dayOfMonth(state.today)) : lastDay(each) })
   )
   const usual = cents(sum(before) / Math.max(1, before.length))
   const verdict =
@@ -148,39 +147,39 @@ function thanUsual(q: Question, state: State): Answer {
         ? "More than usual"
         : "Less than usual"
   return {
-    text: `${verdict}: ${money(cost)}${subject(q)} ${aMonth(month).says}, against ${money(usual)} ${now ? "by this day " : ""}in an average month.`,
-    figure: theMonths(q, all, aMonth(month)),
+    text: `${verdict}: ${money(cost)}${subject(state, q)} ${aMonth(state, month).says}, against ${money(usual)} ${now ? "by this day " : ""}in an average month.`,
+    figure: theMonths(state, q, all, aMonth(state, month)),
     link: linkFor(q),
     next: ["What were my biggest purchases this month?", "How much is left this month?"],
   }
 }
 
 /** The time before one, as long as it. This month, which is not over, is held against as much of the other. */
-function timeBefore(later: Period, given: Period | undefined): Period {
+function timeBefore(state: State, later: Period, given: Period | undefined): Period {
   const month = monthIn(later)
   const days = daysBetween(later.from, later.to) + 1
   const before =
     given ??
     (month
-      ? aMonth(addMonths(month, -1))
+      ? aMonth(state, addMonths(month, -1))
       : { from: addDays(later.from, -days), to: addDays(later.from, -1), says: `in the ${some(days, "day")} before` })
   const other = monthIn(before)
-  if (month !== THIS_MONTH || !other) return before
-  return { from: before.from, to: dayIn(other, dayOfMonth(TODAY)), says: `by this day in ${monthName(other)}` }
+  if (month !== thisMonth(state) || !other) return before
+  return { from: before.from, to: dayIn(other, dayOfMonth(state.today)), says: `by this day in ${monthName(state, other)}` }
 }
 
 export function twoTimes(q: Question, state: State): Answer {
   const isSince = ({ says }: Period) => says.startsWith("since ")
-  const times = q.periods.map((when) => (isSince(when) ? aMonth(monthOf(when.from)) : when))
+  const times = q.periods.map((when) => (isSince(when) ? aMonth(state, monthOf(when.from)) : when))
   // "More than in October" and "since October" hold this month against it.
   const isThan =
     q.periods.some(isSince) || (q.cues.has("compare") && / (than|to|with|versus|vs|against) /.test(q.words))
-  if (times.length === 1 && isThan && monthIn(times[0]) !== THIS_MONTH) times.push(aMonth(THIS_MONTH))
+  if (times.length === 1 && isThan && monthIn(times[0]) !== thisMonth(state)) times.push(aMonth(state, thisMonth(state)))
   const [first, second] = times.sort((a, b) => a.from.localeCompare(b.from))
   // With no time given, "why" and "what changed" look back on the last whole month.
-  const later = second ?? first ?? aMonth(q.cues.has("why") || q.cues.has("change") ? LAST_MONTH : THIS_MONTH)
-  const earlier = timeBefore(later, second && first)
-  const unseen = outOfSight(earlier)
+  const later = second ?? first ?? aMonth(state, q.cues.has("why") || q.cues.has("change") ? lastMonth(state) : thisMonth(state))
+  const earlier = timeBefore(state, later, second && first)
+  const unseen = outOfSight(state, earlier)
   if (unseen) return unseen
 
   const all = spendingOn(q, state)
@@ -191,15 +190,15 @@ export function twoTimes(q: Question, state: State): Answer {
   const month = monthIn(later)
   return {
     text: sentences(
-      `${youSpent(later)} ${how[0]}${subject(q)} ${later.says} ${how[1]} ${earlier.says}: ${money(cost)} against ${money(then)}.`,
+      `${youSpent(state, later)} ${how[0]}${subject(state, q)} ${later.says} ${how[1]} ${earlier.says}: ${money(cost)} against ${money(then)}.`,
       !isNarrow(q) && riseAndFall(changes(all, earlier, later)),
-      partlyInSight(earlier)
+      partlyInSight(state, earlier)
     ),
-    figure: isNarrow(q) ? theMonths(q, all, later) : theChanges(all, earlier, later),
+    figure: isNarrow(q) ? theMonths(state, q, all, later) : theChanges(state, all, earlier, later),
     link: linkFor(q),
     next: [
       "Is my spending going up?",
-      `What were my biggest purchases ${month && month !== THIS_MONTH ? later.says : "this month"}?`,
+      `What were my biggest purchases ${month && month !== thisMonth(state) ? later.says : "this month"}?`,
     ],
   }
 }
@@ -224,13 +223,13 @@ function riseAndFall(all: ReturnType<typeof changes>) {
   return said.length > 0 && `${capital(said.join(", and "))}.`
 }
 
-function theChanges(all: Transaction[], earlier: Period, later: Period): Figure {
+function theChanges(state: State, all: Transaction[], earlier: Period, later: Period): Figure {
   const head = ({ from, to, says }: Period) => {
     const month = monthOf(from)
     if (from !== firstDay(month) || month !== monthOf(to)) return capital(says)
-    return to === lastDay(month) && month !== THIS_MONTH
-      ? monthName(month)
-      : `To ${formatDate(to < TODAY ? to : TODAY)}`
+    return to === lastDay(month) && month !== thisMonth(state)
+      ? monthName(state, month)
+      : `To ${formatDate(to < state.today ? to : state.today)}`
   }
   return {
     kind: "rows",

@@ -1,5 +1,5 @@
-import { accounts } from "@/lib/finance/balances"
-import type { Account } from "@/lib/finance/types"
+import { accountsOf } from "@/lib/finance/balances"
+import type { Account, State } from "@/lib/finance/types"
 
 /** What people call each kind of account. */
 export const KINDS: Record<Account["kind"], string> = {
@@ -26,5 +26,5 @@ export const COLORS: Record<Group, string> = {
 }
 
 /** The ids of the accounts that hold a kind of money. */
-export const idsIn = (group: Group) =>
-  accounts.filter(({ kind }) => GROUPS.find(({ id }) => id === group)?.kinds.includes(kind)).map(({ id }) => id)
+export const idsIn = (state: State, group: Group) =>
+  accountsOf(state, ...(GROUPS.find(({ id }) => id === group)?.kinds ?? [])).map(({ id }) => id)

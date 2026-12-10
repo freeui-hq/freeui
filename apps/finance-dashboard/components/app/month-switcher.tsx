@@ -5,8 +5,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { addMonths } from "@/lib/finance/dates"
-import { THIS_MONTH } from "@/lib/finance/spending"
+import { thisMonth } from "@/lib/finance/spending"
 import { formatDate } from "@/lib/format"
+import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 /** The month a page shows, a step to the ones on either side, and the way back to this one. */
@@ -25,6 +26,7 @@ export function MonthSwitcher({
   /** Whether it says which month it is. Pass false where a title beside it does. */
   named?: boolean
 }) {
+  const state = useAppState()
   const steps = React.useRef<HTMLDivElement>(null)
 
   const step = (by: -1 | 1) => {
@@ -51,12 +53,12 @@ export function MonthSwitcher({
     // end of a header. On a phone they have a row of their own, as wide as the page, and it comes after
     // the header's other actions.
     <div role="group" aria-label="Month" className={cn("flex items-center gap-1.5", named && "max-sm:contents")}>
-      {month === THIS_MONTH ? null : (
+      {month === thisMonth(state) ? null : (
         <Button
           variant="ghost"
           className={cn("text-muted-foreground", named && "max-sm:order-last")}
           onClick={() => {
-            onChange(THIS_MONTH)
+            onChange(thisMonth(state))
             // This button goes away, so focus moves to the one beside it.
             steps.current?.querySelector("button")?.focus()
           }}

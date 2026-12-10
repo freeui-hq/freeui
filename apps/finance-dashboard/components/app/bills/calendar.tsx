@@ -6,12 +6,12 @@ import { Check, CircleAlert } from "lucide-react"
 
 import { MonthSwitcher } from "@/components/app/month-switcher"
 import { Panel } from "@/components/app/panel"
-import { TODAY } from "@/lib/config"
 import { dayOfMonth, firstDay, monthOf } from "@/lib/finance/dates"
-import { dayAfterKey, FIRST_MONTH, LAST_BILL_MONTH, weeksOf } from "@/lib/finance/planning"
-import { THIS_MONTH } from "@/lib/finance/spending"
+import { dayAfterKey, firstMonth, lastBillMonth, weeksOf } from "@/lib/finance/planning"
+import { thisMonth } from "@/lib/finance/spending"
 import type { Occurrence } from "@/lib/finance/types"
 import { formatDate } from "@/lib/format"
+import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { amountOf, lookOf, standingOf } from "./standing"
@@ -52,6 +52,7 @@ export function Calendar({
   onMove: (day: string) => void
   onChoose: (day: string | null) => void
 }) {
+  const state = useAppState()
   const grid = React.useRef<HTMLTableElement>(null)
   const hint = React.useId()
   const month = monthOf(day)
@@ -65,7 +66,7 @@ export function Calendar({
       return
     }
     if (event.key === "Escape") return onChoose(null)
-    const next = dayAfterKey(day, event.key)
+    const next = dayAfterKey(state, day, event.key)
     if (!next) return
     event.preventDefault()
     // It may be in another month, so it has to be on the page before it can be focused.
@@ -80,9 +81,9 @@ export function Calendar({
         <MonthSwitcher
           named={false}
           month={month}
-          first={FIRST_MONTH}
-          last={LAST_BILL_MONTH}
-          onChange={(next) => onMove(next === THIS_MONTH ? TODAY : firstDay(next))}
+          first={firstMonth(state)}
+          last={lastBillMonth(state)}
+          onChange={(next) => onMove(next === thisMonth(state) ? state.today : firstDay(next))}
         />
       }
       className="gap-4 overflow-hidden"
@@ -113,7 +114,7 @@ export function Calendar({
                   const cell = "h-14 border-t p-0 align-top not-first:border-s @xl:h-32"
                   if (!date) return <td key={weekday} className={cn(cell, "bg-background/60")} />
                   const here = items.filter((item) => item.due === date)
-                  const today = date === TODAY
+                  const today = date === state.today
                   return (
                     <td
                       key={weekday}
@@ -136,14 +137,14 @@ export function Calendar({
                       <span className="sr-only">
                         {[
                           formatDate(date, "long"),
-                          ...here.map((item) => `${item.recurring.name}, ${amountOf(item)}, ${standingOf(item)}`),
+                          ...here.map((item) => `${item.recurring.name}, ${amountOf(item)}, ${standingOf(item, state.today)}`),
                         ].join(". ")}
                       </span>
                       <div aria-hidden className="flex flex-col items-center gap-1 p-1 @xl:items-stretch @xl:p-1.5">
                         <span
                           className={cn(
                             "grid size-6 place-items-center rounded-full text-xs",
-                            today ? "bg-primary font-semibold text-primary-foreground" : date < TODAY && "text-muted-foreground"
+                            today ? "bg-primary font-semibold text-primary-foreground" : date < state.today && "text-muted-foreground"
                           )}
                         >
                           {dayOfMonth(date)}

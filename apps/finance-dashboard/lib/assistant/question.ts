@@ -1,6 +1,4 @@
 import { CATEGORIES } from "@/lib/categories"
-import { recurring } from "@/lib/finance/sample/ledger"
-import { securities } from "@/lib/finance/sample/market"
 import { isSpending } from "@/lib/finance/spending"
 import type { Recurring, State, Transaction } from "@/lib/finance/types"
 
@@ -88,7 +86,7 @@ export function read(text: string, state: State): Question {
   const categories = CATEGORIES.filter((each) => each !== "Income" && each !== "Transfers").flatMap((category) =>
     [category.toLowerCase(), ...list(CATEGORY_WORDS[category])].map((phrase) => [phrase, category] as const)
   )
-  const names = [...payees, ...state.goals.map((goal) => goal.name), ...securities.map((each) => each.name)]
+  const names = [...payees, ...state.goals.map((goal) => goal.name), ...state.securities.map((each) => each.name)]
   const known = [...MONTHS, ...categories.map(([phrase]) => phrase), ...names.flatMap((name) => tokens(plain(name)))]
   const words = ` ${tokens(plain(text))
     .map((word) => spelled(word, known))
@@ -128,7 +126,7 @@ export function read(text: string, state: State): Question {
   const cues = cuesIn(rest)
   const amount = AMOUNT.exec(rest)
   if (amount) blank(amount.index + 1, amount[0].length - 1)
-  const when = findPeriods(rest)
+  const when = findPeriods(state, rest)
   rest = when.rest
   const count = COUNT.exec(rest)
   if (count) blank(count.index + 1, count[0].length - 2)
@@ -155,14 +153,14 @@ export function read(text: string, state: State): Question {
   const goal = goalInFull ?? best(state.goals, ({ name }) => name, exactly)[0]
   // "At Northpeak" is the shop. Anywhere else it is the company.
   const isPlace = left.some((word, i) => /^(at|from)$/.test(word) && spare.includes(left[i + 1]))
-  const security = isPlace ? undefined : best(securities, ({ name, symbol }) => `${name} ${symbol}`, exactly)[0]
+  const security = isPlace ? undefined : best(state.securities, ({ name, symbol }) => `${name} ${symbol}`, exactly)[0]
   // "Groceries at Juniper Market" is about one thing, "coffee and groceries" about two.
   const isList = / (and|or|plus|vs|versus) /.test(words)
   const isIn = (each: string) => spending.some((t) => payee(t) === each && inCategories.includes(t.category))
   const merchants = (inFull.length ? inFull : best(payees, (each) => each, alike)).filter(
     (each) => !inCategories.length || isList || isIn(each)
   )
-  const bill = recurring.find(
+  const bill = state.recurring.find(
     (item) =>
       (item.kind === "bill" || item.kind === "subscription") &&
       (item.id === billId || (merchants.length === 1 && payeeOf(item) === merchants[0] && !security))

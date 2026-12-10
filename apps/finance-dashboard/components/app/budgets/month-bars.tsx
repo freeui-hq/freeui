@@ -2,13 +2,13 @@
 
 import { spendingUpTo } from "@/lib/finance/planning"
 import { formatDate, formatWhole } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 /** A category's last six months as bars, the month shown in full colour, with its limit as a line across them. */
 export function MonthBars({ category, month, limit }: { category: string; month: string; limit: number }) {
-  const transactions = useStore("transactions")
-  const months = spendingUpTo(transactions, category, month)
+  const state = useAppState()
+  const months = spendingUpTo(state, category, month)
   const most = Math.max(limit, 1, ...months.map((each) => each.spent))
   const height = (amount: number) => `${(Math.max(0, amount) / most) * 100}%`
 

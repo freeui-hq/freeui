@@ -12,31 +12,29 @@ import { SegmentedControl } from "@/components/ui/segmented-control"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast-stack"
 import { CATEGORIES } from "@/lib/categories"
-import { TODAY } from "@/lib/config"
 import { closeDialog } from "@/lib/dialogs"
-import { accountName, accounts } from "@/lib/finance/balances"
-import { FIRST_DAY } from "@/lib/finance/sample/ledger"
+import { accountName, accountsOf } from "@/lib/finance/balances"
 import type { Transaction } from "@/lib/finance/types"
 import { currencySymbol, formatMoney, parseAmount } from "@/lib/format"
-import { addTransactions, removeTransactions, updateTransaction } from "@/lib/store"
-
-/** Investments move with the market, so nothing is bought from the brokerage account by hand. */
-const SPENDABLE = accounts.filter((account) => account.kind !== "brokerage")
+import { addTransactions, removeTransactions, updateTransaction, useAppState } from "@/lib/store"
 
 type Errors = { amount?: string; description?: string; date?: string }
 
 /** Adds a transaction, or changes the one it is given. */
 export function TransactionForm({ transaction, account }: { transaction?: Transaction | undefined; account?: string | undefined }) {
+  const state = useAppState()
   const [direction, setDirection] = React.useState(transaction && transaction.amount > 0 ? "in" : "out")
   const [amount, setAmount] = React.useState(transaction ? Math.abs(transaction.amount).toFixed(2) : "")
   const [description, setDescription] = React.useState(transaction?.description ?? "")
   const [category, setCategory] = React.useState(transaction?.category ?? "Groceries")
   const [from, setFrom] = React.useState(transaction?.account ?? account ?? "card")
-  const [date, setDate] = React.useState(transaction?.date ?? TODAY)
+  const [date, setDate] = React.useState(transaction?.date ?? state.today)
   const [note, setNote] = React.useState(transaction?.note ?? "")
   const [errors, setErrors] = React.useState<Errors>({})
   const form = React.useRef<HTMLFormElement>(null)
 
+  // Investments move with the market, so nothing is bought from the brokerage account by hand.
+  const spendable = accountsOf(state, "checking", "savings", "credit")
   // Transfers are made with Move money, which writes both sides, so only one that is already a
   // transfer can stay one.
   const categories = CATEGORIES.filter((each) => each !== "Transfers" || transaction?.category === "Transfers")
@@ -47,8 +45,8 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     const found: Errors = {}
     if (!value) found.amount = "Enter an amount above zero, such as 12.50."
     if (!description.trim()) found.description = "Say what it was for."
-    if (!date || date > TODAY) found.date = "Choose today or a day before."
-    else if (date < FIRST_DAY) found.date = "That is before your first transaction."
+    if (!date || date > state.today) found.date = "Choose today or a day before."
+    else if (date < state.since) found.date = "That is before your first transaction."
     setErrors(found)
     const first = Object.keys(found)[0]
     if (first || !value) {
@@ -77,7 +75,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     toast(`Added ${draft.description}`, {
       description: (
         <>
-          <Amount>{formatMoney(value)}</Amount> {direction === "in" ? "into" : "from"} {accountName(from).toLowerCase()}.
+          <Amount>{formatMoney(value)}</Amount> {direction === "in" ? "into" : "from"} {accountName(state, from).toLowerCase()}.
         </>
       ),
       type: "success",
@@ -153,7 +151,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
         <Field label="Account">
           {(control) => (
             <NativeSelect {...control} className="w-full" value={from} onChange={(event) => setFrom(event.target.value)}>
-              {SPENDABLE.map((each) => (
+              {spendable.map((each) => (
                 <NativeSelectOption key={each.id} value={each.id}>
                   {each.name}
                 </NativeSelectOption>
@@ -169,8 +167,8 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
             {...control}
             name="date"
             type="date"
-            min={FIRST_DAY}
-            max={TODAY}
+            min={state.since}
+            max={state.today}
             className="h-9"
             value={date}
             onChange={(event) => setDate(event.target.value)}

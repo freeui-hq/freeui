@@ -10,7 +10,7 @@ import { historyOf, lastMonths } from "@/lib/finance/accounts"
 import { cents, changeBetween } from "@/lib/finance/money"
 import type { Account } from "@/lib/finance/types"
 import { formatChange, formatSigned, moneyOptions } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { RangeControl, rangeInWords } from "./range"
 
@@ -18,7 +18,8 @@ const TITLES: Record<Account["kind"], string> = { checking: "Balance", savings: 
 
 /** What an account holds, and how that came about. */
 export function Balance({ account }: { account: Account }) {
-  const history = historyOf(useStore("transactions"), account)
+  const state = useAppState()
+  const history = historyOf(state, account)
   const [months, setMonths] = React.useState(3)
   const points = lastMonths(history, months)
   const first = points[0]?.value ?? 0

@@ -6,16 +6,17 @@ import { Plus, Upload } from "lucide-react"
 import { PageHeader } from "@/components/app/page-header"
 import { TransactionsTable } from "@/components/transactions-table"
 import { Button } from "@/components/ui/button"
-import { CURRENCY, LOCALE, TODAY } from "@/lib/config"
+import { CURRENCY, LOCALE } from "@/lib/config"
 import { openDialog } from "@/lib/dialogs"
 import { accountName } from "@/lib/finance/balances"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { ImportDialog } from "./import-dialog"
 
 /** Every transaction, to find, look at, change, add and bring in. */
 export function Transactions() {
-  const transactions = useStore("transactions")
+  const state = useAppState()
+  const { transactions } = state
   const [importing, setImporting] = React.useState(false)
 
   // Next.js keeps a page you leave, so a dialog left open would be open when you came back.
@@ -39,8 +40,8 @@ export function Transactions() {
       />
       <TransactionsTable
         title="All transactions"
-        transactions={transactions.map((t) => ({ ...t, account: accountName(t.account) }))}
-        today={TODAY}
+        transactions={transactions.map((t) => ({ ...t, account: accountName(state, t.account) }))}
+        today={state.today}
         pageSize={15}
         currency={CURRENCY}
         locale={LOCALE}

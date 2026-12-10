@@ -6,10 +6,10 @@ import { Slider } from "@/components/ui/slider"
 import { toast } from "@/components/ui/toast-stack"
 import { LOCALE } from "@/lib/config"
 import { accountOf } from "@/lib/finance/balances"
-import { THIS_MONTH } from "@/lib/finance/spending"
+import { thisMonth } from "@/lib/finance/spending"
 import type { Card } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatWhole, moneyOptions } from "@/lib/format"
-import { updateCard } from "@/lib/store"
+import { updateCard, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 /** As far as the slider goes on a card whose account has no limit of its own. */
@@ -20,11 +20,12 @@ const only = (value: number | readonly number[]) => (typeof value === "number" ?
 
 /** What a card may spend in a month, on a scale that also shows what it has spent. */
 export function CardLimit({ card, spent }: { card: Card; spent: number }) {
+  const state = useAppState()
   const id = React.useId()
   // Where the thumb is while it is dragged. It is saved when it is let go.
   const [held, setHeld] = React.useState<number>()
   const limit = held ?? card.monthlyLimit
-  const most = Math.max(accountOf(card.account)?.limit ?? MOST, card.monthlyLimit)
+  const most = Math.max(accountOf(state, card.account)?.limit ?? MOST, card.monthlyLimit)
   const over = spent > limit
 
   // Arrow keys save at every step, so the steps taken in one visit share a toast that undoes them all.
@@ -74,7 +75,7 @@ export function CardLimit({ card, spent }: { card: Card; spent: number }) {
       </div>
       <p className="mt-3 flex flex-wrap justify-between gap-x-4 text-sm text-muted-foreground">
         <span>
-          <span className="tabular-nums">{formatMoney(spent)}</span> spent in {formatDate(THIS_MONTH, "month")}
+          <span className="tabular-nums">{formatMoney(spent)}</span> spent in {formatDate(thisMonth(state), "month")}
         </span>
         <span className={cn(over && "font-medium text-destructive")}>
           <span className="tabular-nums">{formatMoney(Math.abs(limit - spent))}</span> {over ? "over, so nothing more can be charged" : "left"}

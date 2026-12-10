@@ -1,62 +1,67 @@
-import { TODAY } from "@/lib/config"
-
 import { addDays, dateOf, dayNumber, sameDay, weekdayOf } from "./dates"
-import { investedOn } from "./investments"
-import { cents, changeBetween } from "./money"
-import { accounts, FIRST_DAY, opening } from "./sample/ledger"
+import { worthOn } from "./investments"
+import { cents, changeBetween, sum } from "./money"
 import type { Account, State } from "./types"
 
-type Transactions = State["transactions"]
 export type Point = { date: string; value: number }
 
-const BROKERAGE = accounts.find((account) => account.kind === "brokerage")!.id
+export const accountOf = ({ accounts }: State, id: string) => accounts.find((account) => account.id === id)
+export const accountName = (state: State, id: string) => accountOf(state, id)?.name ?? id
 
-export { accounts }
+/** The accounts of some kinds. */
+export const accountsOf = ({ accounts }: State, ...kinds: Account["kind"][]) =>
+  accounts.filter((account) => kinds.includes(account.kind))
 
-export const accountOf = (id: string) => accounts.find((account) => account.id === id)
-export const accountName = (id: string) => accountOf(id)?.name ?? id
-
-/** What an account held at the end of a day. A credit card's balance is what it owes, below zero. */
-export function balanceOn(transactions: Transactions, account: string, date = TODAY) {
-  if (account === BROKERAGE) return investedOn(date)
-  let balance = opening[account] ?? 0
-  for (const t of transactions) if (t.account === account && t.date <= date) balance += t.amount
-  return cents(balance)
+/**
+ * What an account held at the end of a day: what it opened with, what moved, and what its holdings
+ * were worth. A credit card's balance is what it owes, below zero.
+ */
+export function balanceOn(state: State, id: string, date = state.today) {
+  let balance = accountOf(state, id)?.opening ?? 0
+  for (const t of state.transactions) if (t.account === id && t.date <= date) balance += t.amount
+  return cents(balance + worthOn(state, heldIn(state, [id]), date))
 }
 
-export const cashOn = (transactions: Transactions, date = TODAY) =>
-  cents(balanceOn(transactions, "checking", date) + balanceOn(transactions, "savings", date))
+const heldIn = ({ holdings }: State, ids: string[]) => holdings.filter((holding) => ids.includes(holding.account))
 
-/** What the card owes, above zero. */
-export const owedOn = (transactions: Transactions, date = TODAY) => cents(0 - balanceOn(transactions, "card", date))
+/** What some accounts held together at the end of a day. */
+const together = (state: State, accounts: Account[], date: string) =>
+  sum(accounts.map(({ id }) => balanceOn(state, id, date)))
 
-export const netWorthOn = (transactions: Transactions, date = TODAY) =>
-  cents(cashOn(transactions, date) + investedOn(date) - owedOn(transactions, date))
+export const cashOn = (state: State, date = state.today) =>
+  together(state, accountsOf(state, "checking", "savings"), date)
 
-/** Every day from the first in the ledger to today. */
-const DAYS = Array.from({ length: dayNumber(TODAY) - dayNumber(FIRST_DAY) + 1 }, (_, i) => dateOf(dayNumber(FIRST_DAY) + i))
+/** What the credit cards owe, above zero. */
+export const owedOn = (state: State, date = state.today) => cents(0 - together(state, accountsOf(state, "credit"), date))
 
-/** The end of every week, on Fridays, and today: enough points for a year on a chart. */
-export const WEEKS = DAYS.filter((date) => weekdayOf(date) === 5 || date === TODAY)
+export const netWorthOn = (state: State, date = state.today) => together(state, state.accounts, date)
 
-/** What the accounts held together at the end of every day, one point a day. */
-export function balanceHistory(transactions: Transactions, ids: string[]): Point[] {
+/** What some accounts held together at the end of every day, from the first to today. */
+export function balanceHistory(state: State, ids: string[]): Point[] {
   const moved = new Map<string, number>()
-  for (const t of transactions) {
+  for (const t of state.transactions) {
     if (ids.includes(t.account)) moved.set(t.date, (moved.get(t.date) ?? 0) + t.amount)
   }
-  let balance = ids.reduce((total, id) => total + (opening[id] ?? 0), 0)
-  return DAYS.map((date) => {
+  const holdings = heldIn(state, ids)
+  let balance = sum(ids.map((id) => accountOf(state, id)?.opening ?? 0))
+  const first = dayNumber(state.since)
+  return Array.from({ length: dayNumber(state.today) - first + 1 }, (_, i) => {
+    const date = dateOf(first + i)
     balance += moved.get(date) ?? 0
-    return { date, value: cents(balance + (ids.includes(BROKERAGE) ? investedOn(date) : 0)) }
+    return { date, value: cents(balance + worthOn(state, holdings, date)) }
   })
 }
 
 /** Net worth at the end of every day. */
-export const netWorthHistory = (transactions: Transactions) => balanceHistory(transactions, accounts.map((account) => account.id))
+export const netWorthHistory = (state: State) =>
+  balanceHistory(
+    state,
+    state.accounts.map(({ id }) => id)
+  )
 
-/** Thins daily points to the first and the ends of weeks, so a year draws as a calm line and still starts on its own day. */
-export const weekly = (points: Point[]) => points.filter((point, i) => i === 0 || WEEKS.includes(point.date))
+/** Thins daily points to their two ends and the Fridays between, so a year draws as a calm line. */
+export const weekly = (points: Point[]) =>
+  points.filter(({ date }, i) => i === 0 || i === points.length - 1 || weekdayOf(date) === 5)
 
 /** The points from some days back to the last. */
 export function lastDays(points: Point[], days: number) {
@@ -72,17 +77,16 @@ export type AccountSummary = Account & {
   history: Point[]
 }
 
-export function accountSummary(transactions: Transactions, account: Account): AccountSummary {
+export function accountSummary(state: State, account: Account): AccountSummary {
   const sign = account.kind === "credit" ? -1 : 1
-  const balance = balanceOn(transactions, account.id)
-  const then = balanceOn(transactions, account.id, sameDay(TODAY, -1))
+  const balance = balanceOn(state, account.id)
+  const then = balanceOn(state, account.id, sameDay(state.today, -1))
   return {
     ...account,
     balance,
     change: changeBetween(sign * then, sign * balance),
-    history: lastDays(balanceHistory(transactions, [account.id]), 90),
+    history: lastDays(balanceHistory(state, [account.id]), 90),
   }
 }
 
-export const accountSummaries = (transactions: Transactions) =>
-  accounts.map((account) => accountSummary(transactions, account))
+export const accountSummaries = (state: State) => state.accounts.map((account) => accountSummary(state, account))

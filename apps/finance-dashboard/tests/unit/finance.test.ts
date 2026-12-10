@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest"
 
 import { accountSummaries, balanceHistory, balanceOn, cashOn, netWorthHistory, netWorthOn, owedOn } from "@/lib/finance/balances"
-import { nextPayday, occurrences, upcomingBills } from "@/lib/finance/bills"
+import { nextPay, occurrences, upcomingBills } from "@/lib/finance/bills"
 import { addMonths, dayIn, daysInMonth, sameDay } from "@/lib/finance/dates"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { allocation, investedOn, portfolioHistory, positions } from "@/lib/finance/investments"
@@ -26,28 +26,28 @@ describe("dates", () => {
 
 describe("balances", () => {
   test("net worth is cash and investments less what the card owes", () => {
-    expect(netWorthOn(transactions)).toBe(77508.64)
-    expect(netWorthOn(transactions)).toBeCloseTo(cashOn(transactions) + investedOn() - owedOn(transactions), 2)
+    expect(netWorthOn(sample)).toBe(77508.64)
+    expect(netWorthOn(sample)).toBeCloseTo(cashOn(sample) + investedOn(sample) - owedOn(sample), 2)
   })
   test("every chart ends on the balance its page shows", () => {
-    for (const account of accountSummaries(transactions)) {
-      expect(balanceHistory(transactions, [account.id]).at(-1)!.value).toBe(account.balance)
+    for (const account of accountSummaries(sample)) {
+      expect(balanceHistory(sample, [account.id]).at(-1)!.value).toBe(account.balance)
       expect(account.history.at(-1)!.value).toBe(account.balance)
     }
-    expect(netWorthHistory(transactions).at(-1)!.value).toBe(netWorthOn(transactions))
+    expect(netWorthHistory(sample).at(-1)!.value).toBe(netWorthOn(sample))
   })
   test("a transaction moves its own account and net worth by its amount", () => {
     const more = [{ ...transactions[0]!, id: "new", account: "checking", amount: -100 }, ...transactions]
-    expect(balanceOn(more, "checking")).toBeCloseTo(balanceOn(transactions, "checking") - 100, 2)
-    expect(balanceOn(more, "savings")).toBe(balanceOn(transactions, "savings"))
-    expect(netWorthOn(more)).toBeCloseTo(netWorthOn(transactions) - 100, 2)
+    expect(balanceOn({ ...sample, transactions: more }, "checking")).toBeCloseTo(balanceOn(sample, "checking") - 100, 2)
+    expect(balanceOn({ ...sample, transactions: more }, "savings")).toBe(balanceOn(sample, "savings"))
+    expect(netWorthOn({ ...sample, transactions: more })).toBeCloseTo(netWorthOn(sample) - 100, 2)
   })
 })
 
 describe("spending", () => {
   test("November comes to the same total everywhere", () => {
     expect(spentIn(transactions, "2026-11")).toBe(4638.3)
-    expect(cashFlow(transactions).at(-1)).toMatchObject({ month: "2026-11", spending: 4638.3 })
+    expect(cashFlow(sample).at(-1)).toMatchObject({ month: "2026-11", spending: 4638.3 })
     expect(sum(spendingByCategory(sample).map((category) => category.amount))).toBe(4638.3)
     expect(sum(budgetsFor(sample).map((budget) => budget.spent))).toBe(4638.3)
   })
@@ -69,7 +69,7 @@ describe("spending", () => {
 
 describe("bills", () => {
   test("what checking still has to pay", () => {
-    const bills = upcomingBills(transactions)
+    const bills = upcomingBills(sample)
     expect(bills.map((bill) => bill.id)).toEqual([
       "gym:2026-12",
       "internet:2026-12",
@@ -82,15 +82,15 @@ describe("bills", () => {
     expect(bills[0]!.status).toBe("overdue")
   })
   test("last month is all paid", () => {
-    expect(occurrences(transactions, "2026-11").every((occurrence) => occurrence.status === "paid")).toBe(true)
+    expect(occurrences(sample, "2026-11").every((occurrence) => occurrence.status === "paid")).toBe(true)
   })
   test("paying a bill settles it", () => {
     const paid = [{ ...transactions[0]!, id: "new", settles: "gym:2026-12" }, ...transactions]
-    expect(occurrences(paid).find((occurrence) => occurrence.id === "gym:2026-12")!.status).toBe("paid")
-    expect(upcomingBills(paid)).toHaveLength(5)
+    expect(occurrences({ ...sample, transactions: paid }).find((occurrence) => occurrence.id === "gym:2026-12")!.status).toBe("paid")
+    expect(upcomingBills({ ...sample, transactions: paid })).toHaveLength(5)
   })
   test("pay comes on the 15th", () => {
-    expect(nextPayday()).toBe("2026-12-15")
+    expect(nextPay(sample)).toMatchObject({ due: "2026-12-15", amount: 2650 })
   })
 })
 
@@ -102,18 +102,18 @@ describe("goals", () => {
   })
   test("the outlook counts whole months", () => {
     const goal = { id: "x", name: "X", target: 1000, saved: 400, monthly: 150, by: "2027-04" }
-    expect(goalOutlook(goal)).toMatchObject({ left: 600, reachedBy: "2027-04", onTrack: true, needed: 150 })
-    expect(goalOutlook({ ...goal, monthly: 100 })).toMatchObject({ reachedBy: "2027-06", onTrack: false })
-    expect(goalOutlook({ ...goal, saved: 1000 })).toMatchObject({ left: 0, onTrack: true })
-    expect(goalOutlook({ ...goal, monthly: 0 })).toMatchObject({ reachedBy: null, onTrack: false })
+    expect(goalOutlook(goal, sample.today)).toMatchObject({ left: 600, reachedBy: "2027-04", onTrack: true, needed: 150 })
+    expect(goalOutlook({ ...goal, monthly: 100 }, sample.today)).toMatchObject({ reachedBy: "2027-06", onTrack: false })
+    expect(goalOutlook({ ...goal, saved: 1000 }, sample.today)).toMatchObject({ left: 0, onTrack: true })
+    expect(goalOutlook({ ...goal, monthly: 0 }, sample.today)).toMatchObject({ reachedBy: null, onTrack: false })
   })
 })
 
 describe("investments", () => {
   test("positions and asset classes add up to the portfolio", () => {
-    expect(portfolioHistory.at(-1)!.value).toBe(43369.23)
-    expect(sum(positions().map((position) => position.value))).toBe(43369.23)
-    expect(sum(allocation().map((part) => part.value))).toBe(43369.23)
-    expect(positions().reduce((total, position) => total + position.weight, 0)).toBeCloseTo(1, 6)
+    expect(portfolioHistory(sample).at(-1)!.value).toBe(43369.23)
+    expect(sum(positions(sample).map((position) => position.value))).toBe(43369.23)
+    expect(sum(allocation(sample).map((part) => part.value))).toBe(43369.23)
+    expect(positions(sample).reduce((total, position) => total + position.weight, 0)).toBeCloseTo(1, 6)
   })
 })

@@ -1,4 +1,3 @@
-import { TODAY } from "@/lib/config"
 import { daysBetween } from "@/lib/finance/dates"
 import { isEstimate } from "@/lib/finance/planning"
 import type { Occurrence } from "@/lib/finance/types"
@@ -13,19 +12,20 @@ const VERBS = {
 }
 
 /** "tomorrow" when it is that close, and "on Dec 20" when it is not. */
-const on = (date: string) => (Math.abs(daysBetween(date, TODAY)) < 2 ? until(date) : `on ${formatDate(date)}`)
+const on = (date: string, today: string) =>
+  Math.abs(daysBetween(date, today)) < 2 ? until(date, today) : `on ${formatDate(date)}`
 
 /** How something on the calendar stands: "Pays itself on Dec 12", "2 days overdue", "Arrived on Dec 1". */
-export function standingOf({ recurring: { kind }, status, due, paidBy }: Occurrence) {
+export function standingOf({ recurring: { kind }, status, due, paidBy }: Occurrence, today: string) {
   switch (status) {
     case "paid":
-      return `${VERBS[kind].done} ${on(paidBy?.date ?? due)}`
+      return `${VERBS[kind].done} ${on(paidBy?.date ?? due, today)}`
     case "scheduled":
-      return `${VERBS[kind].coming} ${on(due)}`
+      return `${VERBS[kind].coming} ${on(due, today)}`
     case "due":
-      return `Due ${on(due)}`
+      return `Due ${on(due, today)}`
     case "overdue": {
-      const days = daysBetween(due, TODAY)
+      const days = daysBetween(due, today)
       return days === 1 ? "A day overdue" : `${days} days overdue`
     }
   }

@@ -9,6 +9,7 @@ import { LOCALE } from "@/lib/config"
 import { positions, type Position } from "@/lib/finance/investments"
 import { portfolioMoves, ranked, type Move } from "@/lib/finance/prices"
 import { formatMoney, formatNumber, formatPercent, formatSigned } from "@/lib/format"
+import { useAppState } from "@/lib/store"
 
 import { Moved } from "./moved"
 
@@ -84,7 +85,8 @@ const columns: Column<Position>[] = [
 
 /** What is owned, each row the way to its page, under how it did today and since it was bought. */
 export function Holdings() {
-  const { today, allTime } = portfolioMoves()
+  const state = useAppState()
+  const { today, allTime } = portfolioMoves(state)
   return (
     <Panel title="Holdings">
       <dl className="flex flex-col gap-3 text-sm @2xl:gap-2">
@@ -94,7 +96,7 @@ export function Holdings() {
       <DataTable
         caption="Holdings"
         columns={columns}
-        rows={positions()}
+        rows={positions(state)}
         getRowId={(position) => position.symbol}
         defaultSort={{ id: "value", direction: "desc" }}
         pageSize={Number.POSITIVE_INFINITY}
@@ -116,7 +118,8 @@ export function Holdings() {
 
 /** One line: how all of it moved, then what did best and worst. */
 function Standing({ term, move, by }: { term: string; move: Move; by: "dayChange" | "gainPercent" }) {
-  const order = ranked(by)
+  const state = useAppState()
+  const order = ranked(state, by)
   const ends = order.length > 1 ? [order[0]!, order.at(-1)!] : order
   return (
     <div className="grid gap-x-6 gap-y-1 @md:grid-cols-2 @2xl:grid-cols-[1.2fr_1fr_1fr]">

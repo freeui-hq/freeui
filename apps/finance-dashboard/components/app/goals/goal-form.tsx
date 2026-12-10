@@ -11,22 +11,19 @@ import { toast } from "@/components/ui/toast-stack"
 import { addMonths } from "@/lib/finance/dates"
 import { goalOutlook } from "@/lib/finance/goals"
 import { cents } from "@/lib/finance/money"
-import { monthlyAsked, MONTHLY_SAVING } from "@/lib/finance/planning"
-import { THIS_MONTH } from "@/lib/finance/spending"
+import { monthlyAsked, monthlySaving } from "@/lib/finance/planning"
+import { thisMonth } from "@/lib/finance/spending"
 import type { Goal } from "@/lib/finance/types"
 import { currencySymbol, formatDate, formatMoney, parseAmount } from "@/lib/format"
-import { addGoal, removeGoal, updateGoal, useStore } from "@/lib/store"
+import { addGoal, removeGoal, updateGoal, useAppState } from "@/lib/store"
 
 import { Outlook } from "./outlook"
-
-/** The months a goal can be for: the next five years. */
-const MONTHS = Array.from({ length: 60 }, (_, i) => addMonths(THIS_MONTH, i + 1))
 
 type Errors = { name?: string; target?: string; monthly?: string }
 
 /** Makes a goal, or changes the one it is given. */
 export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: () => void }) {
-  const goals = useStore("goals")
+  const state = useAppState()
   const [name, setName] = React.useState(goal?.name ?? "")
   const [target, setTarget] = React.useState(goal ? goal.target.toFixed(2) : "")
   const [by, setBy] = React.useState(goal?.by ?? "")
@@ -42,11 +39,13 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
   }
   /** The goal as it would be. */
   const preview: Goal = { id: "new", saved: 0, ...goal, ...typed }
-  const { onTrack, needed } = goalOutlook(preview)
+  const { onTrack, needed } = goalOutlook(preview, state.today)
 
-  const months = by && !MONTHS.includes(by) ? [by, ...MONTHS] : MONTHS
+  // The next five years.
+  const ahead = Array.from({ length: 60 }, (_, i) => addMonths(thisMonth(state), i + 1))
+  const months = by && !ahead.includes(by) ? [by, ...ahead] : ahead
   const years = [...new Set(months.map((month) => month.slice(0, 4)))]
-  const spare = cents(MONTHLY_SAVING - monthlyAsked(goals.filter((each) => each.id !== goal?.id)))
+  const spare = cents(monthlySaving(state) - monthlyAsked(state.goals.filter((each) => each.id !== goal?.id)))
 
   function submit(event: React.FormEvent) {
     event.preventDefault()

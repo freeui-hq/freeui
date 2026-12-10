@@ -1,11 +1,8 @@
-import { TODAY } from "@/lib/config"
-
 import { accountName } from "./balances"
-import { occurrences } from "./bills"
+import { amountIn, occurrences } from "./bills"
 import { daysBetween, firstDay } from "./dates"
 import { goalTotals } from "./goals"
-import { amountIn } from "./sample/ledger"
-import { budgetsFor, LAST_MONTH, THIS_MONTH } from "./spending"
+import { budgetsFor, lastMonth, thisMonth } from "./spending"
 import type { Card, Occurrence, State } from "./types"
 
 /** Something that wants doing, with what to say about it. The overview offers the way to do it. */
@@ -19,7 +16,8 @@ const SPARE = 250
 
 /** What needs looking at, the most pressing first. */
 export function attention(state: State): Attention[] {
-  const overdue = occurrences(state.transactions)
+  const month = thisMonth(state)
+  const overdue = occurrences(state)
     .filter((bill) => bill.status === "overdue" && bill.recurring.kind !== "income")
     .map((bill): Attention => {
       // A payment from checking goes through the debit card, so a frozen card is why it failed.
@@ -28,13 +26,13 @@ export function attention(state: State): Attention[] {
         id: `overdue:${bill.id}`,
         kind: "overdue",
         bill,
-        days: daysBetween(bill.due, TODAY),
+        days: daysBetween(bill.due, state.today),
         ...(frozenCard ? { frozenCard } : {}),
       }
     })
-  const overBudget = budgetsFor(state, THIS_MONTH)
+  const overBudget = budgetsFor(state, month)
     .filter((budget) => budget.spent > budget.limit)
-    .map((budget): Attention => ({ id: `budget:${budget.category}:${THIS_MONTH}`, kind: "over-budget", ...budget }))
+    .map((budget): Attention => ({ id: `budget:${budget.category}:${month}`, kind: "over-budget", ...budget }))
   const { unassigned } = goalTotals(state)
   return [
     ...overdue,
@@ -50,7 +48,7 @@ export type Notice =
 
 /** What the bell lists, newest first. */
 export function notices(state: State): Notice[] {
-  const failed = occurrences(state.transactions)
+  const failed = occurrences(state)
     .filter((bill) => bill.status === "overdue" && bill.recurring.kind !== "income")
     .map(
       (bill): Notice => ({
@@ -58,18 +56,19 @@ export function notices(state: State): Notice[] {
         date: bill.due,
         kind: "failed",
         name: bill.recurring.name,
-        amount: amountIn(bill.recurring, THIS_MONTH),
+        amount: amountIn(bill.recurring, thisMonth(state)),
         frozen: state.cards.some((card) => card.frozen && card.account === bill.recurring.account),
       })
     )
-  const over = budgetsFor(state, LAST_MONTH)
+  const month = lastMonth(state)
+  const over = budgetsFor(state, month)
     .filter((budget) => budget.spent > budget.limit)
     .map(
       (budget): Notice => ({
-        id: `over:${budget.category}:${LAST_MONTH}`,
-        date: firstDay(THIS_MONTH),
+        id: `over:${budget.category}:${month}`,
+        date: firstDay(thisMonth(state)),
         kind: "over-budget",
-        month: LAST_MONTH,
+        month,
         ...budget,
       })
     )
@@ -78,7 +77,7 @@ export function notices(state: State): Notice[] {
     ...failed,
     ...over,
     ...(pay
-      ? [{ id: `paid:${pay.id}`, date: pay.date, kind: "paid", from: pay.merchant ?? pay.description, amount: pay.amount, account: accountName(pay.account) } as const]
+      ? [{ id: `paid:${pay.id}`, date: pay.date, kind: "paid", from: pay.merchant ?? pay.description, amount: pay.amount, account: accountName(state, pay.account) } as const]
       : []),
   ].sort((a, b) => b.date.localeCompare(a.date))
 }

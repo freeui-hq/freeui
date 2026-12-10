@@ -1,26 +1,8 @@
 import { describe, expect, test } from "vitest"
 
-import { TODAY } from "@/lib/config"
 import { weekdayOf } from "@/lib/finance/dates"
 import { sum } from "@/lib/finance/money"
-import {
-  before,
-  flowsIn,
-  keptByMonth,
-  lastMonths,
-  monthsIn,
-  places,
-  quietDays,
-  reportCsv,
-  shades,
-  shareKept,
-  thisMonth,
-  totalsIn,
-  trends,
-  within,
-  yearOfDays,
-  yearTo,
-} from "@/lib/finance/reports"
+import { before, flowsIn, keptByMonth, lastMonths, monthsIn, places, quietDays, reportCsv, shades, shareKept, monthSoFar, totalsIn, trends, within, yearOfDays, yearTo } from "@/lib/finance/reports"
 import { sample } from "@/lib/finance/sample"
 import { cashFlow, isSpending, spentIn } from "@/lib/finance/spending"
 import type { Transaction } from "@/lib/finance/types"
@@ -43,17 +25,17 @@ const november = { from: "2026-11-01", to: "2026-11-30" }
 
 describe("periods", () => {
   test("are whole months, or this one so far", () => {
-    expect(lastMonths(6)).toEqual({ from: "2026-06-01", to: "2026-11-30" })
-    expect(thisMonth).toEqual({ from: "2026-12-01", to: TODAY })
+    expect(lastMonths(sample, 6)).toEqual({ from: "2026-06-01", to: "2026-11-30" })
+    expect(monthSoFar(sample)).toEqual({ from: "2026-12-01", to: sample.today })
     expect(monthsIn({ from: "2025-11-01", to: "2026-02-28" })).toEqual(["2025-11", "2025-12", "2026-01", "2026-02"])
   })
   test("are held against the same length of time before", () => {
-    expect(before(lastMonths(6))).toEqual({ from: "2025-12-01", to: "2026-05-31" })
-    expect(before({ from: "2026-03-01", to: "2026-03-31" })).toEqual({ from: "2026-02-01", to: "2026-02-28" })
+    expect(before(sample, lastMonths(sample, 6))).toEqual({ from: "2025-12-01", to: "2026-05-31" })
+    expect(before(sample, { from: "2026-03-01", to: "2026-03-31" })).toEqual({ from: "2026-02-01", to: "2026-02-28" })
     // A month that is not over is held against as many days of the last.
-    expect(before(thisMonth)).toEqual({ from: "2026-11-01", to: "2026-11-09" })
+    expect(before(sample, monthSoFar(sample))).toEqual({ from: "2026-11-01", to: "2026-11-09" })
     // The ledger starts with the twelve months, so there is nothing before them.
-    expect(before(lastMonths(12))).toBeNull()
+    expect(before(sample, lastMonths(sample, 12))).toBeNull()
   })
   test("hold their first and last day", () => {
     const days = ledger(["2026-10-31", "Dining", -1], ["2026-11-01", "Dining", -2], ["2026-11-30", "Dining", -3], ["2026-12-01", "Dining", -4])
@@ -63,9 +45,9 @@ describe("periods", () => {
 
 describe("in, out and kept", () => {
   test("come to what the overview's cash flow says", () => {
-    expect(totalsIn(transactions, lastMonths(6))).toEqual({ income: 32246.74, spending: 24684.06, kept: 7562.68 })
-    const months = cashFlow(transactions)
-    const year = totalsIn(transactions, lastMonths(12))
+    expect(totalsIn(transactions, lastMonths(sample, 6))).toEqual({ income: 32246.74, spending: 24684.06, kept: 7562.68 })
+    const months = cashFlow(sample)
+    const year = totalsIn(transactions, lastMonths(sample, 12))
     expect(year.income).toBe(sum(months.map((month) => month.income)))
     expect(year.spending).toBe(sum(months.map((month) => month.spending)))
   })
@@ -110,7 +92,7 @@ describe("flows", () => {
     expect(amounts(uses)).toEqual({ Kept: 20, Dining: 10 })
   })
   test("both sides come to the same in every period", () => {
-    for (const period of [thisMonth, lastMonths(1), lastMonths(3), lastMonths(6), lastMonths(12)]) {
+    for (const period of [monthSoFar(sample), lastMonths(sample, 1), lastMonths(sample, 3), lastMonths(sample, 6), lastMonths(sample, 12)]) {
       const { sources, uses } = flowsIn(transactions, period)
       expect(sum(uses.map((flow) => flow.amount))).toBe(sum(sources.map((flow) => flow.amount)))
     }
@@ -122,7 +104,7 @@ describe("flows", () => {
 
 describe("categories over time", () => {
   test("come to the period's spending, and to the period's months", () => {
-    const period = lastMonths(6)
+    const period = lastMonths(sample, 6)
     const categories = trends(sample, period)
     expect(sum(categories.map((category) => category.total))).toBe(totalsIn(transactions, period).spending)
     const groceries = categories.find((category) => category.category === "Groceries")!
@@ -132,24 +114,24 @@ describe("categories over time", () => {
   })
   test("this month is held against the same days of the last", () => {
     const some = ledger(["2026-11-09", "Dining", -10], ["2026-11-10", "Dining", -100], ["2026-12-01", "Dining", -25])
-    expect(trends({ transactions: some, limits: { Dining: 100 } }, thisMonth)).toMatchObject([{ total: 25, previous: 10 }])
+    expect(trends({ ...sample, transactions: some, limits: { Dining: 100 } }, monthSoFar(sample))).toMatchObject([{ total: 25, previous: 10 }])
   })
   test("the twelve months end with the period", () => {
-    expect(yearTo(lastMonths(1)).at(0)).toBe("2025-12")
-    expect(yearTo(lastMonths(1)).at(-1)).toBe("2026-11")
-    expect(yearTo(thisMonth).at(-1)).toBe("2026-12")
+    expect(yearTo(lastMonths(sample, 1)).at(0)).toBe("2025-12")
+    expect(yearTo(lastMonths(sample, 1)).at(-1)).toBe("2026-11")
+    expect(yearTo(monthSoFar(sample)).at(-1)).toBe("2026-12")
   })
 })
 
 describe("the year by day", () => {
   test("is in weeks from Sunday, from the first day to today", () => {
-    const weeks = yearOfDays(transactions)
+    const weeks = yearOfDays(sample)
     expect(weeks.every((week) => week.length === 7)).toBe(true)
     const days = weeks.flat()
     days.forEach((day, i) => day && expect(weekdayOf(day.date)).toBe(i % 7))
     const drawn = days.filter((day) => day !== null)
     expect(drawn[0]!.date).toBe("2025-12-01")
-    expect(drawn.at(-1)!.date).toBe(TODAY)
+    expect(drawn.at(-1)!.date).toBe(sample.today)
     expect(drawn).toHaveLength(374)
     expect(sum(drawn.map((day) => day.amount))).toBe(sum(transactions.filter(isSpending).map((t) => -t.amount)))
   })
@@ -175,7 +157,7 @@ describe("the year by day", () => {
 
 describe("places", () => {
   test("are ranked by amount, without what comes every month", () => {
-    const top = places(transactions, lastMonths(6))
+    const top = places(transactions, lastMonths(sample, 6))
     expect(top[0]).toEqual({ name: "Juniper Market", category: "Groceries", amount: 2738.82, count: 27 })
     expect(top.map((place) => place.amount)).toEqual(top.map((place) => place.amount).sort((a, b) => b - a))
     const names = top.map((place) => place.name)
@@ -213,9 +195,9 @@ describe("the file", () => {
     expect(rows).toContain("In,'=1+1,2.00")
   })
   test("agrees with the page", () => {
-    const rows = reportCsv(transactions, lastMonths(6)).split("\r\n")
+    const rows = reportCsv(transactions, lastMonths(sample, 6)).split("\r\n")
     expect(rows).toContain("In,Total,32246.74")
     expect(rows).toContain("Kept,Total,7562.68")
-    expect(rows).toContain(`Out,Groceries,${sum(monthsIn(lastMonths(6)).map((month) => spentIn(transactions, month, "Groceries"))).toFixed(2)}`)
+    expect(rows).toContain(`Out,Groceries,${sum(monthsIn(lastMonths(sample, 6)).map((month) => spentIn(transactions, month, "Groceries"))).toFixed(2)}`)
   })
 })

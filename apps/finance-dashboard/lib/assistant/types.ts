@@ -41,7 +41,7 @@ export type Slot = Exclude<keyof Question, "words" | "cues" | "bound" | "except"
 /** Something the assistant can answer questions about. */
 export type Topic = {
   /** Whether a question is about this. */
-  hears: (question: Question) => boolean
+  hears: (question: Question, state: State) => boolean
   /** What a follow-up can change. */
   takes?: Slot[]
   /** What it looks names up among, and which there are, to say so when one is not there. */

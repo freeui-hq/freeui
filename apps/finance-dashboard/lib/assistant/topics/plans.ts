@@ -1,9 +1,8 @@
-import { TODAY } from "@/lib/config"
 import { balanceOn } from "@/lib/finance/balances"
 import { upcomingBills } from "@/lib/finance/bills"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { cents, sum } from "@/lib/finance/money"
-import { budgetsFor, leftToSpend, THIS_MONTH } from "@/lib/finance/spending"
+import { budgetsFor, leftToSpend, thisMonth } from "@/lib/finance/spending"
 import type { Goal, State } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatWhole } from "@/lib/format"
 
@@ -33,9 +32,9 @@ export const budgets: Topic = {
   takes: ["categories", "periods", "stranger"],
   among: { what: "budgets", names: (state) => Object.keys(state.limits) },
   answer(q, state) {
-    const month = (q.periods[0] && monthIn(q.periods[0])) ?? THIS_MONTH
-    const now = month === THIS_MONTH
-    const during = now ? "this month" : `in ${monthName(month)}`
+    const month = (q.periods[0] && monthIn(q.periods[0])) ?? thisMonth(state)
+    const now = month === thisMonth(state)
+    const during = now ? "this month" : `in ${monthName(state, month)}`
     const all = budgetsFor(state, month)
     const next = ["Can I afford a $400 desk?", "What bills are coming up?"]
 
@@ -105,19 +104,19 @@ export const afford: Topic = {
     }
     if (q.cues.has("rate")) return affordMonthly(price, state)
 
-    const coming = upcomingBills(state.transactions)
+    const coming = upcomingBills(state)
     const due = sum(coming.map((bill) => bill.amount))
-    const by = coming.at(-1)?.due ?? TODAY
-    const checking = balanceOn(state.transactions, "checking")
+    const by = coming.at(-1)?.due ?? state.today
+    const checking = balanceOn(state, "checking")
     const rest = cents(checking - due - price)
-    const afterwards = `Once every bill due by ${dayName(by)} is paid, checking would still hold ${money(rest)}.`
-    const budget = budgetsFor(state, THIS_MONTH).find(({ category }) => category === q.categories[0])
+    const afterwards = `Once every bill due by ${dayName(state, by)} is paid, checking would still hold ${money(rest)}.`
+    const budget = budgetsFor(state, thisMonth(state)).find(({ category }) => category === q.categories[0])
     const over = budget ? cents(budget.spent + price - budget.limit) : 0
     const verdict = () => {
       if (rest < 0) {
         const { unassigned } = goalTotals(state)
         return sentences(
-          `No. Once every bill due by ${dayName(by)} is paid, you would be ${money(-rest)} short.`,
+          `No. Once every bill due by ${dayName(state, by)} is paid, you would be ${money(-rest)} short.`,
           unassigned > 0 &&
             unassigned < -rest &&
             `Savings could not cover it either: your goals have claimed all but ${money(unassigned)}.`
@@ -171,8 +170,8 @@ function affordMonthly(price: number, state: State): Answer {
 
 // ─── Goals ──────────────────────────────────────────────────────────────────
 
-const goalRow = (goal: Goal): Row => {
-  const { left, reachedBy, onTrack } = goalOutlook(goal)
+const goalRow = (goal: Goal, today: string): Row => {
+  const { left, reachedBy, onTrack } = goalOutlook(goal, today)
   const progress = goal.target > 0 ? Math.min(1, goal.saved / goal.target) : 1
   return {
     label: goal.name,
@@ -193,7 +192,7 @@ export const goals: Topic = {
   takes: ["goal", "amount", "stranger"],
   among: { what: "goals", names: (state) => state.goals.map((goal) => goal.name) },
   answer(q, state) {
-    if (q.goal) return oneGoal(q.goal, q)
+    if (q.goal) return oneGoal(state, q.goal, q)
     if (!state.goals.length)
       return {
         text: "You have no goals yet. A goal sets part of your savings aside for something.",
@@ -204,15 +203,15 @@ export const goals: Topic = {
   },
 }
 
-function oneGoal(goal: Goal, q: Question): Answer {
-  const { left, reachedBy, onTrack, needed } = goalOutlook(goal)
+function oneGoal({ today }: State, goal: Goal, q: Question): Answer {
+  const { left, reachedBy, onTrack, needed } = goalOutlook(goal, today)
   const arrives = reachedBy && formatDate(reachedBy, "monthYear")
   const isYesOrNo = /^ (am|is|will|are) /.test(q.words) && goal.by !== undefined
   const says = () => {
     if (left === 0) return `${goal.name} is there: all ${whole(goal.target)} of it.`
     if (q.amount && (q.cues.has("rate") || / (if|about) /.test(q.words))) {
-      const instead = goalOutlook({ ...goal, monthly: q.amount }).reachedBy
-      return `${goal.name} would get there in ${formatDate(instead ?? TODAY, "monthYear")} at ${whole(q.amount)} a month${arrives && instead !== reachedBy ? `, rather than in ${arrives}` : ""}.`
+      const instead = goalOutlook({ ...goal, monthly: q.amount }, today).reachedBy
+      return `${goal.name} would get there in ${formatDate(instead ?? today, "monthYear")} at ${whole(q.amount)} a month${arrives && instead !== reachedBy ? `, rather than in ${arrives}` : ""}.`
     }
     return sentences(
       isYesOrNo && (onTrack ? "Yes." : "No."),
@@ -225,7 +224,7 @@ function oneGoal(goal: Goal, q: Question): Answer {
   }
   return {
     text: says(),
-    figure: { kind: "rows", title: "How far it has come", rows: [goalRow(goal)] },
+    figure: { kind: "rows", title: "How far it has come", rows: [goalRow(goal, today)] },
     link: GOALS,
     next: ["How are my goals doing?", "How much did I save last month?"],
   }
@@ -233,14 +232,14 @@ function oneGoal(goal: Goal, q: Question): Answer {
 
 function allGoals(state: State): Answer {
   const { saved, unassigned } = goalTotals(state)
-  const late = state.goals.filter((goal) => !goalOutlook(goal).onTrack).map((goal) => goal.name)
+  const late = state.goals.filter((goal) => !goalOutlook(goal, state.today).onTrack).map((goal) => goal.name)
   return {
     text: sentences(
       `Your goals hold ${money(saved)} of the ${money(sum(state.goals.map((goal) => goal.target)))} you are after.`,
       late.length ? `${list(late)} ${late.length === 1 ? "is" : "are"} running late.` : "All of them are on track.",
       unassigned > 0 && `${money(unassigned)} of your savings has no goal yet.`
     ),
-    figure: { kind: "rows", title: "Your goals", rows: state.goals.map(goalRow) },
+    figure: { kind: "rows", title: "Your goals", rows: state.goals.map((goal) => goalRow(goal, state.today)) },
     link: GOALS,
     next: ["How much did I save last month?", "How much is in my savings?"],
   }

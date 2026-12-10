@@ -12,6 +12,10 @@ export type Account = {
   last4: string
   /** Where the account is held. */
   institution: string
+  /** When it was opened. */
+  opened?: string
+  /** What it held the night before the state's first day. What a credit card owed is below zero. */
+  opening: number
   /** Credit only: the credit limit. */
   limit?: number
   /** Savings only: interest a year, as a fraction. */
@@ -112,9 +116,18 @@ export type Security = {
 
 export type Holding = {
   symbol: string
+  /** The id of the account they are in. */
+  account: string
   shares: number
   /** What the shares cost in all. */
   cost: number
+}
+
+/** What a share of each security closed at: the days the market was open, oldest first, and a price for each of them. */
+export type Prices = {
+  days: string[]
+  /** By symbol. */
+  closes: Record<string, number[]>
 }
 
 export type Profile = { name: string; email: string; image?: string }
@@ -134,14 +147,23 @@ export type Device = {
   current?: boolean
 }
 
-/** Everything the app can change. The rest is worked out from it. */
+/** Everything the app knows. Every figure it shows is worked out from this, in lib/finance. */
 export type State = {
+  /** The day the app takes as today. */
+  today: string
+  /** The first day there is anything to look back on. */
+  since: string
+  accounts: Account[]
   /** Newest first. */
   transactions: Transaction[]
+  recurring: Recurring[]
   /** What each category may spend in a month. */
   limits: Record<string, number>
   goals: Goal[]
   cards: Card[]
+  securities: Security[]
+  holdings: Holding[]
+  prices: Prices
   /** Ids of the notifications that have been read. */
   read: string[]
   profile: Profile

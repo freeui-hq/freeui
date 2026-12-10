@@ -1,16 +1,5 @@
-import { TODAY } from "@/lib/config"
 import { attention } from "@/lib/finance/attention"
-import {
-  accountOf,
-  accounts,
-  balanceOn,
-  cashOn,
-  lastDays,
-  netWorthHistory,
-  netWorthOn,
-  owedOn,
-  weekly,
-} from "@/lib/finance/balances"
+import { accountOf, balanceOn, cashOn, lastDays, netWorthHistory, netWorthOn, owedOn, weekly } from "@/lib/finance/balances"
 import { occurrences } from "@/lib/finance/bills"
 import { addDays, daysBetween, sameDay } from "@/lib/finance/dates"
 import { dayChange, investedOn, positions, priceHistory, priceOf, securityOf } from "@/lib/finance/investments"
@@ -30,41 +19,41 @@ const ACCOUNTS = { label: "Accounts", href: "/accounts" }
 const INVESTMENTS = { label: "Investments", href: "/investments" }
 
 /** "At the end of June" or "On Saturday, December 5", for a time that is over. */
-function endOf(when: Period) {
+function endOf(state: State, when: Period) {
   const month = monthIn(when)
-  return month ? `At the end of ${monthName(month)}` : `On ${dayName(when.to)}`
+  return month ? `At the end of ${monthName(state, month)}` : `On ${dayName(state, when.to)}`
 }
 
 const isAhead = (words: string) => / will /.test(words) && "I cannot see ahead."
 
 /** A time that is over, if that is what the question is about. */
-const past = (when: Period | undefined) => (when && when.to < TODAY ? when : undefined)
+const past = ({ today }: State, when: Period | undefined) => (when && when.to < today ? when : undefined)
 
 // ─── Accounts ───────────────────────────────────────────────────────────────
 
 /** Net worth over the past six months, in the points the overview draws and counts. */
 const halfYear = (state: State) =>
-  weekly(lastDays(netWorthHistory(state.transactions), daysBetween(sameDay(TODAY, -6), TODAY)))
+  weekly(lastDays(netWorthHistory(state), daysBetween(sameDay(state.today, -6), state.today)))
 
 /** "What's my net worth?" and "How has it changed this year?" */
 export const worth: Topic = {
   hears: (q) => q.cues.has("worth") && q.account === null,
   takes: ["periods"],
   answer(q, state) {
-    const when = q.periods.find(({ from }) => from <= TODAY)
-    const now = netWorthOn(state.transactions)
+    const when = q.periods.find(({ from }) => from <= state.today)
+    const now = netWorthOn(state)
     const ahead = q.periods.length > 0 && !when && "I cannot see ahead."
     const next = ["How are my investments doing?", "How much did I save last month?"]
-    const over = past(when)
+    const over = past(state, when)
     if (over && !q.cues.has("change") && (monthIn(over) || over.from === over.to)) {
       return {
-        text: `${endOf(over)} your net worth was ${money(netWorthOn(state.transactions, over.to))}. Now it is ${money(now)}.`,
+        text: `${endOf(state, over)} your net worth was ${money(netWorthOn(state, over.to))}. Now it is ${money(now)}.`,
         link: ACCOUNTS,
         next,
       }
     }
     const points = when
-      ? netWorthHistory(state.transactions).filter(({ date }) => date >= addDays(when.from, -1) && date <= when.to)
+      ? netWorthHistory(state).filter(({ date }) => date >= addDays(when.from, -1) && date <= when.to)
       : halfYear(state)
     const [from, to] = [points[0]?.value ?? now, points.at(-1)?.value ?? now]
     const change = cents(to - from)
@@ -92,26 +81,25 @@ export const balances: Topic = {
     (q.account !== null ||
       ((q.cues.has("account") || q.cues.has("owe")) && !q.categories.length && !q.merchants.length)),
   takes: ["account", "periods", "stranger"],
-  among: { what: "accounts", names: () => accounts.map((account) => account.name) },
+  among: { what: "accounts", names: ({ accounts }) => accounts.map((account) => account.name) },
   answer(q, state) {
     const id = q.account ?? (q.cues.has("owe") ? "card" : null)
     if (id) return oneAccount(id, q, state)
-    const { transactions } = state
-    const over = past(q.periods[0])
+    const over = past(state, q.periods[0])
     const date = over?.to
-    const cash = accounts.filter(({ kind }) => kind === "checking" || kind === "savings")
+    const cash = state.accounts.filter(({ kind }) => kind === "checking" || kind === "savings")
     return {
       text: sentences(
         isAhead(q.words),
-        `${over ? `${endOf(over)} you had` : "You have"} ${money(cashOn(transactions, date))} in cash: ${list(cash.map(({ id }) => `${money(balanceOn(transactions, id, date))} in ${accountCalled(id)}`))}.`,
-        `With your investments, and less what the card ${over ? "owed, it all came" : "owes, it all comes"} to ${money(netWorthOn(transactions, date))}.`
+        `${over ? `${endOf(state, over)} you had` : "You have"} ${money(cashOn(state, date))} in cash: ${list(cash.map(({ id }) => `${money(balanceOn(state, id, date))} in ${accountCalled(state, id)}`))}.`,
+        `With your investments, and less what the card ${over ? "owed, it all came" : "owes, it all comes"} to ${money(netWorthOn(state, date))}.`
       ),
       figure: {
         kind: "rows",
         title: "Your accounts",
-        rows: accounts.map(({ id, name }) => ({
+        rows: state.accounts.map(({ id, name }) => ({
           label: name,
-          values: [formatMoney(balanceOn(transactions, id, date))],
+          values: [formatMoney(balanceOn(state, id, date))],
         })),
       },
       link: ACCOUNTS,
@@ -120,34 +108,34 @@ export const balances: Topic = {
   },
 }
 
-function oneAccount(id: string, { words, periods }: Question, { transactions }: State): Answer {
-  const account = accountOf(id)!
-  const when = periods[0] ?? (/ (moved|transfers?|transferred|put|sent) /.test(words) ? aYear() : undefined)
-  const over = past(when)
+function oneAccount(id: string, { words, periods }: Question, state: State): Answer {
+  const account = accountOf(state, id)!
+  const when = periods[0] ?? (/ (moved|transfers?|transferred|put|sent) /.test(words) ? aYear(state) : undefined)
+  const over = past(state, when)
   const link = { label: account.name, href: `/accounts/${id}` }
 
   if (account.kind === "credit") {
-    const owed = owedOn(transactions, over?.to)
-    const payment = occurrences(transactions).find((bill) => bill.recurring.id === "card" && bill.status !== "paid")
+    const owed = owedOn(state, over?.to)
+    const payment = occurrences(state).find((bill) => bill.recurring.id === "card" && bill.status !== "paid")
     return {
       text: over
-        ? `${endOf(over)} the ${account.name} owed ${money(owed)}.`
+        ? `${endOf(state, over)} the ${account.name} owed ${money(owed)}.`
         : sentences(
             `The ${account.name} owes ${money(owed)}${account.limit ? `, which leaves ${money(cents(account.limit - owed))} of its ${whole(account.limit)} limit` : ""}.`,
-            payment && `It is paid in full from ${accountCalled(payment.recurring.account)} on ${dayName(payment.due)}.`
+            payment && `It is paid in full from ${accountCalled(state, payment.recurring.account)} on ${dayName(state, payment.due)}.`
           ),
       link,
       next: ["How much did I spend on my card last month?", "What bills are coming up?"],
     }
   }
 
-  const balance = balanceOn(transactions, id, over?.to)
-  const moved = when ? within(transactions, when).filter((t) => t.account === id) : []
+  const balance = balanceOn(state, id, over?.to)
+  const moved = when ? within(state.transactions, when).filter((t) => t.account === id) : []
   const flow = (way: 1 | -1) => money(sum(moved.map((t) => Math.max(0, t.amount * way))))
   return {
     text: sentences(
       isAhead(words),
-      over ? `${endOf(over)} ${accountCalled(id)} held ${money(balance)}.` : `${account.name} holds ${money(balance)}.`,
+      over ? `${endOf(state, over)} ${accountCalled(state, id)} held ${money(balance)}.` : `${account.name} holds ${money(balance)}.`,
       !over && account.rate !== undefined && `It pays ${bold(`${cents(account.rate * 100)}%`)} a year.`,
       when && moved.length > 0 && `${flow(1)} went in and ${flow(-1)} came out ${when.says}.`
     ),
@@ -199,20 +187,20 @@ export const investments: Topic = {
       !/ (pays?|paid) (me|us) | (salary|wages|paycheck|bonus) /.test(q.words) &&
       !(q.cues.has("spend") && q.merchants.length)),
   takes: ["security", "periods", "stranger"],
-  among: { what: "investments", names: () => positions().map((position) => position.name) },
-  answer(q) {
-    if (q.security) return oneInvestment(q.security.symbol, q.periods[0])
-    const ranked = positions().sort((a, b) => b.gainPercent - a.gainPercent)
+  among: { what: "investments", names: (state) => positions(state).map((position) => position.name) },
+  answer(q, state) {
+    if (q.security) return oneInvestment(state, q.security.symbol, q.periods[0])
+    const ranked = positions(state).sort((a, b) => b.gainPercent - a.gainPercent)
     const [best, worst] = [ranked[0], ranked[ranked.length - 1]]
     const gain = sum(ranked.map((position) => position.gain))
     const cost = sum(ranked.map((position) => position.cost))
-    const when = q.periods.find(({ from }) => from <= TODAY)
-    const change = when && cents(investedOn(when.to) - investedOn(addDays(when.from, -1)))
+    const when = q.periods.find(({ from }) => from <= state.today)
+    const change = when && cents(investedOn(state, when.to) - investedOn(state, addDays(when.from, -1)))
     return {
       text: sentences(
-        `Your investments are worth ${money(investedOn())}, ${moneyAnd(Math.abs(gain), Math.abs(gain) / cost)} ${gain < 0 ? "less" : "more"} than they cost.`,
+        `Your investments are worth ${money(investedOn(state))}, ${moneyAnd(Math.abs(gain), Math.abs(gain) / cost)} ${gain < 0 ? "less" : "more"} than they cost.`,
         change !== undefined &&
-          `They ${when && when.to < TODAY ? "went" : "are"} ${change < 0 ? "down" : "up"} ${money(Math.abs(change))} ${when?.says}.`,
+          `They ${when && when.to < state.today ? "went" : "are"} ${change < 0 ? "down" : "up"} ${money(Math.abs(change))} ${when?.says}.`,
         `${best.name} has done best, ${upOrDown(best.gainPercent)}, and ${worst.name} worst, ${upOrDown(worst.gainPercent)}.`
       ),
       figure: {
@@ -230,15 +218,15 @@ export const investments: Topic = {
   },
 }
 
-function oneInvestment(symbol: string, when: Period | undefined): Answer {
-  const { name, about } = securityOf(symbol)!
-  const owned = positions().find((position) => position.symbol === symbol)
-  const history = priceHistory(symbol)
+function oneInvestment(state: State, symbol: string, when: Period | undefined): Answer {
+  const { name, about } = securityOf(state, symbol)!
+  const owned = positions(state).find((position) => position.symbol === symbol)
+  const history = priceHistory(state, symbol)
   const closeBy = (date: string) => history.findLast((point) => point.date <= date)?.value ?? history[0].value
   const price =
-    when && when.from < TODAY
-      ? `A share went ${upOrDown(changeBetween(closeBy(addDays(when.from, -1)), closeBy(when.to)))} ${when.says}, and closed at ${money(priceOf(symbol))} today.`
-      : `A share closed at ${money(priceOf(symbol))} today, ${upOrDown(dayChange(symbol))}.`
+    when && when.from < state.today
+      ? `A share went ${upOrDown(changeBetween(closeBy(addDays(when.from, -1)), closeBy(when.to)))} ${when.says}, and closed at ${money(priceOf(state, symbol))} today.`
+      : `A share closed at ${money(priceOf(state, symbol))} today, ${upOrDown(dayChange(state, symbol))}.`
   return {
     text: owned
       ? sentences(
@@ -267,10 +255,10 @@ export const advice: Topic = {
 
 /** "How am I doing?" */
 export const status: Topic = {
-  hears: (q) => q.cues.has("status") && !past(q.periods[0]),
+  hears: (q, state) => q.cues.has("status") && !past(state, q.periods[0]),
   answer(_, state) {
     const { left, perDay } = leftToSpend(state)
-    const now = netWorthOn(state.transactions)
+    const now = netWorthOn(state)
     const then = halfYear(state)[0]?.value ?? now
     const [first] = attention(state)
     const need = () => {

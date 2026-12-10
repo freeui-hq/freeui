@@ -3,19 +3,21 @@
 import { CalendarClock, Gauge, PiggyBank, ShoppingBag, TrendingUp, Utensils } from "lucide-react"
 
 import { Horizon } from "@/components/app/horizon"
-import { STARTERS } from "@/lib/assistant/answer"
+import { starters } from "@/lib/assistant/answer"
+import { useAppState } from "@/lib/store"
 
-/** One for each of STARTERS. */
+/** One for each of the starters. */
 const ICONS = [Utensils, Gauge, CalendarClock, ShoppingBag, PiggyBank, TrendingUp]
 
 /** What can be asked, before anything has been. */
 export function Welcome({ onAsk }: { onAsk: (question: string) => void }) {
+  const state = useAppState()
   return (
     <Horizon className="min-h-full rounded-3xl">
       <div className="p-4 pt-16 sm:p-6 sm:pt-24">
         <h2 className="px-2 text-xl font-semibold tracking-tight sm:text-3xl">What would you like to know?</h2>
         <ul className="mt-4 grid gap-2 sm:mt-5 sm:grid-cols-2">
-          {STARTERS.map((question, i) => {
+          {starters(state).map((question, i) => {
             const Icon = ICONS[i]
             return (
               <li key={question}>

@@ -6,25 +6,22 @@ import { Button } from "@/components/ui/button"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { Panel } from "@/components/app/panel"
 import { openDialog } from "@/lib/dialogs"
-import { nextPayday, upcomingBills } from "@/lib/finance/bills"
+import { nextPay, upcomingBills } from "@/lib/finance/bills"
 import { sum } from "@/lib/finance/money"
-import { recurring } from "@/lib/finance/sample/ledger"
-import { leftToSpend, THIS_MONTH } from "@/lib/finance/spending"
+import { leftToSpend, thisMonth } from "@/lib/finance/spending"
 import { formatDate, formatMoney, formatWhole, moneyOptions } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 /** What the budgets leave for the rest of the month, and what is coming before the next pay. */
 export function LeftToSpend({ className }: { className?: string }) {
-  const transactions = useStore("transactions")
-  const limits = useStore("limits")
-  const { limit, spent, left, days, perDay } = leftToSpend({ transactions, limits })
-  const month = formatDate(THIS_MONTH, "month")
+  const state = useAppState()
+  const { limit, spent, left, days, perDay } = leftToSpend(state)
+  const month = formatDate(thisMonth(state), "month")
   const used = limit === 0 ? 1 : Math.min(1, spent / limit)
 
-  const pay = nextPayday()
-  const salary = recurring.find((item) => item.kind === "income")!.amount
-  const bills = upcomingBills(transactions).filter((bill) => bill.due < pay)
+  const pay = nextPay(state)!
+  const bills = upcomingBills(state).filter((bill) => bill.due < pay.due)
 
   return (
     <Panel title={`Left to spend in ${month}`} className={className}>
@@ -60,8 +57,8 @@ export function LeftToSpend({ className }: { className?: string }) {
 
       <dl className="mt-auto grid gap-2.5 border-t pt-4 text-sm">
         <div className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">Pay on {formatDate(pay)}</dt>
-          <dd className="font-medium text-positive tabular-nums">+{formatMoney(salary)}</dd>
+          <dt className="text-muted-foreground">Pay on {formatDate(pay.due)}</dt>
+          <dd className="font-medium text-positive tabular-nums">+{formatMoney(pay.amount)}</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">

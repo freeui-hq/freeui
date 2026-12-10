@@ -1,7 +1,4 @@
-import { TODAY } from "@/lib/config"
-
-import { FIRST_DAY } from "./sample/ledger"
-import type { Transaction } from "./types"
+import type { State } from "./types"
 
 /** A transaction read from a file, before it is added. */
 export type ImportedRow = {
@@ -101,7 +98,7 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
  * Reads a bank's CSV export. The columns are found by their names, and a description that has been
  * seen before gets the category it had then.
  */
-export function readTransactions(text: string, known: Transaction[], categories: string[]): ImportResult {
+export function readTransactions(text: string, { transactions: known, since, today }: State, categories: string[]): ImportResult {
   const [header, ...lines] = parseCsv(text)
   if (!header) return { rows: [], problems: [], error: "The file is empty." }
 
@@ -150,9 +147,9 @@ export function readTransactions(text: string, known: Transaction[], categories:
 
     const reason = !date
       ? "The date could not be read."
-      : date > TODAY
+      : date > today
         ? "The date is in the future."
-        : date < FIRST_DAY
+        : date < since
           ? "The date is before your first transaction."
           : !description
             ? "There is no description."

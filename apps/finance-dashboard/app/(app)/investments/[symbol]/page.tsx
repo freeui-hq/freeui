@@ -3,16 +3,16 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { SecurityPage, SecurityPlaceholder } from "@/components/app/investments/security-page"
-import { securities } from "@/lib/finance/sample/market"
+import { sample } from "@/lib/finance/sample"
 
 type Props = PageProps<"/investments/[symbol]">
 
-export const generateStaticParams = () => securities.map(({ symbol }) => ({ symbol: symbol.toLowerCase() }))
+export const generateStaticParams = () => sample.securities.map(({ symbol }) => ({ symbol: symbol.toLowerCase() }))
 
 /** The security an address names, by its symbol in lower case. */
 async function securityAt({ params }: Props) {
   const { symbol } = await params
-  return securities.find((security) => security.symbol.toLowerCase() === symbol)
+  return sample.securities.find((security) => security.symbol.toLowerCase() === symbol)
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {

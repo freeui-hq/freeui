@@ -1,10 +1,8 @@
-import { TODAY } from "@/lib/config"
 import { balanceOn } from "@/lib/finance/balances"
-import { nextPayday, occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
+import { nextPay, occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
 import { addDays, addMonths, daysBetween } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
-import { recurring } from "@/lib/finance/sample/ledger"
-import { THIS_MONTH } from "@/lib/finance/spending"
+import { thisMonth } from "@/lib/finance/spending"
 import type { Occurrence, State } from "@/lib/finance/types"
 import { formatDate, formatMoney, until } from "@/lib/format"
 
@@ -20,10 +18,11 @@ export const BILLS = { label: "Bills", href: "/bills" }
 /** "Harbor Fiber, $65.00," */
 const named = ({ recurring: item, amount }: Occurrence) => `${capital(billName(item))}, ${money(amount)},`
 
-const overdue = (bill: Occurrence) => `${named(bill)} is ${some(daysBetween(bill.due, TODAY), "day")} overdue.`
+const overdue = ({ today }: State, bill: Occurrence) =>
+  `${named(bill)} is ${some(daysBetween(bill.due, today), "day")} overdue.`
 
-const paysItself = ({ recurring: item }: Occurrence) =>
-  item.autopay ? `It pays itself from ${accountCalled(item.account)}.` : "You pay this one yourself."
+const paysItself = (state: State, { recurring: item }: Occurrence) =>
+  item.autopay ? `It pays itself from ${accountCalled(state, item.account)}.` : "You pay this one yourself."
 
 /** Why a payment was not taken, when a frozen card is why. */
 function frozenFor(state: State, bill: Occurrence) {
@@ -49,7 +48,7 @@ const total = (found: Occurrence[]) => sum(found.map((bill) => bill.amount))
 /** Everything that goes out in a period: bills, subscriptions and the card's payment. */
 const billsIn = (when: Period, state: State) =>
   monthsIn(when)
-    .flatMap((month) => occurrences(state.transactions, month))
+    .flatMap((month) => occurrences(state, month))
     .filter(
       ({ recurring: item, due }) => item.kind !== "income" && item.id !== "save" && due >= when.from && due <= when.to
     )
@@ -62,38 +61,38 @@ export const bills: Topic = {
       (!q.cues.has("spend") || q.cues.has("biggest") || / fixed costs /.test(q.words)) &&
       q.categories.every((category) => category === "Bills")),
   takes: ["periods", "stranger"],
-  among: { what: "bills", names: () => recurring.filter((item) => item.kind === "bill").map((item) => item.name) },
+  among: { what: "bills", names: ({ recurring }) => recurring.filter((item) => item.kind === "bill").map((item) => item.name) },
   answer(q, state) {
     if (q.cues.has("overdue")) return late(state)
     if ((q.cues.has("rate") || q.cues.has("biggest") || / fixed costs /.test(q.words)) && !q.periods.length)
-      return cost()
-    const when = q.periods[0] && comingOrGone(q.periods[0], q.words)
-    if (when && when.to < TODAY) return paid(when, state)
+      return cost(state)
+    const when = q.periods[0] && comingOrGone(state, q.periods[0], q.words)
+    if (when && when.to < state.today) return paid(when, state)
 
-    const payDate = !when && q.cues.has("pay") ? nextPayday() : null
+    const payDate = !when && q.cues.has("pay") ? nextPay(state)?.due : null
     const found = when
       ? billsIn(when, state).filter((bill) => bill.status !== "paid")
-      : upcomingBills(state.transactions).filter((bill) => !payDate || bill.due < payDate)
+      : upcomingBills(state).filter((bill) => !payDate || bill.due < payDate)
     const by = payDate
-      ? `before you are paid on ${dayName(payDate)}`
+      ? `before you are paid on ${dayName(state, payDate)}`
       : when
         ? when.says.replace("so far ", "")
-        : `by ${dayName(found.at(-1)?.due ?? TODAY)}`
+        : `by ${dayName(state, found.at(-1)?.due ?? state.today)}`
     const next = ["When do I get paid?", "How much are my bills a month?"]
     if (!found.length) return { text: `You have nothing to pay ${by}.`, link: BILLS, next }
 
     const coming = found.find((bill) => bill.status !== "overdue")
-    const checking = balanceOn(state.transactions, "checking")
+    const checking = balanceOn(state, "checking")
     const spare = cents(checking - total(found))
     return {
       text: sentences(
         found.length === 1
           ? `You have one payment to make ${by}: ${capital(billName(found[0].recurring))}, ${money(found[0].amount)}.`
           : `You have ${found.length} payments to make ${by}, ${money(total(found))} in all.`,
-        ...found.filter((bill) => bill.status === "overdue").map(overdue),
+        ...found.filter((bill) => bill.status === "overdue").map((bill) => overdue(state, bill)),
         found.length > 1 &&
           coming &&
-          `${coming === found[0] ? "The first" : "The next"} is ${named(coming)} on ${dayName(coming.due)}.`,
+          `${coming === found[0] ? "The first" : "The next"} is ${named(coming)} on ${dayName(state, coming.due)}.`,
         !when &&
           `Checking holds ${money(checking)}, ${spare < 0 ? `${money(-spare)} too little` : `enough for all of it with ${money(spare)} to spare`}.`
       ),
@@ -105,21 +104,21 @@ export const bills: Topic = {
 }
 
 /** "Bills in January" are the next January's when that is near, and "due on Friday" is next Friday. */
-function comingOrGone(when: Period, words: string): Period {
-  if (/ (did|paid|last|was|were) /.test(words) || when.to >= TODAY) return when
+function comingOrGone(state: State, when: Period, words: string): Period {
+  if (/ (did|paid|last|was|were) /.test(words) || when.to >= state.today) return when
   const isWeekday = when.from === when.to && / (sun|mon|tues|wednes|thurs|fri|satur)day /.test(words)
-  if (isWeekday) return aDay(addDays(when.from, 7))
+  if (isWeekday) return aDay(state, addDays(when.from, 7))
   const month = monthIn(when)
   const ahead = month && addMonths(month, 12)
-  return ahead && ahead <= addMonths(THIS_MONTH, 3) ? aMonth(ahead) : when
+  return ahead && ahead <= addMonths(thisMonth(state), 3) ? aMonth(state, ahead) : when
 }
 
-function cost(): Answer {
-  const all = recurring.filter((item) => item.kind === "bill").sort((a, b) => b.amount - a.amount)
+function cost(state: State): Answer {
+  const all = state.recurring.filter((item) => item.kind === "bill").sort((a, b) => b.amount - a.amount)
   const [biggest] = all
   return {
     text: sentences(
-      `Your bills come to ${money(yearlyCost("bill") / 12)} a month, or ${money(yearlyCost("bill"))} a year.`,
+      `Your bills come to ${money(yearlyCost(state, "bill") / 12)} a month, or ${money(yearlyCost(state, "bill"))} a year.`,
       biggest && `The biggest is ${billName(biggest)}, at ${money(biggest.amount)}.`
     ),
     figure: {
@@ -133,13 +132,13 @@ function cost(): Answer {
 }
 
 function late(state: State): Answer {
-  const near = upcomingBills(state.transactions)
+  const near = upcomingBills(state)
   const found = near.filter((bill) => bill.status === "overdue")
   const coming = near.find((bill) => bill.status !== "overdue")
   return {
     text: found.length
-      ? sentences("Yes.", ...found.map(overdue), frozenFor(state, found[0]))
-      : sentences("Nothing is overdue.", coming && `Next is ${named(coming)} on ${dayName(coming.due)}.`),
+      ? sentences("Yes.", ...found.map((bill) => overdue(state, bill)), frozenFor(state, found[0]))
+      : sentences("Nothing is overdue.", coming && `Next is ${named(coming)} on ${dayName(state, coming.due)}.`),
     figure: found.length ? { kind: "rows", title: "Overdue", rows: found.map(row) } : undefined,
     link: BILLS,
     next: ["What bills are coming up?", "Is my debit card frozen?"],
@@ -166,45 +165,45 @@ export const oneBill: Topic = {
   takes: ["bill", "periods"],
   answer(q, state) {
     const id = q.bill?.id ?? "card"
-    const inMonth = (month: string) => occurrences(state.transactions, month).find((bill) => bill.recurring.id === id)
+    const inMonth = (month: string) => occurrences(state, month).find((bill) => bill.recurring.id === id)
     const asked = q.periods[0] && monthIn(q.periods[0])
-    const bill = inMonth(asked ?? THIS_MONTH)
-    const after = inMonth(addMonths(THIS_MONTH, 1))
+    const bill = inMonth(asked ?? thisMonth(state))
+    const after = inMonth(addMonths(thisMonth(state), 1))
     const asksEnough = q.cues.has("afford")
     const isYesOrNo = /^ (did|have|has|is|am) /.test(q.words) && !asksEnough
-    const checking = balanceOn(state.transactions, "checking")
+    const checking = balanceOn(state, "checking")
     const enough = (amount: number) =>
       asksEnough && `Checking holds ${money(checking)}, ${checking < amount ? "too little" : "enough"} for it.`
-    const wasPaid = ({ amount, due, paidBy }: Occurrence) => `${money(amount)} on ${dayName(paidBy?.date ?? due)}.`
+    const wasPaid = ({ amount, due, paidBy }: Occurrence) => `${money(amount)} on ${dayName(state, paidBy?.date ?? due)}.`
     const says = () => {
       if (!bill) return "There is nothing to pay for that."
       const name = capital(billName(bill.recurring))
       if (q.cues.has("last") && !asked) {
-        const before = [bill, inMonth(addMonths(THIS_MONTH, -1))].find((each) => each?.status === "paid")
+        const before = [bill, inMonth(addMonths(thisMonth(state), -1))].find((each) => each?.status === "paid")
         if (before) return `The last was ${wasPaid(before)}`
       }
       switch (bill.status) {
         case "paid":
-          if (asked && asked !== THIS_MONTH) return `${name} was ${wasPaid(bill)}`
+          if (asked && asked !== thisMonth(state)) return `${name} was ${wasPaid(bill)}`
           if (isYesOrNo || !after)
-            return sentences(`Yes, ${wasPaid(bill)}`, after && `The next is due on ${dayName(after.due)}.`)
+            return sentences(`Yes, ${wasPaid(bill)}`, after && `The next is due on ${dayName(state, after.due)}.`)
           return sentences(
-            `${named(after)} is next due on ${dayName(after.due)}.`,
-            paysItself(after),
+            `${named(after)} is next due on ${dayName(state, after.due)}.`,
+            paysItself(state, after),
             enough(after.amount),
-            `${monthName(THIS_MONTH)}'s is paid.`
+            `${monthName(state, thisMonth(state))}'s is paid.`
           )
         case "overdue":
           return sentences(
             isYesOrNo && "No.",
-            `${named(bill)} was due on ${dayName(bill.due)}.`,
+            `${named(bill)} was due on ${dayName(state, bill.due)}.`,
             frozenFor(state, bill) ?? "It is overdue."
           )
         default:
           return sentences(
             isYesOrNo && "Not yet.",
-            `${named(bill)} is due on ${dayName(bill.due)}, ${until(bill.due)}.`,
-            paysItself(bill),
+            `${named(bill)} is due on ${dayName(state, bill.due)}, ${until(bill.due, state.today)}.`,
+            paysItself(state, bill),
             enough(bill.amount)
           )
       }
@@ -216,9 +215,9 @@ export const oneBill: Topic = {
 /** "What subscriptions do I have?" */
 export const subscriptions: Topic = {
   hears: (q) => q.cues.has("subscription") && q.bill === null && !q.periods.length,
-  answer() {
-    const found = recurring.filter((item) => item.kind === "subscription")
-    const year = yearlyCost("subscription")
+  answer(_, state) {
+    const found = state.recurring.filter((item) => item.kind === "subscription")
+    const year = yearlyCost(state, "subscription")
     return {
       text: `You have ${some(found.length, "subscription")}: ${found.map((item) => `${item.name}, ${money(item.amount)}`).join(", and ")}. Together that is ${money(cents(year / 12))} a month, or ${money(year)} a year.`,
       link: BILLS,

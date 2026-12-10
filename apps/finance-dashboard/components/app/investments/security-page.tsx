@@ -7,12 +7,12 @@ import { PageHeader } from "@/components/app/page-header"
 import { Panel } from "@/components/app/panel"
 import { AreaChart } from "@/components/ui/area-chart"
 import { SegmentedControl } from "@/components/ui/segmented-control"
-import { CURRENCY, LOCALE, TODAY } from "@/lib/config"
+import { CURRENCY, LOCALE } from "@/lib/config"
 import { dayChange, positions, priceOf, type Position } from "@/lib/finance/investments"
 import { closeBefore, dayMove, madeSince, pricesOver, type Range } from "@/lib/finance/prices"
-import { securities } from "@/lib/finance/sample/market"
 import type { Security } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatNumber, formatPercent, formatSigned } from "@/lib/format"
+import { useAppState } from "@/lib/store"
 
 import { Moved } from "./moved"
 
@@ -26,18 +26,18 @@ const RANGES: { value: Range; past: string; ago: string }[] = [
   { value: "1Y", past: "Past year", ago: "a year ago" },
 ]
 
-/** "Sep 2" or, in another year, "Dec 9, 2025". */
-const dayName = (date: string) => formatDate(date, date.slice(0, 4) === TODAY.slice(0, 4) ? "short" : "full")
-
 const back = { label: "Investments", href: "/investments" }
 
 /** One security: its price over time and, when it is owned, what it has come to. */
 export function SecurityPage({ security }: { security: Security }) {
+  const state = useAppState()
   const { symbol, name, about, assetClass, watched } = security
   const [range, setRange] = React.useState<Range>("6M")
   const { past, ago } = RANGES.find((each) => each.value === range)!
-  const prices = pricesOver(symbol, range)
-  const position = positions().find((each) => each.symbol === symbol)
+  const prices = pricesOver(state, symbol, range)
+  const position = positions(state).find((each) => each.symbol === symbol)
+  /** "Sep 2" or, in another year, "Dec 9, 2025". */
+  const dayName = (date: string) => formatDate(date, date.slice(0, 4) === state.today.slice(0, 4) ? "short" : "full")
 
   return (
     <div className="@container flex flex-col gap-6">
@@ -65,9 +65,9 @@ export function SecurityPage({ security }: { security: Security }) {
           }
         >
           <div>
-            <p className="text-4xl font-semibold tracking-tight tabular-nums">{formatMoney(priceOf(symbol))}</p>
+            <p className="text-4xl font-semibold tracking-tight tabular-nums">{formatMoney(priceOf(state, symbol))}</p>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              <Moved {...dayMove(symbol)} /> today
+              <Moved {...dayMove(state, symbol)} /> today
             </p>
           </div>
           <AreaChart
@@ -116,6 +116,7 @@ export function SecurityPage({ security }: { security: Security }) {
 
 /** What is owned of it, what it cost, and what it would have made, bought when the range starts. */
 function Owned({ position, then, ago }: { position: Position; then: number; ago: string }) {
+  const state = useAppState()
   const { symbol, shares, cost, value, gain, gainPercent, weight, price } = position
   return (
     <Panel title="What you own">
@@ -126,7 +127,7 @@ function Owned({ position, then, ago }: { position: Position; then: number; ago:
         </p>
       </div>
       <dl className="grid gap-x-10 gap-y-3.5 text-sm @md:grid-cols-2">
-        <Row term="Today">{formatSigned(madeSince(shares, closeBefore(symbol), price).amount)}</Row>
+        <Row term="Today">{formatSigned(madeSince(shares, closeBefore(state, symbol), price).amount)}</Row>
         <Row term="Shares">{formatNumber(shares)}</Row>
         <Row term="What they cost">{formatMoney(cost)}</Row>
         <Row term="Each, on average">{formatMoney(cost / shares)}</Row>
@@ -161,11 +162,12 @@ function Row({ term, bar, children }: { term: string; bar?: number; children: Re
 
 /** The other securities, each the way to its page. */
 function Others({ than }: { than: string }) {
+  const state = useAppState()
   return (
     <section aria-label="Others">
       <h2 className="text-sm font-medium">Others</h2>
       <ul className="mt-3 grid grid-cols-2 gap-3 @xl:grid-cols-4 @5xl:grid-cols-7">
-        {securities
+        {state.securities
           .filter(({ symbol }) => symbol !== than)
           .map(({ symbol, name }) => (
             <li key={symbol}>
@@ -175,8 +177,8 @@ function Others({ than }: { than: string }) {
               >
                 <span className="text-sm font-medium text-pretty">{name}</span>
                 <span className="flex flex-wrap justify-between gap-x-2 text-xs">
-                  <span className="tabular-nums">{formatMoney(priceOf(symbol))}</span>
-                  <Moved percent={dayChange(symbol)} />
+                  <span className="tabular-nums">{formatMoney(priceOf(state, symbol))}</span>
+                  <Moved percent={dayChange(state, symbol)} />
                 </span>
               </Link>
             </li>

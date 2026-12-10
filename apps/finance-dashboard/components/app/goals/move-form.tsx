@@ -14,7 +14,7 @@ import { cents } from "@/lib/finance/money"
 import { progressOf } from "@/lib/finance/planning"
 import type { Goal } from "@/lib/finance/types"
 import { currencySymbol, formatMoney, formatPercent, moneyOptions, parseAmount } from "@/lib/format"
-import { updateGoal, useStore } from "@/lib/store"
+import { updateGoal, useAppState } from "@/lib/store"
 
 import { Outlook } from "./outlook"
 import { Porthole } from "./porthole"
@@ -37,12 +37,11 @@ export function MoveForm({
   all?: boolean | undefined
   onDone: () => void
 }) {
+  const state = useAppState()
   const id = React.useId()
-  const transactions = useStore("transactions")
-  const goals = useStore("goals")
   // As it was when this opened, so the figures hold still while it closes.
-  const [unassigned] = React.useState(() => goalTotals({ transactions, goals }).unassigned)
-  const needs = goalOutlook(goal).left
+  const [unassigned] = React.useState(() => goalTotals(state).unassigned)
+  const needs = goalOutlook(goal, state.today).left
   const most = adding ? Math.max(0, Math.min(unassigned, needs)) : goal.saved
 
   const [text, setText] = React.useState(all && adding && most ? most.toFixed(2) : "")

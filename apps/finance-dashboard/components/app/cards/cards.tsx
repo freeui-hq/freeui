@@ -8,7 +8,7 @@ import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
 import { chargesOn } from "@/lib/finance/accounts"
 import { accountName } from "@/lib/finance/balances"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { CardControls } from "./card-controls"
 import { CardSpending } from "./card-spending"
@@ -16,8 +16,8 @@ import { PaymentCard } from "./payment-card"
 
 /** The cards themselves, and what can be done with the one that is chosen. */
 export function Cards() {
-  const cards = useStore("cards")
-  const transactions = useStore("transactions")
+  const state = useAppState()
+  const { cards, transactions } = state
   const [chosen, setChosen] = React.useState(cards[0]?.id)
   const card = cards.find((each) => each.id === chosen) ?? cards[0]
   if (!card) return <PageHeader title="Cards" description="You have no cards yet." />
@@ -58,7 +58,7 @@ export function Cards() {
         <CardSpending card={card} charges={charges} />
         <Panel
           title="Latest transactions"
-          actions={<ViewAll href={`/accounts/${card.account}`} what={`of ${accountName(card.account)}`} />}
+          actions={<ViewAll href={`/accounts/${card.account}`} what={`of ${accountName(state, card.account)}`} />}
         >
           {charges.length ? (
             <ul className="-mx-2.5 -mb-2 flex flex-col">

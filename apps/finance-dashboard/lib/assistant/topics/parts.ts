@@ -1,9 +1,7 @@
-import { TODAY } from "@/lib/config"
 import { accountName, accountOf } from "@/lib/finance/balances"
 import { monthOf } from "@/lib/finance/dates"
 import { sum } from "@/lib/finance/money"
-import { FIRST_DAY } from "@/lib/finance/sample/ledger"
-import { costOf, isSpending, THIS_MONTH } from "@/lib/finance/spending"
+import { costOf, isSpending, thisMonth } from "@/lib/finance/spending"
 import type { Recurring, State, Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatSigned } from "@/lib/format"
 
@@ -51,50 +49,52 @@ export const isOut = (t: Transaction) => t.amount < 0
 /** Bills come round by themselves, so they are not bought. */
 export const isBought = (t: Transaction) => isOut(t) && !t.settles
 
-const START = `Your transactions start on ${formatDate(FIRST_DAY, "full")}`
+const start = ({ since }: State) => `Your transactions start on ${formatDate(since, "full")}`
 
 /** What to say of a time that no transaction can be from. */
-export function outOfSight(when: Period): Answer | null {
-  if (when.to >= FIRST_DAY && when.from <= TODAY) return null
+export function outOfSight(state: State, when: Period): Answer | null {
+  if (when.to >= state.since && when.from <= state.today) return null
   return {
     text:
-      when.to < FIRST_DAY
-        ? `${START}, so I cannot see that far back.`
+      when.to < state.since
+        ? `${start(state)}, so I cannot see that far back.`
         : "That has not come yet, so nothing has been spent in it.",
     next: ["How much did I spend last month?", "What bills are coming up?"],
   }
 }
 
-export const partlyInSight = (when: Period) => when.from < FIRST_DAY && `${START}, so that is all I can count.`
+export const partlyInSight = (state: State, when: Period) =>
+  when.from < state.since && `${start(state)}, so that is all I can count.`
 
 // ─── How to say it ──────────────────────────────────────────────────────────
 
 /** "You have spent" of a time that is not over, and "You spent" of one that is. */
-export const youSpent = (when: Period) => (when.to >= TODAY ? "You have spent" : "You spent")
+export const youSpent = ({ today }: State, when: Period) => (when.to >= today ? "You have spent" : "You spent")
 
 /** An account in the middle of a sentence: "everyday checking", "your card". */
-export const accountCalled = (id: string) => (accountOf(id)?.kind === "credit" ? "your card" : lower(accountName(id)))
+export const accountCalled = (state: State, id: string) =>
+  accountOf(state, id)?.kind === "credit" ? "your card" : lower(accountName(state, id))
 
 /** A bill in the middle of a sentence: "rent", but "Harbor Fiber". */
 export const billName = ({ name, merchant }: Recurring) => (merchant ? lower(name) : name)
 
 /** What a question is about, as a sentence puts it: " on dining", " at Juniper Market", " on everything but rent". */
-export function subject(q: Question) {
+export function subject(state: State, q: Question) {
   const on = [...q.categories.map(lower), ...(q.bill ? [billName(q.bill)] : [])]
   const at = q.bill ? [] : q.merchants
   if (q.except) return ` on everything but ${list([...on, ...at])}`
   const said = [on.length > 0 && `on ${list(on)}`, at.length > 0 && `at ${list(at)}`]
     .filter(Boolean)
     .join(q.apart ? " and " : " ")
-  const account = q.account && `${accountOf(q.account)?.kind === "credit" ? "on" : "from"} ${accountCalled(q.account)}`
+  const account = q.account && `${accountOf(state, q.account)?.kind === "credit" ? "on" : "from"} ${accountCalled(state, q.account)}`
   return [said, account].map((each) => (each ? ` ${each}` : "")).join("")
 }
 
 /** The same as a heading: "Dining", "Juniper Market". */
-const heading = (q: Question) =>
+const heading = (state: State, q: Question) =>
   isNarrow(q)
     ? capital(
-        subject(q)
+        subject(state, q)
           .replace(/^ (on|at|from) /, "")
           .replace(" and at ", " and ")
       )
@@ -104,18 +104,18 @@ export const linkFor = (q: Question) => (q.categories.length ? BUDGETS : isNarro
 
 // ─── What to show with it ───────────────────────────────────────────────────
 
-const rowOf = (t: Transaction): Row => ({
+const rowOf = (state: State, t: Transaction): Row => ({
   label: t.description,
-  note: sentences(`${formatDate(t.date, t.date < aYear().from ? "full" : "short")}${t.note ? "." : ""}`, t.note),
+  note: sentences(`${formatDate(t.date, t.date < aYear(state).from ? "full" : "short")}${t.note ? "." : ""}`, t.note),
   values: [t.amount > 0 ? formatSigned(t.amount) : formatMoney(-t.amount)],
   category: t.category,
   transaction: t,
 })
 
-export const theTransactions = (title: string, found: Transaction[], count = 6): Figure => ({
+export const theTransactions = (state: State, title: string, found: Transaction[], count = 6): Figure => ({
   kind: "rows",
   title,
-  rows: found.slice(0, count).map(rowOf),
+  rows: found.slice(0, count).map((t) => rowOf(state, t)),
 })
 
 /** What each category came to, the most first. */
@@ -141,15 +141,22 @@ export function theCategories(title: string, found: Transaction[]): Figure {
 }
 
 /** A bar a month: the months a period covers, or the six up to its last when it covers fewer. */
-export function theMonths(q: Question, all: Transaction[], when: Period): Figure {
-  const last = [monthOf(when.to), THIS_MONTH].sort()[0]
+export function theMonths(state: State, q: Question, all: Transaction[], when: Period): Figure {
+  const last = [monthOf(when.to), thisMonth(state)].sort()[0]
   const covered = monthsIn(when)
   const count = covered.filter((month) => month <= last).length
-  return monthsFigure(q, all, monthsTo(last, count > 2 ? Math.min(12, count) : 6), count > 2 ? [] : covered)
+  const months = monthsTo(state, last, count > 2 ? Math.min(12, count) : 6)
+  return monthsFigure(state, q, all, months, count > 2 ? [] : covered)
 }
 
-export const monthsFigure = (q: Question, all: Transaction[], months: string[], marked: string[] = []): Figure => ({
+export const monthsFigure = (
+  state: State,
+  q: Question,
+  all: Transaction[],
+  months: string[],
+  marked: string[] = []
+): Figure => ({
   kind: "months",
-  title: `${heading(q)} by month`,
-  months: months.map((month) => ({ month, value: costIn(all, aMonth(month)), marked: marked.includes(month) })),
+  title: `${heading(state, q)} by month`,
+  months: months.map((month) => ({ month, value: costIn(all, aMonth(state, month)), marked: marked.includes(month) })),
 })

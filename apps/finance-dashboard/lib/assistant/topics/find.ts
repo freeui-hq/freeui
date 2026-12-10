@@ -1,9 +1,8 @@
-import { TODAY } from "@/lib/config"
 import { cents, sum } from "@/lib/finance/money"
 import { costOf } from "@/lib/finance/spending"
 import { formatMoney } from "@/lib/format"
 
-import { aYear, dayName, EVER, within } from "../period"
+import { aYear, dayName, ever, within } from "../period"
 import { mentions, payee } from "../question"
 import { list, money, sentences, some } from "../say"
 import type { Topic } from "../types"
@@ -33,7 +32,7 @@ export const visits: Topic = {
           q.words
         ))),
   answer(q, state) {
-    const when = q.periods[0] ?? (q.cues.has("last") ? EVER : aYear())
+    const when = q.periods[0] ?? (q.cues.has("last") ? ever(state) : aYear(state))
     const found = within(spendingOn(q, state), when)
     const times = found.filter(isOut)
     const [latest] = times
@@ -41,16 +40,16 @@ export const visits: Topic = {
     const total = costOf(found)
     const been =
       q.merchants.length && !q.bill
-        ? `${when.to < TODAY ? "You went" : "You have been"} to ${list(q.merchants)}`
-        : `${youSpent(when)} money${subject(q)}`
+        ? `${when.to < state.today ? "You went" : "You have been"} to ${list(q.merchants)}`
+        : `${youSpent(state, when)} money${subject(state, q)}`
     const often = sentences(
       `${been} ${times.length === 1 ? "once" : `${times.length} times`} ${when.says}.`,
       `It came to ${money(total)}${times.length > 1 ? `, or ${money(cents(total / times.length))} a time` : ""}.`
     )
-    const last = `The last time was ${dayName(latest.date)}: ${money(-latest.amount)} at ${payee(latest)}.`
+    const last = `The last time was ${dayName(state, latest.date)}: ${money(-latest.amount)} at ${payee(latest)}.`
     return {
       text: q.cues.has("last") ? last : often,
-      figure: theTransactions("The latest", found, 5),
+      figure: theTransactions(state, "The latest", found, 5),
       link: TRANSACTIONS,
       next: ["Which shops do I spend the most at?", "Where does my money go?"],
     }
@@ -63,17 +62,17 @@ export const listed: Topic = {
   hears: (q) =>
     q.cues.has("list") || (q.cues.has("last") && / (thing|one|buy|spend|purchase|payment|transaction) /.test(q.words)),
   answer(q, state) {
-    const [when = EVER] = q.periods
+    const [when = ever(state)] = q.periods
     const next = ["What were my biggest purchases this month?", "What is still pending?"]
     if (!q.periods.length && !q.bound && !isNarrow(q)) {
       const last = q.cues.has("last") && spendingOn(q, state).find(isBought)
       return {
         text: last
-          ? `The last thing you bought was ${money(-last.amount)} at ${payee(last)}, on ${dayName(last.date)}.`
+          ? `The last thing you bought was ${money(-last.amount)} at ${payee(last)}, on ${dayName(state, last.date)}.`
           : state.transactions.length
             ? "Here are your latest transactions."
             : "There are no transactions yet.",
-        figure: theTransactions("Latest transactions", state.transactions, q.count ?? 6),
+        figure: theTransactions(state, "Latest transactions", state.transactions, q.count ?? 6),
         link: TRANSACTIONS,
         next,
       }
@@ -85,9 +84,9 @@ export const listed: Topic = {
     const bound = q.bound ? ` ${q.bound} ${money(limit)}` : ""
     return {
       text: found.length
-        ? `${youSpent(when)} ${money(costOf(found))}${subject(q)} ${when.says}, in ${some(found.filter(isOut).length, "purchase")}${bound}.`
-        : `There is nothing${bound}${subject(q)} ${when.says}.`,
-      figure: found.length ? theTransactions(`Spent ${when.says}`, found, q.count ?? 8) : undefined,
+        ? `${youSpent(state, when)} ${money(costOf(found))}${subject(state, q)} ${when.says}, in ${some(found.filter(isOut).length, "purchase")}${bound}.`
+        : `There is nothing${bound}${subject(state, q)} ${when.says}.`,
+      figure: found.length ? theTransactions(state, `Spent ${when.says}`, found, q.count ?? 8) : undefined,
       link: TRANSACTIONS,
       next,
     }
@@ -103,7 +102,7 @@ export const pending: Topic = {
       text: found.length
         ? `${some(found.length, "transaction is", "transactions are")} still pending, ${money(costOf(found))} in all.`
         : "Nothing is pending.",
-      figure: found.length ? theTransactions("Still pending", found) : undefined,
+      figure: found.length ? theTransactions(state, "Still pending", found) : undefined,
       link: TRANSACTIONS,
       next: ["What did I spend yesterday?", "How much is left this month?"],
     }
@@ -118,9 +117,9 @@ export const charge: Topic = {
     const [t] = found
     return {
       text: t
-        ? `That was ${payee(t)}, on ${dayName(t.date)}.`
+        ? `That was ${payee(t)}, on ${dayName(state, t.date)}.`
         : `Nothing in your transactions came to ${money(q.amount ?? 0)}.`,
-      figure: t ? theTransactions("The charge", found) : undefined,
+      figure: t ? theTransactions(state, "The charge", found) : undefined,
       link: TRANSACTIONS,
       next: ["What is still pending?", "What were my biggest purchases this month?"],
     }
@@ -134,7 +133,7 @@ export const mentioned: Topic = {
     q.mention !== null && !(["account", "bill", "budget", "goal", "invest"] as const).some((cue) => q.cues.has(cue)),
   takes: ["mention", "periods"],
   answer(q, state) {
-    const [when = EVER] = q.periods
+    const [when = ever(state)] = q.periods
     const found = within(state.transactions, when).filter((t) => mentions(t, q.mention ?? ""))
     const [first] = found
     const out = sum(found.map((t) => Math.max(0, -t.amount)))
@@ -146,9 +145,9 @@ export const mentioned: Topic = {
       text: !first
         ? `Nothing ${when.says} mentions “${q.mention}”.`
         : found.length === 1
-          ? `One transaction mentions “${q.mention}”: ${money(Math.abs(first.amount))} ${first.amount > 0 ? "from" : "at"} ${payee(first)}, on ${dayName(first.date)}.`
+          ? `One transaction mentions “${q.mention}”: ${money(Math.abs(first.amount))} ${first.amount > 0 ? "from" : "at"} ${payee(first)}, on ${dayName(state, first.date)}.`
           : `${found.length} transactions mention “${q.mention}”: ${list(came)}.`,
-      figure: first ? theTransactions(`“${q.mention}”`, found) : undefined,
+      figure: first ? theTransactions(state, `“${q.mention}”`, found) : undefined,
       link: TRANSACTIONS,
       next: ["What were my biggest purchases this year?", "How much did I spend last month?"],
     }

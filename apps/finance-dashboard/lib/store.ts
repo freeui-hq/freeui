@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react"
 
-import { TODAY } from "@/lib/config"
 import { accountName, owedOn } from "@/lib/finance/balances"
 import { cents } from "@/lib/finance/money"
 import { sample } from "@/lib/finance/sample"
@@ -116,13 +115,14 @@ export function transfer({
   /** The recurring transfer it makes, and the month it makes it for. */
   settles?: string
 }) {
+  const { today } = state
   const toCard = to === "card"
   // Paying all the card owes settles this month's payment, however it came about.
-  const settled = settles ?? (toCard && amount >= owedOn(state.transactions) ? `card:${TODAY.slice(0, 7)}` : undefined)
+  const settled = settles ?? (toCard && amount >= owedOn(state) ? `card:${today.slice(0, 7)}` : undefined)
   const added = addTransactions([
     {
-      date: TODAY,
-      description: toCard ? "Halcyon card payment" : `Transfer to ${accountName(to).toLowerCase()}`,
+      date: today,
+      description: toCard ? "Halcyon card payment" : `Transfer to ${accountName(state, to).toLowerCase()}`,
       category: "Transfers",
       account: from,
       amount: -cents(amount),
@@ -131,8 +131,8 @@ export function transfer({
       ...(settled ? { settles: settled } : {}),
     },
     {
-      date: TODAY,
-      description: toCard ? "Payment received" : `Transfer from ${accountName(from).toLowerCase()}`,
+      date: today,
+      description: toCard ? "Payment received" : `Transfer from ${accountName(state, from).toLowerCase()}`,
       category: "Transfers",
       account: to,
       amount: cents(amount),
@@ -148,7 +148,7 @@ export function payBill({ id, recurring, amount }: Occurrence) {
     return transfer({ from: recurring.account, to: recurring.id === "card" ? "card" : "savings", amount, settles: id })
   const added = addTransactions([
     {
-      date: TODAY,
+      date: state.today,
       description: recurring.name,
       ...(recurring.merchant ? { merchant: recurring.merchant } : {}),
       category: recurring.category,

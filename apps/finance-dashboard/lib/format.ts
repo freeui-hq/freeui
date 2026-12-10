@@ -1,4 +1,4 @@
-import { CURRENCY, LOCALE, TODAY } from "@/lib/config"
+import { CURRENCY, LOCALE } from "@/lib/config"
 import { daysBetween } from "@/lib/finance/dates"
 
 const number = (options: Intl.NumberFormatOptions) => new Intl.NumberFormat(LOCALE, options)
@@ -71,25 +71,25 @@ export const formatDate = (iso: string, style: keyof typeof dates = "short") =>
   dates[style].format(Date.parse(iso.length === 7 ? `${iso}-01` : iso))
 
 /** "Today", "Yesterday", "3 days ago" or "Dec 1", counted back from today. */
-export function ago(iso: string) {
-  const days = daysBetween(iso, TODAY)
+export function ago(iso: string, today: string) {
+  const days = daysBetween(iso, today)
   if (days === 0) return "Today"
   if (days === 1) return "Yesterday"
   return days > 0 && days < 7 ? `${days} days ago` : formatDate(iso)
 }
 
 /** "Today", "Yesterday" or "Saturday, December 5", to head a day in a list. Other years say which. */
-export function dayName(iso: string) {
-  const days = daysBetween(iso, TODAY)
+export function dayName(iso: string, today: string) {
+  const days = daysBetween(iso, today)
   if (days === 0) return "Today"
   if (days === 1) return "Yesterday"
   const year = iso.slice(0, 4)
-  return year === TODAY.slice(0, 4) ? formatDate(iso, "long") : `${formatDate(iso, "long")}, ${year}`
+  return year === today.slice(0, 4) ? formatDate(iso, "long") : `${formatDate(iso, "long")}, ${year}`
 }
 
 /** "Today", "Tomorrow", "in 3 days" or "3 days ago". */
-export function until(iso: string) {
-  const days = daysBetween(TODAY, iso)
+export function until(iso: string, today: string) {
+  const days = daysBetween(today, iso)
   if (days === 0) return "today"
   if (days === 1) return "tomorrow"
   if (days === -1) return "yesterday"

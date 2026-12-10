@@ -1,5 +1,6 @@
 import { APP_NAME } from "@/lib/config"
-import { LAST_MONTH } from "@/lib/finance/spending"
+import { lastMonth } from "@/lib/finance/spending"
+import type { State } from "@/lib/finance/types"
 
 import { monthName } from "../period"
 import { lower, money } from "../say"
@@ -8,8 +9,8 @@ import type { Answer, Topic } from "../types"
 /* What is said to the assistant, or asked of it. */
 
 /** Questions to begin with. */
-export const STARTERS = [
-  `How much was dining in ${monthName(LAST_MONTH)}?`,
+export const starters = (state: State) => [
+  `How much was dining in ${monthName(state, lastMonth(state))}?`,
   "How much is left this month?",
   "What bills are coming up?",
   "Can I afford a $400 desk?",
@@ -17,10 +18,10 @@ export const STARTERS = [
   "How has my net worth changed?",
 ]
 
-export const unknown: Answer = {
+export const unknown = (state: State): Answer => ({
   text: "I do not know that. What I can tell you about is your spending, bills, budgets, goals, accounts and investments.",
-  next: STARTERS.slice(0, 4),
-}
+  next: starters(state).slice(0, 4),
+})
 
 /** "Thanks!" */
 export const thanks: Topic = {
@@ -28,24 +29,24 @@ export const thanks: Topic = {
     /^ (ok |okay |oh |ah )*(thanks|thank you|cheers|great|perfect|nice|cool|awesome|ok|okay|got it)( (so much|very much|a lot|thanks|thank you|one|halcyon))* $/.test(
       q.words
     ),
-  answer: () => ({ text: "Any time. What else would you like to know?", next: STARTERS.slice(1, 4) }),
+  answer: (_, state) => ({ text: "Any time. What else would you like to know?", next: starters(state).slice(1, 4) }),
 }
 
 /** "Hi" */
 export const hello: Topic = {
   hears: (q) => /^ (hi|hello|hey|good (morning|afternoon|evening))( (there|halcyon))? $/.test(q.words),
-  answer: (_, { profile }) => ({
-    text: `Hello, ${profile.name.split(" ")[0]}. What would you like to know?`,
-    next: STARTERS.slice(0, 3),
+  answer: (_, state) => ({
+    text: `Hello, ${state.profile.name.split(" ")[0]}. What would you like to know?`,
+    next: starters(state).slice(0, 3),
   }),
 }
 
 /** "What can you do?" */
 export const help: Topic = {
   hears: (q) => q.cues.has("help"),
-  answer: () => ({
+  answer: (_, state) => ({
     text: `I can tell you what you have spent and on what, how much is left, which bills are coming, whether you can afford something, and how your goals, accounts and investments stand. There is no model behind me: I look for the words I know and work the answer out from what is in ${APP_NAME}.`,
-    next: STARTERS.slice(0, 4),
+    next: starters(state).slice(0, 4),
   }),
 }
 
@@ -74,7 +75,7 @@ const PLACES: [words: RegExp, label: string, href: string][] = [
 export const act: Topic = {
   // To buy a desk is something to afford. To buy shares is something to do.
   hears: (q) => DO.test(q.words) && !q.cues.has("trim") && (!q.words.includes(" buy ") || q.security !== null),
-  answer(q) {
+  answer(q, state) {
     const verb = DO.exec(q.words)?.[1] ?? ""
     const payingCard = verb === "pay" && q.account === "card"
     if (["move", "transfer", "send"].includes(verb) || payingCard) {
@@ -96,7 +97,7 @@ export const act: Topic = {
         next: ["How much is in my savings?", "What do I owe on my card?"],
       }
     }
-    const next = STARTERS.slice(0, 2)
+    const next = starters(state).slice(0, 2)
     const named = q.goal ? "Goals" : q.security ? "Investments" : q.bill ? "Bills" : null
     const [, label, href] = PLACES.find(([words, label]) => words.test(q.words) || label === named) ?? [
       null,

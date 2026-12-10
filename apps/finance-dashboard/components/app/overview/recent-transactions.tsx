@@ -6,12 +6,13 @@ import { ViewAll } from "@/components/app/view-all"
 import { openDialog } from "@/lib/dialogs"
 import { accountName } from "@/lib/finance/balances"
 import { ago, formatMoney, formatSigned } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 /** The latest transactions, each a button that opens it. */
 export function RecentTransactions({ count = 7, className }: { count?: number; className?: string }) {
-  const transactions = useStore("transactions")
+  const state = useAppState()
+  const { transactions } = state
   return (
     <Panel title="Recent transactions" actions={<ViewAll href="/transactions" what="transactions" />} className={className}>
       <ul className="-mx-2.5 -mb-2 flex flex-col">
@@ -26,7 +27,7 @@ export function RecentTransactions({ count = 7, className }: { count?: number; c
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{t.description}</span>
                 <span className="block truncate text-xs text-muted-foreground">
-                  {t.category}, {accountName(t.account)}
+                  {t.category}, {accountName(state, t.account)}
                 </span>
               </span>
               <span className="shrink-0 text-end">
@@ -34,7 +35,7 @@ export function RecentTransactions({ count = 7, className }: { count?: number; c
                   {t.amount > 0 ? formatSigned(t.amount) : formatMoney(t.amount)}
                 </span>
                 <span className="block text-xs text-muted-foreground">
-                  {t.status === "pending" ? "Pending" : ago(t.date)}
+                  {t.status === "pending" ? "Pending" : ago(t.date, state.today)}
                 </span>
               </span>
             </button>

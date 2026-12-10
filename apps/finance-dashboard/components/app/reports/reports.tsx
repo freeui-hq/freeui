@@ -7,10 +7,11 @@ import { PageHeader } from "@/components/app/page-header"
 import { Button } from "@/components/ui/button"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { toast } from "@/components/ui/toast-stack"
-import { lastMonths, reportCsv, thisMonth, totalsIn } from "@/lib/finance/reports"
-import { LAST_MONTH, THIS_MONTH } from "@/lib/finance/spending"
+import { lastMonths, monthSoFar, reportCsv, totalsIn } from "@/lib/finance/reports"
+import { lastMonth, thisMonth } from "@/lib/finance/spending"
+import type { State } from "@/lib/finance/types"
 import { formatDate, formatMoney } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { CategoryTrends } from "./category-trends"
 import { Kept } from "./kept"
@@ -20,12 +21,12 @@ import { TopPlaces } from "./top-places"
 import { YearByDay } from "./year-by-day"
 
 /** The periods to choose from, each with a name short enough for a phone. */
-const PERIODS = [
-  { id: "this", label: "This month", short: formatDate(THIS_MONTH, "shortMonth"), period: thisMonth },
-  { id: "last", label: "Last month", short: formatDate(LAST_MONTH, "shortMonth"), period: lastMonths(1) },
-  { id: "3", label: "3 months", short: "3M", period: lastMonths(3) },
-  { id: "6", label: "6 months", short: "6M", period: lastMonths(6) },
-  { id: "12", label: "12 months", short: "12M", period: lastMonths(12) },
+const periodsOf = (state: State) => [
+  { id: "this", label: "This month", short: formatDate(thisMonth(state), "shortMonth"), period: monthSoFar(state) },
+  { id: "last", label: "Last month", short: formatDate(lastMonth(state), "shortMonth"), period: lastMonths(state, 1) },
+  { id: "3", label: "3 months", short: "3M", period: lastMonths(state, 3) },
+  { id: "6", label: "6 months", short: "6M", period: lastMonths(state, 6) },
+  { id: "12", label: "12 months", short: "12M", period: lastMonths(state, 12) },
 ]
 
 /** Hands the browser a file to save. */
@@ -41,16 +42,17 @@ function save(name: string, text: string) {
 
 /** Where the money came from and where it went, over a period to choose. */
 export function Reports() {
-  const transactions = useStore("transactions")
+  const state = useAppState()
+  const periods = periodsOf(state)
   const [id, setId] = React.useState("6")
   // Nothing is announced until the period changes: what the page shows on arrival is not news.
   const [changed, setChanged] = React.useState(false)
-  const { period } = PERIODS.find((each) => each.id === id)!
-  const { income, spending } = totalsIn(transactions, period)
+  const { period } = periods.find((each) => each.id === id)!
+  const { income, spending } = totalsIn(state.transactions, period)
 
   function exportCsv() {
     const name = `halcyon-${period.from}-to-${period.to}.csv`
-    save(name, reportCsv(transactions, period))
+    save(name, reportCsv(state.transactions, period))
     toast(`Exported ${periodName(period)}`, { type: "success", description: `Saved as ${name}.` })
   }
 
@@ -69,7 +71,7 @@ export function Reports() {
                 setId(next)
                 setChanged(true)
               }}
-              options={PERIODS.map(({ id: value, label, short }) => ({
+              options={periods.map(({ id: value, label, short }) => ({
                 value,
                 label: (
                   <>

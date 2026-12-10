@@ -3,8 +3,8 @@ import type { State } from "@/lib/finance/types"
 import { read } from "./question"
 import { list, sentences } from "./say"
 import { SMALL_TALK, TOPICS } from "./topics"
-import { STARTERS, unknown } from "./topics/talk"
-import type { Answer, Question, Slot } from "./types"
+import { starters, unknown } from "./topics/talk"
+import type { Answer, Question, Slot, Topic } from "./types"
 
 /**
  * The answer to the last of some questions, which can lean on the ones before it.
@@ -18,22 +18,23 @@ export function answer(asked: string[], state: State): Answer {
   let before: Question | null = null
   let question: Question | null = null
   for (const text of asked) {
-    question = follow(before, read(text, state))
-    const topic = topicOf(question)
+    question = follow(before, read(text, state), state)
+    const topic = topicOf(question, state)
     if (topic && !SMALL_TALK.includes(topic)) before = question
   }
-  const topic = question && topicOf(question)
-  if (!question || !topic) return unknown
-  if (question.stranger && topic.among) return notFound(question.stranger, topic.among.what, topic.among.names(state))
+  const topic = question && topicOf(question, state)
+  if (!question || !topic) return unknown(state)
+  if (question.stranger && topic.among) return notFound(state, question.stranger, topic.among)
   return topic.answer(question, state)
 }
 
-const topicOf = (question: Question) => TOPICS.find((topic) => topic.hears(question))
+const topicOf = (question: Question, state: State) => TOPICS.find((topic) => topic.hears(question, state))
 
-function notFound(name: string, what: string, names: string[]): Answer {
+function notFound(state: State, name: string, { what, names }: NonNullable<Topic["among"]>): Answer {
+  const all = names(state)
   return {
-    text: sentences(`I could not find “${name}” among your ${what}.`, names.length > 0 && `You have ${list(names)}.`),
-    next: STARTERS.slice(0, 3),
+    text: sentences(`I could not find “${name}” among your ${what}.`, all.length > 0 && `You have ${list(all)}.`),
+    next: starters(state).slice(0, 3),
   }
 }
 
@@ -56,8 +57,8 @@ const has = (question: Question, slot: Slot) =>
  * "And in October?" wants to know what the question before it did, and "Why?" is about what that was
  * about: a question that has only the one takes the other from the question before.
  */
-function follow(before: Question | null, question: Question): Question {
-  const topic = before && topicOf(before)
+function follow(before: Question | null, question: Question, state: State): Question {
+  const topic = before && topicOf(before, state)
   if (!before || !topic?.takes) return question
   const length = question.words.trim().split(" ").length
   const leans = /^ (and|but|or|if|what if|what about|how about) /.test(question.words)
@@ -65,7 +66,7 @@ function follow(before: Question | null, question: Question): Question {
   const given = topic.takes.filter((slot) => has(question, slot) && (slot !== "stranger" || leans || length <= 3))
   if (
     given.length &&
-    (question.cues.size === 0 || (leans && (topicOf(question) === topic || given.includes("amount"))))
+    (question.cues.size === 0 || (leans && (topicOf(question, state) === topic || given.includes("amount"))))
   ) {
     const about = given.some((slot) => slot in NAMES) ? { ...before, ...NAMES, apart: question.apart } : before
     return {
@@ -75,10 +76,10 @@ function follow(before: Question | null, question: Question): Question {
     }
   }
   // Topics about the same things take the same, and share the list of it.
-  if (length <= 4 && !given.length && topicOf(question)?.takes === topic.takes) {
+  if (length <= 4 && !given.length && topicOf(question, state)?.takes === topic.takes) {
     return { ...before, words: question.words, cues: question.cues }
   }
   return question
 }
 
-export { STARTERS }
+export { starters }

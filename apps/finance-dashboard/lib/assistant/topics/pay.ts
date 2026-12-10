@@ -1,7 +1,5 @@
-import { TODAY } from "@/lib/config"
-import { nextPayday } from "@/lib/finance/bills"
+import { nextPay } from "@/lib/finance/bills"
 import { sum } from "@/lib/finance/money"
-import { payday, recurring } from "@/lib/finance/sample/ledger"
 import { isIncome } from "@/lib/finance/spending"
 import type { Transaction } from "@/lib/finance/types"
 import { until } from "@/lib/format"
@@ -24,16 +22,17 @@ export const pay: Topic = {
   takes: ["periods"],
   answer(q, state) {
     const income = state.transactions.filter(isIncome)
-    const salary = recurring.filter((item) => item.kind === "income")
+    const salary = state.recurring.filter((item) => item.kind === "income")
     const [when] = q.periods
-    const date = nextPayday()
-    const coming = recurring.find((item) => item.id === payday(date))
-    const soon = coming && `${dayName(date)}, ${until(date)}: ${money(coming.amount)} from ${coming.merchant}.`
+    const coming = nextPay(state)
+    const soon =
+      coming &&
+      `${dayName(state, coming.due)}, ${until(coming.due, state.today)}: ${money(coming.amount)} from ${coming.recurring.merchant}.`
     const next = ["What do I have to pay before payday?", "How much did I earn this year?"]
 
     const paychecks = income.filter((t) => salary.some((item) => t.settles?.startsWith(`${item.id}:`)))
     const [last] = when ? within(paychecks, when) : paychecks
-    const was = last && `${money(last.amount)} on ${dayName(last.date)}.`
+    const was = last && `${money(last.amount)} on ${dayName(state, last.date)}.`
     if (q.cues.has("last") || / last (pay|paycheck|salary) /.test(q.words)) {
       return {
         text: sentences(was ? `The last was ${was}` : "You have not been paid yet.", soon && `Next is ${soon}`),
@@ -43,13 +42,13 @@ export const pay: Topic = {
     }
     if (/^ (did|have|has) /.test(q.words) && / (paid|pay|paycheck|salary|wages) /.test(q.words)) {
       return {
-        text: sentences(was ? `Yes, ${was}` : when && when.to < TODAY ? "No." : "Not yet.", soon && `Next is ${soon}`),
+        text: sentences(was ? `Yes, ${was}` : when && when.to < state.today ? "No." : "Not yet.", soon && `Next is ${soon}`),
         link: TRANSACTIONS,
         next,
       }
     }
-    if (/ bonus /.test(q.words)) return earned(income, when ?? aYear())
-    if (when && when.from <= TODAY && !q.cues.has("when")) return earned(income, when)
+    if (/ bonus /.test(q.words)) return earned(income, when ?? aYear(state))
+    if (when && when.from <= state.today && !q.cues.has("when")) return earned(income, when)
     if (q.cues.has("when") || / (payday|pay day|paycheck|next pay|paid next) /.test(q.words)) {
       return { text: soon ? `You are next paid on ${soon}` : "Nothing is due to come in.", link: BILLS, next }
     }

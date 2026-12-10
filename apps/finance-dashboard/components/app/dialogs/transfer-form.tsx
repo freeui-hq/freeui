@@ -10,16 +10,13 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { toast } from "@/components/ui/toast-stack"
 import { closeDialog } from "@/lib/dialogs"
-import { accountName, accounts, balanceOn, owedOn } from "@/lib/finance/balances"
+import { accountName, accountsOf, balanceOn, owedOn } from "@/lib/finance/balances"
 import { currencySymbol, formatMoney, parseAmount } from "@/lib/format"
-import { transfer, useStore } from "@/lib/store"
-
-const CASH = accounts.filter((account) => account.kind === "checking" || account.kind === "savings")
-const CARD = accounts.find((account) => account.kind === "credit")!
+import { transfer, useAppState } from "@/lib/store"
 
 /** Moves money between checking and savings, or pays the card. */
 export function TransferForm(initial: { from?: string | undefined; to?: string | undefined; amount?: number | undefined }) {
-  const transactions = useStore("transactions")
+  const state = useAppState()
   const [from, setFrom] = React.useState(initial.from ?? (initial.to === "checking" ? "savings" : "checking"))
   const [to, setTo] = React.useState(initial.to ?? (from === "savings" ? "checking" : "savings"))
   const [amount, setAmount] = React.useState(initial.amount ? initial.amount.toFixed(2) : "")
@@ -27,10 +24,12 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
   const [error, setError] = React.useState<React.ReactNode>()
   const input = React.useRef<HTMLInputElement>(null)
 
-  const balance = balanceOn(transactions, from)
-  const owed = owedOn(transactions)
+  const cash = accountsOf(state, "checking", "savings")
+  const card = accountsOf(state, "credit")[0]!
+  const balance = balanceOn(state, from)
+  const owed = owedOn(state)
   const value = parseAmount(amount)
-  const destinations = [...CASH, CARD].filter((account) => account.id !== from)
+  const destinations = [...cash, card].filter((account) => account.id !== from)
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -38,9 +37,9 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
       "Enter an amount above zero."
     ) : value > balance ? (
       <>
-        There is <Amount>{formatMoney(balance)}</Amount> in {accountName(from).toLowerCase()}.
+        There is <Amount>{formatMoney(balance)}</Amount> in {accountName(state, from).toLowerCase()}.
       </>
-    ) : to === CARD.id && value > owed ? (
+    ) : to === card.id && value > owed ? (
       <>
         The card owes <Amount>{formatMoney(owed)}</Amount>.
       </>
@@ -55,7 +54,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
         Moved <Amount>{formatMoney(value)}</Amount>
       </>,
       {
-        description: `From ${accountName(from).toLowerCase()} to ${accountName(to).toLowerCase()}.`,
+        description: `From ${accountName(state, from).toLowerCase()} to ${accountName(state, to).toLowerCase()}.`,
         type: "success",
         action: { label: "Undo", onClick: undo },
       }
@@ -84,7 +83,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
                 setError(undefined)
               }}
             >
-              {CASH.map((account) => (
+              {cash.map((account) => (
                 <NativeSelectOption key={account.id} value={account.id}>
                   {account.name}
                 </NativeSelectOption>
@@ -96,7 +95,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
           label="To"
           hint={
             <span className="tabular-nums">
-              {to === CARD.id ? `${formatMoney(owed)} owed` : `${formatMoney(balanceOn(transactions, to))} now`}
+              {to === card.id ? `${formatMoney(owed)} owed` : `${formatMoney(balanceOn(state, to))} now`}
             </span>
           }
         >
@@ -135,7 +134,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
           />
         )}
       </Field>
-      {to === CARD.id && owed > 0 ? (
+      {to === card.id && owed > 0 ? (
         <Button type="button" variant="secondary" className="-mt-2 self-start" onClick={() => setAmount(owed.toFixed(2))}>
           Pay it all, <Amount>{formatMoney(owed)}</Amount>
         </Button>

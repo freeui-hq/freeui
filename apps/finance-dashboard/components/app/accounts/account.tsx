@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { openDialog } from "@/lib/dialogs"
 import { owedOn } from "@/lib/finance/balances"
 import type { Account } from "@/lib/finance/types"
-import { useStore } from "@/lib/store"
+import { useAppState } from "@/lib/store"
 
 import { AccountTransactions } from "./account-transactions"
 import { Balance } from "./balance"
@@ -41,7 +41,8 @@ export function AccountPage({ account }: { account: Account }) {
 }
 
 function Actions({ account }: { account: Account }) {
-  const owed = owedOn(useStore("transactions"))
+  const state = useAppState()
+  const owed = owedOn(state)
   // Investments move with the market, and nothing is bought here by hand.
   if (account.kind === "brokerage")
     return (

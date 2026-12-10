@@ -11,13 +11,12 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, Di
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { toast } from "@/components/ui/toast-stack"
 import { CATEGORIES } from "@/lib/categories"
-import { accountName, accounts } from "@/lib/finance/balances"
+import { accountName, accountsOf } from "@/lib/finance/balances"
 import { readTransactions, type ImportResult } from "@/lib/finance/import"
 import { formatDate, formatMoney, formatSigned } from "@/lib/format"
-import { addTransactions, removeTransactions, useStore } from "@/lib/store"
+import { addTransactions, removeTransactions, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-const DESTINATIONS = accounts.filter((account) => account.kind !== "brokerage")
 const transactionsWord = (n: number) => (n === 1 ? "1 transaction" : `${n} transactions`)
 
 /** What a bank's file looks like, for someone who has none to hand. */
@@ -47,14 +46,14 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 }
 
 function Import({ onDone }: { onDone: () => void }) {
-  const known = useStore("transactions")
+  const state = useAppState()
   const [file, setFile] = React.useState<{ name: string; result: ImportResult } | null>(null)
   const [left, setLeft] = React.useState<Set<number>>(new Set())
   const [account, setAccount] = React.useState("card")
 
   async function choose(chosen: File | undefined) {
     if (!chosen) return
-    const result = readTransactions(await chosen.text(), known, CATEGORIES)
+    const result = readTransactions(await chosen.text(), state, CATEGORIES)
     setFile({ name: chosen.name, result })
     // What looks like it is already here is left out until someone says otherwise.
     setLeft(new Set(result.rows.flatMap((row, i) => (row.duplicate ? [i] : []))))
@@ -83,7 +82,7 @@ function Import({ onDone }: { onDone: () => void }) {
     )
     onDone()
     toast(`Added ${transactionsWord(added.length)}`, {
-      description: `To ${accountName(account).toLowerCase()}.`,
+      description: `To ${accountName(state, account).toLowerCase()}.`,
       type: "success",
       action: { label: "Undo", onClick: () => removeTransactions(added.map((t) => t.id)) },
     })
@@ -131,7 +130,7 @@ function Import({ onDone }: { onDone: () => void }) {
       <Field label="Add them to">
         {(control) => (
           <NativeSelect {...control} className="w-full" value={account} onChange={(event) => setAccount(event.target.value)}>
-            {DESTINATIONS.map((each) => (
+            {accountsOf(state, "checking", "savings", "credit").map((each) => (
               <NativeSelectOption key={each.id} value={each.id}>
                 {each.name}
               </NativeSelectOption>

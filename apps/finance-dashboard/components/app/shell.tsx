@@ -34,9 +34,7 @@ import { APP_NAME } from "@/lib/config"
 import { openDialog } from "@/lib/dialogs"
 import { setTheme, toggleTheme, togglePrivate, useDark, usePrivate } from "@/lib/display"
 import { notices, type Notice } from "@/lib/finance/attention"
-import { accounts } from "@/lib/finance/balances"
 import { occurrences } from "@/lib/finance/bills"
-import { securities } from "@/lib/finance/sample/market"
 import { ago, formatDate, formatMoney } from "@/lib/format"
 import { anchor, route } from "@/lib/paths"
 import { markRead, useAppState } from "@/lib/store"
@@ -86,7 +84,7 @@ const nav = (pending: number, overdue: number): NavGroup[] => [
 /** The page in the sidebar that an address belongs to: /accounts/savings is under Accounts. */
 const sectionOf = (pathname: string) => `/${pathname.split("/")[1] ?? ""}`
 
-function notification(notice: Notice): Omit<ShellNotification, "id" | "unread"> {
+function notification(notice: Notice, today: string): Omit<ShellNotification, "id" | "unread"> {
   switch (notice.kind) {
     case "failed":
       return {
@@ -97,7 +95,7 @@ function notification(notice: Notice): Omit<ShellNotification, "id" | "unread"> 
             <Amount>{formatMoney(notice.amount)}</Amount> is overdue.
           </>
         ),
-        time: ago(notice.date),
+        time: ago(notice.date, today),
         href: anchor("/bills"),
       }
     case "over-budget":
@@ -111,7 +109,7 @@ function notification(notice: Notice): Omit<ShellNotification, "id" | "unread"> 
             spent.
           </>
         ),
-        time: ago(notice.date),
+        time: ago(notice.date, today),
         href: anchor("/budgets"),
       }
     case "paid":
@@ -122,7 +120,7 @@ function notification(notice: Notice): Omit<ShellNotification, "id" | "unread"> 
             <Amount>{formatMoney(notice.amount)}</Amount> is in {notice.account.toLowerCase()}.
           </>
         ),
-        time: ago(notice.date),
+        time: ago(notice.date, today),
         href: anchor("/transactions"),
       }
   }
@@ -181,10 +179,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const state = useAppState()
 
   const pending = state.transactions.filter((t) => t.status === "pending").length
-  const overdue = occurrences(state.transactions).filter((bill) => bill.status === "overdue").length
+  const overdue = occurrences(state).filter((bill) => bill.status === "overdue").length
 
   const notifications = notices(state).map(
-    (notice): ShellNotification => ({ id: notice.id, unread: !state.read.includes(notice.id), ...notification(notice) })
+    (notice): ShellNotification => ({ id: notice.id, unread: !state.read.includes(notice.id), ...notification(notice, state.today) })
   )
 
   const commands: CommandPaletteItem[] = [
@@ -193,14 +191,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
     { label: "Hide or show amounts", group: "Do", icon: icon(Eye), keywords: "private blur", onSelect: togglePrivate },
     { label: "Light theme", group: "Do", icon: icon(Sun), keywords: "appearance colour mode", onSelect: () => setTheme("light") },
     { label: "Dark theme", group: "Do", icon: icon(Moon), keywords: "appearance colour mode night", onSelect: () => setTheme("dark") },
-    ...accounts.map((account) => ({
+    ...state.accounts.map((account) => ({
       label: account.name,
       group: "Accounts",
       href: anchor(`/accounts/${account.id}`),
       icon: icon(Landmark),
       keywords: `${account.kind} ${account.last4}`,
     })),
-    ...securities.map((security) => ({
+    ...state.securities.map((security) => ({
       label: security.name,
       description: security.symbol,
       group: "Investments",

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 
 /** How far each savings goal has come. */
 export function GoalsCard({ className }: { className?: string }) {
+  const today = useStore("today")
   const goals = useStore("goals")
   return (
     <Panel title="Savings goals" actions={<ViewAll href="/goals" what="goals" />} className={className}>
@@ -16,7 +17,7 @@ export function GoalsCard({ className }: { className?: string }) {
         <ul className="grid grid-cols-1 gap-5 @2xl:grid-cols-2 @2xl:gap-x-8">
           {goals.slice(0, 4).map((goal) => {
             const progress = goal.target === 0 ? 1 : Math.min(1, goal.saved / goal.target)
-            const { reachedBy, onTrack } = goalOutlook(goal)
+            const { reachedBy, onTrack } = goalOutlook(goal, today)
             return (
               <li key={goal.id}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">

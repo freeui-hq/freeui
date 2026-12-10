@@ -9,17 +9,17 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, Di
 import { Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast-stack"
 import { cents, sum } from "@/lib/finance/money"
-import { MONTHLY_PAY, usualSpending } from "@/lib/finance/planning"
+import { monthlyPay, usualSpending } from "@/lib/finance/planning"
 import { currencySymbol, formatMoney, formatWhole, parseAmount } from "@/lib/format"
-import { setLimit, useStore } from "@/lib/store"
+import { setLimit, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { BudgetBar } from "./budget-bar"
 
 function LimitsForm({ onDone }: { onDone: () => void }) {
+  const state = useAppState()
   const id = React.useId()
-  const transactions = useStore("transactions")
-  const limits = useStore("limits")
+  const { limits } = state
   const categories = Object.keys(limits)
   const [texts, setTexts] = React.useState(() =>
     Object.fromEntries(Object.entries(limits).map(([category, limit]) => [category, String(limit)]))
@@ -29,7 +29,7 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
 
   const amountOf = (category: string) => parseAmount(texts[category] ?? "")
   const total = sum(categories.map((category) => amountOf(category) ?? 0))
-  const left = cents(MONTHLY_PAY - total)
+  const left = cents(monthlyPay(state) - total)
 
   function change(category: string, text: string) {
     setTexts({ ...texts, [category]: text })
@@ -64,7 +64,7 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
     <form ref={form} onSubmit={submit} noValidate>
       <ul className="divide-y">
         {categories.map((category, i) => {
-          const usual = Math.round(usualSpending(transactions, category))
+          const usual = Math.round(usualSpending(state, category))
           const error = wrong.includes(category)
           return (
             <li key={category} tabIndex={-1} className="flex items-center gap-3.5 py-2.5 outline-none">
@@ -121,10 +121,10 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
           <p className="font-medium">All together</p>
           <p className="text-lg font-semibold tracking-tight tabular-nums">{formatMoney(total)}</p>
         </div>
-        <BudgetBar spent={total} limit={MONTHLY_PAY} className="mt-2" />
+        <BudgetBar spent={total} limit={monthlyPay(state)} className="mt-2" />
         <p className={cn("mt-2 text-xs", left < 0 ? "font-medium text-warm" : "text-muted-foreground")}>
           <span className="tabular-nums">{formatMoney(Math.abs(left))}</span> {left < 0 ? "more" : "less"} than the{" "}
-          <span className="tabular-nums">{formatMoney(MONTHLY_PAY)}</span> you are paid in a month
+          <span className="tabular-nums">{formatMoney(monthlyPay(state))}</span> you are paid in a month
         </p>
         <div className="mt-4 flex justify-end gap-2">
           <DialogClose render={<Button type="button" variant="outline" size="lg" />}>Cancel</DialogClose>

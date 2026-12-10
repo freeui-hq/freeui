@@ -5,7 +5,6 @@ import Link from "next/link"
 
 import { Panel } from "@/components/app/panel"
 import { CopyButton } from "@/components/ui/copy-button"
-import { opened } from "@/lib/finance/accounts"
 import type { Account } from "@/lib/finance/types"
 import { formatDate } from "@/lib/format"
 import { useStore } from "@/lib/store"
@@ -15,7 +14,6 @@ import { KINDS } from "./groups"
 /** The facts of an account. */
 export function Details({ account }: { account: Account }) {
   const cards = useStore("cards").filter((card) => card.account === account.id)
-  const since = opened[account.id]
   return (
     <Panel title="Details">
       <dl className="flex flex-col gap-3 text-sm">
@@ -27,7 +25,7 @@ export function Details({ account }: { account: Account }) {
         </Detail>
         <Detail label="Kind">{KINDS[account.kind]}</Detail>
         <Detail label="Held at">{account.institution}</Detail>
-        {since ? <Detail label="Opened">{formatDate(since, "full")}</Detail> : null}
+        {account.opened ? <Detail label="Opened">{formatDate(account.opened, "full")}</Detail> : null}
         {cards.map((card) => (
           <Detail key={card.id} label="Card">
             <Link

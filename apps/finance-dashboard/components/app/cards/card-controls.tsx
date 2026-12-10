@@ -10,10 +10,10 @@ import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast-stack"
 import { cardPayment, chargesOn } from "@/lib/finance/accounts"
 import { accountName } from "@/lib/finance/balances"
-import { costOf, inMonth, THIS_MONTH } from "@/lib/finance/spending"
+import { costOf, inMonth, thisMonth } from "@/lib/finance/spending"
 import type { Card } from "@/lib/finance/types"
 import { formatDate } from "@/lib/format"
-import { updateCard, useStore } from "@/lib/store"
+import { updateCard, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { CardLimit } from "./card-limit"
@@ -27,8 +27,8 @@ const USES = [
 
 /** Everything that can be done with a card. */
 export function CardControls({ card }: { card: Card }) {
-  const transactions = useStore("transactions")
-  const payment = cardPayment(transactions)
+  const state = useAppState()
+  const payment = cardPayment(state)
   const freeze = React.useRef<HTMLElement>(null)
   // A card that has been unfrozen since it was lost has been found.
   const lost = card.frozen && card.lost === true
@@ -46,7 +46,7 @@ export function CardControls({ card }: { card: Card }) {
       description={
         card.kind === "credit"
           ? `Paid off in full on ${formatDate(payment.paidBy ? payment.next : payment.due, "long")}.`
-          : `Spends from ${accountName(card.account).toLowerCase()}.`
+          : `Spends from ${accountName(state, card.account).toLowerCase()}.`
       }
     >
       <Toggle
@@ -69,7 +69,7 @@ export function CardControls({ card }: { card: Card }) {
         className={cn("-mx-3 rounded-xl px-3 py-3.5 transition-colors", card.frozen ? "bg-accent" : "bg-muted/70")}
       />
 
-      <CardLimit card={card} spent={costOf(inMonth(chargesOn(transactions, card), THIS_MONTH))} />
+      <CardLimit card={card} spent={costOf(inMonth(chargesOn(state.transactions, card), thisMonth(state)))} />
 
       <div className="flex flex-col gap-4 border-t pt-5">
         {USES.map(({ id, icon, label, hint }) => (

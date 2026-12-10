@@ -15,7 +15,7 @@ import {
 import { OtpField } from "@/components/ui/otp-field"
 import { toast } from "@/components/ui/toast-stack"
 import { checkForm, isFilledIn, isNewPassword, type FormErrors } from "@/lib/check-form"
-import { APP_NAME, TODAY } from "@/lib/config"
+import { APP_NAME } from "@/lib/config"
 import { formatDate } from "@/lib/format"
 import { signOutDevice, updatePreferences, useStore } from "@/lib/store"
 
@@ -175,6 +175,7 @@ function ChangePassword() {
 }
 
 function Devices() {
+  const today = useStore("today")
   const devices = useStore("devices")
   const list = React.useRef<HTMLUListElement>(null)
 
@@ -201,7 +202,7 @@ function Devices() {
               <p className="text-xs text-muted-foreground">
                 {current
                   ? "In use now"
-                  : `Last used ${lastUsed === TODAY ? "today" : `on ${formatDate(lastUsed, "long")}`}`}
+                  : `Last used ${lastUsed === today ? "today" : `on ${formatDate(lastUsed, "long")}`}`}
               </p>
             </div>
             {current ? null : (
