@@ -15,19 +15,23 @@ const move = (then: number, now: number): Move => ({ amount: cents(now - then), 
 
 /**
  * A security's closes over a range, its highest and lowest, and the change. The range starts at the
- * last close on or before its first day, so the change is from what the price was then.
+ * last close on or before its first day, so the change is from what the price was then. Null when
+ * it has no prices.
  */
 export function pricesOver(state: State, symbol: string, range: Range) {
   const history = priceHistory(state, symbol)
   const start = range === "1W" ? addDays(state.today, -7) : sameDay(state.today, -MONTHS[range])
   const points = history.slice(Math.max(0, history.findLastIndex((point) => point.date <= start)))
+  const [first] = points
+  const last = points.at(-1)
+  if (!first || !last) return null
   const by = (better: (a: number, b: number) => boolean) =>
     points.reduce((best, point) => (better(point.value, best.value) ? point : best))
   return {
     points,
     high: by((a, b) => a > b),
     low: by((a, b) => a < b),
-    ...move(points[0]!.value, points.at(-1)!.value),
+    ...move(first.value, last.value),
   }
 }
 
@@ -42,10 +46,11 @@ export const madeSince = (shares: number, then: number, now: number) => move(cen
 
 /** The portfolio's move since the close before, and since everything in it was bought. */
 export function portfolioMoves(state: State) {
-  const [before, last] = portfolioHistory(state).slice(-2)
+  const closes = portfolioHistory(state).map(({ value }) => value)
+  const last = closes.at(-1) ?? 0
   return {
-    today: move(before!.value, last!.value),
-    allTime: move(sum(positions(state).map((position) => position.cost)), last!.value),
+    today: move(closes.at(-2) ?? last, last),
+    allTime: move(sum(positions(state).map((position) => position.cost)), last),
   }
 }
 

@@ -7,9 +7,11 @@ import { securityAt } from "@/lib/finance/investments"
 
 type Props = PageProps<"/investments/[symbol]">
 
-/** A page for each security, made when the app is built, at its symbol in lower case. */
-export const generateStaticParams = async () =>
-  (await loadState()).securities.map(({ symbol }) => ({ symbol: symbol.toLowerCase() }))
+/** A page for each security, at its symbol in lower case, made when the app is built. Next.js wants at least one, and "none" is not found. */
+export async function generateStaticParams() {
+  const { securities } = await loadState()
+  return securities.length ? securities.map(({ symbol }) => ({ symbol: symbol.toLowerCase() })) : [{ symbol: "none" }]
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { symbol } = await params

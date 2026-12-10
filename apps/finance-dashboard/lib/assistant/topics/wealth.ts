@@ -95,13 +95,16 @@ export const balances: Topic = {
             : ["What's my net worth?", account.kind === "savings" ? "How are my goals doing?" : "What bills are coming up?"],
       }
     }
+    const next = ["What's my net worth?", "What do I owe on my card?"]
+    if (!state.accounts.length) return { text: "There are no accounts yet.", link: ACCOUNTS, next }
     const over = past(state, q.periods[0])
     const date = over?.to
     const cash = accountsOf(state, "checking", "savings")
+    const held = list(cash.map(({ id }) => `${money(balanceOn(state, id, date))} in ${accountCalled(state, id)}`))
     return {
       text: sentences(
         isAhead(q.words),
-        `${over ? `${endOf(state, over)} you had` : "You have"} ${money(cashOn(state, date))} in cash: ${list(cash.map(({ id }) => `${money(balanceOn(state, id, date))} in ${accountCalled(state, id)}`))}.`,
+        `${over ? `${endOf(state, over)} you had` : "You have"} ${money(cashOn(state, date))} in cash${held && `: ${held}`}.`,
         `With your investments, and less what the card ${over ? "owed, it all came" : "owes, it all comes"} to ${money(netWorthOn(state, date))}.`
       ),
       figure: {
@@ -113,7 +116,7 @@ export const balances: Topic = {
         })),
       },
       link: ACCOUNTS,
-      next: ["What's my net worth?", "What do I owe on my card?"],
+      next,
     }
   },
 }
@@ -156,12 +159,13 @@ export const cards: Topic = {
     const kind = ["debit", "credit"].find((each) => q.words.includes(` ${each} `))
     const found = state.cards.filter((card) => !kind || card.kind === kind)
     const frozen = found.filter((card) => card.frozen)
+    const none = "You have no cards here."
     const link = { label: "Cards", href: "/cards" }
     const next = ["How much did I spend on my card last month?", "Is anything overdue?"]
     const called = (card: State["cards"][number]) => `${card.name}, ending in ${bold(card.last4)},`
     if (/ expires? /.test(q.words))
       return {
-        text: found.map((card) => `${called(card)} runs to ${card.expires}.`).join(" ") || "You have no cards here.",
+        text: found.map((card) => `${called(card)} runs to ${card.expires}.`).join(" ") || none,
         link,
         next,
       }
@@ -174,7 +178,9 @@ export const cards: Topic = {
     return {
       text: frozen.length
         ? `Yes. ${frozen.map((card) => `${called(card)} is frozen.`).join(" ")}`
-        : "No, it is not frozen.",
+        : found.length
+          ? "No, it is not frozen."
+          : none,
       link,
       next,
     }
@@ -197,6 +203,7 @@ export const investments: Topic = {
     if (q.security) return oneInvestment(state, q.security.symbol, q.periods[0])
     const ranked = positions(state).sort((a, b) => b.gainPercent - a.gainPercent)
     const [best, worst] = [ranked[0], ranked[ranked.length - 1]]
+    if (!best) return { text: "You do not own any investments yet.", link: INVESTMENTS, next: ["What's my net worth?"] }
     const gain = sum(ranked.map((position) => position.gain))
     const cost = sum(ranked.map((position) => position.cost))
     const when = q.periods.find(({ from }) => from <= state.today)
@@ -228,8 +235,9 @@ function oneInvestment(state: State, symbol: string, when: Period | undefined): 
   const owned = positions(state).find((position) => position.symbol === symbol)
   const history = priceHistory(state, symbol)
   const closeBy = (date: string) => history.findLast((point) => point.date <= date)?.value ?? history[0].value
-  const price =
-    when && when.from < state.today
+  const price = !history.length
+    ? "There are no prices for it yet."
+    : when && when.from < state.today
       ? `A share went ${upOrDown(changeBetween(closeBy(addDays(when.from, -1)), closeBy(when.to)))} ${when.says}, and closed at ${money(priceOf(state, symbol))} today.`
       : `A share closed at ${money(priceOf(state, symbol))} today, ${upOrDown(dayChange(state, symbol))}.`
   return {

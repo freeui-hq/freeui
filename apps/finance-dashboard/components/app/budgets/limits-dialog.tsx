@@ -30,7 +30,8 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
 
   const amountOf = (category: string) => limitFrom(texts[category] ?? "")
   const total = sum(SPENDING.map((category) => amountOf(category) ?? 0))
-  const left = cents(monthlyPay(state) - total)
+  const pay = monthlyPay(state)
+  const left = cents(pay - total)
 
   function change(category: string, text: string) {
     setTexts({ ...texts, [category]: text })
@@ -118,11 +119,15 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
           <p className="font-medium">All together</p>
           <p className="text-lg font-semibold tracking-tight tabular-nums">{formatMoney(total)}</p>
         </div>
-        <BudgetBar spent={total} limit={monthlyPay(state)} className="mt-2" />
-        <p className={cn("mt-2 text-xs", left < 0 ? "font-medium text-warm" : "text-muted-foreground")}>
-          <span className="tabular-nums">{formatMoney(Math.abs(left))}</span> {left < 0 ? "more" : "less"} than the{" "}
-          <span className="tabular-nums">{formatMoney(monthlyPay(state))}</span> you are paid in a month
-        </p>
+        {pay > 0 ? (
+          <>
+            <BudgetBar spent={total} limit={pay} className="mt-2" />
+            <p className={cn("mt-2 text-xs", left < 0 ? "font-medium text-warm" : "text-muted-foreground")}>
+              <span className="tabular-nums">{formatMoney(Math.abs(left))}</span> {left < 0 ? "more" : "less"} than the{" "}
+              <span className="tabular-nums">{formatMoney(pay)}</span> you are paid in a month
+            </p>
+          </>
+        ) : null}
         <div className="mt-4 flex justify-end gap-2">
           <DialogClose render={<Button type="button" variant="outline" size="lg" />}>Cancel</DialogClose>
           <Button type="submit" size="lg">

@@ -21,9 +21,11 @@ export function CategoryList({ month, onOpen }: { month: string; onOpen: (catego
     <Panel
       title="By category"
       description={
-        now
-          ? `The line is today, with ${dayOfMonth(state.today)} of ${formatDate(month, "month")}'s ${daysInMonth(month)} days gone.`
-          : "Against the limits you have now."
+        !Object.keys(state.limits).length
+          ? "Choose one to give it a limit."
+          : now
+            ? `The line is today, with ${dayOfMonth(state.today)} of ${formatDate(month, "month")}'s ${daysInMonth(month)} days gone.`
+            : "Against the limits you have now."
       }
     >
       <ul className="-mx-2.5 -mb-2">

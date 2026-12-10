@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { ArrowLeftRight, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -23,48 +24,62 @@ export function LeftToSpend({ className }: { className?: string }) {
   const month = formatDate(thisMonth(state), "month")
   const part = (amount: number) => `${limit === 0 ? 100 : Math.min(1, amount / limit) * 100}%`
 
-  const pay = nextPay(state)!
-  const bills = upcomingBills(state).filter((bill) => bill.due < pay.due)
+  const pay = nextPay(state)
+  const bills = upcomingBills(state).filter((bill) => !pay || bill.due < pay.due)
 
   return (
     <Panel title={`Left to spend in ${month}`} className={className}>
-      <div>
-        <p className={cn("text-3xl font-semibold tracking-tight", left < 0 && "text-destructive")}>
-          <NumberTicker value={left} format={moneyOptions} />
-        </p>
-        <p className="mt-1 text-sm text-pretty text-muted-foreground">
-          <LeftADay {...total} />
-        </p>
-        <div
-          role="meter"
-          aria-label={`Spent in ${month}`}
-          aria-valuemin={0}
-          aria-valuemax={limit}
-          aria-valuenow={Math.min(spent, limit)}
-          aria-valuetext={`${formatMoney(spent)} of ${formatMoney(limit)} spent`}
-          className="relative mt-4 h-2.5 overflow-hidden rounded-full bg-muted *:absolute *:inset-y-0 *:start-0 *:rounded-full"
-        >
-          {/* What the bills will take, paler, on from what is spent. */}
-          {left < 0 ? null : <div className="bg-primary/30" style={{ width: part(spent + setAside) }} />}
-          <div className={left < 0 ? "bg-destructive" : "bg-primary"} style={{ width: part(spent) }} />
+      {Object.keys(state.limits).length ? (
+        <div>
+          <p className={cn("text-3xl font-semibold tracking-tight", left < 0 && "text-destructive")}>
+            <NumberTicker value={left} format={moneyOptions} />
+          </p>
+          <p className="mt-1 text-sm text-pretty text-muted-foreground">
+            <LeftADay {...total} />
+          </p>
+          <div
+            role="meter"
+            aria-label={`Spent in ${month}`}
+            aria-valuemin={0}
+            aria-valuemax={limit}
+            aria-valuenow={Math.min(spent, limit)}
+            aria-valuetext={`${formatMoney(spent)} of ${formatMoney(limit)} spent`}
+            className="relative mt-4 h-2.5 overflow-hidden rounded-full bg-muted *:absolute *:inset-y-0 *:start-0 *:rounded-full"
+          >
+            {/* What the bills will take, paler, on from what is spent. */}
+            {left < 0 ? null : <div className="bg-primary/30" style={{ width: part(spent + setAside) }} />}
+            <div className={left < 0 ? "bg-destructive" : "bg-primary"} style={{ width: part(spent) }} />
+          </div>
+          <p className="mt-2 flex justify-between gap-4 text-xs text-muted-foreground tabular-nums">
+            <span>{formatMoney(spent)} spent</span>
+            <span>{formatWhole(limit)} budgeted</span>
+          </p>
         </div>
-        <p className="mt-2 flex justify-between gap-4 text-xs text-muted-foreground tabular-nums">
-          <span>{formatMoney(spent)} spent</span>
-          <span>{formatWhole(limit)} budgeted</span>
+      ) : (
+        <p className="text-sm text-pretty text-muted-foreground">
+          Say what each category may spend in a month, on{" "}
+          <Link href="/budgets" className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            Budgets
+          </Link>
+          , and what is left of it shows here.
         </p>
-      </div>
+      )}
 
-      <dl className="mt-auto grid gap-2.5 border-t pt-4 text-sm">
-        <div className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">Pay on {formatDate(pay.due)}</dt>
-          <dd className="font-medium text-positive tabular-nums">+{formatMoney(pay.amount)}</dd>
-        </div>
-        <div className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">
-            {bills.length === 1 ? "1 bill" : `${bills.length} bills`} before then
-          </dt>
-          <dd className="font-medium tabular-nums">{formatMoney(-sum(bills.map((bill) => bill.amount)))}</dd>
-        </div>
+      <dl className="mt-auto grid gap-2.5 border-t pt-4 text-sm empty:border-t-0">
+        {pay ? (
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">Pay on {formatDate(pay.due)}</dt>
+            <dd className="font-medium text-positive tabular-nums">+{formatMoney(pay.amount)}</dd>
+          </div>
+        ) : null}
+        {bills.length ? (
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">
+              {bills.length === 1 ? "1 bill" : `${bills.length} bills`} {pay ? "before then" : "in the next 30 days"}
+            </dt>
+            <dd className="font-medium tabular-nums">{formatMoney(-sum(bills.map((bill) => bill.amount)))}</dd>
+          </div>
+        ) : null}
       </dl>
 
       <div className="grid grid-cols-2 gap-2">

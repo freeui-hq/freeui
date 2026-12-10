@@ -33,7 +33,9 @@ export function Waterline({ points, label }: { points: Point[]; label: string })
   const reduce = useReducedMotion()
   const [active, setActive] = React.useState<{ index: number; by: "pointer" | "keyboard" } | null>(null)
 
-  const surface = plot(points.map((point) => point.value), TODAY_X, TOP, BOTTOM)
+  // A single day is as wide as any other stretch of time, and calm.
+  const values = points.map((point) => point.value)
+  const surface = plot(values.length === 1 ? [...values, ...values] : values, TODAY_X, TOP, BOTTOM)
   const toEdge = `H${WIDTH}`
   const line = curve(surface) + toEdge
   const depths = DEPTHS.map(({ down, reach, opacity }) => ({
@@ -44,7 +46,7 @@ export function Waterline({ points, label }: { points: Point[]; label: string })
   const last = points.length - 1
   const at = active && active.index <= last ? active.index : null
   const shown = at ?? last
-  const spot = surface[shown]
+  const spot = points.length === 1 ? surface[1] : surface[shown]
   const reading = at === null ? null : points[at]!
   const left = spot ? (spot.x / WIDTH) * 100 : 100
 

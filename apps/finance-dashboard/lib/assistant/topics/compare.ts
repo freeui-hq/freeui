@@ -14,6 +14,7 @@ import {
   isNarrow,
   linkFor,
   monthsFigure,
+  noWholeMonth,
   outOfSight,
   partlyInSight,
   REPORTS,
@@ -56,6 +57,7 @@ export const trend: Topic = {
   answer(q, state) {
     const all = spendingOn(q, state)
     const months = monthsTo(state, lastMonth(state), 12).map((month) => ({ month, cost: costIn(all, aMonth(state, month)) }))
+    if (!months.length) return noWholeMonth(state)
     const ranked = [...months].sort((a, b) => b.cost - a.cost)
     const [most, least] = [ranked[0], ranked[ranked.length - 1]]
     const average = (some: typeof months) => cents(sum(some.map(({ cost }) => cost)) / Math.max(1, some.length))

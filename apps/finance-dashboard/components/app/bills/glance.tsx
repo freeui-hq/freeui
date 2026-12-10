@@ -52,7 +52,7 @@ export function Glance() {
           {late ? `${late.recurring.name}${others.length ? ` and ${others.length} more` : ""}` : "Nothing is late"}
         </Figure>
         <Figure label="Paid" value={paid.amount}>
-          {paid.bills.length} of {month}&apos;s {count} bills
+          {count ? `${paid.bills.length} of ${month}'s ${count} bills` : `Nothing yet in ${month}`}
         </Figure>
         <Figure label="A year of bills" value={cents(bills + subscriptions)}>
           <span className="tabular-nums">{formatMoney(subscriptions)}</span> in subscriptions

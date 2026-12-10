@@ -7,16 +7,16 @@ import { sample } from "@/lib/finance/sample"
 
 describe("prices over a range", () => {
   test("start at the last close on or before its first day", () => {
-    const first = (range: Range) => pricesOver(sample, "KITE", range).points[0]!.date
+    const first = (range: Range) => pricesOver(sample, "KITE", range)!.points[0]!.date
     expect(first("1W")).toBe("2026-12-02")
     expect(first("1M")).toBe("2026-11-09")
     expect(first("3M")).toBe("2026-09-09")
     expect(first("6M")).toBe("2026-06-09")
     expect(first("1Y")).toBe("2025-12-09")
-    expect(pricesOver(sample, "KITE", "1W").points.at(-1)!.date).toBe(sample.today)
+    expect(pricesOver(sample, "KITE", "1W")!.points.at(-1)!.date).toBe(sample.today)
   })
   test("know their highest, their lowest and their change", () => {
-    const { points, high, low, amount, percent } = pricesOver(sample, "LUMO", "3M")
+    const { points, high, low, amount, percent } = pricesOver(sample, "LUMO", "3M")!
     const closes = points.map((point) => point.value)
     expect(high.value).toBe(Math.max(...closes))
     expect(low.value).toBe(Math.min(...closes))

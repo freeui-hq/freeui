@@ -47,7 +47,7 @@ export function Standing() {
         </div>
         {/* Wide enough, and each part's figures start where its stretch of the bar does. What is owed ends where the bar does. */}
         <ul
-          style={{ "--parts": `minmax(11rem,${cash.share}fr) minmax(22rem,${investments.share + owed.share}fr)` } as React.CSSProperties}
+          style={{ "--parts": `minmax(11rem,${Math.max(0, cash.share)}fr) minmax(22rem,${Math.max(0, investments.share + owed.share)}fr)` } as React.CSSProperties}
           className="mt-4 grid gap-3 @2xl:grid-cols-(--parts) @2xl:gap-1 @2xl:*:row-start-1 @2xl:*:nth-2:col-start-2 @2xl:*:nth-3:col-start-2 @2xl:*:nth-3:justify-self-end"
         >
           {parts.map(({ id, label, amount, share }) => (

@@ -56,6 +56,13 @@ export const budgets: Topic = {
       }
     }
 
+    if (!all.length) {
+      return {
+        text: "No category has a limit yet. Give one a limit, and I can say what is left of it.",
+        link: BUDGETS,
+        next: ["Where does my money go?", "What bills are coming up?"],
+      }
+    }
     const { limit, spent, setAside, left, days, perDay } = leftToSpend(state)
     const aside = setAside > 0 && `${money(setAside)} set aside for bills`
     const over = all.filter(isOver)
@@ -96,10 +103,11 @@ export const afford: Topic = {
   answer(q, state) {
     const price = q.amount
     const { left } = leftToSpend(state)
+    const isPlanned = Object.keys(state.limits).length > 0
     const next = ["How much is left this month?", "What bills are coming up?"]
     if (!price) {
       return {
-        text: `That depends on how much it is. You have ${money(left)} left to spend this month, so ask me again with the price.`,
+        text: `That depends on how much it is. ${isPlanned ? `You have ${money(left)} left to spend this month, so ask` : "Ask"} me again with the price.`,
         link: BUDGETS,
         next: ["Can I afford a $400 desk?", ...next],
       }
@@ -125,6 +133,7 @@ export const afford: Topic = {
             `Savings could not cover it either: your goals have claimed all but ${money(unassigned)}.`
         )
       }
+      if (!isPlanned) return `Yes. ${afterwards}`
       if (price > left)
         return `You have the money, but it is ${money(cents(price - Math.max(0, left)))} more than your budgets leave this month. ${afterwards}`
       if (budget && over > 0)

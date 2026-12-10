@@ -27,7 +27,7 @@ export const pay: Topic = {
     const coming = nextPay(state)
     const soon =
       coming &&
-      `${dayName(state, coming.due)}, ${until(coming.due, state.today)}: ${money(coming.amount)} from ${coming.recurring.merchant}.`
+      `${dayName(state, coming.due)}, ${until(coming.due, state.today)}: ${money(coming.amount)} from ${coming.recurring.merchant ?? coming.recurring.name}.`
     const next = ["What do I have to pay before payday?", "How much did I earn this year?"]
 
     const paychecks = income.filter((t) => salary.some((item) => t.settles?.startsWith(`${item.id}:`)))
@@ -52,9 +52,11 @@ export const pay: Topic = {
     if (q.cues.has("when") || / (payday|pay day|paycheck|next pay|paid next) /.test(q.words)) {
       return { text: soon ? `You are next paid on ${soon}` : "Nothing is due to come in.", link: BILLS, next }
     }
+    const [first] = salary
+    if (!first) return { text: "No pay is down to come every month.", link: BILLS, next }
     return {
       text: sentences(
-        `${salary[0]?.merchant} pays you ${money(salary[0]?.amount ?? 0)} ${salary.length === 2 ? "twice" : some(salary.length, "time")} a month, ${money(sum(salary.map((item) => item.amount)))} in all.`,
+        `${first.merchant ?? first.name} pays you ${money(first.amount)} ${salary.length === 2 ? "twice" : some(salary.length, "time")} a month, ${money(sum(salary.map((item) => item.amount)))} in all.`,
         soon && `Next is ${soon}`
       ),
       link: BILLS,

@@ -556,7 +556,18 @@ describe("what it does not know, it says", () => {
   })
 
   test("a state with nothing in it", () => {
-    const empty: State = { ...sample, transactions: [], goals: [], limits: {}, cards: [] }
+    const empty: State = {
+      ...sample,
+      accounts: [],
+      transactions: [],
+      recurring: [],
+      goals: [],
+      limits: {},
+      cards: [],
+      securities: [],
+      holdings: [],
+      prices: { days: [], closes: {} },
+    }
     for (const [question] of Object.values(QUESTIONS).flat()) {
       expect(answer([question], empty).text, question).not.toMatch(/NaN|undefined|null|Infinity/)
     }

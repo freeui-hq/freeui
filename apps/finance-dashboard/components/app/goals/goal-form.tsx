@@ -45,7 +45,8 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
   const ahead = Array.from({ length: 60 }, (_, i) => addMonths(thisMonth(state), i + 1))
   const months = by && !ahead.includes(by) ? [by, ...ahead] : ahead
   const years = [...new Set(months.map((month) => month.slice(0, 4)))]
-  const spare = cents(monthlySaving(state) - monthlyAsked(state.goals.filter((each) => each.id !== goal?.id)))
+  const saving = monthlySaving(state)
+  const spare = cents(saving - monthlyAsked(state.goals.filter((each) => each.id !== goal?.id)))
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -145,9 +146,9 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
             <>
               <span className="tabular-nums">{formatMoney(spare)}</span> of each month&apos;s savings is left for it.
             </>
-          ) : (
+          ) : saving > 0 ? (
             "The other goals share all of each month's savings."
-          )
+          ) : undefined
         }
       >
         {(control) => (

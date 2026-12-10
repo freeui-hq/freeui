@@ -4,6 +4,7 @@ import * as React from "react"
 import { Plus, Upload } from "lucide-react"
 
 import { PageHeader } from "@/components/app/page-header"
+import { Panel } from "@/components/app/panel"
 import { TransactionsTable } from "@/components/transactions-table"
 import { Button } from "@/components/ui/button"
 import { CURRENCY, LOCALE } from "@/lib/config"
@@ -38,18 +39,26 @@ export function Transactions() {
           </>
         }
       />
-      <TransactionsTable
-        title="All transactions"
-        transactions={transactions.map((t) => ({ ...t, account: accountName(state, t.account) }))}
-        today={state.today}
-        pageSize={15}
-        currency={CURRENCY}
-        locale={LOCALE}
-        onEdit={({ id }) => {
-          const transaction = transactions.find((t) => t.id === id)
-          if (transaction) openDialog({ kind: "transaction", transaction })
-        }}
-      />
+      {transactions.length ? (
+        <TransactionsTable
+          title="All transactions"
+          transactions={transactions.map((t) => ({ ...t, account: accountName(state, t.account) }))}
+          today={state.today}
+          pageSize={15}
+          currency={CURRENCY}
+          locale={LOCALE}
+          onEdit={({ id }) => {
+            const transaction = transactions.find((t) => t.id === id)
+            if (transaction) openDialog({ kind: "transaction", transaction })
+          }}
+        />
+      ) : (
+        <Panel title="No transactions yet">
+          <p className="text-sm text-pretty text-muted-foreground">
+            What you spend and what you are paid shows here. Add a transaction, or import a file from your bank.
+          </p>
+        </Panel>
+      )}
       <ImportDialog open={importing} onOpenChange={setImporting} />
     </div>
   )

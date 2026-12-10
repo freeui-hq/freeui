@@ -54,7 +54,7 @@ function Prices({ security }: { security: Security }) {
       <div className={position ? "grid gap-4 @4xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:grid-cols-[minmax(0,1fr)_22rem]" : undefined}>
         <Panel
           title="Price"
-          actions={
+          actions={prices && (
             <SegmentedControl
               size="sm"
               aria-label="Range"
@@ -70,42 +70,48 @@ function Prices({ security }: { security: Security }) {
                 ),
               }))}
             />
-          }
+          )}
         >
-          <div>
-            <p className="text-4xl font-semibold tracking-tight tabular-nums">{formatMoney(priceOf(state, symbol))}</p>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              <Moved {...dayMove(state, symbol)} /> today
-            </p>
-          </div>
-          <AreaChart
-            variant="line"
-            label={`Price of ${name}, ${past.toLowerCase()}`}
-            series={[{ id: symbol, label: "Price", points: prices.points, color: "var(--chart-1)" }]}
-            height={260}
-            currency={CURRENCY}
-            locale={LOCALE}
-          />
-          <dl className="grid grid-cols-2 gap-4 border-t pt-5 text-sm @md:grid-cols-3">
-            <div className="@max-md:col-span-2">
-              <dt className="text-muted-foreground">{past}</dt>
-              <dd className="mt-1">
-                <Moved amount={prices.amount} percent={prices.percent} />
-              </dd>
-            </div>
-            {[
-              { term: "Highest close", point: prices.high },
-              { term: "Lowest close", point: prices.low },
-            ].map(({ term, point }) => (
-              <div key={term}>
-                <dt className="text-muted-foreground">{term}</dt>
-                <dd className="mt-1">
-                  <span className="font-medium tabular-nums">{formatMoney(point.value)}</span>
-                  <span className="text-muted-foreground"> on {dayName(point.date)}</span>
-                </dd>
+          {prices ? (
+            <>
+              <div>
+                <p className="text-4xl font-semibold tracking-tight tabular-nums">{formatMoney(priceOf(state, symbol))}</p>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  <Moved {...dayMove(state, symbol)} /> today
+                </p>
               </div>
-            ))}
-          </dl>
+              <AreaChart
+                variant="line"
+                label={`Price of ${name}, ${past.toLowerCase()}`}
+                series={[{ id: symbol, label: "Price", points: prices.points, color: "var(--chart-1)" }]}
+                height={260}
+                currency={CURRENCY}
+                locale={LOCALE}
+              />
+              <dl className="grid grid-cols-2 gap-4 border-t pt-5 text-sm @md:grid-cols-3">
+                <div className="@max-md:col-span-2">
+                  <dt className="text-muted-foreground">{past}</dt>
+                  <dd className="mt-1">
+                    <Moved amount={prices.amount} percent={prices.percent} />
+                  </dd>
+                </div>
+                {[
+                  { term: "Highest close", point: prices.high },
+                  { term: "Lowest close", point: prices.low },
+                ].map(({ term, point }) => (
+                  <div key={term}>
+                    <dt className="text-muted-foreground">{term}</dt>
+                    <dd className="mt-1">
+                      <span className="font-medium tabular-nums">{formatMoney(point.value)}</span>
+                      <span className="text-muted-foreground"> on {dayName(point.date)}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">There are no prices for it yet.</p>
+          )}
           {position ? null : (
             <p className="border-t pt-5 text-sm text-muted-foreground">
               <span className="font-medium text-foreground">You do not own any {name}.</span>
@@ -114,7 +120,7 @@ function Prices({ security }: { security: Security }) {
           )}
         </Panel>
 
-        {position ? <Owned position={position} then={prices.points[0]!.value} ago={ago} /> : null}
+        {position && prices ? <Owned position={position} then={prices.points[0]!.value} ago={ago} /> : null}
       </div>
 
       <Others than={symbol} />

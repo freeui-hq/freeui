@@ -32,6 +32,21 @@ export function MonthTotal({ month }: { month: string }) {
   const name = formatDate(month, "month")
   const now = month === thisMonth(state)
 
+  if (!Object.keys(state.limits).length) {
+    return (
+      <Panel title={`Spent in ${name}`}>
+        <div>
+          <p className="text-4xl font-semibold tracking-tight">
+            <NumberTicker value={spent} format={moneyOptions} />
+          </p>
+          <p className="mt-1.5 text-sm text-pretty text-muted-foreground">
+            Nothing has a limit yet. Give a category one, and what is left to spend shows here.
+          </p>
+        </div>
+      </Panel>
+    )
+  }
+
   return (
     <Panel title={`${left < 0 ? "Over budget in" : now ? "Left to spend in" : "Left over from"} ${name}`}>
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">

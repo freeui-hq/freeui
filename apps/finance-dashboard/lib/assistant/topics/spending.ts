@@ -31,6 +31,7 @@ import {
   isOut,
   linkFor,
   monthsFigure,
+  noWholeMonth,
   outOfSight,
   partlyInSight,
   REPORTS,
@@ -171,6 +172,7 @@ export const usual: Topic = {
     const [when] = q.periods
     const given = when ? monthsIn(when).filter((month) => firstDay(month) >= state.since && month <= lastMonth(state)) : []
     const months = given.length ? given : monthsTo(state, lastMonth(state), 6)
+    if (!months.length) return noWholeMonth(state)
     const going =
       given.length === 1
         ? ` ${when.says}`

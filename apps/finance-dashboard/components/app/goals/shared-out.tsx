@@ -26,6 +26,13 @@ function Monthly() {
   const saving = monthlySaving(state)
   const asked = monthlyAsked(state.goals)
   const money = (amount: number) => <span className="tabular-nums">{formatMoney(amount)}</span>
+  if (!saving) {
+    return (
+      <p className="mt-1 text-sm text-pretty text-muted-foreground">
+        Nothing goes in by itself each month{asked > 0 ? <>, and the goals ask for {money(asked)}</> : null}.
+      </p>
+    )
+  }
   return (
     <p className="mt-1 text-sm text-pretty text-muted-foreground">
       {money(saving)} goes in each month

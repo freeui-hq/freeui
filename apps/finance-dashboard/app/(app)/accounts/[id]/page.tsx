@@ -7,8 +7,11 @@ import { accountOf } from "@/lib/finance/balances"
 
 type Props = PageProps<"/accounts/[id]">
 
-/** A page for each account, made when the app is built. */
-export const generateStaticParams = async () => (await loadState()).accounts.map(({ id }) => ({ id }))
+/** A page for each account, made when the app is built. Next.js wants at least one, and "none" is not found. */
+export async function generateStaticParams() {
+  const { accounts } = await loadState()
+  return accounts.length ? accounts.map(({ id }) => ({ id })) : [{ id: "none" }]
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params

@@ -66,6 +66,12 @@ export function outOfSight(state: State, when: Period): Answer | null {
   }
 }
 
+/** What to say of months, when there has not been a whole one. */
+export const noWholeMonth = (state: State): Answer => ({
+  text: `${start(state)}, so there is no whole month to go by yet.`,
+  next: ["How much have I spent this month?", "How much is left this month?"],
+})
+
 export const partlyInSight = (state: State, when: Period) =>
   when.from < state.since && `${start(state)}, so that is all I can count.`
 

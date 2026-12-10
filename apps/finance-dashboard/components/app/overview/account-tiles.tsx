@@ -14,6 +14,7 @@ const KINDS = { checking: "Checking", savings: "Savings", credit: "Credit card",
 /** Every account, each the way into its own page. */
 export function AccountTiles() {
   const state = useAppState()
+  if (!state.accounts.length) return null
   return (
     <ul aria-label="Accounts" className="grid gap-4 @xl:grid-cols-2 @5xl:grid-cols-4">
       {accountSummaries(state).map((account) => {

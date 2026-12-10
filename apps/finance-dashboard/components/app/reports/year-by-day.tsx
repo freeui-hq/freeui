@@ -93,6 +93,8 @@ export function YearByDay({ period }: { period: Period }) {
           if (event.pointerType !== "touch") setReading(null)
         }}
         onPointerCancel={() => setReading(null)}
+        // Until there are weeks enough to fill the line, its squares are no wider than 2rem.
+        style={{ paddingInlineEnd: `max(0px, 100% - ${weeks.length * 2}rem)` }}
         // The whole year on one line or, where that would be too small to tap, as many weeks as fit.
         className="relative grid grid-cols-[repeat(auto-fit,minmax(0.8125rem,1fr))] gap-x-[3px] gap-y-4 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-4 focus-visible:ring-offset-card @min-[40rem]:grid-cols-[repeat(auto-fit,minmax(0.5rem,1fr))]"
       >
@@ -190,7 +192,11 @@ function Key({ most }: { most: number }) {
 
 /** How many of the period's days were quiet. */
 function Quiet({ period }: { period: Period }) {
-  const { count, longest } = quietDays(useStore("transactions"), period)
+  const { transactions, since } = useAppState()
+  // Nothing is known of the days before the first.
+  const from = period.from < since ? since : period.from
+  if (from > period.to) return null
+  const { count, longest } = quietDays(transactions, { from, to: period.to })
   return (
     <span className="block text-pretty">
       {count === 0

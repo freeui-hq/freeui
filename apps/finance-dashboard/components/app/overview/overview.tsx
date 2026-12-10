@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 
 import { PageHeader } from "@/components/app/page-header"
+import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
 import { CashFlowChart } from "@/components/cash-flow-chart"
 import { PortfolioPerformance } from "@/components/portfolio-performance"
@@ -35,6 +36,7 @@ const asTallAs = (bills: number) => Math.max(8, Math.floor((bills * 75 + 80) / 5
 export function Overview() {
   const router = useRouter()
   const state = useAppState()
+  const months = cashFlow(state)
   const bills = upcomingBills(state).map(({ id, recurring, due, amount, status }) => ({
     id,
     name: recurring.name,
@@ -61,12 +63,15 @@ export function Overview() {
 
       <div className="grid gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
-          <CashFlowChart
-            months={cashFlow(state)}
-            description="Every account, by month"
-            className="flex-1"
-            {...money}
-          />
+          {months.some(({ income, spending }) => income || spending) ? (
+            <CashFlowChart months={months} description="Every account, by month" className="flex-1" {...money} />
+          ) : (
+            <Panel title="Cash flow" className="flex-1">
+              <p className="text-sm text-pretty text-muted-foreground">
+                What comes in and goes out each month shows here, once there has been a whole one.
+              </p>
+            </Panel>
+          )}
           <GoalsCard />
         </div>
         <SpendingBreakdown
@@ -86,13 +91,21 @@ export function Overview() {
           actions={<ViewAll href="/bills" what="bills" />}
           {...money}
         />
-        <PortfolioPerformance
-          history={portfolioHistory(state)}
-          allocation={allocation(state)}
-          title="Investments"
-          actions={<ViewAll href="/investments" what="investments" />}
-          {...money}
-        />
+        {state.holdings.length ? (
+          <PortfolioPerformance
+            history={portfolioHistory(state)}
+            allocation={allocation(state)}
+            title="Investments"
+            actions={<ViewAll href="/investments" what="investments" />}
+            {...money}
+          />
+        ) : (
+          <Panel title="Investments" actions={<ViewAll href="/investments" what="investments" />}>
+            <p className="text-sm text-pretty text-muted-foreground">
+              What you own shows here, with what it is worth and how it is doing.
+            </p>
+          </Panel>
+        )}
         <Watchlist
           items={watchlist(state)}
           description="At today's close"

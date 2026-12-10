@@ -15,6 +15,9 @@ export function Holdings() {
   const state = useAppState()
   return (
     <Panel title="Holdings" description="At today's close" actions={<ViewAll href="/investments" what="investments" />}>
+      {state.holdings.length ? null : (
+        <p className="text-sm text-muted-foreground">What you own shows here, with what it is worth.</p>
+      )}
       <ul className="-mx-2.5 -mb-2 flex flex-col">
         {positions(state).map(({ symbol, name, value, weight, dayChange, history }) => (
           <li key={symbol}>

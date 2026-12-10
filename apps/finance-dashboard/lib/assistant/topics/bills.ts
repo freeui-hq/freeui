@@ -120,11 +120,13 @@ function comingOrGone(state: State, when: Period, words: string): Period {
 
 function cost(state: State): Answer {
   const all = state.recurring.filter((item) => item.kind === "bill").sort((a, b) => b.amount - a.amount)
+  const next = ["What bills are coming up?", "What subscriptions do I have?"]
   const [biggest] = all
+  if (!biggest) return { text: "No bills are down to come every month.", link: BILLS, next }
   return {
     text: sentences(
       `Your bills come to ${money(yearlyCost(state, "bill") / 12)} a month, or ${money(yearlyCost(state, "bill"))} a year.`,
-      biggest && `The biggest is ${billName(biggest)}, at ${money(biggest.amount)}.`
+      `The biggest is ${billName(biggest)}, at ${money(biggest.amount)}.`
     ),
     figure: {
       kind: "rows",
@@ -132,7 +134,7 @@ function cost(state: State): Answer {
       rows: all.map(({ name, amount, category }) => ({ label: name, values: [formatMoney(amount)], category })),
     },
     link: BILLS,
-    next: ["What bills are coming up?", "What subscriptions do I have?"],
+    next,
   }
 }
 
@@ -227,10 +229,12 @@ export const subscriptions: Topic = {
   answer(_, state) {
     const found = state.recurring.filter((item) => item.kind === "subscription")
     const year = yearlyCost(state, "subscription")
+    const next = ["How much are my bills a month?", "What bills are coming up?"]
+    if (!found.length) return { text: "You have no subscriptions.", link: BILLS, next }
     return {
       text: `You have ${some(found.length, "subscription")}: ${found.map((item) => `${item.name}, ${money(item.amount)}`).join(", and ")}. Together that is ${money(cents(year / 12))} a month, or ${money(year)} a year.`,
       link: BILLS,
-      next: ["How much are my bills a month?", "What bills are coming up?"],
+      next,
     }
   },
 }

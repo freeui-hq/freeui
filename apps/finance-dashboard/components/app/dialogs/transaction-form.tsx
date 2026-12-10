@@ -106,6 +106,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     <form ref={form} onSubmit={submit} noValidate className="flex flex-col gap-5">
       <DialogHeader>
         <DialogTitle>{transaction ? "Edit transaction" : "Add a transaction"}</DialogTitle>
+        {places.length ? null : <DialogDescription>There is no account to add it to yet.</DialogDescription>}
         {otherAccount ? (
           <DialogDescription>
             The other side of this transfer is in {otherAccount}. Its date and amount change with this one, and
@@ -207,7 +208,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
           </Button>
         ) : null}
         <DialogClose render={<Button type="button" variant="outline" size="lg" />}>Cancel</DialogClose>
-        <Button type="submit" size="lg">
+        <Button type="submit" size="lg" disabled={!places.length}>
           {transaction ? "Save" : "Add transaction"}
         </Button>
       </div>
