@@ -40,6 +40,8 @@ export type RegistryEntry = {
   uses?: string[]
   /** When to reach for it, written for people and for AI agents choosing between items. */
   whenToUse: string
+  /** How an app uses it, in code, where the example cannot show it, such as what goes in which file. */
+  usage?: string
   props?: PropDoc[]
   tags?: string[]
   /** Preview stage height in px for the docs. A block with one previews in a frame of that height and scrolls inside it, for blocks that pin or follow the scroll. */
@@ -468,7 +470,7 @@ export const registry: RegistryEntry[] = [
     file: ui("shader-background"),
     example: example("shader-background"),
     whenToUse:
-      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, stays sharp at any size and zoom, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, keep text on a calm area and use one per page. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour, Dither Background for crisp dots, Contour Background for map lines, Silk Background for folds of cloth or Ripple Grid for dots that answer the pointer. For CSS only, use Aurora Background.",
+      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, draws as finely as the screen does, up to two dots a CSS pixel, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, keep text on a calm area and use one per page. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour, Dither Background for crisp dots, Contour Background for map lines, Silk Background for folds of cloth or Ripple Grid for dots that answer the pointer. For CSS only, use Aurora Background.",
     props: [
       {
         name: "paint",
@@ -750,6 +752,41 @@ export const registry: RegistryEntry[] = [
     example: example("page-transition"),
     whenToUse:
       "A site whose pages should feel like one place, such as a portfolio, a blog or a marketing site. In a Next.js app, wrap what each page.tsx returns in one PageTransition and leave the header and footer in layout.tsx. It has to be in the page: a layout stays mounted, so nothing plays there; app/template.tsx misses the move from /work/one to /work/two; and a wrapper in the layout keyed by the pathname throws away the pages Next.js keeps ready, with what people typed in them. A loading.tsx needs no wrapper: it shows at once, and the page plays when it arrives. Link the pages with next/link, because a plain a tag loads a whole new document and nothing plays. On links that lead back, add transitionTypes={[\"nav-back\"]}, and slide and wipe play the other way. To grow a cover into the next page, put it in a SharedElement of the same name on both pages; the next page has to show it right away, not after a loading state. Whatever the pages share, such as a sticky header, stays still and above the moving page, and clicks land while it plays. Only a growing cover can pass over the header; data-fui-still on the header keeps it above that too. The browser's Back and Forward stay instant, and reduced motion gets a short crossfade. It needs React 19.3, which the Next.js 16.5 App Router includes; with an older React or a browser without view transitions, pages change as usual. Another router has to change pages inside startTransition. Skip it in an app people work in all day, or use fade there. For content that enters as it scrolls into view, use Reveal. To switch views inside a page, use Animated Tabs.",
+    usage: `// app/page.tsx
+import Link from "next/link"
+
+import { PageTransition, SharedElement } from "@/components/ui/page-transition"
+
+export default function Stories() {
+  return (
+    <PageTransition preset="rise">
+      <Link href="/spring">
+        <SharedElement name="spring" className="aspect-4/5 overflow-hidden rounded-xl">
+          <Cover />
+        </SharedElement>
+        Spring release
+      </Link>
+    </PageTransition>
+  )
+}
+
+// app/spring/page.tsx, with the same imports. The cover grows out of the one above.
+export default function Spring() {
+  return (
+    <PageTransition preset="rise">
+      <Link href="/" transitionTypes={["nav-back"]}>
+        All stories
+      </Link>
+      <SharedElement name="spring" className="aspect-5/2 overflow-hidden rounded-xl">
+        <Cover />
+      </SharedElement>
+      <h1>Spring release</h1>
+    </PageTransition>
+  )
+}
+
+// app/layout.tsx, for a sticky header that growing covers pass under
+<header data-fui-still className="sticky top-0 z-10">`,
     props: [
       { name: "preset", type: '"rise" | "fade" | "slide" | "scale" | "wipe"', default: '"rise"', description: "How this page arrives, whichever page it follows. rise moves up as it fades in, fade only fades, slide comes in from the right, scale grows a little as it fades in and wipe uncovers it from the right. After a link of the nav-back type, slide and wipe come from the left; in a right-to-left page, the other way round." },
       { ...classNameProp, description: "Classes for the div around the page, merged last so they win, such as flex-1." },
@@ -1442,14 +1479,15 @@ export const registry: RegistryEntry[] = [
     category: "hero",
     file: block("hero-statement"),
     example: example("hero-statement"),
-    uses: ["parallax", "text-reveal"],
+    uses: ["parallax"],
     whenToUse:
       "The top of a site for a studio, an agency, a freelancer or anyone whose words and pictures should do the selling. Say what you do in one sentence under 90 characters. A longer one is set smaller, and over 180 smaller again, so it still fits a screen. Give two to four facts people look for first, such as where you are, how many you are and when you are free. The light is drawn from your background and primary colours, so it follows your theme, and it moves a little behind the page as it scrolls. Reduced motion holds it still, and light={false} takes it away. The section is most of a screen tall, with the words at its foot, so a navbar fits above it. For a product that needs a description, two buttons or a screenshot at first sight, use Hero with Grid or Hero with Product Showcase instead.",
     props: [
-      { name: "statement", type: "string", description: "One sentence, the page's h1. Its words arrive one by one when the page loads, and screen readers get it whole." },
+      { name: "statement", type: "string", description: "One sentence, the page's h1. Its words arrive one by one as the page is first drawn, without waiting for JavaScript." },
       { name: "facts", type: "{ label: string; value: string }[]", description: "Two to four short facts in a ruled row, a list on phones. An empty array hides them." },
       { name: "action", type: "{ label: string; href: string } | null", description: "The one link, at the end of the facts. null hides it." },
       { name: "light", type: "boolean", default: "true", description: "The light of a tall window on the wall behind the words." },
+      { name: "link", type: "ElementType", default: '"a"', description: "The component the link renders as, such as Link from next/link. Pass it in an app with a router, where the Back button can lose its way after a plain link to a section such as #work." },
       classNameProp,
       { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
     ],
@@ -2656,7 +2694,7 @@ export const registry: RegistryEntry[] = [
     category: "gallery",
     file: block("work-grid"),
     example: example("work-grid"),
-    uses: ["page-transition", "reveal"],
+    uses: ["page-transition"],
     whenToUse:
       "The work of a studio, an agency or a freelancer, on a home page or a page of its own, where each project has a page to go to, such as Case Study. Give it two to eight projects, the best first. The first takes the full width, and the rest hang in pairs, a landscape beside a portrait of the same height, swapping sides from one pair to the next. When the last project has no partner, the link to all the work takes that place. Photos are cropped to those shapes around their middle, or around the position you give. To have a picture grow into the cover of its case study, set morph, pass link={Link} from next/link and wrap both pages in Page Transition. Point the link back at the project's anchor, such as /#work-tidewater, and people land on the picture they left. For pictures that open in place, use Bento Gallery. For articles, use Blog Cards.",
     props: [

@@ -145,6 +145,12 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
         )}
       </Section>
 
+      {entry.usage ? (
+        <Section id="usage" title="How to use it">
+          <CodeBlock code={entry.usage} />
+        </Section>
+      ) : null}
+
       {isTemplate ? (
         <Section id="inside" title="What's inside">
           <ul className="grid gap-2 sm:grid-cols-2">

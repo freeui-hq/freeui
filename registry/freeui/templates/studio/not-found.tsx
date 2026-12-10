@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import { HeroStatement } from "@/registry/freeui/blocks/hero-statement"
 import { Frame } from "@/registry/freeui/templates/studio/frame"
 
@@ -9,6 +11,7 @@ export default function NotFound() {
         statement="There is no page on this wall."
         facts={[{ label: "Error", value: "404" }]}
         action={{ label: "See the work", href: "/#work" }}
+        link={Link}
       />
     </Frame>
   )

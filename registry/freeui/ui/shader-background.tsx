@@ -335,7 +335,7 @@ function createRenderer(layer: HTMLElement) {
 /**
  * A background drawn by one GLSL function you write, in your theme's colours, with your content on
  * top. Server render and first paint show `fallback`, which stays if WebGL is missing. The picture
- * follows the theme, stays sharp at any size or zoom, pauses off screen and in hidden tabs and
+ * follows the theme, is drawn at up to two dots a CSS pixel, pauses off screen and in hidden tabs and
  * holds still for reduced motion.
  */
 export function ShaderBackground({

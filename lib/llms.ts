@@ -213,6 +213,7 @@ export async function llmsFull() {
             "",
           ]
         : []),
+      ...(entry.usage ? ["### In an app", "", "```tsx", entry.usage, "```", ""] : []),
       "### Example",
       "",
       "```tsx",

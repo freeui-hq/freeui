@@ -2,7 +2,6 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { SharedElement } from "@/registry/freeui/ui/page-transition"
-import { Reveal } from "@/registry/freeui/ui/reveal"
 
 export type WorkGridProject = {
   /** Unique on the page. #work-<id> links to the project's place in the grid. */
@@ -189,47 +188,41 @@ export function WorkGrid({
             const { place, shape } = spotOf(index, projects.length)
             return (
               <li key={project.id} id={`work-${project.id}`} className={cn("scroll-mt-24", place)}>
-                <Reveal preset="mask" amount={0.15}>
-                  <Link href={project.href} className="group block outline-none">
-                    <Frame
-                      aria-hidden
-                      name={morph ? `work-${project.id}` : undefined}
-                      className={cn(
-                        "group-focus-visible:ring-ring/50 relative overflow-hidden group-focus-visible:ring-[3px]",
-                        shape
-                      )}
-                    >
-                      <div className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.025] motion-safe:group-focus-visible:scale-[1.025]">
-                        {/* The photo sits above the drawn picture, so a missing photo leaves that. */}
-                        <DrawnPicture index={index} />
-                        {project.image ? (
-                          <div
-                            className="absolute inset-0 bg-cover bg-center"
-                            style={{
-                              backgroundImage: `url("${project.image}")`,
-                              backgroundPosition: project.position,
-                            }}
-                          />
-                        ) : null}
-                      </div>
-                    </Frame>
-                    <Client
-                      className={cn(
-                        ruled,
-                        "mt-4",
-                        index === 0 && "md:mt-6 md:text-4xl lg:text-5xl"
-                      )}
-                    >
-                      {project.client}
-                    </Client>
-                    <p className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1">
-                      <span>{project.title}</span>
-                      {project.meta ? (
-                        <span className="text-muted-foreground">{project.meta}</span>
+                <Link href={project.href} className="group block outline-none">
+                  <Frame
+                    aria-hidden
+                    name={morph ? `work-${project.id}` : undefined}
+                    className={cn(
+                      "group-focus-visible:ring-ring/50 relative overflow-hidden group-focus-visible:ring-[3px]",
+                      shape
+                    )}
+                  >
+                    <div className="absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.025] motion-safe:group-focus-visible:scale-[1.025]">
+                      {/* The photo sits above the drawn picture, so a missing photo leaves that. */}
+                      <DrawnPicture index={index} />
+                      {project.image ? (
+                        <div
+                          className="absolute inset-0 bg-cover bg-center"
+                          style={{
+                            backgroundImage: `url("${project.image}")`,
+                            backgroundPosition: project.position,
+                          }}
+                        />
                       ) : null}
-                    </p>
-                  </Link>
-                </Reveal>
+                    </div>
+                  </Frame>
+                  <Client
+                    className={cn(ruled, "mt-4", index === 0 && "md:mt-6 md:text-4xl lg:text-5xl")}
+                  >
+                    {project.client}
+                  </Client>
+                  <p className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1">
+                    <span>{project.title}</span>
+                    {project.meta ? (
+                      <span className="text-muted-foreground">{project.meta}</span>
+                    ) : null}
+                  </p>
+                </Link>
               </li>
             )
           })}

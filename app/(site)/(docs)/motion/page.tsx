@@ -60,35 +60,6 @@ function snippetCode(key: SnippetKey) {
   ].join("\n")
 }
 
-const PAGES_CODE = `// app/page.tsx
-export default function Stories() {
-  return (
-    <PageTransition preset="rise">
-      <Link href="/spring">
-        <SharedElement name="spring" className="aspect-4/5 overflow-hidden rounded-xl">
-          <Cover />
-        </SharedElement>
-        Spring release
-      </Link>
-    </PageTransition>
-  )
-}
-
-// app/spring/page.tsx
-export default function Spring() {
-  return (
-    <PageTransition preset="rise">
-      <Link href="/" transitionTypes={["nav-back"]}>
-        All stories
-      </Link>
-      <SharedElement name="spring" className="aspect-5/2 overflow-hidden rounded-xl">
-        <Cover />
-      </SharedElement>
-      <h1>Spring release</h1>
-    </PageTransition>
-  )
-}`
-
 async function snippets() {
   const keys: SnippetKey[] = ["single", "single-delay", "group", "group-delay"]
   const entries = await Promise.all(
@@ -189,12 +160,15 @@ export default async function MotionPage() {
             <Link href="/components/page-transition" className="text-foreground underline underline-offset-4">
               Page Transition
             </Link>{" "}
-            carries the same motion from one page to the next. The old page clears in 0.18 seconds and the new one
-            comes to rest 0.42 seconds after the click. A picture that is on both pages grows from one place into the
-            other. Open a launch to see it.
+            carries the same motion from one page to the next, and the new page is at rest 0.42 seconds after the
+            click. A picture that is on both pages grows from one place into the other. Open a launch to see it.
           </p>
         </div>
-        <ComponentPreview preview={<PageTransitionDemo />} code={<CodeBlock code={PAGES_CODE} />} height={640} />
+        <ComponentPreview
+          preview={<PageTransitionDemo />}
+          code={<CodeBlock code={getEntry("page-transition")?.usage ?? ""} />}
+          height={640}
+        />
       </section>
 
       <section aria-labelledby="items" className="flex flex-col gap-6">

@@ -2,7 +2,6 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { Parallax } from "@/registry/freeui/ui/parallax"
-import { TextReveal } from "@/registry/freeui/ui/text-reveal"
 
 export type HeroStatementFact = { label: string; value: string }
 
@@ -15,7 +14,13 @@ export interface HeroStatementProps extends React.ComponentProps<"section"> {
   action?: { label: string; href: string } | null
   /** The light of a tall window on the wall behind the words. */
   light?: boolean
+  /** The component the link renders as, such as next/link. */
+  link?: React.ElementType
 }
+
+// The words arrive in CSS, which starts with the first paint: a large page's JavaScript may be
+// seconds behind it on a phone, and the sentence should not wait.
+const css = "@keyframes fui-statement{from{opacity:0;translate:0 0.35em;filter:blur(8px)}}"
 
 const FACTS: HeroStatementFact[] = [
   { label: "Studio", value: "Lisbon" },
@@ -40,10 +45,13 @@ export function HeroStatement({
   facts = FACTS,
   action = { label: "See the work", href: "#" },
   light = true,
+  link: Link = "a",
   className,
   ...props
 }: HeroStatementProps) {
-  const words = statement.trim().split(/\s+/).length
+  const words = statement.trim().split(/\s+/)
+  // However long the sentence, its last word sets off within a second of the first.
+  const stagger = Math.min(0.06, 1 / words.length)
 
   return (
     <section
@@ -56,21 +64,30 @@ export function HeroStatement({
     >
       {light ? <WindowLight /> : null}
 
-      <div className="mx-auto w-full max-w-6xl px-6 pt-40 pb-10 sm:pt-44 sm:pb-14">
-        <TextReveal
-          as="h1"
-          trigger="mount"
-          delay={0.1}
-          // However long the sentence, its last word sets off within a second of the first.
-          stagger={Math.min(0.06, 1 / words)}
+      <style href="fui-hero-statement" precedence="default">
+        {css}
+      </style>
+
+      <div className="mx-auto w-full max-w-6xl px-6 pt-[min(10rem,22svh)] pb-10 sm:pt-[min(11rem,22svh)] sm:pb-14">
+        <h1
           className={cn(
             // Letters carry space on their left. At this size it shows, so the margin takes it back.
             "-ms-[0.045em] font-medium tracking-[-0.045em] text-balance [overflow-wrap:anywhere]",
             sizeOf(statement)
           )}
         >
-          {statement}
-        </TextReveal>
+          {words.map((word, index) => (
+            <React.Fragment key={index}>
+              {index > 0 ? " " : null}
+              <span
+                className="inline-block animate-[fui-statement_0.65s_cubic-bezier(0.22,1,0.36,1)_backwards] motion-reduce:animate-none"
+                style={{ animationDelay: `${(0.1 + index * stagger).toFixed(3)}s` }}
+              >
+                {word}
+              </span>
+            </React.Fragment>
+          ))}
+        </h1>
 
         {facts.length || action ? (
           <div className="mt-14 border-t sm:mt-20 sm:flex sm:items-end sm:gap-6 sm:pt-5">
@@ -92,7 +109,7 @@ export function HeroStatement({
             ) : null}
             {action ? (
               <p className="flex pt-6 sm:flex-1 sm:justify-end sm:pt-0 sm:first:justify-start">
-                <a
+                <Link
                   href={action.href}
                   className="group focus-visible:ring-ring/50 inline-flex items-center gap-2 rounded-sm font-medium whitespace-nowrap outline-none focus-visible:ring-[3px]"
                 >
@@ -107,11 +124,11 @@ export function HeroStatement({
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden
-                    className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-x-1"
+                    className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-x-1 rtl:-scale-x-100 motion-safe:rtl:group-hover:-translate-x-1"
                   >
                     <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />
                   </svg>
-                </a>
+                </Link>
               </p>
             ) : null}
           </div>

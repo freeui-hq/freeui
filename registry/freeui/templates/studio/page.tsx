@@ -203,7 +203,8 @@ export default function Page() {
       <HeroStatement
         statement="We design brands and products that hold up in daylight."
         facts={FACTS}
-        action={{ label: "See the work", href: "#work" }}
+        action={{ label: "See the work", href: "/#work" }}
+        link={Link}
       />
       <WorkGrid
         id="work"

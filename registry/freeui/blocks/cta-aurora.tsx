@@ -42,7 +42,7 @@ function EqualActions({ actions }: { actions: CtaAction[] }) {
                 </span>
               ) : null}
               <span className={cn("flex flex-col", tall && "text-start")}>
-                {action.hint ? <span className="text-[0.6875rem] leading-tight opacity-80">{action.hint}</span> : null}
+                {action.hint ? <span className="text-xs leading-tight">{action.hint}</span> : null}
                 <span className={action.hint ? "text-base leading-tight font-semibold" : undefined}>{action.label}</span>
               </span>
             </a>
