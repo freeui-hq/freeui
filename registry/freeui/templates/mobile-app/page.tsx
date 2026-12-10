@@ -795,8 +795,7 @@ export default function Page() {
           <CtaAurora
             title="Take your next launch with you"
             description="The app is free with every Kite plan, on iOS and Android. Sign in, and your launches are already there."
-            primaryAction={{ label: "Download for iOS", href: APP_STORE }}
-            secondaryAction={{ label: "Download for Android", href: GOOGLE_PLAY }}
+            actions={STORES.map(({ label, sublabel = label, href }) => ({ hint: label, label: sublabel, href }))}
           />
         </div>
       </main>
