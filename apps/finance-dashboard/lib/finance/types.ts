@@ -1,3 +1,5 @@
+import type { Category, Spending } from "@/lib/categories"
+
 /**
  * The shapes the app works with. Money is in major units, so 12.5 is $12.50, and a negative amount
  * is money out. Dates are ISO, such as "2026-12-09", and months such as "2026-12".
@@ -29,7 +31,7 @@ export type Transaction = {
   description: string
   /** Who was paid, or who paid you, when the description does not say. */
   merchant?: string
-  category: string
+  category: Category
   /** The id of the account it belongs to. */
   account: string
   amount: number
@@ -45,10 +47,10 @@ export type Transaction = {
 export type Recurring = {
   id: string
   name: string
-  /** What else people call it, so that the assistant knows: "electricity". */
-  aka?: string[]
+  /** What else people call it, so that the assistant knows: "power, electricity". */
+  aka?: string
   merchant?: string
-  category: string
+  category: Category
   /** The id of the account it is paid from, or into. */
   account: string
   /** The day of the month it falls on. */
@@ -83,8 +85,8 @@ export type Occurrence = {
 export type Goal = {
   id: string
   name: string
-  /** What else people call it, so that the assistant knows: "emergency fund". */
-  aka?: string[]
+  /** What else people call it, so that the assistant knows: "emergency, emergency fund". */
+  aka?: string
   target: number
   saved: number
   /** Set aside every month. */
@@ -167,8 +169,8 @@ export type State = {
   /** Newest first. */
   transactions: Transaction[]
   recurring: Recurring[]
-  /** What each category may spend in a month. */
-  limits: Record<string, number>
+  /** What each category may spend in a month. One that is not here has no limit yet. */
+  limits: Partial<Record<Spending, number>>
   goals: Goal[]
   cards: Card[]
   securities: Security[]

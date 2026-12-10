@@ -7,36 +7,38 @@ import { AmountInput, Field } from "@/components/app/field"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { toast } from "@/components/ui/toast-stack"
+import type { Spending } from "@/lib/categories"
 import { openDialog, useOpenDialog } from "@/lib/dialogs"
 import { usualSpending } from "@/lib/finance/planning"
 import { inMonth, spentIn } from "@/lib/finance/spending"
-import { currencySymbol, formatDate, formatMoney, formatSigned, formatWhole, parseAmount } from "@/lib/format"
+import { currencySymbol, formatDate, formatMoney, formatSigned, formatWhole } from "@/lib/format"
 import { setLimits, useAppState, useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { BudgetBar } from "./budget-bar"
+import { limitFrom } from "./limit-from"
 import { MonthBars } from "./month-bars"
 import { Remaining } from "./remaining"
 
-function LimitForm({ category, limit, onDone }: { category: string; limit: number; onDone: () => void }) {
+function LimitForm({ category, limit, onDone }: { category: Spending; limit: number | undefined; onDone: () => void }) {
   const state = useAppState()
-  const [text, setText] = React.useState(String(limit))
+  const [text, setText] = React.useState(limit === undefined ? "" : String(limit))
   const [error, setError] = React.useState<string>()
   const input = React.useRef<HTMLInputElement>(null)
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
-    const value = parseAmount(text)
+    const value = limitFrom(text)
     if (value === null) {
-      setError("Enter an amount, such as 250.")
+      setError("Enter an amount, such as 250, or nothing for no limit.")
       input.current?.focus()
       return
     }
     onDone()
     if (value === limit) return
     const undo = setLimits({ [category]: value })
-    toast(`${category} has a new limit`, {
-      description: (
+    toast(`${category} has ${value === undefined ? "no limit now" : "a new limit"}`, {
+      description: value === undefined ? undefined : (
         <>
           <span className="tabular-nums">{formatMoney(value)}</span> a month.
         </>
@@ -65,6 +67,7 @@ function LimitForm({ category, limit, onDone }: { category: string; limit: numbe
               ref={input}
               compact
               symbol={currencySymbol}
+              placeholder="None"
               value={text}
               onChange={(event) => {
                 setText(event.target.value)
@@ -81,9 +84,9 @@ function LimitForm({ category, limit, onDone }: { category: string; limit: numbe
   )
 }
 
-function Detail({ category, month, onClose }: { category: string; month: string; onClose: () => void }) {
+function Detail({ category, month, onClose }: { category: Spending; month: string; onClose: () => void }) {
   const transactions = useStore("transactions")
-  const limit = useStore("limits")[category] ?? 0
+  const limit = useStore("limits")[category]
   const spent = spentIn(transactions, month, category)
   const items = inMonth(transactions, month).filter((t) => t.category === category)
   const name = formatDate(month, "month")
@@ -102,7 +105,7 @@ function Detail({ category, month, onClose }: { category: string; month: string;
           <p className="flex flex-wrap items-baseline justify-between gap-x-4">
             <span className="flex items-baseline gap-1.5 tabular-nums">
               <span className="text-2xl font-semibold tracking-tight">{formatMoney(spent)}</span>
-              <span className="text-muted-foreground">of {formatMoney(limit)}</span>
+              {limit === undefined ? null : <span className="text-muted-foreground">of {formatMoney(limit)}</span>}
             </span>
             <Remaining spent={spent} limit={limit} />
           </p>
@@ -142,7 +145,7 @@ function Detail({ category, month, onClose }: { category: string; month: string;
 }
 
 /** One category in a month: what it spent and on what, the months before it, and its limit to change. */
-export function CategorySheet({ category, month, onClose }: { category: string | null; month: string; onClose: () => void }) {
+export function CategorySheet({ category, month, onClose }: { category: Spending | null; month: string; onClose: () => void }) {
   const sheet = React.useRef<HTMLDivElement>(null)
   // It steps aside while one of its transactions is open, and comes back after.
   const aside = useOpenDialog() !== null

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 
 import { answer } from "@/lib/assistant/answer"
+import type { Category } from "@/lib/categories"
 import { moved } from "@/lib/finance/accounts"
 import { sum } from "@/lib/finance/money"
 import { budgetTotal, spendingUpTo } from "@/lib/finance/planning"
@@ -13,7 +14,7 @@ import { aState } from "./a-state"
 const card: Account = { id: "card", name: "Card", kind: "credit", last4: "1", institution: "A bank", opening: 0 }
 
 /** A ledger: each line is a date, a category, an amount and, if it matters, what it was. */
-const ledger = (...lines: [date: string, category: string, amount: number, description?: string][]): Transaction[] =>
+const ledger = (...lines: [date: string, category: Category, amount: number, description?: string][]): Transaction[] =>
   lines.map(([date, category, amount, description = category], i) => ({
     id: String(i),
     date,
@@ -88,10 +89,10 @@ describe("whatever happened, every page says the same", () => {
   test.each(Array.from({ length: 40 }, (_, seed) => seed))("ledger %i", (seed) => {
     const random = seeded(seed + 1)
     const pick = <T>(all: T[]) => all[Math.floor(random() * all.length)]!
-    const lines = Array.from({ length: 60 }, (): [string, string, number, string?] => {
+    const lines = Array.from({ length: 60 }, (): [string, Category, number, string?] => {
       const date = `2026-${pick(["10", "11"])}-${String(1 + Math.floor(random() * 28)).padStart(2, "0")}`
       const amount = Math.round(random() * 40000) / 100
-      const category = pick(["Dining", "Shopping", "Travel", "Income", "Transfers"])
+      const category = pick<Category>(["Dining", "Shopping", "Travel", "Income", "Transfers"])
       if (category === "Income") return [date, category, amount, pick(["Salary", "Interest"])]
       return [date, category, random() < 0.45 ? amount : -amount]
     })

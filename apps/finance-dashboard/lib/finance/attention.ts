@@ -2,7 +2,7 @@ import { accountName } from "./balances"
 import { late } from "./bills"
 import { daysBetween, firstDay } from "./dates"
 import { goalTotals } from "./goals"
-import { budgetsFor, lastMonth, thisMonth } from "./spending"
+import { budgetsFor, isOver, lastMonth, thisMonth } from "./spending"
 import type { Card, Occurrence, State } from "./types"
 
 /** Something that wants doing, with what to say about it. The overview offers the way to do it. */
@@ -38,7 +38,7 @@ export function attention(state: State): Attention[] {
   )
   const more = bills.length - overdue.length
   const overBudget = budgetsFor(state, month)
-    .filter((budget) => budget.spent > budget.limit)
+    .filter(isOver)
     .map((budget): Attention => ({ id: `budget:${budget.category}:${month}`, kind: "over-budget", ...budget }))
   const { unassigned } = goalTotals(state)
   return [
@@ -67,7 +67,7 @@ export function notices(state: State): Notice[] {
   )
   const month = lastMonth(state)
   const over = budgetsFor(state, month)
-    .filter((budget) => budget.spent > budget.limit)
+    .filter(isOver)
     .map(
       (budget): Notice => ({
         id: `over:${budget.category}:${month}`,

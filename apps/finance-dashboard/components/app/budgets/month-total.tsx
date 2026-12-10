@@ -4,7 +4,7 @@ import { Panel } from "@/components/app/panel"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { LOCALE } from "@/lib/config"
 import { budgetTotal } from "@/lib/finance/planning"
-import { budgetsFor, thisMonth } from "@/lib/finance/spending"
+import { budgetsFor, isOver, thisMonth } from "@/lib/finance/spending"
 import { formatDate, formatMoney, moneyOptions } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -25,7 +25,7 @@ export function MonthTotal({ month }: { month: string }) {
   const state = useAppState()
   const { limit, spent, left, days, perDay } = budgetTotal(state, month)
   const over = budgetsFor(state, month)
-    .filter((budget) => budget.spent > budget.limit)
+    .filter(isOver)
     .map((budget) => budget.category)
   const name = formatDate(month, "month")
   const now = month === thisMonth(state)

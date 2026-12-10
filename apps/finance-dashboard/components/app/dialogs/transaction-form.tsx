@@ -11,9 +11,10 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast-stack"
-import { CATEGORIES } from "@/lib/categories"
+import { CATEGORIES, SPENDING, type Category } from "@/lib/categories"
 import { closeDialog } from "@/lib/dialogs"
 import { accountName, accountsOf } from "@/lib/finance/balances"
+import { isSpending } from "@/lib/finance/spending"
 import type { Transaction } from "@/lib/finance/types"
 import { currencySymbol, formatMoney, parseAmount } from "@/lib/format"
 import { addTransactions, removeTransactions, updateTransaction, useAppState } from "@/lib/store"
@@ -26,7 +27,9 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
   const [direction, setDirection] = React.useState(transaction && transaction.amount > 0 ? "in" : "out")
   const [amount, setAmount] = React.useState(transaction ? Math.abs(transaction.amount).toFixed(2) : "")
   const [description, setDescription] = React.useState(transaction?.description ?? "")
-  const [category, setCategory] = React.useState(transaction?.category ?? "Groceries")
+  // People often add a few of a kind, so it begins with what the last one was.
+  const usually = state.transactions.find(isSpending)?.category ?? SPENDING[0]!
+  const [picked, setPicked] = React.useState<Category>(transaction?.category ?? usually)
   // The transaction in the other account, when this one is a transfer.
   const other = state.transactions.find(({ id }) => id === transaction?.otherSide)
   const otherAccount = other && accountName(state, other.account).toLowerCase()
@@ -41,10 +44,12 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
   const form = React.useRef<HTMLFormElement>(null)
 
   // Transfers are made with Move money, which writes both sides. So only one that is already a
-  // transfer can stay one, and one with another side has to.
-  const categories = CATEGORIES.filter((each) =>
-    each === "Transfers" ? transaction?.category === "Transfers" : !other
-  )
+  // transfer can stay one, and one with another side has to. Nothing that goes out is income.
+  const choices = CATEGORIES.filter((each) => {
+    if (each === "Transfers") return transaction?.category === "Transfers"
+    return !other && (each !== "Income" || direction === "in")
+  })
+  const category = choices.includes(picked) ? picked : choices[0]!
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -120,7 +125,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
         value={direction}
         onValueChange={(next) => {
           setDirection(next)
-          if (!transaction) setCategory(next === "in" ? "Income" : "Groceries")
+          if (!transaction) setPicked(next === "in" ? "Income" : usually)
         }}
       />
 
@@ -154,8 +159,8 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
       <div className="grid grid-cols-2 gap-4">
         <Field label="Category">
           {(control) => (
-            <NativeSelect {...control} className="w-full" value={category} onChange={(event) => setCategory(event.target.value)}>
-              {categories.map((each) => (
+            <NativeSelect {...control} className="w-full" value={category} onChange={(event) => setPicked(event.target.value as Category)}>
+              {choices.map((each) => (
                 <NativeSelectOption key={each}>{each}</NativeSelectOption>
               ))}
             </NativeSelect>

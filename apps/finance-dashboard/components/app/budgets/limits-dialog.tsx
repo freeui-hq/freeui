@@ -8,27 +8,28 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast-stack"
+import { SPENDING } from "@/lib/categories"
 import { cents, sum } from "@/lib/finance/money"
 import { monthlyPay, usualSpending } from "@/lib/finance/planning"
-import { currencySymbol, formatMoney, formatWhole, parseAmount } from "@/lib/format"
+import { currencySymbol, formatMoney, formatWhole } from "@/lib/format"
 import { setLimits, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { BudgetBar } from "./budget-bar"
+import { limitFrom } from "./limit-from"
 
 function LimitsForm({ onDone }: { onDone: () => void }) {
   const state = useAppState()
   const id = React.useId()
   const { limits } = state
-  const categories = Object.keys(limits)
   const [texts, setTexts] = React.useState(() =>
-    Object.fromEntries(Object.entries(limits).map(([category, limit]) => [category, String(limit)]))
+    Object.fromEntries(SPENDING.map((category) => [category, String(limits[category] ?? "")]))
   )
   const [wrong, setWrong] = React.useState<string[]>([])
   const form = React.useRef<HTMLFormElement>(null)
 
-  const amountOf = (category: string) => parseAmount(texts[category] ?? "")
-  const total = sum(categories.map((category) => amountOf(category) ?? 0))
+  const amountOf = (category: string) => limitFrom(texts[category] ?? "")
+  const total = sum(SPENDING.map((category) => amountOf(category) ?? 0))
   const left = cents(monthlyPay(state) - total)
 
   function change(category: string, text: string) {
@@ -38,7 +39,7 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
-    const found = categories.filter((category) => amountOf(category) === null)
+    const found = SPENDING.filter((category) => amountOf(category) === null)
     setWrong(found)
     if (found.length) {
       form.current?.querySelector<HTMLElement>(`[name="${found[0]}"]`)?.focus()
@@ -46,9 +47,9 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
     }
 
     onDone()
-    const changed = categories.filter((category) => amountOf(category) !== limits[category])
+    const changed = SPENDING.filter((category) => amountOf(category) !== limits[category])
     if (!changed.length) return
-    const undo = setLimits(Object.fromEntries(changed.map((category) => [category, amountOf(category)!])))
+    const undo = setLimits(Object.fromEntries(changed.map((category) => [category, amountOf(category) ?? undefined])))
     toast(changed.length === 1 ? `${changed[0]} has a new limit` : `${changed.length} categories have new limits`, {
       type: "success",
       action: { label: "Undo", onClick: undo },
@@ -58,7 +59,7 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
   return (
     <form ref={form} onSubmit={submit} noValidate>
       <ul className="divide-y">
-        {categories.map((category, i) => {
+        {SPENDING.map((category, i) => {
           const usual = Math.round(usualSpending(state, category))
           const error = wrong.includes(category)
           return (
@@ -69,7 +70,7 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
                 <div className="mt-0.5 flex h-6 items-center text-xs text-muted-foreground">
                   <p id={`${id}-${i}-note`} className={cn(error && "font-medium text-destructive")}>
                     {error ? (
-                      "Enter an amount, or 0."
+                      "Enter an amount, or nothing."
                     ) : (
                       <>
                         Averaged <span className="tabular-nums">{formatWhole(usual)}</span>
@@ -101,6 +102,7 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
                   aria-describedby={`${id}-${i}-note`}
                   aria-invalid={error || undefined}
                   symbol={currencySymbol}
+                  placeholder="None"
                   value={texts[category] ?? ""}
                   onChange={(event) => change(category, event.target.value)}
                 />

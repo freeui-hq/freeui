@@ -1,7 +1,7 @@
 import { upcomingBills } from "@/lib/finance/bills"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { cents, sum } from "@/lib/finance/money"
-import { budgetsFor, leftToSpend, thisMonth } from "@/lib/finance/spending"
+import { budgetsFor, hasLimit, isOver, leftToSpend, thisMonth, type Budget } from "@/lib/finance/spending"
 import type { Goal, State } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatWhole } from "@/lib/format"
 
@@ -18,7 +18,7 @@ const GOALS = { label: "Goals", href: "/goals" }
 
 // ─── Budgets ────────────────────────────────────────────────────────────────
 
-const budgetRow = ({ category, spent, limit }: ReturnType<typeof budgetsFor>[number]): Row => ({
+const budgetRow = ({ category, spent, limit }: Budget & { limit: number }): Row => ({
   label: category,
   values: [`of ${formatWhole(limit)}`, formatMoney(spent)],
   bar: limit > 0 ? Math.min(1, spent / limit) : 1,
@@ -35,7 +35,7 @@ export const budgets: Topic = {
     const month = (q.periods[0] && monthIn(q.periods[0])) ?? thisMonth(state)
     const now = month === thisMonth(state)
     const during = now ? "this month" : `in ${monthName(state, month)}`
-    const all = budgetsFor(state, month)
+    const all = budgetsFor(state, month).filter(hasLimit)
     const next = ["Can I afford a $400 desk?", "What bills are coming up?"]
 
     if (q.categories.length) {
@@ -56,7 +56,7 @@ export const budgets: Topic = {
     }
 
     const { limit, spent, left, days, perDay } = leftToSpend(state)
-    const over = all.filter((budget) => budget.spent > budget.limit)
+    const over = all.filter(isOver)
     const asksOver = / over /.test(q.words)
     const asksHow = asksOver || !now || / (overspen|within|inside|under|stick|stay|track|keep|kept)/.test(q.words)
     const fullest = [...all].sort((a, b) => b.spent / (b.limit || 1) - a.spent / (a.limit || 1)).slice(0, 5)
@@ -109,7 +109,9 @@ export const afford: Topic = {
     const { holds, takes, leaves } = inChecking(state, coming) ?? { holds: 0, takes: 0, leaves: 0 }
     const rest = cents(leaves - price)
     const afterwards = `Once every bill due by ${dayName(state, by)} is paid, checking would still hold ${money(rest)}.`
-    const budget = budgetsFor(state, thisMonth(state)).find(({ category }) => category === q.categories[0])
+    const budget = budgetsFor(state, thisMonth(state))
+      .filter(hasLimit)
+      .find(({ category }) => category === q.categories[0])
     const over = budget ? cents(budget.spent + price - budget.limit) : 0
     const verdict = () => {
       if (rest < 0) {

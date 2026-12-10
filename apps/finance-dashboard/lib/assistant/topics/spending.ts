@@ -1,3 +1,4 @@
+import type { Spending } from "@/lib/categories"
 import { addMonths, dayIn, dayOfMonth, daysBetween, firstDay, lastDay, monthOf } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
 import { costOf, lastMonth, leftToSpend, merchants, thisMonth } from "@/lib/finance/spending"
@@ -72,7 +73,7 @@ function thanBefore(state: State, all: Transaction[], month: string, cost: numbe
 }
 
 /** A category's month against its budget. */
-function thanBudget(state: State, category: string | undefined, month: string, cost: number) {
+function thanBudget(state: State, category: Spending | undefined, month: string, cost: number) {
   const limit = category === undefined ? undefined : state.limits[category]
   if (limit === undefined) return null
   const left = cents(limit - cost)

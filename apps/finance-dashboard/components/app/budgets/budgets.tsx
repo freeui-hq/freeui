@@ -5,6 +5,7 @@ import * as React from "react"
 import { MonthSwitcher } from "@/components/app/month-switcher"
 import { PageHeader } from "@/components/app/page-header"
 import { Button } from "@/components/ui/button"
+import type { Spending } from "@/lib/categories"
 import { firstMonth } from "@/lib/finance/planning"
 import { thisMonth } from "@/lib/finance/spending"
 import { useAppState } from "@/lib/store"
@@ -18,7 +19,7 @@ import { MonthTotal } from "./month-total"
 export function Budgets() {
   const state = useAppState()
   const [month, setMonth] = React.useState(thisMonth(state))
-  const [opened, setOpened] = React.useState<{ category: string } | "limits" | null>(null)
+  const [opened, setOpened] = React.useState<{ category: Spending } | "limits" | null>(null)
   const close = () => setOpened(null)
 
   // Next.js keeps a page that is left, so what was open would still be open on the way back.

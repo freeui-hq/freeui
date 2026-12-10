@@ -2,7 +2,7 @@ import { accountOf } from "./balances"
 import { late, occurrences } from "./bills"
 import { addDays, addMonths, dayOfMonth, daysInMonth, firstDay, lastDay, monthOf, sameDay, weekdayOf } from "./dates"
 import { cents, sum } from "./money"
-import { leftToSpend, spentIn, thisMonth } from "./spending"
+import { leftToSpend, limitOf, spentIn, thisMonth } from "./spending"
 import type { Goal, Occurrence, State } from "./types"
 
 /** The first month there is anything to look back on. */
@@ -13,7 +13,7 @@ export const firstMonth = ({ since }: State) => monthOf(since)
 /** A month's budgets taken together. This month's are what the overview shows. */
 export function budgetTotal(state: State, month: string) {
   if (month === thisMonth(state)) return leftToSpend(state)
-  const limit = sum(Object.values(state.limits))
+  const limit = limitOf(state)
   const spent = spentIn(state.transactions, month)
   return { limit, spent, left: cents(limit - spent), days: 0, perDay: 0 }
 }

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 
 import { answer } from "@/lib/assistant/answer"
+import type { Category } from "@/lib/categories"
 import { cardPayment, creditUsed, interestThisYear, standing } from "@/lib/finance/accounts"
 import { accountsOf, cashOn, netWorthOn, owedOn } from "@/lib/finance/balances"
 import { occurrences, upcomingBills } from "@/lib/finance/bills"
@@ -20,7 +21,7 @@ const account = (id: string, kind: Account["kind"], opening: number): Account =>
   institution: "A bank",
   opening,
 })
-const entry = (account: string, amount: number, category = "Dining", date = "2026-12-05"): Transaction => ({
+const entry = (account: string, amount: number, category: Category = "Dining", date = "2026-12-05"): Transaction => ({
   id: `${account}${amount}`,
   date,
   description: category,

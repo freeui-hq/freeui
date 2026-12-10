@@ -1,11 +1,11 @@
 import { CircleDollarSign } from "lucide-react"
 
-import { categoryIcons } from "@/lib/categories"
+import { categories, type Category } from "@/lib/categories"
 import { cn } from "@/lib/utils"
 
 /** A category's icon in a soft circle. Decoration: the category is always written beside it. */
 export function CategoryMark({ category, className }: { category: string; className?: string }) {
-  const Icon = categoryIcons[category] ?? CircleDollarSign
+  const Icon = categories[category as Category]?.icon ?? CircleDollarSign
   return (
     <span
       aria-hidden

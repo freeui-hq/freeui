@@ -1,10 +1,12 @@
+import { CATEGORIES, type Category } from "@/lib/categories"
+
 import type { State } from "./types"
 
 /** A transaction read from a file, before it is added. */
 export type ImportedRow = {
   date: string
   description: string
-  category: string
+  category: Category
   amount: number
   note?: string
   /** There is already one like it: the same day, amount and description. */
@@ -98,7 +100,7 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
  * Reads a bank's CSV export. The columns are found by their names, and a description that has been
  * seen before gets the category it had then.
  */
-export function readTransactions(text: string, { transactions: known, since, today }: State, categories: string[]): ImportResult {
+export function readTransactions(text: string, { transactions: known, since, today }: State): ImportResult {
   const [header, ...lines] = parseCsv(text)
   if (!header) return { rows: [], problems: [], error: "The file is empty." }
 
@@ -162,7 +164,7 @@ export function readTransactions(text: string, { transactions: known, since, tod
       return
     }
 
-    const named = categories.find((category) => same(category, cell(line, at.category)))
+    const named = CATEGORIES.find((category) => same(category, cell(line, at.category)))
     const before = known.find((t) => same(t.description, description) || (t.merchant !== undefined && same(t.merchant, description)))
     const note = cell(line, at.note)
     rows.push({

@@ -692,7 +692,7 @@ describe("answers follow the money", () => {
   test("a limit that is passed is passed", () => {
     const tight = { ...sample, limits: { ...sample.limits, Dining: 50 } }
     const over = budgetsFor(tight, DEC).find((budget) => budget.category === "Dining")!
-    expect(answer(["Am I over budget?"], tight).text).toContain(formatMoney(cents(over.spent - over.limit)))
+    expect(answer(["Am I over budget?"], tight).text).toContain(formatMoney(cents(over.spent - over.limit!)))
   })
 })
 

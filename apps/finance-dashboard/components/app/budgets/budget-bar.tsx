@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils"
 
 const MOTION = "transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
 
-/** What was spent of a limit. Past it, the bar is all that was spent, and what went over is in orange. */
-export function BudgetBar({ spent, limit, className }: { spent: number; limit: number; className?: string }) {
+/** What was spent of a limit. Past it, the bar is all that was spent, and what went over is in orange. Without one it is empty. */
+export function BudgetBar({ spent, limit = Infinity, className }: { spent: number; limit?: number | undefined; className?: string }) {
   const over = spent > limit
   const within = over ? (limit / spent) * 100 : limit > 0 ? (Math.max(0, spent) / limit) * 100 : 0
   return (

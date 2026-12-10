@@ -1,3 +1,5 @@
+import { SPENDING, type Spending } from "@/lib/categories"
+
 import { addMonths, daysBetween, lastDay, monthOf, monthsFrom } from "./dates"
 import { cents, sum } from "./money"
 import type { Flow } from "./streams"
@@ -65,23 +67,44 @@ export const cashFlow = (state: State) =>
     return { month, income, spending }
   })
 
-/** What a month's money went on, in the order the budgets list it, with the month before for the change. */
-export const spendingByCategory = (state: State, month = lastMonth(state)) =>
-  Object.keys(state.limits)
+/** What each category cost. */
+export const costs = (transactions: Transactions) =>
+  new Map(inAndOut(transactions).uses.map(({ label, amount }) => [label, amount]))
+
+/** The categories in the order the pages list them, and after them anything else that cost something. */
+export const listed = (...all: Map<string, number>[]) =>
+  [...new Set([...SPENDING, ...all.flatMap((each) => [...each.keys()])])] as Spending[]
+
+/** What a month's money went on, with the month before for the change. */
+export function spendingByCategory({ transactions, today }: State, month = lastMonth({ today })) {
+  const now = costs(inMonth(transactions, month))
+  const before = costs(inMonth(transactions, addMonths(month, -1)))
+  return listed(now, before)
     .map((category) => ({
       id: category.toLowerCase(),
       label: category,
-      amount: spentIn(state.transactions, month, category),
-      previous: spentIn(state.transactions, addMonths(month, -1), category),
+      amount: now.get(category) ?? 0,
+      previous: before.get(category) ?? 0,
     }))
-    .filter((category) => category.amount > 0 || category.previous > 0)
+    .filter(({ amount, previous }) => amount > 0 || previous > 0)
+}
 
-export const budgetsFor = (state: State, month = lastMonth(state)) =>
-  Object.entries(state.limits).map(([category, limit]) => ({
-    category,
-    limit,
-    spent: spentIn(state.transactions, month, category),
-  }))
+/** What a category has spent in a month, and may. Its limit is undefined until it has one. */
+export type Budget = { category: Spending; spent: number; limit: number | undefined }
+
+/** Every category's budget, for a month. */
+export function budgetsFor({ transactions, limits, today }: State, month = lastMonth({ today })): Budget[] {
+  const spent = costs(inMonth(transactions, month))
+  return listed(spent).map((category) => ({ category, spent: spent.get(category) ?? 0, limit: limits[category] }))
+}
+
+export const hasLimit = (budget: Budget): budget is Budget & { limit: number } => budget.limit !== undefined
+
+export const isOver = (budget: Budget): budget is Budget & { limit: number } =>
+  hasLimit(budget) && budget.spent > budget.limit
+
+/** What every category may spend in a month, together. */
+export const limitOf = ({ limits }: State) => sum(Object.values(limits).map((limit) => limit ?? 0))
 
 /** Who the money went to, the largest first. */
 export function merchants(transactions: Transactions) {
@@ -104,7 +127,7 @@ export function spendingByDay(transactions: Transactions) {
 
 /** What the budgets leave for the rest of this month, and what that is a day, today included. */
 export function leftToSpend(state: State) {
-  const limit = sum(Object.values(state.limits))
+  const limit = limitOf(state)
   const spent = spentIn(state.transactions, thisMonth(state))
   const left = cents(limit - spent)
   const days = daysBetween(state.today, lastDay(thisMonth(state))) + 1

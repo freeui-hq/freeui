@@ -59,7 +59,7 @@ export const bills: Topic = {
     q.cues.has("overdue") ||
     (q.cues.has("bill") &&
       (!q.cues.has("spend") || q.cues.has("biggest") || / fixed costs /.test(q.words)) &&
-      q.categories.every((category) => category === "Bills")),
+      q.categories.every((category) => /^bills?$/i.test(category))),
   takes: ["periods", "stranger"],
   among: { what: "bills", names: ({ recurring }) => recurring.filter((item) => item.kind === "bill").map((item) => item.name) },
   answer(q, state) {

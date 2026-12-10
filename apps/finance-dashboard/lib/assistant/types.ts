@@ -1,3 +1,4 @@
+import type { Spending } from "@/lib/categories"
 import type { OpenDialog } from "@/lib/dialogs"
 import type { Point } from "@/lib/finance/balances"
 import type { Account, Goal, Recurring, Security, State, Transaction } from "@/lib/finance/types"
@@ -19,7 +20,7 @@ export type Question = {
   except: boolean
   /** How many it asks for: "top 5". */
   count: number | null
-  categories: string[]
+  categories: Spending[]
   /** Who was paid. */
   merchants: string[]
   /** They are beside the categories, not in them: "coffee and groceries". */

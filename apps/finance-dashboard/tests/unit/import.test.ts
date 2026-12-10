@@ -1,10 +1,9 @@
 import { describe, expect, test } from "vitest"
 
-import { CATEGORIES } from "@/lib/categories"
 import { parseCsv, readAmount, readDate, readTransactions } from "@/lib/finance/import"
 import { sample } from "@/lib/finance/sample"
 
-const read = (text: string) => readTransactions(text, sample, CATEGORIES)
+const read = (text: string) => readTransactions(text, sample)
 
 describe("CSV", () => {
   test("quoted cells hold commas, quotes and line breaks", () => {

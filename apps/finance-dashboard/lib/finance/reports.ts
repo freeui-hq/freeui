@@ -1,6 +1,6 @@
 import { addDays, addMonths, firstDay, lastDay, monthOf, monthsFrom, sameDay, weekdayOf } from "./dates"
 import { cents } from "./money"
-import { costOf, inAndOut, lastMonth, merchants, spendingByDay, spentIn, thisMonth } from "./spending"
+import { costs, inAndOut, inMonth, lastMonth, listed, merchants, spendingByDay, thisMonth } from "./spending"
 import type { Flow } from "./streams"
 import type { State } from "./types"
 
@@ -73,16 +73,17 @@ export type MonthValue = { month: string; value: number | null }
 
 /** What each category came to in a period, in the one before it, and in each of twelve months. */
 export function trends(state: State, period: Period) {
+  const { transactions } = state
   const earlier = before(state, period)
-  return Object.keys(state.limits).map((category) => {
-    const mine = state.transactions.filter((t) => t.category === category)
-    return {
-      category,
-      total: costOf(within(mine, period)),
-      previous: earlier && costOf(within(mine, earlier)),
-      months: yearTo(period).map((month) => ({ month, value: spentIn(mine, month) })),
-    }
-  })
+  const now = costs(within(transactions, period))
+  const then = earlier && costs(within(transactions, earlier))
+  const months = yearTo(period).map((month) => ({ month, spent: costs(inMonth(transactions, month)) }))
+  return listed(now, ...months.map(({ spent }) => spent)).map((category) => ({
+    category,
+    total: now.get(category) ?? 0,
+    previous: then && (then.get(category) ?? 0),
+    months: months.map(({ month, spent }) => ({ month, value: spent.get(category) ?? 0 })),
+  }))
 }
 
 /** What part of each month's income was kept, for twelve months. */

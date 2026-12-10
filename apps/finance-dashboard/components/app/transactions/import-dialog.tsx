@@ -10,7 +10,6 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { toast } from "@/components/ui/toast-stack"
-import { CATEGORIES } from "@/lib/categories"
 import { accountName, accountsOf } from "@/lib/finance/balances"
 import { readTransactions, type ImportResult } from "@/lib/finance/import"
 import { formatDate, formatMoney, formatSigned } from "@/lib/format"
@@ -54,7 +53,7 @@ function Import({ onDone }: { onDone: () => void }) {
 
   async function choose(chosen: File | undefined) {
     if (!chosen) return
-    const result = readTransactions(await chosen.text(), state, CATEGORIES)
+    const result = readTransactions(await chosen.text(), state)
     setFile({ name: chosen.name, result })
     // What looks like it is already here is left out until someone says otherwise.
     setLeft(new Set(result.rows.flatMap((row, i) => (row.duplicate ? [i] : []))))

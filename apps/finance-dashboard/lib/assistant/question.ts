@@ -1,4 +1,4 @@
-import { CATEGORIES } from "@/lib/categories"
+import { categories, SPENDING } from "@/lib/categories"
 import { isSpending } from "@/lib/finance/spending"
 import type { Account, Recurring, State, Transaction } from "@/lib/finance/types"
 
@@ -6,21 +6,7 @@ import { blanked, findPeriods, numberOf } from "./period"
 import type { Question } from "./types"
 import { alike, cuesIn, isCommon, plain, spelled } from "./words"
 
-/** Other words for a category. Its own name counts too, and a word can stand for two. */
-const CATEGORY_WORDS: Record<string, string> = {
-  Housing: "house, apartment, flat, mortgage",
-  Groceries: "grocery, grocery trip, grocery run, food shopping, supermarket, food",
-  Dining:
-    "eating out, eat out, ate out, eaten out, going out, restaurant, restaurants, takeout, take out, takeaway, takeaways, lunch, lunches, dinner, dinners, meals, food",
-  Transport: "transportation, public transport, commuting, commute, taxi, taxis, getting around",
-  Shopping: "clothes, clothing",
-  Travel: "traveling, travelling, trip, trips, vacation, vacations, holiday, flight, flights, fly, flew, hotel, hotels",
-  Bills: "utilities, utility",
-  Health: "healthcare, medical, doctor, doctors, medicine",
-  Subscriptions: "subscription, subs, streaming",
-}
-
-/** Words for the accounts of a kind. */
+/** What people call the accounts of a kind. */
 const ACCOUNT_WORDS: Record<Account["kind"], string> = {
   checking: "checking, debit card",
   savings: "savings, have i saved",
@@ -40,10 +26,10 @@ const COUNT = new RegExp(
 /** Words that a name comes after: "on pets", "my pension". */
 const BEFORE_NAMES = new Set("about on at for from in with of my the a an our any some called".split(" "))
 
-const list = (words: string | undefined) => words?.split(", ") ?? []
 const tokens = (words: string) => words.split(" ").filter(Boolean)
-/** Each of some phrases, with what it stands for. */
-const pairs = <T>(phrases: string[], one: T) => phrases.map((phrase) => [phrase, one] as const)
+/** Each phrase for something, with what it stands for. */
+const pairs = <T>(one: T, name: string, aka = "") =>
+  [name, ...aka.split(", ")].filter(Boolean).map((phrase) => [phrase, one] as const)
 
 /** Who a transaction paid, as merchants() in lib/finance names them. */
 export const payee = (t: Transaction) => t.merchant ?? t.description
@@ -65,11 +51,9 @@ export const mentions = (t: Transaction, words: string) =>
 export function read(text: string, state: State): Question {
   const spending = state.transactions.filter(isSpending)
   const payees = [...new Set(spending.map(payee))]
-  const categories = CATEGORIES.filter((each) => each !== "Income" && each !== "Transfers").flatMap((category) =>
-    pairs([category.toLowerCase(), ...list(CATEGORY_WORDS[category])], category)
-  )
+  const called = SPENDING.flatMap((category) => pairs(category, category.toLowerCase(), categories[category].aka))
   const names = [...payees, ...state.goals.map((goal) => goal.name), ...state.securities.map((each) => each.name)]
-  const known = [...MONTHS, ...categories.map(([phrase]) => phrase), ...names.flatMap((name) => tokens(plain(name)))]
+  const known = [...MONTHS, ...called.map(([phrase]) => phrase), ...names.flatMap((name) => tokens(plain(name)))]
   const words = ` ${tokens(plain(text))
     .map((word) => spelled(word, known))
     .join(" ")} `
@@ -97,17 +81,12 @@ export function read(text: string, state: State): Question {
   const isName = ([name]: readonly [string, unknown]) => tokens(name).length > 1 || !isCommon(name)
   const inFull = find(payees.map((each) => [plain(each).trim(), each] as const).filter(isName))
   const accountsInFull = find(state.accounts.map((each) => [plain(each.name).trim(), each] as const).filter(isName))
-  const goalNames = state.goals.flatMap((each) =>
-    pairs(
-      [
-        plain(each.name)
-          .trim()
-          .replace(/^(a|the|my) /, ""),
-        ...(each.aka ?? []),
-      ],
-      each
-    )
-  )
+  const goalNames = state.goals.flatMap((each) => {
+    const name = plain(each.name)
+      .trim()
+      .replace(/^(a|the|my) /, "")
+    return pairs(each, name, each.aka)
+  })
   const goalInFull = find(goalNames.filter(isName))[0]
   const cues = cuesIn(rest)
   const amount = AMOUNT.exec(rest)
@@ -116,14 +95,14 @@ export function read(text: string, state: State): Question {
   rest = when.rest
   const count = COUNT.exec(rest)
   if (count) blank(count.index + 1, count[0].length - 2)
-  const inCategories = find(categories)
-  const ofKind = find(state.accounts.flatMap((each) => pairs(list(ACCOUNT_WORDS[each.kind]), each)))
+  const inCategories = find(called)
+  const ofKind = find(state.accounts.flatMap((each) => pairs(each, "", ACCOUNT_WORDS[each.kind])))
   const accounts = accountsInFull.length ? accountsInFull : ofKind
   // "A new phone" is not the phone bill.
   const bills = state.recurring.filter(({ kind }) => kind === "bill" || kind === "subscription")
   const billInFull = / (a|new) (phone|tv) /.test(rest)
     ? undefined
-    : find(bills.flatMap((each) => pairs([plain(each.name).trim(), ...(each.aka ?? [])], each)))[0]
+    : find(bills.flatMap((each) => pairs(each, plain(each.name).trim(), each.aka)))[0]
   const loose = / (\d{2,}(?:\.\d+)?) /.exec(rest)?.[1]
 
   // What is left that is not a common word is a name, or part of one.
@@ -146,7 +125,7 @@ export function read(text: string, state: State): Question {
   const security = isPlace ? undefined : best(state.securities, ({ name, symbol }) => `${name} ${symbol}`, exactly)[0]
   // "Groceries at Juniper Market" is about one thing, "coffee and groceries" about two.
   const isList = / (and|or|plus|vs|versus) /.test(words)
-  const isIn = (each: string) => spending.some((t) => payee(t) === each && inCategories.includes(t.category))
+  const isIn = (each: string) => spending.some((t) => payee(t) === each && inCategories.some((category) => category === t.category))
   const merchants = (inFull.length ? inFull : best(payees, (each) => each, alike)).filter(
     (each) => !inCategories.length || isList || isIn(each)
   )

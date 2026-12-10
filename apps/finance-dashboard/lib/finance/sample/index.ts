@@ -24,16 +24,16 @@ export const sample: State = {
     Subscriptions: 30,
   },
   goals: [
-    { id: "rainy-day", name: "Rainy day fund", aka: ["emergency", "emergency fund"], target: 15000, saved: 12400, monthly: 250, note: "Six months of rent and bills." },
+    { id: "rainy-day", name: "Rainy day fund", aka: "emergency, emergency fund", target: 15000, saved: 12400, monthly: 250, note: "Six months of rent and bills." },
     { id: "lisbon", name: "Two weeks in Lisbon", target: 4200, saved: 2730, monthly: 300, by: "2027-05" },
     { id: "bike", name: "A bike for the commute", target: 1800, saved: 1150, monthly: 150, by: "2027-04" },
     {
       id: "home",
       name: "A place of our own",
-      aka: ["a house", "a home", "the home", "our home", "house deposit", "down payment", "buy a place", "buy a flat", "buy an apartment"],
       target: 24000,
       saved: 8600,
       monthly: 500,
+      aka: "a house, a home, the home, our home, house deposit, down payment, buy a place, buy a flat, buy an apartment",
       note: "Ten percent of something small, near the water.",
     },
   ],

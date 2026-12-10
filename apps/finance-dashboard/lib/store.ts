@@ -265,8 +265,8 @@ export function payBill({ id, recurring, amount }: Occurrence) {
 
 // ─── Budgets and goals ──────────────────────────────────────────────────────
 
-/** Sets what some categories may spend in a month. */
-export const setLimits = changing("setLimits", ({ limits }, to: Record<string, number>) => ({
+/** Sets what some categories may spend in a month. Undefined is no limit. */
+export const setLimits = changing("setLimits", ({ limits }, to: State["limits"]) => ({
   limits: changed(limits, to),
 }))
 

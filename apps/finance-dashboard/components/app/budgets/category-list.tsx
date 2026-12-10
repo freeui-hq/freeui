@@ -2,6 +2,7 @@
 
 import { CategoryMark } from "@/components/app/category-mark"
 import { Panel } from "@/components/app/panel"
+import type { Spending } from "@/lib/categories"
 import { dayOfMonth, daysInMonth } from "@/lib/finance/dates"
 import { monthGone } from "@/lib/finance/planning"
 import { budgetsFor, thisMonth } from "@/lib/finance/spending"
@@ -12,7 +13,7 @@ import { BudgetBar } from "./budget-bar"
 import { Remaining } from "./remaining"
 
 /** Every category against its limit. This month, a line through them all is today. Choosing one opens it. */
-export function CategoryList({ month, onOpen }: { month: string; onOpen: (category: string) => void }) {
+export function CategoryList({ month, onOpen }: { month: string; onOpen: (category: Spending) => void }) {
   const state = useAppState()
   const now = month === thisMonth(state)
 
@@ -42,7 +43,7 @@ export function CategoryList({ month, onOpen }: { month: string; onOpen: (catego
               </span>
               <span className="relative col-span-2 @3xl:col-span-1">
                 <BudgetBar spent={spent} limit={limit} />
-                {now && spent <= limit ? (
+                {now && limit !== undefined && spent <= limit ? (
                   // Where the panel is wide it is as tall as the row, so that it meets the next one's.
                   <span
                     aria-hidden
@@ -52,7 +53,7 @@ export function CategoryList({ month, onOpen }: { month: string; onOpen: (catego
                 ) : null}
               </span>
               <span className="col-span-2 text-xs text-muted-foreground tabular-nums @3xl:col-span-1 @3xl:text-end @3xl:text-sm">
-                {formatMoney(spent)} of {formatMoney(limit)}
+                {formatMoney(spent)} {limit === undefined ? "spent" : `of ${formatMoney(limit)}`}
               </span>
             </button>
           </li>

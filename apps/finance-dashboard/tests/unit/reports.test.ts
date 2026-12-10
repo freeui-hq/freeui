@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest"
 
+import type { Category } from "@/lib/categories"
 import { weekdayOf } from "@/lib/finance/dates"
 import { sum } from "@/lib/finance/money"
 import { before, flowsIn, keptByMonth, lastMonths, monthsIn, places, quietDays, reportCsv, shades, shareKept, monthSoFar, totalsIn, trends, within, yearOfDays, yearTo } from "@/lib/finance/reports"
@@ -10,7 +11,7 @@ import type { Transaction } from "@/lib/finance/types"
 const { transactions } = sample
 
 /** A small ledger: each line is a date, a category, an amount and, if it matters, what it was. */
-const ledger = (...lines: [date: string, category: string, amount: number, description?: string][]): Transaction[] =>
+const ledger = (...lines: [date: string, category: Category, amount: number, description?: string][]): Transaction[] =>
   lines.map(([date, category, amount, description = category], i) => ({
     id: String(i),
     date,
@@ -117,7 +118,8 @@ describe("categories over time", () => {
   })
   test("this month is held against the same days of the last", () => {
     const some = ledger(["2026-11-09", "Dining", -10], ["2026-11-10", "Dining", -100], ["2026-12-01", "Dining", -25])
-    expect(trends({ ...sample, transactions: some, limits: { Dining: 100 } }, monthSoFar(sample))).toMatchObject([{ total: 25, previous: 10 }])
+    const dining = trends({ ...sample, transactions: some }, monthSoFar(sample)).find((each) => each.category === "Dining")
+    expect(dining).toMatchObject({ total: 25, previous: 10 })
   })
   test("the twelve months end with the period", () => {
     expect(yearTo(lastMonths(sample, 1)).at(0)).toBe("2025-12")

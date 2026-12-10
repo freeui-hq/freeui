@@ -31,7 +31,7 @@ export const isNarrow = (q: Question) => q.categories.length > 0 || q.merchants.
 export const isAbout = (q: Question, kind: Account["kind"]) => q.accounts.some((account) => account.kind === kind)
 
 function isNamed(q: Question, t: Transaction) {
-  const inCategory = q.categories.includes(t.category)
+  const inCategory = q.categories.some((category) => category === t.category)
   const toMerchant = q.merchants.includes(payee(t))
   const isOne = q.apart
     ? inCategory || toMerchant
