@@ -1,0 +1,107 @@
+"use client"
+
+import * as React from "react"
+import { Download, Printer } from "lucide-react"
+
+import { PageHeader } from "@/components/app/page-header"
+import { Button } from "@/components/ui/button"
+import { SegmentedControl } from "@/components/ui/segmented-control"
+import { toast } from "@/components/ui/toast-stack"
+import { lastMonths, reportCsv, thisMonth, totalsIn } from "@/lib/finance/reports"
+import { LAST_MONTH, THIS_MONTH } from "@/lib/finance/spending"
+import { formatDate, formatMoney } from "@/lib/format"
+import { useStore } from "@/lib/store"
+
+import { CategoryTrends } from "./category-trends"
+import { Kept } from "./kept"
+import { periodName } from "./period"
+import { Streams } from "./streams"
+import { TopPlaces } from "./top-places"
+import { YearByDay } from "./year-by-day"
+
+/** The periods to choose from, each with a name short enough for a phone. */
+const PERIODS = [
+  { id: "this", label: "This month", short: formatDate(THIS_MONTH, "shortMonth"), period: thisMonth },
+  { id: "last", label: "Last month", short: formatDate(LAST_MONTH, "shortMonth"), period: lastMonths(1) },
+  { id: "3", label: "3 months", short: "3M", period: lastMonths(3) },
+  { id: "6", label: "6 months", short: "6M", period: lastMonths(6) },
+  { id: "12", label: "12 months", short: "12M", period: lastMonths(12) },
+]
+
+/** Hands the browser a file to save. */
+function save(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }))
+  const link = document.createElement("a")
+  link.href = url
+  link.download = name
+  link.click()
+  // Safari is still reading it when the click returns.
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** Where the money came from and where it went, over a period to choose. */
+export function Reports() {
+  const transactions = useStore("transactions")
+  const [id, setId] = React.useState("6")
+  // Nothing is announced until the period changes: what the page shows on arrival is not news.
+  const [changed, setChanged] = React.useState(false)
+  const { period } = PERIODS.find((each) => each.id === id)!
+  const { income, spending } = totalsIn(transactions, period)
+
+  function exportCsv() {
+    const name = `halcyon-${period.from}-to-${period.to}.csv`
+    save(name, reportCsv(transactions, period))
+    toast(`Exported ${periodName(period)}`, { type: "success", description: `Saved as ${name}.` })
+  }
+
+  return (
+    <div className="@container flex flex-col gap-6">
+      <PageHeader
+        title="Reports"
+        description="Where it came from, and where it went."
+        actions={
+          <>
+            <SegmentedControl
+              size="sm"
+              aria-label="Period"
+              value={id}
+              onValueChange={(next) => {
+                setId(next)
+                setChanged(true)
+              }}
+              options={PERIODS.map(({ id: value, label, short }) => ({
+                value,
+                label: (
+                  <>
+                    <span aria-hidden className="sm:hidden">
+                      {short}
+                    </span>
+                    <span className="max-sm:sr-only">{label}</span>
+                  </>
+                ),
+              }))}
+              className="max-sm:w-full print:hidden max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center"
+            />
+            <Button variant="outline" size="lg" className="max-sm:flex-1 print:hidden" onClick={() => window.print()}>
+              <Printer data-icon="inline-start" /> Print
+            </Button>
+            <Button variant="outline" size="lg" className="max-sm:flex-1 print:hidden" onClick={exportCsv}>
+              <Download data-icon="inline-start" /> Export CSV
+            </Button>
+          </>
+        }
+      />
+      <p role="status" className="sr-only">
+        {changed ? `${periodName(period)}: ${formatMoney(income)} came in and ${formatMoney(spending)} went out.` : ""}
+      </p>
+
+      <Streams period={period} />
+      <YearByDay period={period} />
+      <CategoryTrends period={period} />
+      <div className="grid gap-4 @2xl:grid-cols-2">
+        <TopPlaces period={period} />
+        <Kept period={period} />
+      </div>
+    </div>
+  )
+}

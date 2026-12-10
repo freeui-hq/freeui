@@ -1,0 +1,42 @@
+"use client"
+
+import { CategoryMark } from "@/components/app/category-mark"
+import { Panel } from "@/components/app/panel"
+import { places, type Period } from "@/lib/finance/reports"
+import { formatMoney } from "@/lib/format"
+import { useStore } from "@/lib/store"
+
+/** The shops, cafés and trips that took the most. */
+export function TopPlaces({ period }: { period: Period }) {
+  const top = places(useStore("transactions"), period).slice(0, 6)
+  const most = top[0]?.amount ?? 1
+  return (
+    <Panel title="Where you go most" description="Bills and subscriptions aside.">
+      {top.length ? (
+        <ol className="flex flex-col gap-4">
+          {top.map((place) => (
+            <li key={place.name} className="flex items-center gap-3.5">
+              <CategoryMark category={place.category} />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-baseline justify-between gap-4 text-sm">
+                  <span className="truncate font-medium">{place.name}</span>
+                  <span className="shrink-0 tabular-nums">{formatMoney(place.amount)}</span>
+                </p>
+                <div className="mt-1.5 flex items-center gap-4">
+                  <span aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                    <span className="block h-full rounded-full bg-chart-1" style={{ width: `${(place.amount / most) * 100}%` }} />
+                  </span>
+                  <span className="w-14 shrink-0 text-end text-xs text-muted-foreground tabular-nums">
+                    {place.count === 1 ? "1 visit" : `${place.count} visits`}
+                  </span>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-sm text-muted-foreground">Nowhere yet.</p>
+      )}
+    </Panel>
+  )
+}

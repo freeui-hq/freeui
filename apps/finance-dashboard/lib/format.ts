@@ -13,6 +13,8 @@ const signedMoney = number({ ...moneyOptions, signDisplay: "exceptZero" })
 const percent = number({ style: "percent", maximumFractionDigits: 0 })
 const rate = number({ style: "percent", maximumFractionDigits: 2 })
 const signedPercent = number({ style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" })
+const finePercent = number({ style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero" })
+const plain = number({ maximumFractionDigits: 4 })
 
 /** "$" */
 export const currencySymbol =
@@ -42,6 +44,10 @@ export const formatPercent = (fraction: number) => minus(percent.format(fraction
 export const formatRate = (fraction: number) => rate.format(fraction)
 /** +1.4% */
 export const formatChange = (fraction: number) => minus(signedPercent.format(fraction))
+/** +1.42%, for prices, where a tenth of a percent is a lot. */
+export const formatFineChange = (fraction: number) => minus(finePercent.format(fraction))
+/** 1,038.226 */
+export const formatNumber = (n: number) => minus(plain.format(n))
 
 const dates = {
   /** Dec 9 */

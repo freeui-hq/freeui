@@ -80,34 +80,37 @@
   --sea-foreground: oklch(0.97 0.012 215);
 }
 
-.dark {
-  --background: oklch(0.172 0.02 240);
-  --foreground: oklch(0.948 0.01 220);
-  --card: oklch(0.208 0.024 240);
-  --card-foreground: oklch(0.948 0.01 220);
-  --popover: oklch(0.228 0.026 240);
-  --popover-foreground: oklch(0.948 0.01 220);
-  --primary: oklch(0.745 0.108 222);
-  --primary-foreground: oklch(0.19 0.035 240);
-  --secondary: oklch(0.262 0.028 240);
-  --secondary-foreground: oklch(0.948 0.01 220);
-  --muted: oklch(0.25 0.026 240);
-  --muted-foreground: oklch(0.71 0.027 228);
-  --accent: oklch(0.285 0.045 232);
-  --accent-foreground: oklch(0.88 0.06 218);
-  --destructive: oklch(0.7 0.17 23);
-  --border: oklch(0.288 0.026 240);
-  --input: oklch(0.32 0.028 240);
-  --ring: oklch(0.65 0.1 225);
-  --chart-1: oklch(0.745 0.108 222);
-  --chart-2: oklch(0.78 0.14 60);
-  --chart-3: oklch(0.76 0.1 183);
-  --chart-4: oklch(0.68 0.12 285);
-  --chart-5: oklch(0.84 0.09 90);
-  --positive: oklch(0.76 0.13 163);
-  --warm: oklch(0.78 0.14 60);
-  --sea: oklch(0.255 0.05 238);
-  --sea-foreground: oklch(0.97 0.012 215);
+/* For screens. A page is printed in the light theme. */
+@media screen {
+  .dark {
+    --background: oklch(0.172 0.02 240);
+    --foreground: oklch(0.948 0.01 220);
+    --card: oklch(0.208 0.024 240);
+    --card-foreground: oklch(0.948 0.01 220);
+    --popover: oklch(0.228 0.026 240);
+    --popover-foreground: oklch(0.948 0.01 220);
+    --primary: oklch(0.745 0.108 222);
+    --primary-foreground: oklch(0.19 0.035 240);
+    --secondary: oklch(0.262 0.028 240);
+    --secondary-foreground: oklch(0.948 0.01 220);
+    --muted: oklch(0.25 0.026 240);
+    --muted-foreground: oklch(0.71 0.027 228);
+    --accent: oklch(0.285 0.045 232);
+    --accent-foreground: oklch(0.88 0.06 218);
+    --destructive: oklch(0.7 0.17 23);
+    --border: oklch(0.288 0.026 240);
+    --input: oklch(0.32 0.028 240);
+    --ring: oklch(0.65 0.1 225);
+    --chart-1: oklch(0.745 0.108 222);
+    --chart-2: oklch(0.78 0.14 60);
+    --chart-3: oklch(0.76 0.1 183);
+    --chart-4: oklch(0.68 0.12 285);
+    --chart-5: oklch(0.84 0.09 90);
+    --positive: oklch(0.76 0.13 163);
+    --warm: oklch(0.78 0.14 60);
+    --sea: oklch(0.255 0.05 238);
+    --sea-foreground: oklch(0.97 0.012 215);
+  }
 }
 
 @layer base {
@@ -129,6 +132,40 @@
 [data-private] :is(.tabular-nums, [data-slot="number-ticker"]):not([data-private-ok] *, [data-private-ok]) {
   filter: blur(0.4em);
   user-select: none;
+}
+
+/*
+ * A printed page is the page alone, without the app around it, in the light theme. Printers leave
+ * backgrounds out unless they are asked for, and the bars and squares of the charts are backgrounds.
+ */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+  [data-slot="dashboard-shell"] > :is(a, aside),
+  [data-slot="dashboard-shell"] > div > header,
+  [data-slot="toast-stack"] {
+    display: none;
+  }
+  main {
+    max-width: none;
+    padding: 1px;
+    print-color-adjust: exact;
+  }
+  main section {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+  /* The deep water below takes the page's own colours again. */
+  :root main .sea {
+    --foreground: inherit;
+    --muted: inherit;
+    --muted-foreground: inherit;
+    --border: inherit;
+    --chart-1: inherit;
+    --warm: inherit;
+    background: none;
+  }
 }
 
 /*
