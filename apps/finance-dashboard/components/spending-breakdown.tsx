@@ -13,6 +13,8 @@ export type SpendingCategory = {
   amount: number
   /** Spent in the period before, to show the change. */
   previous?: number
+  /** Where the row leads, such as the category's transactions. Without it the row is plain. */
+  href?: string
 }
 
 export interface SpendingBreakdownProps extends Omit<React.ComponentProps<"section">, "title" | "children"> {
@@ -27,6 +29,8 @@ export interface SpendingBreakdownProps extends Omit<React.ComponentProps<"secti
   actions?: React.ReactNode
   currency?: string
   locale?: string
+  /** Called with a row's href when it is clicked without a modifier key, or chosen with Enter. Pass router.push to stay on the client. Without it, rows load the page. */
+  onNavigate?: (href: string) => void
 }
 
 /** The change against the period before. Less spending is the good direction. */
@@ -80,6 +84,7 @@ export function SpendingBreakdown({
   actions,
   currency = "USD",
   locale = "en-US",
+  onNavigate,
   className,
   ...props
 }: SpendingBreakdownProps) {
@@ -112,14 +117,16 @@ export function SpendingBreakdown({
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 })
   const rows = ranked.map((category, i) => {
     const row = { ...category, color: chartColor(i) }
-    if (category.refund > 0) return { ...row, money: signed.format(category.refund), share: "Refund", change: null }
-    const fraction = total ? category.amount / total : 0
-    return {
-      ...row,
-      money: money.format(category.amount),
-      share: fraction > 0 && fraction < 0.005 ? `<${percent.format(0.01)}` : percent.format(fraction),
-      change: changeOf(category.amount, category.previous, percent),
+    if (category.refund > 0) {
+      const refund = signed.format(category.refund)
+      return { ...row, money: refund, share: "Refund", change: null, spoken: `${category.label}, ${refund}, refund` }
     }
+    const fraction = total ? category.amount / total : 0
+    const spent = money.format(category.amount)
+    const share = fraction > 0 && fraction < 0.005 ? `<${percent.format(0.01)}` : percent.format(fraction)
+    const change = changeOf(category.amount, category.previous, percent)
+    const spoken = [category.label, spent, `${share} of spending`, ...(change ? [change.spoken] : [])].join(", ")
+    return { ...row, money: spent, share, change, spoken }
   })
 
   const listActive = hovered ?? focused ?? pinned
@@ -136,8 +143,17 @@ export function SpendingBreakdown({
     return () => document.removeEventListener("pointerdown", onPointerDown)
   }, [pinned])
 
+  // A plain click on a row goes through onNavigate. Modifier and middle clicks, and clicks a handler
+  // further out already took, keep the browser's way.
+  function follow(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (!onNavigate || event.defaultPrevented || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    onNavigate(event.currentTarget.getAttribute("href") ?? "")
+  }
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLOListElement>) {
-    const items = Array.from(event.currentTarget.children) as HTMLElement[]
+    const items = Array.from(event.currentTarget.children, (row) => row.querySelector("a") ?? (row as HTMLElement))
     const index = items.indexOf(event.target as HTMLElement)
     const moves: Record<string, number> = {
       ArrowDown: index + 1,
@@ -206,13 +222,13 @@ export function SpendingBreakdown({
             {rows.map((row, i) => (
               <li
                 key={row.id}
-                tabIndex={i === tabStop ? 0 : -1}
+                tabIndex={row.href ? undefined : i === tabStop ? 0 : -1}
                 suppressHydrationWarning
-                aria-label={`${row.label}, ${row.money}, ${row.refund > 0 ? "refund" : `${row.share} of spending`}${row.change ? `, ${row.change.spoken}` : ""}`}
+                aria-label={row.href ? undefined : row.spoken}
                 data-active={activeId === row.id || undefined}
                 onFocus={(event) => {
                   setStop(i)
-                  if (event.currentTarget.matches(":focus-visible")) setFocused(row.id)
+                  if (event.target.matches(":focus-visible")) setFocused(row.id)
                 }}
                 onBlur={() => setFocused(null)}
                 onPointerEnter={(event) => {
@@ -221,7 +237,7 @@ export function SpendingBreakdown({
                 onPointerDown={(event) => {
                   if (event.pointerType === "touch") setPinned(pinned === row.id ? null : row.id)
                 }}
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-md px-2 py-1.5 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-muted motion-reduce:transition-none @min-[21rem]:grid-cols-[auto_minmax(0,1fr)_auto_2.75rem_4.25rem]"
+                className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-md px-2 py-1.5 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 data-active:bg-muted motion-reduce:transition-none @min-[21rem]:grid-cols-[auto_minmax(0,1fr)_auto_2.75rem_4.25rem]"
               >
                 {/* Hollow where there is no slice. */}
                 <span
@@ -229,9 +245,25 @@ export function SpendingBreakdown({
                   className={cn("size-2.5 rounded-full", row.amount === 0 && "border border-muted-foreground")}
                   style={row.amount > 0 ? { background: row.color } : undefined}
                 />
-                <span className="min-w-0 break-words">{row.label}</span>
+                <span className="min-w-0 break-words">
+                  {row.href ? (
+                    // As large as the row, and its name reads the rest of it.
+                    <a
+                      href={row.href}
+                      onClick={follow}
+                      suppressHydrationWarning
+                      aria-label={row.spoken}
+                      className="outline-none after:absolute after:inset-0"
+                    >
+                      {row.label}
+                    </a>
+                  ) : (
+                    row.label
+                  )}
+                </span>
                 <span
                   suppressHydrationWarning
+                  aria-hidden={row.href ? true : undefined}
                   className={cn(
                     "text-right font-medium tabular-nums",
                     row.refund > 0 && "text-[color:var(--positive,inherit)]"
@@ -241,12 +273,14 @@ export function SpendingBreakdown({
                 </span>
                 <span
                   suppressHydrationWarning
+                  aria-hidden={row.href ? true : undefined}
                   className="col-start-2 text-xs text-muted-foreground tabular-nums @min-[21rem]:col-start-auto @min-[21rem]:justify-self-end @min-[21rem]:text-sm"
                 >
                   {row.share}
                 </span>
                 {row.change ? (
                   <span
+                    aria-hidden={row.href ? true : undefined}
                     className={cn(
                       "inline-flex items-center justify-end gap-1 text-xs tabular-nums @min-[21rem]:text-sm",
                       row.change.direction === "up" ? "text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]" : "text-muted-foreground"

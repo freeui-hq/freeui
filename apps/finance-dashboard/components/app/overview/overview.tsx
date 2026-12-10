@@ -14,6 +14,7 @@ import { upcomingBills } from "@/lib/finance/bills"
 import { allocation, portfolioHistory, watchlist } from "@/lib/finance/investments"
 import { cashFlow } from "@/lib/finance/spending"
 import { formatDate } from "@/lib/format"
+import { anchor, billsPath } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 
 import { AccountTiles } from "./account-tiles"
@@ -42,6 +43,7 @@ export function Overview() {
     name: recurring.name,
     due,
     amount,
+    href: anchor(billsPath(due)),
     ...(status === "scheduled" ? { status } : {}),
   }))
 

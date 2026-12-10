@@ -27,12 +27,7 @@ const LOOK = cn(
   "sm:rounded-2xl sm:border sm:bg-card sm:p-4 sm:shadow-xs sm:[&>[data-slot=data-table]]:-mx-4 sm:[&>[data-slot=data-table]]:-mb-4",
   "sm:[&>[data-slot=data-table]]:rounded-t-none sm:[&>[data-slot=data-table]]:rounded-b-2xl sm:[&>[data-slot=data-table]]:border-x-0 sm:[&>[data-slot=data-table]]:border-b-0",
   // A title like theirs.
-  "[&>div>h2]:text-sm [&>div>h2]:font-medium [&>div>h2]:tracking-normal",
-  // Less between the columns where there is hardly room for all five.
-  "sm:@max-[46rem]:[&_:is(td,th):not(:first-child)]:ps-2 sm:@max-[46rem]:[&_:is(td,th):not(:last-child)]:pe-2",
-  // On a phone, what is pending says so under its amount. Beside the category, it would leave that no room.
-  "max-sm:[&_[data-transaction]_.border-dashed]:hidden max-sm:[&_td_.border-dashed]:inline-flex",
-  "max-sm:[&_td>span:has(.border-dashed)]:flex-col-reverse max-sm:[&_td>span:has(.border-dashed)]:items-end max-sm:[&_td>span:has(.border-dashed)]:gap-1"
+  "[&>div>h2]:text-sm [&>div>h2]:font-medium [&>div>h2]:tracking-normal"
 )
 
 /** Every transaction, to find, look at, change, add and bring in. */

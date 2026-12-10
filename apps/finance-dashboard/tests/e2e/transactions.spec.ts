@@ -25,7 +25,7 @@ test("the totals of one account count what was moved into it and out", async ({ 
 
 test("figures lead to the transactions behind them, which come to the same", async ({ page }) => {
   await page.goto("/")
-  await page.getByRole("listitem", { name: /^Dining, \$348\.97/ }).click()
+  await page.getByRole("link", { name: /^Dining, \$348\.97/ }).click()
   await expect(page).toHaveURL("/transactions?category=Dining&month=2026-11")
   await expect(line(page)).toContainText("$348.97 out")
 
