@@ -159,6 +159,20 @@
 }
 
 /*
+ * A page that is held back until this browser's changes are in its figures (lib/display-script.ts)
+ * is an outline until then, but never for more than four seconds.
+ */
+[data-held] [data-slot="dashboard-shell"] :is(aside > *, header, main) > * {
+  animation: held 4s;
+}
+@keyframes held {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
+/*
  * A printed page is the page alone, without the app around it, in the light theme. Printers leave
  * backgrounds out unless they are asked for, and the bars and squares of the charts are backgrounds.
  */

@@ -32,6 +32,28 @@ test("a transaction counts on every page, and stays after a reload", async ({ pa
   await expect(page.getByRole("status").first()).toHaveText("1 of 509 transactions")
 })
 
+test("what was changed is in the first figures that show", async ({ page }) => {
+  await page.goto("/")
+  await spend(page)
+  await expect(card(page, /^Left to spend/)).toContainText("$1,716.95")
+  await page.addInitScript(() => {
+    const seen: string[] = []
+    const look = () => {
+      for (const each of document.querySelectorAll('main [data-slot="number-ticker"]')) {
+        if (each.checkVisibility({ visibilityProperty: true })) seen.push(each.textContent)
+      }
+      requestAnimationFrame(look)
+    }
+    requestAnimationFrame(look)
+    Object.assign(window, { seen })
+  })
+  await page.reload()
+  await expect(card(page, /^Left to spend/)).toContainText("$1,716.95")
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen)
+  expect(seen).toContain("$1,716.95")
+  expect(seen).not.toContain("$1,816.95")
+})
+
 test("Undo takes a transaction back", async ({ page }) => {
   await page.goto("/")
   await spend(page)

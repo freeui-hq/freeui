@@ -38,7 +38,7 @@ import { notices, type Notice } from "@/lib/finance/attention"
 import { late } from "@/lib/finance/bills"
 import { ago, formatDate, formatMoney } from "@/lib/format"
 import { anchor, route } from "@/lib/paths"
-import { markRead, useAppState } from "@/lib/store"
+import { markRead, useAppState, useHadKept } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 const icon = (Icon: React.ComponentType<{ strokeWidth?: number }>) => <Icon strokeWidth={1.75} />
@@ -178,6 +178,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const state = useAppState()
+  const hadKept = useHadKept()
 
   const pending = state.transactions.filter((t) => t.status === "pending").length
   const overdue = late(state).length
@@ -239,7 +240,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
         router.push(route(href))
       }}
     >
-      {children}
+      {/* Drawn anew with the changes this browser kept, or the figures would roll there from the loaded ones. */}
+      <React.Fragment key={hadKept ? "kept" : "loaded"}>{children}</React.Fragment>
       {/* Room at the end of the page for the tab bar, which floats over it on phones. */}
       <div aria-hidden className="h-(--tab-bar) print:hidden" />
       <TabBar current={sectionOf(pathname)} />

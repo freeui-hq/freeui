@@ -4,5 +4,9 @@ export const PRIVATE = "halcyon-private"
 /** Where it keeps what people have changed. See lib/store.ts. */
 export const DATA = "halcyon-data"
 
-/** Runs in the head, so the theme is right from the first paint. It does what applyDisplay() in lib/display.ts does. */
-export const displayScript = `(function(){try{var e=document.documentElement,t=localStorage.getItem("${THEME}");var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);e.classList.toggle("dark",d);e.style.colorScheme=d?"dark":"light";if(localStorage.getItem("${PRIVATE}"))e.dataset.private=""}catch(e){}})()`
+/**
+ * Runs in the head, so that the page is right from the first paint. It sets the theme and hides
+ * amounts as applyDisplay() in lib/display.ts does, and holds the page back when there are changes
+ * to make to it first, which StoreProvider in lib/store.ts ends.
+ */
+export const displayScript = `(function(){try{var e=document.documentElement,t=localStorage.getItem("${THEME}");var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);e.classList.toggle("dark",d);e.style.colorScheme=d?"dark":"light";if(localStorage.getItem("${PRIVATE}"))e.dataset.private="";if((localStorage.getItem("${DATA}")||"").includes('"changes":[{'))e.dataset.held=""}catch(e){}})()`

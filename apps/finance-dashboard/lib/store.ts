@@ -57,6 +57,8 @@ const doing = new Map<string, (state: State, ...given: unknown[]) => Partial<Sta
 let loaded: State | undefined
 let changes: Change[] = []
 let state!: State
+/** Whether there were changes from the start, kept from another visit. */
+let hadKept = false
 
 const listeners = new Set<() => void>()
 
@@ -126,6 +128,7 @@ export function start(from: State) {
   const onStorage = (event: StorageEvent) => {
     if (event.key === DATA) follow()
   }
+  hadKept = kept().changes.length > 0
   follow()
   window.addEventListener("storage", onStorage)
   return () => window.removeEventListener("storage", onStorage)
@@ -141,35 +144,46 @@ export function isTwoStep() {
 
 // ─── Reading it ─────────────────────────────────────────────────────────────
 
-const Loaded = React.createContext<State | null>(null)
-
-/** Hands the pages inside it what was loaded for them. */
-export function StoreProvider({ state: from, children }: { state: State; children: React.ReactNode }) {
-  React.useEffect(() => start(from), [from])
-  return React.createElement(Loaded, { value: from }, children)
-}
+const Now = React.createContext<State | null>(null)
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => void listeners.delete(listener)
 }
 
-function useRead<Read>(read: (state: State) => Read) {
-  const from = React.useContext(Loaded)
-  if (!from) throw new Error("The store is read inside StoreProvider, which app/(app)/layout.tsx puts around its pages.")
-  return React.useSyncExternalStore(
+/** Hands the pages inside it what was loaded for them, with what has been changed since. */
+export function StoreProvider({ state: from, children }: { state: State; children: React.ReactNode }) {
+  const now = React.useSyncExternalStore(
     subscribe,
     // Until the browser has started, as on the server, it is what was loaded.
-    () => read(loaded === from ? state : from),
-    () => read(from)
+    () => (loaded === from ? state : from),
+    () => from
   )
+  React.useEffect(() => start(from), [from])
+  // The script in the head holds a page back while its figures are without what was kept.
+  React.useEffect(() => {
+    if (now === state) delete document.documentElement.dataset.held
+  }, [now])
+  return React.createElement(Now, { value: now }, children)
 }
 
-/** Reads one part of the state, and renders again when that part changes. */
-export const useStore = <Key extends keyof State>(key: Key): State[Key] => useRead((all) => all[key])
+/** Whether what shows has changes in it that this browser kept from another visit. */
+export const useHadKept = () =>
+  React.useSyncExternalStore(
+    subscribe,
+    () => hadKept,
+    () => false
+  )
 
-/** Reads all of it, for what is worked out from several parts. */
-export const useAppState = () => useRead((all) => all)
+/** Reads everything, for what is worked out from several parts of it. */
+export function useAppState() {
+  const now = React.useContext(Now)
+  if (!now) throw new Error("The store is read inside StoreProvider, which app/(app)/layout.tsx puts around its pages.")
+  return now
+}
+
+/** Reads one part of it. */
+export const useStore = <Key extends keyof State>(key: Key): State[Key] => useAppState()[key]
 
 /** Everything, as a file could hold it. */
 export const exportState = () => JSON.stringify(state, null, 2)
