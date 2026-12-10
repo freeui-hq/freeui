@@ -186,6 +186,16 @@ describe("places", () => {
     const names = top.map((place) => place.name)
     for (const bill of ["Cedar Lane Apartments", "Brightwater Utilities", "Lumio TV"]) expect(names).not.toContain(bill)
   })
+  test("are those who send bills too, when something was bought from them", () => {
+    const [bill, router] = ledger(
+      ["2026-11-12", "Bills", -65, "Harbor Fiber"],
+      ["2026-11-13", "Shopping", -120, "Harbor Fiber"]
+    )
+    expect(places([{ ...bill!, settles: "internet:2026-11" }], november)).toEqual([])
+    expect(places([{ ...bill!, settles: "internet:2026-11" }, router!], november)).toMatchObject([
+      { name: "Harbor Fiber", amount: 185, count: 2 },
+    ])
+  })
 })
 
 describe("the file", () => {

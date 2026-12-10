@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest"
 
+import { narrowed } from "@/components/app/transactions/narrowed"
 import { answer, starters } from "@/lib/assistant/answer"
 import { balanceOn, cashOn, lastDays, netWorthHistory, netWorthOn, owedOn, weekly } from "@/lib/finance/balances"
 import { occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
@@ -709,6 +710,77 @@ describe("answers follow the money", () => {
   })
 })
 
+describe("an answer leads to the transactions it counts, which come to what it says", () => {
+  /** What a link to the transactions page leads to: what the page narrows its list to, and then its table. */
+  function listed(href: string) {
+    const asked = new URLSearchParams(href.split("?")[1])
+    const [category, account, words] = ["category", "account", "q"].map((name) => asked.get(name))
+    return narrowed(asked, sample).listed.filter(
+      (t) =>
+        (!category || t.category === category) &&
+        (!account || t.account === account) &&
+        (!words || JSON.stringify(t).toLowerCase().includes(words.toLowerCase()))
+    )
+  }
+  const linkOf = (question: string) => {
+    const { link } = answer([question], sample)
+    return link && "href" in link ? link.href : ""
+  }
+
+  test.each([
+    ["How much did I spend on dining in November?", "/transactions?category=Dining&month=2026-11"],
+    ["how much have i spent on groceries this month", "/transactions?category=Groceries&month=2026-12"],
+    ["What did I spend last month?", "/transactions?month=2026-11"],
+    ["How much did I spend at Juniper Market in November?", "/transactions?name=Juniper+Market&month=2026-11"],
+    ["how much have I paid in rent this year", "/transactions?name=Cedar+Lane+Apartments&from=2026-01-01&to=2026-12-31"],
+    ["How much did I put on my card in November?", "/transactions?account=card&month=2026-11"],
+    ["What did I spend yesterday?", "/transactions?from=2026-12-08&to=2026-12-08"],
+    ["spending last week", "/transactions?from=2026-11-29&to=2026-12-05"],
+    ["How much did I spend between June and August?", "/transactions?from=2026-06-01&to=2026-08-31"],
+    ["how much was the dentist", "/transactions?name=Brightsmile+Dental&from=2026-01-01&to=2026-12-31"],
+    // One of them says "a present".
+    ["how much have i spent on presents", "/transactions?q=present"],
+    ["Is there anything on dining I bought at Café Mirabel last month", "/transactions?category=Dining&name=Caf%C3%A9+Mirabel&month=2026-11"],
+    ["How often do I go to Lantern Coffee?", "/transactions?name=Lantern+Coffee&from=2026-01-01&to=2026-12-31"],
+    ["Where does my money go?", "/transactions?month=2026-11"],
+    ["What is still pending?", "/transactions?status=pending"],
+  ])("%s", (question, href) => {
+    expect(linkOf(question)).toBe(href)
+    if (href.includes("status")) return
+    expect(answer([question], sample).text).toContain(formatMoney(costOf(listed(href))))
+  })
+
+  test.each(["Where does my money go?", "Which shops do I spend the most at?", "Where do I eat out the most?", "How much did I spend in October?"])(
+    "%s: so does each line under it",
+    (question) => {
+      const { figure } = answer([question], sample)
+      const rows = figure?.kind === "rows" ? figure.rows : []
+      expect(rows.length).toBeGreaterThan(3)
+      for (const { href, values } of rows) expect(values.at(-1)).toBe(formatMoney(costOf(listed(href!))))
+    }
+  )
+
+  test("what came in is what its page says came in", () => {
+    const href = linkOf("how much came in last month")
+    expect(href).toBe("/transactions?month=2026-11")
+    expect(earnedIn(listed(href), NOV)).toBe(earnedIn(transactions, NOV))
+  })
+
+  test("what an address has no room for, it does not say wrong", () => {
+    // Two categories, all but one, and an account money is moved through.
+    expect(linkOf("What have I spent on food this year?")).toBe("/transactions?from=2026-01-01&to=2026-12-31")
+    expect(linkOf("how much did I spend last month not counting rent")).toBe("/transactions?month=2026-11")
+    expect(linkOf("How much did I spend from checking in November?")).toBe("/accounts/checking")
+  })
+
+  test("a bill leads to its day, and a month of bills or budgets to that month", () => {
+    expect(linkOf("When is my phone bill due")).toBe("/bills?month=2026-12&day=28")
+    expect(linkOf("bills in january")).toBe("/bills?month=2027-01")
+    expect(linkOf("did I stick to my budget in november")).toBe("/budgets?month=2026-11")
+    expect(linkOf("Am I over budget?")).toBe("/budgets")
+  })
+})
+
 describe("every answer", () => {
   const PAGES = [
     "/",
@@ -738,7 +810,7 @@ describe("every answer", () => {
     for (const question of all) {
       const { link } = answer([question], sample)
       if (!link || "dialog" in link) continue
-      expect(PAGES, question).toContain(`/${link.href.split("/")[1]}`)
+      expect(PAGES, question).toContain(`/${link.href.split(/[/?]/)[1]}`)
     }
   })
 

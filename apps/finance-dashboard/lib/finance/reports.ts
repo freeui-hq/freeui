@@ -1,6 +1,17 @@
 import { addDays, addMonths, firstDay, lastDay, monthOf, monthsFrom, sameDay, weekdayOf } from "./dates"
 import { cents } from "./money"
-import { costs, inAndOut, inMonth, lastMonth, listed, merchants, spendingByDay, thisMonth } from "./spending"
+import {
+  costs,
+  inAndOut,
+  inMonth,
+  isSpending,
+  lastMonth,
+  listed,
+  merchants,
+  nameOf,
+  spendingByDay,
+  thisMonth,
+} from "./spending"
 import type { Flow } from "./streams"
 import type { State } from "./types"
 
@@ -137,9 +148,12 @@ export function quietDays(transactions: Transactions, { from, to }: Period) {
 
 // ─── Places, and the file ───────────────────────────────────────────────────
 
-/** Where the money went by choice, the most first: shops, cafés and trips, not what comes every month. */
-export const places = (transactions: Transactions, period: Period) =>
-  merchants(within(transactions, period).filter((t) => !t.settles)).filter((place) => place.amount > 0)
+/** Where the money went by choice, the most first: shops, cafés and trips, not those who only send bills. */
+export function places(transactions: Transactions, period: Period) {
+  const some = within(transactions, period)
+  const chosen = new Set(some.filter((t) => isSpending(t) && !t.settles).map(nameOf))
+  return merchants(some).filter(({ name, amount }) => chosen.has(name) && amount > 0)
+}
 
 /** A cell of a CSV file. Text that a spreadsheet would run as a formula is kept as text. */
 function cell(value: string | number) {

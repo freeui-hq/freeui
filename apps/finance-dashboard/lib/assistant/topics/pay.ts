@@ -8,7 +8,7 @@ import { aYear, dayName, within, type Period } from "../period"
 import { list, lower, money, sentences, some } from "../say"
 import type { Answer, Topic } from "../types"
 import { BILLS } from "./bills"
-import { REPORTS, TRANSACTIONS } from "./parts"
+import { transactions, whenOf } from "./parts"
 
 /* What comes in. */
 
@@ -36,14 +36,14 @@ export const pay: Topic = {
     if (q.cues.has("last") || / last (pay|paycheck|salary) /.test(q.words)) {
       return {
         text: sentences(was ? `The last was ${was}` : "You have not been paid yet.", soon && `Next is ${soon}`),
-        link: TRANSACTIONS,
+        link: transactions({ category: "Income" }),
         next,
       }
     }
     if (/^ (did|have|has) /.test(q.words) && / (paid|pay|paycheck|salary|wages) /.test(q.words)) {
       return {
         text: sentences(was ? `Yes, ${was}` : when && when.to < state.today ? "No." : "Not yet.", soon && `Next is ${soon}`),
-        link: TRANSACTIONS,
+        link: transactions({ category: "Income", ...whenOf(state, when) }),
         next,
       }
     }
@@ -75,7 +75,7 @@ function cameIn(state: State, when: Period): Answer {
             `That is ${list(sources.map(({ label, amount }) => `${money(amount)} in ${lower(label)}`))}.`
         )
       : `Nothing has come in ${when.says}.`,
-    link: REPORTS,
+    link: transactions(whenOf(state, when)),
     next: ["How much did I save last month?", "When do I get paid?"],
   }
 }

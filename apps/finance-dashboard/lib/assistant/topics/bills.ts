@@ -1,11 +1,12 @@
 import { frozenCard } from "@/lib/finance/attention"
 import { accountsOf } from "@/lib/finance/balances"
 import { cardPaidBy, isOwed, late, nextPay, occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
-import { addDays, addMonths, daysBetween } from "@/lib/finance/dates"
+import { addDays, addMonths, daysBetween, monthOf } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
 import { thisMonth } from "@/lib/finance/spending"
 import type { Occurrence, State } from "@/lib/finance/types"
 import { formatDate, formatMoney, until } from "@/lib/format"
+import { billsPath } from "@/lib/paths"
 
 import { aDay, aMonth, dayName, monthIn, monthName, monthsIn, type Period } from "../period"
 import { capital, money, sentences, some } from "../say"
@@ -15,6 +16,9 @@ import { accountCalled, billName, inChecking, isAbout } from "./parts"
 /* What goes out by itself. */
 
 export const BILLS = { label: "Bills", href: "/bills" }
+/** The bills page, in the month of a time or on the day of a bill. */
+const during = (when?: Period) => (when ? { ...BILLS, href: `${BILLS.href}?month=${monthOf(when.from)}` } : BILLS)
+const on = (bill?: Occurrence) => (bill ? { ...BILLS, href: billsPath(bill.due) } : BILLS)
 
 /** "Harbor Fiber, $65.00," */
 const named = ({ recurring: item, amount }: Occurrence) => `${capital(billName(item))}, ${money(amount)},`
@@ -79,7 +83,7 @@ export const bills: Topic = {
         ? when.says.replace("so far ", "")
         : "in the next 30 days"
     const next = ["When do I get paid?", "How much are my bills a month?"]
-    if (!found.length) return { text: `You have nothing to pay ${by}.`, link: BILLS, next }
+    if (!found.length) return { text: `You have nothing to pay ${by}.`, link: during(when), next }
 
     const coming = found.find((bill) => bill.status !== "overdue")
     const checking = inChecking(state, found)
@@ -102,7 +106,7 @@ export const bills: Topic = {
           )
       ),
       figure: { kind: "rows", title: "To pay", rows: found.map(row) },
-      link: BILLS,
+      link: during(when),
       next,
     }
   },
@@ -160,7 +164,7 @@ function paid(when: Period, state: State): Answer {
       ? `You paid ${some(found.length, "bill")} ${when.says}, ${money(total(found))} in all.`
       : `You paid no bills ${when.says}.`,
     figure: found.length ? { kind: "rows", title: `Paid ${when.says}`, rows: found.slice(0, 9).map(row) } : undefined,
-    link: BILLS,
+    link: during(when),
     next: ["What bills are coming up?", "How much are my bills a month?"],
   }
 }
@@ -219,7 +223,7 @@ export const oneBill: Topic = {
           )
       }
     }
-    return { text: says(), link: BILLS, next: ["What bills are coming up?", "When do I get paid?"] }
+    return { text: says(), link: on(bill), next: ["What bills are coming up?", "When do I get paid?"] }
   },
 }
 

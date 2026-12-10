@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+
 import { CategoryMark } from "@/components/app/category-mark"
 import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
@@ -53,26 +55,27 @@ function Way({ to }: { to: NonNullable<Answer["link"]> }) {
   )
 }
 
-/** Rows with a figure at the end, and a bar under those that have one. A transaction opens. */
+/** Rows with a figure at the end, and a bar under those that have one. A transaction opens, and a category or a shop leads to its own. */
 function List({ rows }: { rows: Row[] }) {
   return (
     <ul className="-mx-2 -mb-2 flex flex-col">
       {rows.map((row, i) => {
-        const { transaction } = row
+        const { transaction, href } = row
         const look = cn("flex items-center gap-3 py-2", row.total ? "mx-2 mt-1 border-t pt-3" : "px-2")
+        const press = cn(
+          look,
+          "w-full rounded-xl text-start transition-colors outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        )
         return (
           <li key={i}>
             {transaction ? (
-              <button
-                type="button"
-                onClick={() => openDialog({ kind: "transaction", transaction })}
-                className={cn(
-                  look,
-                  "w-full rounded-xl text-start transition-colors outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                )}
-              >
+              <button type="button" onClick={() => openDialog({ kind: "transaction", transaction })} className={press}>
                 <ListRow {...row} />
               </button>
+            ) : href ? (
+              <Link href={href} className={press}>
+                <ListRow {...row} />
+              </Link>
             ) : (
               <div className={look}>
                 <ListRow {...row} />

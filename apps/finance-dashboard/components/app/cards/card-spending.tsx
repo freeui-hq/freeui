@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+
 import { Bar } from "@/components/app/accounts/bar"
 import { CategoryMark } from "@/components/app/category-mark"
 import { Panel } from "@/components/app/panel"
@@ -7,6 +9,7 @@ import { NumberTicker } from "@/components/ui/number-ticker"
 import { costOf, inMonth, lastMonth, spendingByCategory, thisMonth } from "@/lib/finance/spending"
 import type { Card, Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, tickerMoney } from "@/lib/format"
+import { transactionsPath } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 
 /** What a card spent this month, and on what. */
@@ -29,17 +32,22 @@ export function CardSpending({ card, charges }: { card: Card; charges: Transacti
         </p>
       </div>
       {categories.length ? (
-        <ul className="flex flex-col gap-4">
+        <ul className="-mx-2.5 -mb-2 flex flex-col">
           {categories.map(({ id, label, amount }) => (
-            <li key={id} className="flex items-center gap-3.5">
-              <CategoryMark category={label} />
-              <div className="min-w-0 flex-1">
-                <p className="flex justify-between gap-4 text-sm">
-                  <span className="truncate font-medium">{label}</span>
-                  <span className="tabular-nums">{formatMoney(amount)}</span>
-                </p>
-                <Bar value={amount / largest} className="mt-2" />
-              </div>
+            <li key={id}>
+              <Link
+                href={transactionsPath({ category: label, account: card.account, month: thisMonth(state) })}
+                className="flex items-center gap-3.5 rounded-xl px-2.5 py-2 transition-colors outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                <CategoryMark category={label} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex justify-between gap-4 text-sm">
+                    <span className="truncate font-medium">{label}</span>
+                    <span className="tabular-nums">{formatMoney(amount)}</span>
+                  </span>
+                  <Bar value={amount / largest} className="mt-2" />
+                </span>
+              </Link>
             </li>
           ))}
         </ul>

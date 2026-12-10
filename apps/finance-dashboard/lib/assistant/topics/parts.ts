@@ -4,6 +4,7 @@ import { cents, sum } from "@/lib/finance/money"
 import { costOf, isSpending, thisMonth } from "@/lib/finance/spending"
 import type { Account, Occurrence, Recurring, State, Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatSigned, formatWhole } from "@/lib/format"
+import { transactionsPath, type Narrow } from "@/lib/paths"
 
 import { aMonth, aYear, monthsIn, monthsTo, within, type Period } from "../period"
 import { payee } from "../question"
@@ -21,9 +22,9 @@ export const aboutSpending: Pick<Topic, "takes" | "among"> = {
 /** A question to try, in whatever the money is in. */
 export const DESK = `Can I afford a ${formatWhole(400)} desk?`
 
-export const TRANSACTIONS = { label: "Transactions", href: "/transactions" }
-export const BUDGETS = { label: "Budgets", href: "/budgets" }
 export const REPORTS = { label: "Reports", href: "/reports" }
+/** The transactions page, narrowed to what an answer counts. */
+export const transactions = (to: Narrow = {}) => ({ label: "Transactions", href: transactionsPath(to) })
 
 // ─── Which spending ─────────────────────────────────────────────────────────
 
@@ -124,7 +125,25 @@ const heading = (state: State, q: Question) =>
       )
     : "Spending"
 
-export const linkFor = (q: Question) => (q.categories.length ? BUDGETS : isNarrow(q) ? TRANSACTIONS : REPORTS)
+type Days = Pick<Period, "from" | "to">
+
+/** A time, as the address of the transactions page puts it. All of time goes without saying. */
+export const whenOf = (state: State, when?: Days): Narrow =>
+  when && (when.from > state.since || when.to < state.today) ? { from: when.from, to: when.to } : {}
+
+/** What a question is about, as that address puts it. It has room for one of each, so two shops go unsaid. */
+export const whatOf = ({ categories, merchants, accounts, except, apart }: Question): Narrow =>
+  except || apart || [categories, merchants, accounts].some((all) => all.length > 1)
+    ? {}
+    : { category: categories[0], name: merchants[0], account: accounts[0]?.id }
+
+/** The way to the transactions a question is about, in a time or in all of it. */
+export function linkFor(q: Question, state: State, when?: Days) {
+  // What went through an account was not all spent, unless it is a card.
+  const other = q.accounts.find(({ kind }) => kind !== "credit")
+  if (other) return { label: other.name, href: `/accounts/${other.id}` }
+  return transactions({ ...whatOf(q), ...whenOf(state, when) })
+}
 
 // ─── What to show with it ───────────────────────────────────────────────────
 
@@ -149,7 +168,7 @@ export const byCategory = (found: Transaction[]) =>
     .filter(({ cost }) => cost > 0)
     .sort((a, b) => b.cost - a.cost)
 
-export function theCategories(title: string, found: Transaction[]): Figure {
+export function theCategories(title: string, found: Transaction[], to: Narrow): Figure {
   const parts = byCategory(found)
   const total = sum(parts.map(({ cost }) => cost))
   return {
@@ -160,6 +179,7 @@ export function theCategories(title: string, found: Transaction[]): Figure {
       values: [formatPercent(cost / total), formatMoney(cost)],
       bar: cost / parts[0].cost,
       category: name,
+      href: transactionsPath({ ...to, category: name }),
     })),
   }
 }

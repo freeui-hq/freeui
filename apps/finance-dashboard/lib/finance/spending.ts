@@ -11,6 +11,9 @@ type Transactions = State["transactions"]
 export const isSpending = (t: Transaction) => t.category !== "Income" && t.category !== "Transfers"
 export const isIncome = (t: Transaction) => t.category === "Income"
 
+/** Who was paid or, of what came in, what it was: "Juniper Market", "Salary". */
+export const nameOf = (t: Transaction) => (isIncome(t) ? t.description : (t.merchant ?? t.description))
+
 export const thisMonth = ({ today }: Pick<State, "today">) => monthOf(today)
 /** The last whole month, which the overview looks back on. */
 export const lastMonth = ({ today }: Pick<State, "today">) => addMonths(monthOf(today), -1)
@@ -26,30 +29,25 @@ export const inMonth = (transactions: Transactions, month: string) => transactio
  * the category has cost nothing and the rest came in. A longer time is the sum of its months.
  */
 export function inAndOut(transactions: Transactions) {
-  const months = new Map<string, { name: string; source: string; amount: number }>()
+  const months = new Map<string, { of: NonNullable<Flow["of"]>; amount: number }>()
   for (const t of transactions) {
     if (t.category === "Transfers") continue
-    const name = isIncome(t) ? t.description : t.category
-    const source = isIncome(t) ? name : `${name} refunds`
-    const key = `${monthOf(t.date)} ${source}`
-    months.set(key, { name, source, amount: cents((months.get(key)?.amount ?? 0) + t.amount) })
+    const of = { category: t.category, ...(isIncome(t) ? { name: nameOf(t) } : {}) }
+    const key = [monthOf(t.date), of.category, of.name].join()
+    months.set(key, { of, amount: cents((months.get(key)?.amount ?? 0) + t.amount) })
   }
-  const sources = new Map<string, number>()
-  const uses = new Map<string, number>()
-  for (const { name, source, amount } of months.values()) {
-    if (amount > 0) sources.set(source, cents((sources.get(source) ?? 0) + amount))
-    if (amount < 0) uses.set(name, cents((uses.get(name) ?? 0) - amount))
+  const flows = new Map<string, Flow>()
+  for (const { of, amount } of months.values()) {
+    if (amount === 0) continue
+    const label = of.name ?? (amount > 0 ? `${of.category} refunds` : of.category)
+    const id = `${amount > 0 ? "in" : "out"}:${label}`
+    flows.set(id, { id, label, of, amount: cents((flows.get(id)?.amount ?? 0) + Math.abs(amount)) })
   }
-  const largestFirst = (way: "in" | "out", flows: Map<string, number>) =>
-    [...flows]
-      .map(([label, amount]): Flow => ({ id: `${way}:${label}`, label, amount }))
-      .sort((a, b) => b.amount - a.amount)
-  return {
-    income: sum([...sources.values()]),
-    spending: sum([...uses.values()]),
-    sources: largestFirst("in", sources),
-    uses: largestFirst("out", uses),
-  }
+  const largestFirst = (way: "in" | "out") =>
+    [...flows.values()].filter(({ id }) => id.startsWith(way)).sort((a, b) => b.amount - a.amount)
+  const [sources, uses] = [largestFirst("in"), largestFirst("out")]
+  const total = (all: Flow[]) => sum(all.map(({ amount }) => amount))
+  return { income: total(sources), spending: total(uses), sources, uses }
 }
 
 /** What transactions cost. */
@@ -108,14 +106,11 @@ export const limitOf = ({ limits }: State) => sum(Object.values(limits).map((lim
 
 /** Who the money went to, the largest first. */
 export function merchants(transactions: Transactions) {
-  const byName = new Map<string, { name: string; category: string; amount: number; count: number }>()
-  for (const t of transactions) {
-    if (!isSpending(t)) continue
-    const name = t.merchant ?? t.description
-    const entry = byName.get(name) ?? { name, category: t.category, amount: 0, count: 0 }
-    byName.set(name, { ...entry, amount: cents(entry.amount - t.amount), count: entry.count + 1 })
-  }
-  return [...byName.values()].sort((a, b) => b.amount - a.amount)
+  const byName = new Map<string, Transaction[]>()
+  for (const t of transactions) if (isSpending(t)) byName.set(nameOf(t), [...(byName.get(nameOf(t)) ?? []), t])
+  return [...byName]
+    .map(([name, all]) => ({ name, category: all[0]!.category, amount: costOf(all), count: all.length }))
+    .sort((a, b) => b.amount - a.amount)
 }
 
 /** What was spent on each day there are transactions from, by date. */

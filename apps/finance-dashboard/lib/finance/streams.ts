@@ -6,8 +6,8 @@ import { cents } from "./money"
  * middle and part again. Only exact arithmetic, so the server and every browser draw the same one.
  */
 
-/** Something money came from, or went to. */
-export type Flow = { id: string; label: string; amount: number }
+/** Something money came from, or went to, and what the transactions it is made of have in common. */
+export type Flow = { id: string; label: string; amount: number; of?: { category: string; name?: string } }
 
 export type Stream = Flow & {
   /** Where the middle of its outer end is, in px from the top. */

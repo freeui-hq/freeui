@@ -1,11 +1,14 @@
 "use client"
 
+import Link from "next/link"
+
 import { CategoryMark } from "@/components/app/category-mark"
 import { Change } from "@/components/app/change"
 import { Panel } from "@/components/app/panel"
 import { changeBetween } from "@/lib/finance/money"
 import { before, trends, type Period } from "@/lib/finance/reports"
 import { formatMoney, formatPeriod, formatWhole } from "@/lib/format"
+import { transactionsPath } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 
 import { MonthBars } from "./month-bars"
@@ -29,7 +32,14 @@ export function CategoryTrends({ period }: { period: Period }) {
           <li key={category} className="flex min-w-0 flex-col gap-3">
             <div className="flex flex-col gap-x-3 @4xl:flex-row @4xl:items-center print:flex-row print:items-center">
               <CategoryMark category={category} className="@max-4xl:hidden" />
-              <h3 className="min-w-0 flex-1 truncate text-sm font-medium">{category}</h3>
+              <h3 className="min-w-0 flex-1 truncate text-sm font-medium">
+                <Link
+                  href={transactionsPath({ category, ...period })}
+                  className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  {category}
+                </Link>
+              </h3>
               <div className="@4xl:text-end print:text-end">
                 <p className="text-lg font-semibold tracking-tight tabular-nums">{formatMoney(total)}</p>
                 {previous === null ? null : (

@@ -37,6 +37,7 @@ export const budgets: Topic = {
     const now = month === thisMonth(state)
     const during = now ? "this month" : `in ${monthName(state, month)}`
     const all = budgetsFor(state, month).filter(hasLimit)
+    const link = now ? BUDGETS : { ...BUDGETS, href: `${BUDGETS.href}?month=${month}` }
     const next = [DESK, "What bills are coming up?"]
 
     if (q.categories.length) {
@@ -51,7 +52,7 @@ export const budgets: Topic = {
       return {
         text: said.length ? said.join(" ") : `There is no budget for ${list(q.categories.map(lower))}.`,
         figure: found.length ? { kind: "rows", title: `Spent ${during}`, rows: found.map(budgetRow) } : undefined,
-        link: BUDGETS,
+        link,
         next,
       }
     }
@@ -82,7 +83,7 @@ export const budgets: Topic = {
           ? `You are ${money(-left)} over what you planned for the month${aside ? `, with ${aside}` : ""}.`
           : `You have ${money(left)} left to spend this month, which is ${money(perDay)} a day for ${some(days, "day")}. So far you have spent ${money(spent)} of ${whole(limit)}${aside ? `, with ${aside}` : ""}.`,
       figure: all.length ? { kind: "rows", title: `Spent ${during}`, rows: fullest.map(budgetRow) } : undefined,
-      link: BUDGETS,
+      link,
       next,
     }
   },

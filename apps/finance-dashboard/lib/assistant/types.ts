@@ -83,4 +83,6 @@ export type Row = {
   category?: string
   /** Opens this transaction. */
   transaction?: Transaction
+  /** Leads to this page. */
+  href?: string
 }

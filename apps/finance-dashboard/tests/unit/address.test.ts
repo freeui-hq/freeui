@@ -72,6 +72,9 @@ describe("the transactions an address asks for", () => {
     const link = transactionsPath({ name: "Tidepool Kitchen", from: "2026-11-01", to: "2026-12-09", category: undefined })
     expect(link).toBe("/transactions?name=Tidepool+Kitchen&from=2026-11-01&to=2026-12-09")
     expect(ids(link.split("?")[1]!)).toEqual(["today", "back"])
+    // The days of a whole month are the month.
+    expect(transactionsPath({ from: "2026-11-01", to: "2026-11-30" })).toBe("/transactions?month=2026-11")
+    expect(transactionsPath({})).toBe("/transactions")
   })
 })
 

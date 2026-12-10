@@ -3,10 +3,12 @@
 import * as React from "react"
 
 import { Panel } from "@/components/app/panel"
+import { ViewAll } from "@/components/app/view-all"
 import { Button } from "@/components/ui/button"
 import { byDay } from "@/lib/finance/accounts"
 import type { Account } from "@/lib/finance/types"
 import { dayName } from "@/lib/format"
+import { transactionsPath } from "@/lib/paths"
 import { useStore } from "@/lib/store"
 
 import { TransactionRow } from "./transaction-row"
@@ -28,7 +30,12 @@ export function AccountTransactions({ account }: { account: Account }) {
   }
 
   return (
-    <Panel title="Transactions">
+    <Panel
+      title="Transactions"
+      actions={
+        transactions.length ? <ViewAll href={transactionsPath({ account: account.id })} what={`of ${account.name}'s transactions`} /> : null
+      }
+    >
       {transactions.length ? (
         <div ref={list} className="-mx-2.5 -mb-2 flex flex-col gap-4">
           {byDay(transactions.slice(0, count)).map((day) => (

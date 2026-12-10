@@ -67,7 +67,7 @@ export const trend: Topic = {
     return {
       text: / month /.test(q.words) ? sentences(ends, course) : sentences(course, ends),
       figure: monthsFigure(state, q, all, monthsTo(state, lastMonth(state), 12), [most.month]),
-      link: REPORTS,
+      link: { ...REPORTS, href: `${REPORTS.href}?period=12` },
       next: ["Why was last month so expensive?", "How much do I usually spend in a month?"],
     }
   },
@@ -95,7 +95,7 @@ export const share: Topic = {
           ? `Of the ${money(whole)} you ${did} ${when.says}, ${moneyAnd(cost, cost / whole)} went${subject(state, q).replace(/^ at /, " to ")}.`
           : `You ${did} nothing ${when.says}.`,
       figure: theMonths(state, q, all, when),
-      link: linkFor(q),
+      link: linkFor(q, state, when),
       next: ["Where does my money go?", "How much did I save last month?"],
     }
   },
@@ -123,7 +123,7 @@ function twoThings(q: Question, state: State): Answer {
         bar: first.cost > 0 ? cost / first.cost : 0,
       })),
     },
-    link: linkFor(q),
+    link: linkFor(q, state, when),
     next: ["Where does my money go?", "Am I over budget?"],
   }
 }
@@ -147,7 +147,7 @@ function thanUsual(q: Question, state: State): Answer {
   return {
     text: `${verdict}: ${money(cost)}${subject(state, q)} ${aMonth(state, month).says}, against ${money(usual)} ${now ? "by this day " : ""}in an average month.`,
     figure: theMonths(state, q, all, aMonth(state, month)),
-    link: linkFor(q),
+    link: linkFor(q, state, aMonth(state, month)),
     next: ["What were my biggest purchases this month?", "How much is left this month?"],
   }
 }
@@ -193,7 +193,7 @@ export function twoTimes(q: Question, state: State): Answer {
       partlyInSight(state, earlier)
     ),
     figure: isNarrow(q) ? theMonths(state, q, all, later) : theChanges(state, all, earlier, later),
-    link: linkFor(q),
+    link: linkFor(q, state, { from: earlier.from, to: later.to }),
     next: [
       "Is my spending going up?",
       `What were my biggest purchases ${month && month !== thisMonth(state) ? later.says : "this month"}?`,

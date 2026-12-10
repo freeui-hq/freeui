@@ -2,9 +2,11 @@ import type { Spending } from "@/lib/categories"
 import { addMonths, dayIn, dayOfMonth, daysBetween, firstDay, lastDay, monthOf } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
-import { costOf, lastMonth, merchants, thisMonth } from "@/lib/finance/spending"
+import { places as placesIn } from "@/lib/finance/reports"
+import { costOf, lastMonth, thisMonth } from "@/lib/finance/spending"
 import type { State, Transaction } from "@/lib/finance/types"
 import { formatMoney } from "@/lib/format"
+import { transactionsPath } from "@/lib/paths"
 
 import {
   aMonth,
@@ -34,13 +36,13 @@ import {
   noWholeMonth,
   outOfSight,
   partlyInSight,
-  REPORTS,
   spendingOn,
   subject,
   theCategories,
   theMonths,
   theTransactions,
-  TRANSACTIONS,
+  whatOf,
+  whenOf,
   youSpent,
 } from "./parts"
 
@@ -119,7 +121,7 @@ export const spent: Topic = {
       return {
         text: sentences(verdict, `${youSpent(state, when)} nothing${about} ${when.says}.`, partlyInSight(state, when)),
         figure: all.length && isNarrow(q) ? theMonths(state, q, all, when) : undefined,
-        link: linkFor(q),
+        link: linkFor(q, state),
         next,
       }
     }
@@ -127,7 +129,7 @@ export const spent: Topic = {
       return {
         text: sentences(verdict, `You spent ${money(total)}${about} on ${dayName(state, found[0].date)}.`),
         figure: theTransactions(state, capital(when.says), found),
-        link: TRANSACTIONS,
+        link: linkFor(q, state, when),
         next: ["What were my biggest purchases this year?", "How much did I spend last month?"],
       }
     }
@@ -153,8 +155,8 @@ export const spent: Topic = {
           ? theTransactions(state, `Spent ${when.says}`, found)
           : isNarrow(q)
             ? theMonths(state, q, all, when)
-            : theCategories(`Spent ${when.says}`, found),
-      link: linkFor(q),
+            : theCategories(`Spent ${when.says}`, found, whenOf(state, when)),
+      link: linkFor(q, state, when),
       next,
     }
   },
@@ -196,7 +198,7 @@ export const usual: Topic = {
           )
         : `You have spent nothing${subject(state, q)} in that time.`,
       figure: total ? monthsFigure(state, q, all, months) : undefined,
-      link: linkFor(q),
+      link: linkFor(q, state, { from: firstDay(months[0]), to: lastDay(months[months.length - 1]) }),
       next: ["Am I spending more than usual?", "What were my biggest purchases this year?"],
     }
   },
@@ -223,8 +225,8 @@ export const where: Topic = {
         `Of the ${money(total)} ${youSpent(state, when).replace("You", "you")} ${when.says}, ${moneyAnd(first.cost, first.cost / total)} went on ${lower(first.name)}.`,
         after.length > 0 && `Then came ${after.join(", and ")}.`
       ),
-      figure: theCategories(`Spent ${when.says}`, found),
-      link: REPORTS,
+      figure: theCategories(`Spent ${when.says}`, found, { ...whatOf(q), ...whenOf(state, when) }),
+      link: linkFor(q, state, when),
       next: ["Which shops do I spend the most at?", "Am I over budget?"],
     }
   },
@@ -239,7 +241,7 @@ export const places: Topic = {
     (q.cues.has("place") || q.categories.length > 0),
   answer(q, state) {
     const when = q.periods[0] ?? aYear(state)
-    const ranked = merchants(within(spendingOn(q, state), when).filter(isBought)).slice(0, q.count ?? 5)
+    const ranked = placesIn(spendingOn(q, state), when).slice(0, q.count ?? 5)
     const [first, ...rest] = ranked
     if (!first) return spent.answer({ ...q, periods: [when] }, state)
     return {
@@ -256,9 +258,10 @@ export const places: Topic = {
           values: [formatMoney(amount)],
           bar: amount / first.amount,
           category,
+          href: transactionsPath({ ...whatOf(q), name, ...whenOf(state, when) }),
         })),
       },
-      link: REPORTS,
+      link: linkFor(q, state, when),
       next: [`How often do I go to ${first.name}?`, "What were my biggest purchases this year?"],
     }
   },
@@ -282,7 +285,7 @@ export const biggest: Topic = {
         rest.length > 0 && `After it came ${list(rest.slice(0, 2).map((t) => `${money(-t.amount)} at ${payee(t)}`))}.`
       ),
       figure: theTransactions(state, `${capital(size)} purchases ${when.says}`, found, q.count ?? 5),
-      link: TRANSACTIONS,
+      link: linkFor(q, state, when),
       next: ["Where does my money go?", "Which shops do I spend the most at?"],
     }
   },

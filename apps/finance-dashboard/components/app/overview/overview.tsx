@@ -7,13 +7,12 @@ import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
 import { CashFlowChart } from "@/components/cash-flow-chart"
 import { PortfolioPerformance } from "@/components/portfolio-performance"
-import { SpendingBreakdown } from "@/components/spending-breakdown"
 import { UpcomingBills } from "@/components/upcoming-bills"
 import { Watchlist } from "@/components/watchlist"
 import { CURRENCY, LOCALE } from "@/lib/config"
 import { upcomingBills } from "@/lib/finance/bills"
 import { allocation, portfolioHistory, watchlist } from "@/lib/finance/investments"
-import { cashFlow, lastMonth, spendingByCategory } from "@/lib/finance/spending"
+import { cashFlow } from "@/lib/finance/spending"
 import { formatDate } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
@@ -23,6 +22,7 @@ import { GoalsCard } from "./goals-card"
 import { LeftToSpend } from "./left-to-spend"
 import { NetWorth } from "./net-worth"
 import { RecentTransactions } from "./recent-transactions"
+import { Spending } from "./spending"
 
 const money = { currency: CURRENCY, locale: LOCALE }
 
@@ -80,12 +80,7 @@ export function Overview() {
           )}
           <GoalsCard />
         </div>
-        <SpendingBreakdown
-          categories={spendingByCategory(state)}
-          period={formatDate(lastMonth(state), "month")}
-          className="content-start"
-          {...money}
-        />
+        <Spending />
         {/* Where nothing is beside them, eight will do. */}
         <RecentTransactions
           count={asTallAs(bills.length)}

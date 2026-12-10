@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { CategoryMark } from "@/components/app/category-mark"
 import { AmountInput, Field } from "@/components/app/field"
+import { ViewAll } from "@/components/app/view-all"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { toast } from "@/components/ui/toast-stack"
@@ -12,6 +13,7 @@ import { openDialog, useOpenDialog } from "@/lib/dialogs"
 import { usualSpending } from "@/lib/finance/planning"
 import { inMonth, spentIn } from "@/lib/finance/spending"
 import { currencySymbol, formatDate, formatMoney, formatSigned, formatWhole } from "@/lib/format"
+import { transactionsPath } from "@/lib/paths"
 import { setLimits, useAppState, useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -114,7 +116,10 @@ function Detail({ category, month, onClose }: { category: Spending; month: strin
         <MonthBars category={category} month={month} limit={limit} />
         <LimitForm category={category} limit={limit} onDone={onClose} />
         <section>
-          <h3 className="font-medium">{name}&apos;s transactions</h3>
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="font-medium">{name}&apos;s transactions</h3>
+            {items.length ? <ViewAll href={transactionsPath({ category, month })} what={`${name}'s ${category.toLowerCase()}`} /> : null}
+          </div>
           {items.length ? (
             <ul className="-mx-2.5 mt-1.5">
               {items.map((t) => (

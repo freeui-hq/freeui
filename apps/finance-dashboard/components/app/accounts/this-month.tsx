@@ -3,11 +3,13 @@
 import * as React from "react"
 
 import { Panel } from "@/components/app/panel"
+import { ViewAll } from "@/components/app/view-all"
 import { cardPayment, creditUsed, interestThisYear, investmentGains, moved } from "@/lib/finance/accounts"
 import { accountName } from "@/lib/finance/balances"
 import { lastMonth, thisMonth } from "@/lib/finance/spending"
 import type { Account } from "@/lib/finance/types"
 import { formatChange, formatDate, formatMoney, formatPercent, formatRate, formatSigned, formatWhole } from "@/lib/format"
+import { transactionsPath } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -17,8 +19,16 @@ import { COLORS } from "./groups"
 /** What this month has done to an account so far. */
 export function ThisMonth({ account }: { account: Account }) {
   const state = useAppState()
+  const month = thisMonth(state)
   return (
-    <Panel title={`${formatDate(thisMonth(state), "month")} so far`}>
+    <Panel
+      title={`${formatDate(month, "month")} so far`}
+      actions={
+        account.kind === "brokerage" ? null : (
+          <ViewAll href={transactionsPath({ account: account.id, month })} what={`of ${formatDate(month, "month")}'s transactions`} />
+        )
+      }
+    >
       {account.kind === "brokerage" ? <Gains /> : <InAndOut account={account} />}
       {account.kind === "savings" ? <Interest account={account} /> : null}
       {account.kind === "credit" ? <Credit account={account} /> : null}

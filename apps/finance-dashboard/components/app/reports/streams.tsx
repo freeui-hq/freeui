@@ -1,12 +1,15 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { motion, useReducedMotion } from "motion/react"
 
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { flowsIn, KEPT, shareKept, totalsIn, type Period } from "@/lib/finance/reports"
 import { fold, layStreams, type Stream } from "@/lib/finance/streams"
 import { formatMoney, formatPercent, formatPeriod, tickerMoney } from "@/lib/format"
+import { transactionsPath } from "@/lib/paths"
 import { useStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -28,17 +31,29 @@ const EASE = [0.22, 1, 0.36, 1] as const
 
 /**
  * The period's money as water: what came in runs together and parts into what it became, each
- * stream as wide as its amount. Point at one, tap it or reach it with the keyboard, and the others
- * fade. In a narrow panel the streams are bars.
+ * stream as wide as its amount. Point at one, or reach it with the keyboard, and the others fade.
+ * Each is the way to the transactions behind it. In a narrow panel the streams are bars.
  */
 export function Streams({ period }: { period: Period }) {
   const id = React.useId()
+  const router = useRouter()
   const reduce = useReducedMotion()
   const transactions = useStore("transactions")
   const basin = React.useRef<HTMLDivElement>(null)
   const [pointed, setPointed] = React.useState<string | null>(null)
+  // A finger has no way to point, so what it taps stays picked out until it taps something else.
   const [picked, setPicked] = React.useState<string | null>(null)
+  const isTouch = React.useRef(false)
   useTapOutside(basin, picked !== null, () => setPicked(null))
+
+  // Next.js keeps a page you leave, and the stream that led away would still be lit when you came back.
+  React.useLayoutEffect(
+    () => () => {
+      setPointed(null)
+      setPicked(null)
+    },
+    []
+  )
 
   const { income, spending, kept } = totalsIn(transactions, period)
   const rate = shareKept({ income, kept })
@@ -50,25 +65,23 @@ export function Streams({ period }: { period: Period }) {
 
   function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape") return setPicked(null)
-    const buttons = [...event.currentTarget.querySelectorAll("button")]
-    const at = buttons.indexOf(event.target as HTMLButtonElement)
-    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: buttons.length - 1 }[event.key]
+    const links = [...event.currentTarget.querySelectorAll("a")]
+    const at = links.indexOf(event.target as HTMLAnchorElement)
+    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: links.length - 1 }[event.key]
     if (at === -1 || to === undefined) return
     event.preventDefault()
-    buttons[Math.max(0, Math.min(buttons.length - 1, to))]!.focus()
+    links[Math.max(0, Math.min(links.length - 1, to))]!.focus()
   }
 
-  /** What a stream does when it, or its label, is pointed at or tapped. */
-  const handlers = (stream: Stream) => ({
+  /** The transactions it is made of. What was kept is made of all of them. */
+  const behind = (stream: Stream) => transactionsPath({ ...stream.of, ...period })
+
+  /** What a stream does when it, or its label, is pointed at. */
+  const pointing = (stream: Stream) => ({
     onPointerEnter: (event: React.PointerEvent) => {
       if (event.pointerType !== "touch") setPointed(stream.id)
     },
     onPointerLeave: () => setPointed(null),
-    onClick: () => {
-      const again = picked === stream.id
-      setPicked(again ? null : stream.id)
-      if (again) setPointed(null)
-    },
   })
 
   const water = (stream: Stream) => `${id}-${stream.id === KEPT ? "sun" : "water"}`
@@ -82,12 +95,12 @@ export function Streams({ period }: { period: Period }) {
         side={side}
         share={stream.amount / whole}
         state={active === undefined ? "rest" : active === stream.id ? "active" : "faded"}
-        aria-pressed={picked === stream.id}
+        href={behind(stream)}
         aria-describedby={stream.id === first ? `${id}-hint` : undefined}
         tabIndex={stream.id === (active ?? first) ? 0 : -1}
         onFocus={() => setPointed(stream.id)}
         onBlur={() => setPointed(null)}
-        {...handlers(stream)}
+        {...pointing(stream)}
       />
     ))
 
@@ -154,10 +167,14 @@ export function Streams({ period }: { period: Period }) {
               <g
                 key={stream.id}
                 className={cn(
-                  "transition-opacity duration-300 motion-reduce:transition-none",
+                  "cursor-pointer transition-opacity duration-300 motion-reduce:transition-none",
                   active !== stream.id && "opacity-0"
                 )}
-                {...handlers(stream)}
+                onPointerDown={(event) => {
+                  isTouch.current = event.pointerType === "touch"
+                }}
+                onClick={() => (isTouch.current ? setPicked(stream.id) : router.push(behind(stream)))}
+                {...pointing(stream)}
               >
                 <Ribbon stream={stream} water={`${water(stream)}-lit`} />
                 {active === stream.id && !reduce ? <Current stream={stream} /> : null}
@@ -172,7 +189,7 @@ export function Streams({ period }: { period: Period }) {
           <h3 className="mt-6 mb-2 text-xs text-muted-foreground @2xl:sr-only">Where it went</h3>
           <ul className="-mx-2 grid gap-3">{labels("use")}</ul>
           <p id={`${id}-hint`} hidden>
-            Use the up and down arrow keys to move between streams.
+            Use the up and down arrow keys to move between streams, and Enter for the transactions behind one.
           </p>
         </div>
       ) : (
@@ -262,7 +279,7 @@ function StreamLabel({
   share,
   state,
   ...props
-}: Omit<React.ComponentProps<"button">, "children"> & {
+}: Omit<React.ComponentProps<typeof Link>, "children"> & {
   stream: Stream
   side: "source" | "use"
   /** What part of all the money it is, as a fraction. */
@@ -278,15 +295,19 @@ function StreamLabel({
       )}
       style={{ "--y": `${stream.y}px` } as React.CSSProperties}
     >
-      <button
-        type="button"
+      <Link
         className={cn(
-          "flex w-full flex-wrap items-baseline gap-x-3 rounded-md px-2 py-0.5 text-start text-sm transition-opacity duration-300 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 motion-reduce:transition-none",
+          "group flex flex-wrap items-baseline gap-x-3 rounded-md px-2 py-0.5 text-sm transition-opacity duration-300 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 motion-reduce:transition-none",
           state === "faded" && "opacity-40"
         )}
         {...props}
       >
-        <span className={cn("min-w-0 flex-1 truncate font-medium", side === "source" && "@2xl:basis-full")}>
+        <span
+          className={cn(
+            "min-w-0 flex-1 truncate font-medium underline-offset-4 group-hover:underline",
+            side === "source" && "@2xl:basis-full"
+          )}
+        >
           {saved ? <Sun /> : null}
           {stream.label}
         </span>
@@ -306,7 +327,7 @@ function StreamLabel({
             style={{ width: `${Math.round(share * 1000) / 10}%` }}
           />
         </span>
-      </button>
+      </Link>
     </li>
   )
 }

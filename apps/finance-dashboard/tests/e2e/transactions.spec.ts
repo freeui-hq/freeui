@@ -23,6 +23,36 @@ test("the totals of one account count what was moved into it and out", async ({ 
   await expect(line(page)).toContainText("$2,650.00 in·$3,446.40 out")
 })
 
+test("figures lead to the transactions behind them, which come to the same", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("listitem", { name: /^Dining, \$348\.97/ }).click()
+  await expect(page).toHaveURL("/transactions?category=Dining&month=2026-11")
+  await expect(line(page)).toContainText("$348.97 out")
+
+  await page.goto("/budgets?month=2026-11")
+  await page.getByRole("button", { name: /^Travel/ }).click()
+  await page.getByRole("dialog", { name: "Travel" }).getByRole("link", { name: /^View all/ }).click()
+  await expect(line(page)).toContainText("$586.40 out")
+
+  await page.goto("/reports")
+  await page.getByRole("link", { name: /^Groceries/ }).first().click()
+  await expect(line(page)).toContainText("$3,133.95 out")
+  await page.goBack()
+  await page.getByRole("link", { name: /^Juniper Market/ }).click()
+  await expect(line(page)).toContainText("27 transactions·$0.00 in·$2,738.82 out")
+
+  await page.goto("/accounts/checking")
+  await page.getByRole("region", { name: "December so far" }).getByRole("link", { name: /^View all/ }).click()
+  await expect(line(page)).toContainText("$2,650.00 in·$3,446.40 out")
+
+  await page.goto("/assistant")
+  const ask = page.getByPlaceholder("Ask a question")
+  await ask.fill("how much did i spend on dining in november")
+  await ask.press("Enter")
+  await page.getByRole("region", { name: "Dining by month" }).getByRole("link", { name: "Transactions" }).click()
+  await expect(line(page)).toContainText("$348.97 out")
+})
+
 test("an address that asks for what there is none of says how to see the rest", async ({ page }) => {
   await page.goto("/transactions?name=Nowhere")
   await expect(page.getByRole("region", { name: "No transactions match" })).toBeVisible()

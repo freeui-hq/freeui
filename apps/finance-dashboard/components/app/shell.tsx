@@ -37,7 +37,7 @@ import { setTheme, toggleTheme, togglePrivate, useDark, usePrivate } from "@/lib
 import { notices, type Notice } from "@/lib/finance/attention"
 import { late } from "@/lib/finance/bills"
 import { ago, formatDate, formatMoney } from "@/lib/format"
-import { anchor, route } from "@/lib/paths"
+import { anchor, route, transactionsPath } from "@/lib/paths"
 import { markRead, useAppState, useHadKept } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -111,7 +111,7 @@ function notification(notice: Notice, today: string): Omit<ShellNotification, "i
           </>
         ),
         time: ago(notice.date, today),
-        href: anchor("/budgets"),
+        href: anchor(`/budgets?month=${notice.month}`),
       }
     case "paid":
       return {
@@ -122,7 +122,7 @@ function notification(notice: Notice, today: string): Omit<ShellNotification, "i
           </>
         ),
         time: ago(notice.date, today),
-        href: anchor("/transactions"),
+        href: anchor(transactionsPath({ category: "Income" })),
       }
   }
 }

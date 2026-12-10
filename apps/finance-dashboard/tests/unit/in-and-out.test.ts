@@ -5,8 +5,17 @@ import type { Category } from "@/lib/categories"
 import { moved } from "@/lib/finance/accounts"
 import { sum } from "@/lib/finance/money"
 import { budgetTotal, spendingUpTo } from "@/lib/finance/planning"
-import { flowsIn, KEPT, keptByMonth, lastMonths, reportCsv, totalsIn, trends } from "@/lib/finance/reports"
-import { budgetsFor, cashFlow, costOf, spendingByCategory, spendingByDay, spentIn } from "@/lib/finance/spending"
+import { flowsIn, KEPT, keptByMonth, lastMonths, places, reportCsv, totalsIn, trends, within } from "@/lib/finance/reports"
+import {
+  budgetsFor,
+  cashFlow,
+  costOf,
+  inAndOut,
+  nameOf,
+  spendingByCategory,
+  spendingByDay,
+  spentIn,
+} from "@/lib/finance/spending"
 import type { Account, State, Transaction } from "@/lib/finance/types"
 import { formatMoney } from "@/lib/format"
 
@@ -95,7 +104,7 @@ describe("whatever happened, every page says the same", () => {
       const amount = Math.round(random() * 40000) / 100
       const category = pick<Category>(["Dining", "Shopping", "Travel", "Income", "Transfers"])
       if (category === "Income") return [date, category, amount, pick(["Salary", "Interest"])]
-      return [date, category, random() < 0.45 ? amount : -amount]
+      return [date, category, random() < 0.45 ? amount : -amount, pick(["Little Fig", "Harbor Home", "Skylark Air"])]
     })
     const all = state(ledger(...lines))
     const both = lastMonths(all, 2)
@@ -121,6 +130,16 @@ describe("whatever happened, every page says the same", () => {
     expect(listed(uses)).toBe(totals.spending)
     expect(sum(sources.map(({ amount }) => amount))).toBe(sum(uses.map(({ amount }) => amount)))
     expect([...sources, ...uses].every(({ amount }) => amount > 0)).toBe(true)
+
+    // A stream and a shop lead to the transactions they are made of.
+    const some = within(all.transactions, both)
+    for (const { id, of, amount } of [...sources, ...uses].filter(({ id }) => id !== KEPT)) {
+      const { income, spending } = inAndOut(some.filter((t) => t.category === of!.category && nameOf(t) === (of!.name ?? nameOf(t))))
+      expect(id.startsWith("in:") ? income : spending).toBe(amount)
+    }
+    for (const { name, amount } of places(all.transactions, both)) {
+      expect(costOf(some.filter((t) => nameOf(t) === name))).toBe(amount)
+    }
 
     const rows = reportCsv(all.transactions, both).split("\r\n")
     expect(rows).toContain(`In,Total,${totals.income.toFixed(2)}`)

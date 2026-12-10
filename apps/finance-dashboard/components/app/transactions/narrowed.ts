@@ -2,7 +2,7 @@ import { monthAsked, type Asked } from "@/lib/address"
 import { firstDay, isDay, lastDay } from "@/lib/finance/dates"
 import { firstMonth } from "@/lib/finance/planning"
 import { within } from "@/lib/finance/reports"
-import { thisMonth } from "@/lib/finance/spending"
+import { nameOf, thisMonth } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
 
 /** The days an address asks for: a month, or from one day to another. Null when it asks for none. */
@@ -17,6 +17,6 @@ function daysAsked(asked: Asked, state: State) {
 export function narrowed(asked: Asked, state: State) {
   const name = asked.get("name")
   const days = daysAsked(asked, state)
-  const called = state.transactions.filter((t) => !name || t.description === name || t.merchant === name)
+  const called = state.transactions.filter((t) => !name || nameOf(t) === name)
   return { name, days, listed: days ? within(called, days) : called }
 }
