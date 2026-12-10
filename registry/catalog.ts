@@ -1470,6 +1470,32 @@ export const registry: RegistryEntry[] = [
     previewHeight: 800,
   },
   {
+    name: "services-list",
+    kind: "block",
+    title: "Services List",
+    description:
+      "What a studio does, as ruled rows of very large words that open one at a time to a sentence, what people get, what it costs and a picture, which follows the mouse along a closed row.",
+    category: "features",
+    file: block("services-list"),
+    example: example("services-list"),
+    dependencies: ["motion"],
+    whenToUse:
+      "The services of a studio, an agency or a freelancer: three to six of them, each named in a word or two. The names are the section, so pick the words people would ask for and leave the rest for when a row opens. Use `note` for how long it takes or what it costs, which is what most people open a row to find out. A row without a picture opens to two columns of words. The picture that follows the mouse is decoration. Touch, the keyboard and reduced motion do without it, everyone finds it in the open row, and screen readers skip it. Closed rows stay in the HTML, so search engines read them. When one row opens as another above it closes, the page keeps the new one on screen. For questions and answers, use FAQ with Accordion. For what a product can do, use Features Bento or Features with Tabs.",
+    props: [
+      { name: "title", type: "string", default: '"What we do"', description: "Section heading, set small above the rows. An empty one is left out, and the rows become h2s." },
+      {
+        name: "services",
+        type: "{ id: string; name: string; description: string; includes: string[]; note?: string; image?: string }[]",
+        description:
+          "The rows, in order, each with a unique id. description is a sentence, includes a short list of what people get, and note how long it takes or what it costs. image is a photo URL. Until it loads, or if it fails, a tint of your theme colour shows.",
+      },
+      { name: "defaultOpen", type: "string", description: "Id of the service that starts open. Without it they all start closed." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["services", "studio", "agency", "freelance", "disclosure", "accordion", "editorial"],
+  },
+  {
     name: "stats-ticker",
     kind: "block",
     title: "Stats with Ticker",
