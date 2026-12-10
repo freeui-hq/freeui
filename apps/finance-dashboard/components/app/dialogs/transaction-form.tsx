@@ -76,6 +76,11 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     }
     closeDialog()
     if (transaction) {
+      // It was deleted in another tab while this one had it open.
+      if (!state.transactions.some(({ id }) => id === transaction.id)) {
+        toast("That transaction is gone", { type: "error", description: "It was deleted, so there was nothing to save." })
+        return
+      }
       const undo = updateTransaction(transaction.id, draft)
       toast("Transaction saved", { type: "success", action: { label: "Undo", onClick: undo } })
       return

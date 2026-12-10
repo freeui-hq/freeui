@@ -5,7 +5,7 @@ import { APP_NAME } from "@/lib/config"
 export { expect }
 
 /** Waits until React has taken the page over, down to the last control, so that what a test types and presses is heard. */
-const ready = (page: Page) =>
+export const ready = (page: Page) =>
   page.waitForFunction(() => {
     const parts = document.querySelectorAll("main, main :is(a, button, input, select, textarea)")
     return parts.length > 0 && [...parts].every((part) => Object.keys(part).some((key) => key.startsWith("__reactProps$")))
