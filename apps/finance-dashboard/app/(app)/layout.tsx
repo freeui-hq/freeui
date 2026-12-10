@@ -1,14 +1,25 @@
-import * as React from "react"
+import { Suspense } from "react"
 
 import { Shell } from "@/components/app/shell"
+import { ShellOutline } from "@/components/app/shell-outline"
+import { loadState } from "@/lib/data"
+import { StoreProvider } from "@/lib/store"
 
-/** The frame of every signed-in page: the sidebar, search, notifications and the dialogs. */
+/** The frame of every signed-in page: the sidebar, search, notifications and the dialogs, with everything the app knows. */
 export default function AppLayout({ children }: LayoutProps<"/">) {
-  // The shell reads the address to mark its page. A page whose address is only known when it is
-  // asked for, such as one account's, may only do that inside Suspense.
+  // What is loaded, and the address the shell marks its page by, can have to wait until someone
+  // asks for the page. Its outline shows until then.
   return (
-    <React.Suspense>
+    <Suspense fallback={<ShellOutline />}>
+      <App>{children}</App>
+    </Suspense>
+  )
+}
+
+async function App({ children }: { children: React.ReactNode }) {
+  return (
+    <StoreProvider state={await loadState()}>
       <Shell>{children}</Shell>
-    </React.Suspense>
+    </StoreProvider>
   )
 }

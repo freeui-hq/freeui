@@ -1,12 +1,13 @@
 "use client"
 
 import Link from "next/link"
+import { notFound } from "next/navigation"
 import { ArrowLeftRight, Plus } from "lucide-react"
 
 import { PageHeader } from "@/components/app/page-header"
 import { Button } from "@/components/ui/button"
 import { openDialog } from "@/lib/dialogs"
-import { owedOn } from "@/lib/finance/balances"
+import { accountOf, owedOn } from "@/lib/finance/balances"
 import type { Account } from "@/lib/finance/types"
 import { useAppState } from "@/lib/store"
 
@@ -18,7 +19,9 @@ import { Holdings } from "./holdings"
 import { ThisMonth } from "./this-month"
 
 /** One account: what is in it, how it got there, and what went through it. */
-export function AccountPage({ account }: { account: Account }) {
+export function AccountPage({ id }: { id: string }) {
+  const account = accountOf(useAppState(), id)
+  if (!account) notFound()
   return (
     <div className="@container flex flex-col gap-6">
       <PageHeader

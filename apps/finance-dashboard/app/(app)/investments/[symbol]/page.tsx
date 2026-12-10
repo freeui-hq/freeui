@@ -1,36 +1,31 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
 
 import { SecurityPage, SecurityPlaceholder } from "@/components/app/investments/security-page"
-import { sample } from "@/lib/finance/sample"
+import { loadState } from "@/lib/data"
+import { securityAt } from "@/lib/finance/investments"
 
 type Props = PageProps<"/investments/[symbol]">
 
-export const generateStaticParams = () => sample.securities.map(({ symbol }) => ({ symbol: symbol.toLowerCase() }))
+/** A page for each security, made when the app is built, at its symbol in lower case. */
+export const generateStaticParams = async () =>
+  (await loadState()).securities.map(({ symbol }) => ({ symbol: symbol.toLowerCase() }))
 
-/** The security an address names, by its symbol in lower case. */
-async function securityAt({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { symbol } = await params
-  return sample.securities.find((security) => security.symbol.toLowerCase() === symbol)
+  return { title: securityAt(await loadState(), symbol)?.name ?? "Not found" }
 }
 
-export async function generateMetadata(props: Props): Promise<Metadata> {
-  const security = await securityAt(props)
-  return { title: security?.name ?? "Not found" }
-}
-
-async function Content(props: Props) {
-  const security = await securityAt(props)
-  if (!security) notFound()
-  return <SecurityPage security={security} />
-}
-
-export default function Page(props: Props) {
+export default function Page({ params }: Props) {
   return (
     // What every one of these pages shares shows as soon as a link to one is followed.
     <Suspense fallback={<SecurityPlaceholder />}>
-      <Content {...props} />
+      <Security params={params} />
     </Suspense>
   )
+}
+
+async function Security({ params }: Pick<Props, "params">) {
+  const { symbol } = await params
+  return <SecurityPage path={symbol} />
 }

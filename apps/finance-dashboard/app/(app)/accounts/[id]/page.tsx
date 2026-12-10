@@ -1,19 +1,18 @@
 import * as React from "react"
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
 
 import { AccountPage } from "@/components/app/accounts/account"
+import { loadState } from "@/lib/data"
 import { accountOf } from "@/lib/finance/balances"
-import { sample } from "@/lib/finance/sample"
 
 type Props = PageProps<"/accounts/[id]">
 
 /** A page for each account, made when the app is built. */
-export const generateStaticParams = () => sample.accounts.map(({ id }) => ({ id }))
+export const generateStaticParams = async () => (await loadState()).accounts.map(({ id }) => ({ id }))
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  return { title: accountOf(sample, id)?.name }
+  return { title: accountOf(await loadState(), id)?.name ?? "Not found" }
 }
 
 export default function Page({ params }: Props) {
@@ -28,7 +27,5 @@ export default function Page({ params }: Props) {
 
 async function Account({ params }: Pick<Props, "params">) {
   const { id } = await params
-  const account = accountOf(sample, id)
-  if (!account) notFound()
-  return <AccountPage account={account} />
+  return <AccountPage id={id} />
 }

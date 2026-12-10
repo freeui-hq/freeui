@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { OtpField } from "@/components/ui/otp-field"
 import { checkForm, isEmail, isFilledIn, type FormErrors } from "@/lib/check-form"
 import { APP_NAME } from "@/lib/config"
-import { useStore } from "@/lib/store"
+import { isTwoStep } from "@/lib/store"
 
 import { AuthLink, AuthPage } from "./auth-page"
 import { PasswordInput } from "./password-input"
@@ -16,7 +16,6 @@ import { PasswordInput } from "./password-input"
 /** An address and a password, then a code when two-step sign-in is on in Settings. */
 export function SignInForm() {
   const router = useRouter()
-  const { twoStep } = useStore("preferences")
   const [errors, setErrors] = React.useState<FormErrors>({})
   const [email, setEmail] = React.useState("")
   const [step, setStep] = React.useState<"password" | "code" | "back">("password")
@@ -31,7 +30,8 @@ export function SignInForm() {
     const wrong = checkForm(event.currentTarget, { email: isEmail, password: isFilledIn("Enter your password.") })
     setErrors(wrong ?? {})
     if (wrong) return
-    if (twoStep) setStep("code")
+    // Your provider says whether it wants a code as well.
+    if (isTwoStep()) setStep("code")
     else signIn()
   }
 

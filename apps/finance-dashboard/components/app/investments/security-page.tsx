@@ -2,13 +2,14 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { notFound } from "next/navigation"
 
 import { PageHeader } from "@/components/app/page-header"
 import { Panel } from "@/components/app/panel"
 import { AreaChart } from "@/components/ui/area-chart"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { CURRENCY, LOCALE } from "@/lib/config"
-import { dayChange, positions, priceOf, type Position } from "@/lib/finance/investments"
+import { dayChange, positions, priceOf, securityAt, type Position } from "@/lib/finance/investments"
 import { closeBefore, dayMove, madeSince, pricesOver, type Range } from "@/lib/finance/prices"
 import type { Security } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatNumber, formatPercent, formatSigned } from "@/lib/format"
@@ -29,7 +30,14 @@ const RANGES: { value: Range; past: string; ago: string }[] = [
 const back = { label: "Investments", href: "/investments" }
 
 /** One security: its price over time and, when it is owned, what it has come to. */
-export function SecurityPage({ security }: { security: Security }) {
+export function SecurityPage({ path }: { path: string }) {
+  const state = useAppState()
+  const security = securityAt(state, path)
+  if (!security) notFound()
+  return <Prices security={security} />
+}
+
+function Prices({ security }: { security: Security }) {
   const state = useAppState()
   const { symbol, name, about, assetClass, watched } = security
   const [range, setRange] = React.useState<Range>("6M")

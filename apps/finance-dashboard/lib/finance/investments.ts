@@ -4,6 +4,10 @@ import type { Holding, Security, State } from "./types"
 export const securityOf = ({ securities }: State, symbol: string) =>
   securities.find((security) => security.symbol === symbol)
 
+/** The security whose page is at an address, which has its symbol in lower case. */
+export const securityAt = ({ securities }: State, path: string) =>
+  securities.find((security) => security.symbol.toLowerCase() === path)
+
 const closesOf = ({ prices }: State, symbol: string) => prices.closes[symbol] ?? []
 
 /** A security's closing prices, oldest first. */

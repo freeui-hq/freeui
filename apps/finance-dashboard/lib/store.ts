@@ -1,79 +1,98 @@
 "use client"
 
-import { useSyncExternalStore } from "react"
+import * as React from "react"
 
 import { accountName, owedOn } from "@/lib/finance/balances"
 import { cents } from "@/lib/finance/money"
-import { sample } from "@/lib/finance/sample"
 import type { Card, Goal, Occurrence, Preferences, Profile, State, Transaction } from "@/lib/finance/types"
 
 /*
- * The app's state: one object, read with useStore and changed with the functions below. The server
- * renders the sample data. In the browser, changes are kept in localStorage and read back on the
- * next visit. To put a real backend behind the app, replace the body of each function with a call
- * to your API and load the first state from it; the pages only know these functions.
+ * The app's state in the browser: what loadState() in lib/data.ts returned, and the changes people
+ * have made to it. Read it with useStore or useAppState, and change it with the functions below.
+ * The changes are kept in localStorage and read back on the next visit.
  */
+
+/** The parts of the state that people change here, which is what this browser keeps. */
+const PARTS = ["transactions", "limits", "goals", "cards", "read", "profile", "preferences", "devices"] as const
 
 const KEY = "halcyon-data"
 /** Raise it when State changes shape, and what browsers have kept is thrown away. */
-const VERSION = 1
+const VERSION = 2
 
-let state: State = sample
-let loaded = false
+/*
+ * What was loaded, and what it has become. Both are only set in the browser. On a server, two
+ * people's requests would share them.
+ */
+let loaded: State | undefined
+let state!: State
 const listeners = new Set<() => void>()
 
-function load() {
+/** The parts this browser kept. */
+function kept(): Partial<State> {
   try {
-    const kept = JSON.parse(localStorage.getItem(KEY) ?? "null") as { version: number; state: State } | null
-    state = kept?.version === VERSION ? { ...sample, ...kept.state } : sample
+    const found = JSON.parse(localStorage.getItem(KEY) ?? "null") as { version: number; state: Partial<State> } | null
+    return found?.version === VERSION ? found.state : {}
   } catch {
-    state = sample
+    return {}
   }
 }
 
-function set(change: Partial<State>) {
-  state = { ...state, ...change }
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ version: VERSION, state }))
-  } catch {}
+function show(next: State) {
+  state = next
   for (const listener of listeners) listener()
 }
 
-function subscribe(listener: () => void) {
-  // The first reader loads what the browser kept. React reads again after subscribing.
-  if (!loaded) {
-    loaded = true
-    load()
-  }
+function set(change: Partial<State>) {
+  show({ ...state, ...change })
+  try {
+    const parts = Object.fromEntries(PARTS.map((part) => [part, state[part]]))
+    localStorage.setItem(KEY, JSON.stringify({ version: VERSION, state: parts }))
+  } catch {}
+}
+
+function start(from: State) {
+  loaded = from
+  show({ ...from, ...kept() })
+  // Another tab changed something.
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== KEY) return
-    load()
-    for (const each of listeners) each()
+    if (event.key === KEY) show({ ...from, ...kept() })
   }
-  if (listeners.size === 0) window.addEventListener("storage", onStorage)
+  window.addEventListener("storage", onStorage)
+  return () => window.removeEventListener("storage", onStorage)
+}
+
+function subscribe(listener: () => void) {
   listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-    if (listeners.size === 0) window.removeEventListener("storage", onStorage)
-  }
+  return () => void listeners.delete(listener)
+}
+
+const Loaded = React.createContext<State | null>(null)
+
+/** Hands the pages inside it what was loaded for them. */
+export function StoreProvider({ state: from, children }: { state: State; children: React.ReactNode }) {
+  React.useEffect(() => start(from), [from])
+  return React.createElement(Loaded, { value: from }, children)
+}
+
+function useRead<Read>(read: (state: State) => Read) {
+  const from = React.useContext(Loaded)
+  if (!from) throw new Error("The store is read inside StoreProvider, which app/(app)/layout.tsx puts around its pages.")
+  return React.useSyncExternalStore(
+    subscribe,
+    // Before the browser has started, as on the server, it is what was loaded.
+    () => read(loaded === from ? state : from),
+    () => read(from)
+  )
 }
 
 /** Reads one part of the state, and renders again when that part changes. */
-export function useStore<Key extends keyof State>(key: Key): State[Key] {
-  return useSyncExternalStore(
-    subscribe,
-    () => state[key],
-    () => sample[key]
-  )
-}
+export const useStore = <Key extends keyof State>(key: Key): State[Key] => useRead((all) => all[key])
 
 /** Reads all of it, for what is worked out from several parts. */
-export const useAppState = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => state,
-    () => sample
-  )
+export const useAppState = () => useRead((all) => all)
+
+/** Whether two-step sign-in was turned on here, for the sign-in page, which opens before there is anyone to load for. */
+export const isTwoStep = () => kept().preferences?.twoStep === true
 
 /** Short ids that do not repeat within a visit or between two. */
 const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`
@@ -203,9 +222,9 @@ export function signOutDevice(id: string) {
 /** Everything, as a file could hold it. */
 export const exportState = () => JSON.stringify(state, null, 2)
 
-/** Puts the sample data back. Returns a function that undoes it. */
+/** Puts back what was loaded. Returns a function that undoes it. */
 export function reset() {
   const before = state
-  set(sample)
+  set(loaded!)
   return () => set(before)
 }
