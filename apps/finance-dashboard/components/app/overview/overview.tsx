@@ -25,6 +25,9 @@ import { RecentTransactions } from "./recent-transactions"
 
 const money = { currency: CURRENCY, locale: LOCALE }
 
+/** As many transactions as stand as tall as the bills beside them, 56px each to their 75px. */
+const asTallAs = (bills: number) => Math.max(8, Math.floor((bills * 75 + 80) / 56))
+
 /**
  * The overview: what everything comes to, what needs doing, every account, then where the money
  * came from and went, what is due and what it is being saved for.
@@ -41,7 +44,7 @@ export function Overview() {
   }))
 
   return (
-    <div className="@container flex flex-col gap-6">
+    <div className="@container/overview flex flex-col gap-6">
       <PageHeader
         title={`Welcome back, ${state.profile.name.split(" ")[0]}`}
         description={`Here is your money on ${formatDate(state.today, "long")}.`}
@@ -72,7 +75,11 @@ export function Overview() {
           className="content-start"
           {...money}
         />
-        <RecentTransactions count={8} />
+        {/* Where nothing is beside them, eight will do. */}
+        <RecentTransactions
+          count={asTallAs(bills.length)}
+          className="@max-5xl/overview:[&_li:nth-child(n+9)]:hidden"
+        />
         <UpcomingBills
           bills={bills}
           today={state.today}
