@@ -111,9 +111,10 @@ const pill = cn(
   focusRing
 )
 
-// Money in leans toward the primary colour, mixed with the text colour so small figures keep
-// their contrast on light and dark cards alike. The sign says it too.
-const moneyIn = "font-medium text-[color-mix(in_oklab,var(--primary)_70%,var(--foreground))]"
+// Money in takes the theme's --positive. Without one it leans toward the primary colour, mixed with
+// the text colour so small figures keep their contrast on light and dark cards alike. The sign says
+// it too.
+const moneyIn = "font-medium text-[color:var(--positive,color-mix(in_oklab,var(--primary)_70%,var(--foreground)))]"
 
 // The bottom edge of the receipt, torn into small teeth.
 const TORN_EDGE =

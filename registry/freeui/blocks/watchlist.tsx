@@ -62,15 +62,16 @@ const OPTIONS = (Object.keys(SORTS) as WatchlistSort[]).map((value) => ({ value,
 
 const CHANGE: Intl.NumberFormatOptions = { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }
 
-// The text is mixed toward the foreground, so it keeps 4.5:1 on its tint in light and dark themes.
+// A rise takes the theme's --positive, or --primary where it has none. The text is mixed toward the
+// foreground, so it keeps 4.5:1 on its tint in light and dark themes.
 const BADGES: Record<Direction, string> = {
-  up: "bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] text-[color-mix(in_srgb,var(--primary)_75%,var(--foreground))]",
+  up: "bg-[color-mix(in_srgb,var(--positive,var(--primary))_10%,var(--card))] text-[color-mix(in_srgb,var(--positive,var(--primary))_75%,var(--foreground))]",
   down: "bg-[color-mix(in_srgb,var(--destructive)_10%,var(--card))] text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]",
   flat: "bg-muted text-muted-foreground",
 }
 
 const LINES: Record<Direction, string> = {
-  up: "var(--primary)",
+  up: "var(--positive, var(--primary))",
   down: "var(--destructive)",
   flat: "var(--muted-foreground)",
 }

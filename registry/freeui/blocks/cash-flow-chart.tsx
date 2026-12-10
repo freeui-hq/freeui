@@ -36,7 +36,8 @@ export interface CashFlowChartProps extends Omit<React.ComponentProps<"section">
 }
 
 const KEYS: BarKey[] = [
-  { id: "income", label: "Income" },
+  // The theme's --positive or, without one, the first chart colour, as a bar has by default.
+  { id: "income", label: "Income", color: "var(--positive, var(--chart-1, var(--primary)))" },
   { id: "spending", label: "Spending" },
 ]
 const RANGES: CashFlowRange[] = [3, 6, 12]
@@ -157,7 +158,13 @@ export function CashFlowChart({
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 @lg:flex @lg:gap-x-12">
         <div className="col-span-2">
           <dt className="text-xs text-muted-foreground">Net saved</dt>
-          <dd className={cn("mt-1 text-3xl font-semibold tracking-tight", net < 0 && "text-destructive")}>
+          <dd
+            className={cn(
+              "mt-1 text-3xl font-semibold tracking-tight",
+              net > 0 && "text-[color:var(--positive,inherit)]",
+              net < 0 && "text-destructive"
+            )}
+          >
             <NumberTicker value={net} format={signed} locales={locale} />
           </dd>
           {rate === null ? null : (
