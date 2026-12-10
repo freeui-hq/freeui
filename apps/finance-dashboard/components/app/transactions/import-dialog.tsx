@@ -5,13 +5,15 @@ import { FileUp } from "lucide-react"
 
 import { CategoryMark } from "@/components/app/category-mark"
 import { Field } from "@/components/app/field"
+import { SwitchSetting } from "@/components/app/settings/setting"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { toast } from "@/components/ui/toast-stack"
+import { CATEGORIES, type Category } from "@/lib/categories"
 import { accountName, accountsOf } from "@/lib/finance/balances"
-import { readTransactions, type ImportResult } from "@/lib/finance/import"
+import { readTransactions, type ImportedRow, type ImportResult, type Problem } from "@/lib/finance/import"
 import { formatDate, formatMoney, formatSigned } from "@/lib/format"
 import { addTransactions, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -29,11 +31,20 @@ const SAMPLE = `data:text/csv;charset=utf-8,${encodeURIComponent(
   ].join("\n")
 )}`
 
+/** The part of the dialog that scrolls, with room in it for a focus ring. */
+const BODY = "-mx-5 -mt-1 flex min-h-0 flex-col overflow-y-auto px-5 pt-1"
+
+const LINK =
+  "cursor-pointer rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+
+/** Takes the focus as it comes, since what had it has gone. */
+const focus = (element: HTMLElement | null) => element?.focus()
+
 /** Brings in transactions from a bank's CSV file: choose it, look it over, add the ones wanted. */
 export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)] p-5 sm:max-w-lg">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] p-5 sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Import transactions</DialogTitle>
           <DialogDescription>From a CSV file you downloaded from your bank. It stays in this browser.</DialogDescription>
@@ -44,35 +55,44 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   )
 }
 
+/** A row that is read from a file, and whether it is to be added. */
+type Row = ImportedRow & { isWanted: boolean }
+
+/** A file that has been read, and what was changed about it since. */
+type Reading = Omit<ImportResult, "rows"> & { name: string; text: string; isTurned: boolean; rows: Row[] }
+
 function Import({ onDone }: { onDone: () => void }) {
   const state = useAppState()
-  const [file, setFile] = React.useState<{ name: string; result: ImportResult } | null>(null)
-  const [left, setLeft] = React.useState<Set<number>>(new Set())
+  const [file, setFile] = React.useState<Reading | null>(null)
   const accounts = accountsOf(state, "checking", "savings", "credit")
   const [account, setAccount] = React.useState((accountsOf(state, "credit")[0] ?? accounts[0])?.id ?? "")
 
-  async function choose(chosen: File | undefined) {
-    if (!chosen) return
-    const result = readTransactions(await chosen.text(), state)
-    setFile({ name: chosen.name, result })
+  function read(name: string, text: string, isTurned = false) {
+    const { rows, ...rest } = readTransactions(text, state, isTurned)
     // What looks like it is already here is left out until someone says otherwise.
-    setLeft(new Set(result.rows.flatMap((row, i) => (row.duplicate ? [i] : []))))
+    setFile({ ...rest, name, text, isTurned, rows: rows.map((row) => ({ ...row, isWanted: !row.duplicate })) })
   }
 
-  if (!file || file.result.error || !file.result.rows.length) {
-    const problem = file ? (file.result.error ?? "None of the lines in it could be read as transactions.") : null
-    return <FilePicker onChoose={choose} problem={problem && file ? `${file.name}: ${problem}` : null} />
+  async function choose(chosen: File | undefined) {
+    if (chosen) read(chosen.name, await chosen.text())
   }
 
-  const { rows, problems } = file.result
-  const chosen = rows.filter((_, i) => !left.has(i))
+  if (!file?.rows.length) return <FilePicker onChoose={choose} failed={file} />
+
+  const { name, text, isTurned, rows, problems } = file
+  const wanted = rows.filter((row) => row.isWanted)
   const duplicates = rows.filter((row) => row.duplicate).length
+  const isMostlyIn = rows.filter((row) => row.amount > 0).length > rows.length / 2
+
+  const change = (row: Row, to: Partial<Row>) =>
+    setFile({ ...file, rows: rows.map((each) => (each === row ? { ...row, ...to } : each)) })
 
   function add() {
     const undo = addTransactions(
-      chosen.map(({ date, description, category, amount, note }) => ({
+      wanted.map(({ date, description, merchant, category, amount, note }) => ({
         date,
         description,
+        ...(merchant ? { merchant } : {}),
         category,
         account,
         amount,
@@ -81,7 +101,7 @@ function Import({ onDone }: { onDone: () => void }) {
       }))
     )
     onDone()
-    toast(`Added ${transactionsWord(chosen.length)}`, {
+    toast(`Added ${transactionsWord(wanted.length)}`, {
       description: `To ${accountName(state, account).toLowerCase()}.`,
       type: "success",
       action: { label: "Undo", onClick: undo },
@@ -89,73 +109,149 @@ function Import({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="flex min-h-0 flex-col gap-4">
-      <p className="text-sm text-pretty text-muted-foreground" aria-live="polite">
-        <span className="font-medium text-foreground">{file.name}</span> has {transactionsWord(rows.length)}.
-        {duplicates ? ` ${duplicates === 1 ? "One looks" : `${duplicates} look`} like ${duplicates === 1 ? "one" : "ones"} you already have.` : ""}
-        {problems.length
-          ? ` ${problems.length === 1 ? `Line ${problems[0]!.line} was left out: ${problems[0]!.reason.toLowerCase()}` : `${problems.length} lines could not be read.`}`
-          : ""}
-      </p>
+    <div className="flex min-h-0 flex-col">
+      <div className={cn(BODY, "gap-4 pb-5")}>
+        <p ref={focus} tabIndex={-1} aria-live="polite" className="text-sm text-pretty text-muted-foreground outline-none">
+          <span className="font-medium text-foreground [overflow-wrap:anywhere]">{name}</span> has{" "}
+          {transactionsWord(rows.length)}.
+          {duplicates === 1 ? " One looks like one you already have." : null}
+          {duplicates > 1 ? ` ${duplicates} look like ones you already have.` : null}
+          {problems.length === 1 ? " One line could not be read, and is at the end." : null}
+          {problems.length > 1 ? ` ${problems.length} lines could not be read, and are at the end.` : null}{" "}
+          <label className={LINK}>
+            Choose another
+            <FileInput onChoose={choose} />
+          </label>
+        </p>
 
-      <ul className="min-h-24 flex-1 overflow-y-auto rounded-xl border">
-        {rows.map((row, i) => (
-          <li key={i} className="border-b last:border-b-0">
-            <label className={cn("flex items-center gap-3 px-3 py-2.5", left.has(i) && "text-muted-foreground")}>
-              <Checkbox
-                checked={!left.has(i)}
-                onCheckedChange={(checked) => {
-                  const next = new Set(left)
-                  if (checked) next.delete(i)
-                  else next.add(i)
-                  setLeft(next)
-                }}
-              />
-              <CategoryMark category={row.category} className="size-8" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{row.description}</span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {formatDate(row.date)}, {row.category}
-                  {row.duplicate ? ", already here" : ""}
-                </span>
-              </span>
-              <span className={cn("shrink-0 text-sm tabular-nums", row.amount > 0 && !left.has(i) && "font-medium text-positive")}>
-                {row.amount > 0 ? formatSigned(row.amount) : formatMoney(row.amount)}
-              </span>
-            </label>
-          </li>
-        ))}
-      </ul>
+        <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          <Field label="Add them to">
+            {(control) => (
+              <NativeSelect {...control} className="w-full" value={account} onChange={(event) => setAccount(event.target.value)}>
+                {accounts.map((each) => (
+                  <NativeSelectOption key={each.id} value={each.id}>
+                    {each.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            )}
+          </Field>
+          {/* Level with the label beside it. */}
+          <div className="sm:-mt-0.75">
+            <SwitchSetting
+              label="Swap money in and out"
+              description={
+                isMostlyIn && !isTurned
+                  ? "Most of these are money in. Some banks write what you spend that way."
+                  : "For a bank that writes what you spend as money in."
+              }
+              checked={isTurned}
+              onCheckedChange={(on) => read(name, text, on)}
+            />
+          </div>
+        </div>
 
-      <Field label="Add them to">
-        {(control) => (
-          <NativeSelect {...control} className="w-full" value={account} onChange={(event) => setAccount(event.target.value)}>
-            {accounts.map((each) => (
-              <NativeSelectOption key={each.id} value={each.id}>
-                {each.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        )}
-      </Field>
+        <ul className="rounded-xl border">
+          {rows.map((row, i) => (
+            <ImportRow key={i} row={row} today={state.today} onChange={(to) => change(row, to)} />
+          ))}
+        </ul>
+
+        {problems.length ? (
+          <section>
+            <h3 className="mb-2 text-sm font-medium">Could not be read</h3>
+            <Unread problems={problems} />
+          </section>
+        ) : null}
+      </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-        <Button type="button" variant="ghost" size="lg" className="me-auto" onClick={() => setFile(null)}>
-          Choose another
-        </Button>
         <DialogClose render={<Button type="button" variant="outline" size="lg" />}>Cancel</DialogClose>
-        <Button type="button" size="lg" disabled={!chosen.length} onClick={add}>
-          {chosen.length ? `Add ${transactionsWord(chosen.length)}` : "Nothing chosen"}
+        <Button type="button" size="lg" disabled={!wanted.length || !account} onClick={add}>
+          {wanted.length ? `Add ${transactionsWord(wanted.length)}` : "Nothing chosen"}
         </Button>
       </div>
     </div>
   )
 }
 
-function FilePicker({ onChoose, problem }: { onChoose: (file: File | undefined) => void; problem: string | null }) {
+/** A transaction to add or to leave out, and what it counts as. */
+function ImportRow({ row, today, onChange }: { row: Row; today: string; onChange: (to: Partial<Row>) => void }) {
+  const { date, description, merchant, category, amount, duplicate, isWanted } = row
+  const isThisYear = date.slice(0, 4) === today.slice(0, 4)
+  return (
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2.5 last:border-b-0">
+      <label className={cn("flex min-w-0 flex-1 basis-56 items-center gap-3", !isWanted && "text-muted-foreground")}>
+        <Checkbox checked={isWanted} onCheckedChange={(isWanted) => onChange({ isWanted })} />
+        <CategoryMark category={category} className="size-8 max-sm:hidden" />
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere]">{description}</span>
+          <span className="block text-xs text-muted-foreground">
+            {[formatDate(date, isThisYear ? "short" : "full"), merchant, duplicate ? "already here" : ""]
+              .filter(Boolean)
+              .join(", ")}
+          </span>
+        </span>
+        <span className={cn("shrink-0 text-sm tabular-nums", amount > 0 && isWanted && "font-medium text-positive")}>
+          {amount > 0 ? formatSigned(amount) : formatMoney(amount)}
+        </span>
+      </label>
+      <NativeSelect
+        aria-label={`Category of ${description}`}
+        // Under the words on a phone, and a column of its own where there is room.
+        className="w-36 max-sm:ms-7 max-sm:flex-1"
+        value={category}
+        disabled={!isWanted}
+        onChange={(event) => onChange({ category: event.target.value as Category })}
+      >
+        {/* Nothing that goes out is income. */}
+        {CATEGORIES.filter((each) => each !== "Income" || amount > 0).map((each) => (
+          <NativeSelectOption key={each}>{each}</NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </li>
+  )
+}
+
+/** The lines that could not be read, and why. */
+function Unread({ problems }: { problems: Problem[] }) {
+  return (
+    <ul className="divide-y rounded-xl border text-sm">
+      {problems.map(({ line, text, reason }) => (
+        <li key={line} className="px-3 py-2.5">
+          <p>
+            <span className="font-medium">Line {line}.</span> {reason}
+          </p>
+          <code className="mt-0.5 line-clamp-2 text-xs text-muted-foreground tabular-nums [overflow-wrap:anywhere]">{text}</code>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+type Choose = (file: File | undefined) => void
+
+/** What a label opens to choose a file. */
+function FileInput({ onChoose, ref }: { onChoose: Choose; ref?: React.Ref<HTMLInputElement> | undefined }) {
+  return (
+    <input
+      ref={ref}
+      type="file"
+      accept=".csv,text/csv"
+      className="sr-only"
+      onChange={(event) => {
+        onChoose(event.target.files?.[0])
+        // Choosing the same file again should read it again.
+        event.target.value = ""
+      }}
+    />
+  )
+}
+
+function FilePicker({ onChoose, failed }: { onChoose: Choose; failed: Reading | null }) {
   const [over, setOver] = React.useState(false)
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn(BODY, "-mb-1 gap-3 pb-1")}>
       <label
         onDragOver={(event) => {
           event.preventDefault()
@@ -178,29 +274,17 @@ function FilePicker({ onChoose, problem }: { onChoose: (file: File | undefined) 
         <span className="text-sm text-muted-foreground">
           CSV, with a column each for the date, the description and the amount
         </span>
-        <input
-          type="file"
-          accept=".csv,text/csv"
-          className="sr-only"
-          onChange={(event) => {
-            onChoose(event.target.files?.[0])
-            // Choosing the same file again should read it again.
-            event.target.value = ""
-          }}
-        />
+        <FileInput ref={failed ? focus : undefined} onChoose={onChoose} />
       </label>
-      {problem ? (
+      {failed ? (
         <p role="alert" className="text-sm text-pretty text-destructive">
-          {problem}
+          {failed.name}: {failed.error ?? "None of the lines in it could be read."}
         </p>
       ) : null}
+      {failed?.problems.length ? <Unread problems={failed.problems} /> : null}
       <p className="text-sm text-muted-foreground">
         None to hand?{" "}
-        <a
-          href={SAMPLE}
-          download="sample-transactions.csv"
-          className="rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
+        <a href={SAMPLE} download="sample-transactions.csv" className={LINK}>
           Download a sample
         </a>
       </p>

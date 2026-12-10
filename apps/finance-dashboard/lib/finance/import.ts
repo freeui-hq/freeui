@@ -1,61 +1,78 @@
 import { CATEGORIES, type Category } from "@/lib/categories"
+import { LOCALE } from "@/lib/config"
+import { readAmounts } from "@/lib/format"
 
-import type { State } from "./types"
+import { isDay } from "./dates"
+import { isSpending, nameOf } from "./spending"
+import type { State, Transaction } from "./types"
 
 /** A transaction read from a file, before it is added. */
 export type ImportedRow = {
   date: string
   description: string
+  /** The shop, when the description is what the bank makes of its name. */
+  merchant?: string
   category: Category
   amount: number
   note?: string
-  /** There is already one like it: the same day, amount and description. */
+  /** There is already one like it: the same day, amount and description or shop. */
   duplicate: boolean
 }
 
+/** A line that could not be read: which one, what it says, and why. */
+export type Problem = { line: number; text: string; reason: string }
+
 export type ImportResult = {
   rows: ImportedRow[]
-  /** Lines that could not be read, counted from 1, and why. */
-  problems: { line: number; reason: string }[]
+  problems: Problem[]
   /** Why none of the file could be read. */
   error?: string
 }
 
-/** Splits CSV into rows of cells. A quoted cell can hold commas, quotes written twice, and line breaks. */
-export function parseCsv(text: string): string[][] {
-  const rows: string[][] = []
-  let row: string[] = []
+// ─── The file ───────────────────────────────────────────────────────────────
+
+/** A line of a file, counted from 1, and its cells. */
+type Line = { number: number; text: string; cells: string[] }
+
+/** Splits CSV into lines of cells. A quoted cell can hold what goes between two, quotes written twice, and line breaks. */
+export function parseCsv(file: string, between = ","): Line[] {
+  const source = file.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")
+  const lines: Line[] = []
+  let cells: string[] = []
   let cell = ""
   let quoted = false
-  const endRow = () => {
-    row.push(cell)
-    if (row.some((each) => each.trim())) rows.push(row)
-    row = []
-    cell = ""
-  }
-  const source = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n")
-  for (let i = 0; i < source.length; i++) {
-    const char = source[i]!
-    if (quoted) {
+  let start = 0
+  let number = 1
+  for (let i = 0; i <= source.length; i++) {
+    const char = source[i]
+    if (quoted && char !== undefined) {
       if (char !== '"') cell += char
       else if (source[i + 1] === '"') {
         cell += '"'
         i++
       } else quoted = false
-    } else if (char === '"' && !cell) quoted = true
-    else if (char === ",") {
-      row.push(cell)
+    } else if (char === '"' && !cell.trim()) {
       cell = ""
-    } else if (char === "\n") endRow()
-    else cell += char
+      quoted = true
+    } else if (char === between) {
+      cells.push(cell)
+      cell = ""
+    } else if (char === "\n" || char === undefined) {
+      cells.push(cell)
+      const text = source.slice(start, i)
+      if (cells.some((each) => each.trim())) lines.push({ number, text, cells })
+      number += text.split("\n").length
+      start = i + 1
+      cells = []
+      cell = ""
+    } else cell += char
   }
-  endRow()
-  return rows
+  return lines
 }
 
 /** The names banks give their columns. */
 const COLUMNS = {
-  date: ["date", "transaction date", "posted date", "posting date", "date posted"],
+  date: ["date", "transaction date", "trans. date", "posted date", "post date", "posting date", "date posted", "booking date"],
   description: ["description", "payee", "merchant", "name", "details", "narrative", "memo"],
   amount: ["amount", "transaction amount", "value"],
   out: ["debit", "withdrawal", "withdrawals", "money out", "paid out", "debit amount"],
@@ -64,117 +81,164 @@ const COLUMNS = {
   note: ["note", "notes"],
 }
 
-/** "$1,234.50", "-12.00", "(12.00)" and "12.00-" as numbers. Null when it is not an amount. */
-export function readAmount(text: string) {
-  const trimmed = text.trim().replace("−", "-")
-  if (!trimmed) return null
-  const negative = /^\(.*\)$/.test(trimmed) || trimmed.startsWith("-") || trimmed.endsWith("-")
-  const digits = trimmed.replace(/[^\d.]/g, "")
-  if (!/^\d+(\.\d+)?$|^\.\d+$/.test(digits)) return null
-  const amount = Math.round(Number(digits) * 100) / 100
-  return negative ? -amount : amount
+type Columns = Record<keyof typeof COLUMNS, number>
+
+/** Where each column is in a line that names them, and -1 for one it does not name. */
+function columnsIn({ cells }: Line) {
+  const names = cells.map((cell) => cell.trim().toLowerCase())
+  const placeOf = (called: string[]) => called.map((name) => names.indexOf(name)).find((place) => place !== -1) ?? -1
+  return Object.fromEntries(Object.entries(COLUMNS).map(([column, called]) => [column, placeOf(called)])) as Columns
 }
 
-/** Whether a file writes 31/12/2026 rather than 12/31/2026. Files that could be either are read the American way. */
-const isDayFirst = (dates: string[]) => dates.some((date) => Number(/^(\d{1,2})[/.-]/.exec(date.trim())?.[1]) > 12)
+/** The columns there have to be, and are not. */
+const missingFrom = ({ date, description, amount, out, in: into }: Columns) => [
+  ...(date === -1 ? ["a date"] : []),
+  ...(description === -1 ? ["a description"] : []),
+  ...(amount === -1 && out === -1 && into === -1 ? ["an amount"] : []),
+]
 
-/** An ISO date from "2026-12-09" or "12/9/2026". Null when it is not a day. */
+// ─── Its dates and amounts ──────────────────────────────────────────────────
+
+/** Whether a file writes 31/12/2026 rather than 12/31/2026. One that could be either is read as the locale writes dates. */
+function isDayFirst(dates: string[]) {
+  const numbers = dates.map((date) => date.split(/[-/.]/).map(Number))
+  const isDayIn = (place: number) => numbers.some((each) => each[place] > 12 && each[place] < 32)
+  // Nobody puts the month first with points between: 31.12.2026.
+  if (isDayIn(0) || dates.some((date) => /^\d\d?\./.test(date))) return true
+  const here = new Intl.DateTimeFormat(LOCALE).formatToParts(0).find(({ type }) => type === "day" || type === "month")
+  return !isDayIn(1) && here?.type === "day"
+}
+
+/** An ISO date from "2026-12-09", "12/9/2026" or "12/9/26". Null when it is not a day. */
 export function readDate(text: string, dayFirst = false) {
-  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(text.trim())
-  const slashed = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(text.trim())
-  const [year, month, day] = iso
-    ? [iso[1]!, iso[2]!, iso[3]!]
-    : slashed
-      ? [slashed[3]!, slashed[dayFirst ? 2 : 1]!, slashed[dayFirst ? 1 : 2]!]
+  const long = /^(\d{4})([-/.]?)(\d{1,2})\2(\d{1,2})(?!\d)/.exec(text.trim())
+  const short = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{4}|\d{2})(?!\d)/.exec(text.trim())
+  const [year, month, day] = long
+    ? [long[1], long[3], long[4]]
+    : short
+      ? [short[4], short[dayFirst ? 3 : 1], short[dayFirst ? 1 : 3]]
       : []
   if (!year || !month || !day) return null
-  const date = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`
-  // February 30 reads as March 2, so a day that does not come back the same is not one.
-  const time = Date.parse(date)
-  return Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== date ? null : date
+  const date = `${year.padStart(4, "20")}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`
+  return isDay(date) ? date : null
 }
 
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+/** The mark a file writes before the cents, where its amounts show which: the comma, in one with "45,10". */
+function markIn(amounts: string[]) {
+  const shows = (mark: string) => new RegExp(`\\${mark}(\\d{1,2}|\\d{4,})\\D*$`)
+  const marks = [".", ","].filter((mark) => amounts.some((amount) => shows(mark).test(amount)))
+  return marks.length === 1 ? marks[0] : undefined
+}
+
+/** What a bank's amount could mean. "-12.00", "(12.00)", "12.00-" and "12.00 DR" are below zero. */
+export function readBankAmounts(text: string, mark?: string) {
+  const isOut = /^\(.*\)$|^\D*[-−]|\d[-−]$|\bdr\.?$/i.test(text.trim())
+  return readAmounts(text, { mark }).map((amount) => (isOut ? -amount : amount))
+}
+
+// ─── What it says ───────────────────────────────────────────────────────────
+
+/** Text as bare words with a space on either side, such as " refund from linden co ". */
+const wordsOf = (text: string) =>
+  ` ${text.normalize("NFKD").replace(/[\p{M}'’]/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(" ") ?? ""} `
+
+const same = (a: string, b: string) => wordsOf(a) === wordsOf(b)
+
+/** Finds the last transaction like one a bank describes: called the same, or at a shop whose name is in it. */
+function remembering(known: Transaction[]) {
+  const called = new Map<string, Transaction>()
+  const shops = new Map<string, Transaction>()
+  for (const t of [...known].reverse()) {
+    for (const name of [t.description, nameOf(t)]) called.set(wordsOf(name), t)
+    if (isSpending(t)) shops.set(wordsOf(nameOf(t)), t)
+  }
+  // The longest first, so that "Harbor Home" is not taken for a shop called "Harbor". One called "A" is in anything.
+  const named = [...shops].filter(([words]) => words.length > 5).sort(([a], [b]) => b.length - a.length)
+  return (description: string) => {
+    const words = wordsOf(description)
+    return called.get(words) ?? named.find(([name]) => words.includes(name))?.[1]
+  }
+}
 
 /**
- * Reads a bank's CSV export. The columns are found by their names, and a description that has been
- * seen before gets the category it had then.
+ * Reads a bank's CSV export. Its columns are found by their names, and a description that has been
+ * seen before, or has a shop's name in it, gets the category that had. So money back from a shop is
+ * a refund, not income. `isTurned` is for a bank that writes what people spend as above zero.
  */
-export function readTransactions(text: string, { transactions: known, since, today }: State): ImportResult {
-  const [header, ...lines] = parseCsv(text)
-  if (!header) return { rows: [], problems: [], error: "The file is empty." }
+export function readTransactions(
+  file: string,
+  { transactions: known, since, today }: State,
+  isTurned = false
+): ImportResult {
+  // Where a comma comes before the cents, something else goes between the cells. And some banks put a
+  // few words of their own before the line that names the columns.
+  const isHeader = (line: Line) => !missingFrom(columnsIn(line)).length
+  const ways = [",", ";", "\t"].map((between) => parseCsv(file, between))
+  const all = ways.find((lines) => lines.some(isHeader)) ?? ways[0]
+  const header = all.find(isHeader)
+  if (!header) {
+    const error = all.length
+      ? `The first line should name the columns, and there is no column for ${missingFrom(columnsIn(all[0])).join(" or ")}.`
+      : "The file is empty."
+    return { rows: [], problems: [], error }
+  }
 
-  const names = header.map((cell) => cell.trim().toLowerCase())
-  const column = (key: keyof typeof COLUMNS) => {
-    for (const name of COLUMNS[key]) {
-      const index = names.indexOf(name)
-      if (index !== -1) return index
-    }
-    return -1
+  const at = columnsIn(header)
+  const lines = all.slice(all.indexOf(header) + 1)
+  const cell = ({ cells }: Line, column: keyof Columns) => (cells[at[column]] ?? "").trim()
+  const dayFirst = isDayFirst(lines.map((line) => cell(line, "date")))
+  const mark = markIn(lines.flatMap((line) => [cell(line, "amount"), cell(line, "out"), cell(line, "in")]))
+  const recall = remembering(known)
+
+  /** What a line's amount could be. Banks write money out in a column of its own with or without the minus. */
+  function amountsOf(line: Line) {
+    const [amounts, out, into] = (["amount", "out", "in"] as const).map((column) => readBankAmounts(cell(line, column), mark))
+    const found = amounts.length
+      ? amounts
+      : [...out.map((amount) => -Math.abs(amount)), ...into.map((amount) => Math.abs(amount))].filter(Boolean)
+    return isTurned ? found.map((amount) => -amount) : found
   }
-  const at = {
-    date: column("date"),
-    description: column("description"),
-    amount: column("amount"),
-    out: column("out"),
-    in: column("in"),
-    category: column("category"),
-    note: column("note"),
-  }
-  const missing = [
-    at.date === -1 ? "a date" : "",
-    at.description === -1 ? "a description" : "",
-    at.amount === -1 && at.out === -1 && at.in === -1 ? "an amount" : "",
-  ].filter(Boolean)
-  if (missing.length) {
+
+  /** The transaction in a line or, when it cannot be read, why. */
+  function read(line: Line, width: number): ImportedRow | string {
+    const date = readDate(cell(line, "date"), dayFirst)
+    const description = cell(line, "description")
+    const [amount, other] = amountsOf(line)
+    // Perhaps a comma that should have been in quotes, so what follows it may not be what it seems.
+    if (line.cells.slice(width).some((each) => each.trim())) return "It has more values than there are columns."
+    if (!date) return "The date could not be read."
+    if (date > today) return "The date is in the future."
+    if (date < since) return "The date is before your first transaction."
+    if (!description) return "There is no description."
+    if (other !== undefined) return "The amount could mean two things."
+    if (amount === undefined) return "The amount could not be read."
+    if (amount === 0) return "The amount is zero."
+
+    const like = recall(description)
+    const shop = like && isSpending(like) ? nameOf(like) : description
+    const named = CATEGORIES.find((category) => same(category, cell(line, "category")))
+    const guess = named ?? like?.category ?? "Income"
+    const note = cell(line, "note")
     return {
-      rows: [],
-      problems: [],
-      error: `The first line should name the columns, and there is no column for ${missing.join(" or ")}.`,
-    }
-  }
-
-  const cell = (line: string[], index: number) => (index === -1 ? "" : (line[index] ?? "").trim())
-  const dayFirst = isDayFirst(lines.map((line) => cell(line, at.date)))
-  const rows: ImportedRow[] = []
-  const problems: ImportResult["problems"] = []
-
-  lines.forEach((line, index) => {
-    const date = readDate(cell(line, at.date), dayFirst)
-    const description = cell(line, at.description)
-    const out = readAmount(cell(line, at.out))
-    const into = readAmount(cell(line, at.in))
-    // Banks write money out in its own column with or without the minus.
-    const amount = readAmount(cell(line, at.amount)) ?? (out ? -Math.abs(out) : into ? Math.abs(into) : null)
-
-    const reason = !date
-      ? "The date could not be read."
-      : date > today
-        ? "The date is in the future."
-        : date < since
-          ? "The date is before your first transaction."
-          : !description
-            ? "There is no description."
-            : !amount
-              ? "The amount could not be read."
-              : null
-    if (reason || !date || !amount) {
-      // Two lines down: one for the header, one because people count from 1.
-      problems.push({ line: index + 2, reason: reason ?? "The line could not be read." })
-      return
-    }
-
-    const named = CATEGORIES.find((category) => same(category, cell(line, at.category)))
-    const before = known.find((t) => same(t.description, description) || (t.merchant !== undefined && same(t.merchant, description)))
-    const note = cell(line, at.note)
-    rows.push({
       date,
       description,
-      category: named ?? before?.category ?? (amount > 0 ? "Income" : "Shopping"),
+      ...(shop === description ? {} : { merchant: shop }),
+      // Nothing that goes out is income.
+      category: amount < 0 && guess === "Income" ? "Shopping" : guess,
       amount,
       ...(note ? { note } : {}),
-      duplicate: known.some((t) => t.date === date && t.amount === amount && same(t.description, description)),
-    })
-  })
+      duplicate: known.some(
+        (t) => t.date === date && t.amount === amount && (nameOf(t) === shop || same(t.description, description))
+      ),
+    }
+  }
+
+  const rows: ImportedRow[] = []
+  const problems: Problem[] = []
+  for (const line of lines) {
+    const row = read(line, header.cells.length)
+    if (typeof row === "string") problems.push({ line: line.number, text: line.text, reason: row })
+    else rows.push(row)
+  }
   return { rows, problems }
 }

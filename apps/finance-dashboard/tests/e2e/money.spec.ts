@@ -161,18 +161,45 @@ test("an overdue bill can be paid where it is mentioned", async ({ page }) => {
   await expect(attention).toContainText("Kestrel Fitness")
 })
 
-test("a bank's file is read, looked over and added", async ({ page }) => {
+/** Opens a bank's file to look it over. */
+async function importFile(page: Page, lines: string[]) {
   await page.goto("/transactions")
   await page.getByRole("button", { name: "Import" }).click()
   const dialog = page.getByRole("dialog", { name: "Import transactions" })
   await dialog.getByLabel(/Choose a file/).setInputFiles({
     name: "december.csv",
     mimeType: "text/csv",
-    buffer: Buffer.from("Date,Description,Amount\n2026-12-08,Harbor Pharmacy,-14.80\n2026-12-09,Lantern Coffee,-5.75\nsoon,Nothing,-1"),
+    buffer: Buffer.from(["Date,Description,Amount", ...lines].join("\n")),
   })
+  return dialog
+}
+
+test("a bank's file is read, looked over and added", async ({ page }) => {
+  const dialog = await importFile(page, [
+    "12/08/26,POS DEBIT VISA CHECK CARD PURCHASE 12/08 HARBOR PHARMACY US*2K4Y12AB3 WWW.HARBORPHARMACY.EXAMPLE/BILL,-14.80",
+    "12/09/26,Lantern Coffee,-5.75",
+    "12/07/26,Refund from Linden & Co,28.00",
+    "soon,Nothing,-1",
+  ])
   // The coffee is already here, so it is left out, and the last line cannot be read.
-  await expect(dialog.getByRole("checkbox")).toHaveCount(2)
-  await expect(dialog).toContainText("Line 4 was left out: the date could not be read.")
+  await expect(dialog.getByRole("checkbox", { checked: true })).toHaveCount(2)
+  await expect(dialog.getByRole("checkbox", { checked: false })).toHaveCount(1)
+  await expect(dialog).toContainText("Line 5. The date could not be read.")
+  await expect(dialog.getByLabel("Category of Refund from Linden & Co")).toHaveValue("Shopping")
+  const pharmacy = dialog.getByLabel(/^Category of POS DEBIT/)
+  await expect(pharmacy).toHaveValue("Health")
+  await pharmacy.selectOption("Groceries")
+  await dialog.getByRole("button", { name: "Add 2 transactions" }).click()
+  await expect(page.getByText("510 transactions", { exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: /^POS DEBIT/ })).toContainText("Groceries")
+})
+
+test("a bank's file that has what was spent as money in can be turned round", async ({ page }) => {
+  const dialog = await importFile(page, ["2026-12-08,Somewhere new,41.17"])
+  const category = dialog.getByLabel("Category of Somewhere new")
+  await expect(category).toHaveValue("Income")
+  await dialog.getByRole("switch", { name: "Swap money in and out" }).click()
+  await expect(category).toHaveValue("Shopping")
   await dialog.getByRole("button", { name: "Add 1 transaction" }).click()
-  await expect(page.getByText("509 transactions", { exact: true })).toBeVisible()
+  await expect(page.getByRole("row").filter({ hasText: "Somewhere new" })).toContainText("−$41.17")
 })
