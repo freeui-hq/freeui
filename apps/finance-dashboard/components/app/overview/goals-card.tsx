@@ -2,17 +2,30 @@
 
 import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
-import { goalOutlook } from "@/lib/finance/goals"
-import { formatPercent, formatWhole, outlookIn } from "@/lib/format"
-import { useStore } from "@/lib/store"
+import { goalOutlook, goalTotals } from "@/lib/finance/goals"
+import { formatMoney, formatPercent, formatWhole, outlookIn } from "@/lib/format"
+import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 /** How far each savings goal has come. */
 export function GoalsCard({ className }: { className?: string }) {
-  const today = useStore("today")
-  const goals = useStore("goals")
+  const state = useAppState()
+  const { goals, today } = state
+  const { unassigned } = goalTotals(state)
   return (
-    <Panel title="Savings goals" actions={<ViewAll href="/goals" what="goals" />} className={className}>
+    <Panel
+      title="Savings goals"
+      // Money moved out of savings can leave them with more than there is.
+      description={
+        goals.length > 0 && unassigned < 0 ? (
+          <span className="text-warm">
+            They hold <span className="tabular-nums">{formatMoney(-unassigned)}</span> more than there is in savings.
+          </span>
+        ) : undefined
+      }
+      actions={<ViewAll href="/goals" what="goals" />}
+      className={className}
+    >
       {goals.length ? (
         <ul className="grid grid-cols-1 gap-5 @2xl:grid-cols-2 @2xl:gap-x-8">
           {goals.slice(0, 4).map((goal) => {

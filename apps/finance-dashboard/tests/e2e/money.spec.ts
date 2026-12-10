@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { expect, test } from "./helpers"
+import { expect, ready, test } from "./helpers"
 
 const card = (page: Page, name: RegExp) => page.getByRole("region", { name })
 /** The newest toast is on top. */
@@ -79,6 +79,37 @@ test("money moves between two accounts, never more than there is", async ({ page
   await expect(page.getByRole("link", { name: /Everyday checking/ })).toContainText("$9,257.20")
   await expect(page.getByRole("link", { name: /Rainy day savings/ })).toContainText("$25,997.66")
   await expect(card(page, /^Net worth/)).toContainText("$77,508.64")
+})
+
+test("money that the goals hold can be moved, and says so first", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Move money" }).click()
+  const dialog = page.getByRole("dialog", { name: "Move money" })
+  await dialog.getByLabel("From").selectOption("Rainy day savings")
+  await dialog.getByLabel("Amount").fill("800")
+  await expect(dialog.getByRole("status")).toBeEmpty()
+  await dialog.getByLabel("Amount").fill("25000")
+  await expect(dialog.getByRole("status")).toHaveText("$24,132.34 of that is set aside for your goals.")
+  await dialog.getByRole("button", { name: "Move $25,000.00" }).click()
+  await expect(card(page, /^Savings goals/)).toContainText("They hold $24,132.34 more than there is in savings.")
+})
+
+test("an edit of a transaction that another tab deleted says so", async ({ page, context }) => {
+  const open = async (tab: Page) => {
+    await tab.goto("/transactions")
+    await ready(tab)
+    await tab.getByRole("searchbox", { name: "Search transactions" }).fill("Thanksgiving")
+    await tab.getByRole("button", { name: /Juniper Market/ }).click()
+    await tab.getByRole("dialog").getByRole("button", { name: "Edit" }).click()
+  }
+  const other = await context.newPage()
+  await open(other)
+  await open(page)
+  await page.getByRole("button", { name: "Delete" }).click()
+  // Browsers take a moment to tell one tab what another has done.
+  await expect(other.getByText("No transactions match")).toBeVisible()
+  await other.getByRole("button", { name: "Save" }).click()
+  await expect(other.getByText("That transaction is gone").first()).toBeVisible()
 })
 
 test("an overdue bill can be paid where it is mentioned", async ({ page }) => {

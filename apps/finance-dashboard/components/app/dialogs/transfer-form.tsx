@@ -11,6 +11,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { toast } from "@/components/ui/toast-stack"
 import { closeDialog } from "@/lib/dialogs"
 import { accountName, accountsOf, balanceOn, inCreditOn, owedOn } from "@/lib/finance/balances"
+import { takenFromGoals } from "@/lib/finance/goals"
 import { currencySymbol, formatMoney, parseAmount } from "@/lib/format"
 import { transfer, useAppState } from "@/lib/store"
 
@@ -31,6 +32,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
   const owed = card ? owedOn(state, state.today, [card]) : 0
   const credit = card ? inCreditOn(state, state.today, [card]) : 0
   const value = parseAmount(amount)
+  const fromGoals = takenFromGoals(state, from, to, value ?? 0)
   const destinations = [...cash, ...cards].filter((account) => account.id !== from)
 
   function submit(event: React.FormEvent) {
@@ -154,6 +156,14 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
           />
         )}
       </Field>
+      {/* There before it has anything to say, so that it is heard as well as seen. */}
+      <div role="status" className="-mt-5 text-xs font-medium text-warm">
+        {fromGoals > 0 ? (
+          <p className="mt-2">
+            <Amount>{formatMoney(fromGoals)}</Amount> of that is set aside for your goals.
+          </p>
+        ) : null}
+      </div>
       {owed > 0 ? (
         <Button type="button" variant="secondary" className="-mt-2 self-start" onClick={() => setAmount(owed.toFixed(2))}>
           Pay it all, <Amount>{formatMoney(owed)}</Amount>

@@ -1,4 +1,4 @@
-import { accountsOf, balanceOn } from "./balances"
+import { accountOf, accountsOf, balanceOn } from "./balances"
 import { addMonths, monthOf } from "./dates"
 import { cents, sum } from "./money"
 import type { Goal, State } from "./types"
@@ -8,6 +8,13 @@ export function goalTotals(state: State) {
   const savings = sum(accountsOf(state, "savings").map(({ id }) => balanceOn(state, id)))
   const saved = sum(state.goals.map((goal) => goal.saved))
   return { savings, saved, unassigned: cents(savings - saved) }
+}
+
+/** How much of some money moved from one account to another is what the goals hold. */
+export function takenFromGoals(state: State, from: string, to: string, amount: number) {
+  const isSavings = (id: string) => accountOf(state, id)?.kind === "savings"
+  if (!isSavings(from) || isSavings(to)) return 0
+  return cents(Math.max(0, amount - Math.max(0, goalTotals(state).unassigned)))
 }
 
 /** A hundred years, in months. Which one a goal is reached in after that is not worth saying. */

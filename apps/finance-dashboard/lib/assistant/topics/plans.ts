@@ -241,7 +241,8 @@ function allGoals(state: State): Answer {
     text: sentences(
       `Your goals hold ${money(saved)} of the ${money(sum(state.goals.map((goal) => goal.target)))} you are after.`,
       late.length ? `${list(late)} ${late.length === 1 ? "is" : "are"} running late.` : "All of them are on track.",
-      unassigned > 0 && `${money(unassigned)} of your savings has no goal yet.`
+      unassigned > 0 && `${money(unassigned)} of your savings has no goal yet.`,
+      unassigned < 0 && `They hold ${money(-unassigned)} more than there is in savings.`
     ),
     figure: { kind: "rows", title: "Your goals", rows: state.goals.map((goal) => goalRow(goal, state.today)) },
     link: GOALS,
