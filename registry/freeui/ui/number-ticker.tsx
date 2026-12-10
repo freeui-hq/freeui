@@ -29,7 +29,7 @@ const subscribeNothing = () => () => {}
 function servedFigure(id: string) {
   if (typeof document === "undefined") return null
   const element = document.getElementById(id)
-  return element && { figure: element.dataset.figure, text: element.textContent }
+  return element && { figure: element.dataset.figure, shown: element.dataset.shown, text: element.textContent }
 }
 
 const isDigit = (char: string) => char >= "0" && char <= "9"
@@ -106,8 +106,12 @@ export function NumberTicker({
   )
   if (served && served.figure !== current) setServed(null)
   // A true minus is as wide as the plus, and is read out as minus.
-  const text = served?.text ?? formatter.format(shown).replace("-", "−")
-  const glyphs = toGlyphs(text)
+  const write = (number: number) => formatter.format(number).replace("-", "−")
+  // What the figure is, for screen readers, crawlers and browsers without JavaScript, and what it
+  // shows on the way there.
+  const text = served?.text ?? write(value)
+  const rolled = served?.shown ?? write(shown)
+  const glyphs = toGlyphs(rolled)
 
   // The glyphs are flex items, which right-to-left text would lay out from the right, reversing the
   // figure. dir="ltr" keeps them in order and isolates the figure from the words around it.
@@ -119,10 +123,10 @@ export function NumberTicker({
       className={cn("inline-flex tabular-nums", className)}
       {...props}
     >
-      <span id={id} data-figure={figure} className="sr-only">
+      <span id={id} data-figure={figure} data-shown={rolled} className="sr-only noscript:not-sr-only">
         {text}
       </span>
-      <span aria-hidden className="inline-flex">
+      <span aria-hidden className="inline-flex noscript:hidden">
         {/* Columns that exist on first render sit still, digits included, because initial={false}
             reaches every motion element inside. Columns added later roll up from 0. */}
         <AnimatePresence initial={false}>

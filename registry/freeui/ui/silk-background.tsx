@@ -18,10 +18,11 @@ export interface SilkBackgroundProps extends React.ComponentProps<"div"> {
 
 /**
  * The hue of --primary at a lightness its text reads on: `deep` under light text, `pale` under
- * dark. What one of the mixed colours leaves out as `none`, color-mix takes from the other.
+ * dark. What one of the mixed colours leaves out as `none`, color-mix takes from the other. The
+ * darker a colour the less chroma a screen can show, and an orange with too much turns red.
  */
 const silk = (deep: number, pale: number, chroma: number) =>
-  `color-mix(in oklch, oklch(from var(--primary-foreground) clamp(${deep}, (0.75 - l) * 9, ${pale}) none none), oklch(from var(--primary) none calc(c * ${chroma}) h))`
+  `color-mix(in oklch, oklch(from var(--primary-foreground) clamp(${deep}, (0.75 - l) * 9, ${pale}) none none), oklch(from var(--primary) none calc(c * min(${chroma}, max(${deep} / l, (l - 0.73) * 20))) h))`
 
 /** The cloth, its sheen and its shadow. */
 const DEFAULT_COLORS: [string, string, string] = [

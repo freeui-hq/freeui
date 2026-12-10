@@ -114,6 +114,7 @@ export function ServicesList({
   const reduce = useReducedMotion()
   const [open, setOpen] = React.useState<string | null>(defaultOpen ?? null)
   const [hovered, setHovered] = React.useState<string | null>(null)
+  const [crowded, setCrowded] = React.useState(false)
   const list = React.useRef<HTMLDivElement>(null)
   const opening = React.useRef<HTMLButtonElement>(null)
   const x = useSpring(0, FOLLOW)
@@ -124,7 +125,7 @@ export function ServicesList({
   const dimmed = (id: string) => (open ?? hovered) !== null && id !== open && id !== hovered
   // An open row shows its picture in full, so only a closed one sends it after the mouse.
   const peeked = hovered === open ? undefined : services.find((service) => service.id === hovered)
-  const picture = reduce ? undefined : peeked?.image
+  const picture = reduce || crowded ? undefined : peeked?.image
 
   function follow(event: React.PointerEvent<HTMLElement>, id: string) {
     if (event.pointerType !== "mouse" || !list.current) return setHovered(null)
@@ -134,6 +135,8 @@ export function ServicesList({
     // The space between the two, whichever way the page reads.
     const from = Math.min(word.right, plus.right) + PEEK.gap
     const to = Math.max(word.left, plus.left) - PEEK.gap - PEEK.width
+    // Beside a long name the picture may not fit, and then there is none.
+    setCrowded(to < from)
     const left = Math.min(Math.max(event.clientX - PEEK.width / 2, from), to) - box.left
     const top = event.clientY - PEEK.height / 2 - box.top
     if (picture) {

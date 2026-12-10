@@ -47,7 +47,7 @@ function Navigation({ label, className }: { label: string; className?: string })
 export function Frame({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-8 gap-y-3 px-6 pt-6 pb-4">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-baseline gap-x-8 gap-y-3 px-6 pt-6 pb-4">
         <Link
           href="/"
           className={`${link} me-auto inline-flex items-baseline gap-2 text-lg font-medium tracking-[-0.03em] hover:no-underline`}
@@ -65,7 +65,7 @@ export function Frame({ children }: { children: React.ReactNode }) {
         <main>{children}</main>
       </PageTransition>
 
-      <footer className="mx-auto max-w-6xl px-6 pb-8">
+      <footer className="mx-auto w-full max-w-6xl px-6 pb-8">
         <div className="flex flex-wrap justify-between gap-x-8 gap-y-3 border-t pt-5">
           <p className="text-muted-foreground">© 2026 {NAME}</p>
           <Navigation label="Footer" />

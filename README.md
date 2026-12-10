@@ -60,7 +60,7 @@ Blocks and templates that show people or photos come with sample images. They ar
 
 **Components:** Shine Button, Copy Button, Async Button, Hold to Confirm Button, Text Reveal, Number Ticker, Text Shimmer, Scramble Text, Typewriter Text, Aurora Background, Grid Background, Noise Background, Beams Background, Mesh Gradient, Dither Background, Shader Background, Contour Background, Silk Background, Ripple Grid, Spotlight Card, Tilt Card, Image Compare, Flip Card, Reveal, Magnetic, Parallax, Scroll Progress, Page Transition, Segmented Control, Animated Tabs, Dock, OTP Field, Animated Input, Bar Chart, Donut Chart, Area Chart, Sparkline, Data Table, Animated Tooltip, Toast Stack, Command Palette, Marquee, Animated Accordion, Streaming Text, Model Picker, Voice Orb.
 
-The blocks share one fictional product, Kite, so they sit together on one page. SaaS Landing Page is that page; the other templates show the same blocks as an AI product, a changelog and more.
+Most blocks share one fictional product, Kite, so they sit together on one page. SaaS Landing Page is that page; other templates show the same blocks as an AI product, a changelog and more.
 
 ## Develop
 

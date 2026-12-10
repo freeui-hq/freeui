@@ -60,7 +60,7 @@ npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 
 **组件**：Shine Button、Copy Button、Async Button、Hold to Confirm Button、Text Reveal、Number Ticker、Text Shimmer、Scramble Text、Typewriter Text、Aurora Background、Grid Background、Noise Background、Beams Background、Mesh Gradient、Dither Background、Shader Background、Contour Background、Silk Background、Ripple Grid、Spotlight Card、Tilt Card、Image Compare、Flip Card、Reveal、Magnetic、Parallax、Scroll Progress、Page Transition、Segmented Control、Animated Tabs、Dock、OTP Field、Animated Input、Bar Chart、Donut Chart、Area Chart、Sparkline、Data Table、Animated Tooltip、Toast Stack、Command Palette、Marquee、Animated Accordion、Streaming Text、Model Picker、Voice Orb。
 
-所有区块都用同一个虚构产品 Kite 的文案，放在同一页上很协调；SaaS Landing Page 就是把它们拼成的那一页，其他模板用同样的区块拼出 AI 产品页、更新日志等页面。
+大部分区块都用同一个虚构产品 Kite 的文案，放在同一页上很协调；SaaS Landing Page 就是把它们拼成的那一页，其他模板用同样的区块拼出 AI 产品页、更新日志等页面。
 
 ## 本地开发
 
