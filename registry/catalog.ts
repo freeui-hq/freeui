@@ -412,6 +412,7 @@ export const registry: RegistryEntry[] = [
     category: "backgrounds",
     file: ui("mesh-gradient"),
     example: example("mesh-gradient"),
+    uses: ["shader-background"],
     whenToUse:
       "A rich, moving backdrop for one hero or call-to-action panel per page. Wrap the content in it and keep text on a calm area or on a soft scrim of the background colour. The server renders the same colours as a CSS gradient, and that gradient stays where WebGL is missing. The flow pauses off screen and holds still for visitors who prefer reduced motion. Pass two to five colours to leave the theme palette. For a CSS-only wash that also works in Server Components, use Aurora Background.",
     props: [
@@ -436,6 +437,7 @@ export const registry: RegistryEntry[] = [
     category: "backgrounds",
     file: ui("dither-background"),
     example: example("dither-background"),
+    uses: ["shader-background"],
     whenToUse:
       "A retro, print-like texture behind one hero or section break per page, the crisp counterpart to Mesh Gradient. Wrap the content in it. The dots are a light tint of --primary over --background, so foreground text stays readable on top. Each cell is pixelSize CSS pixels, snapped to whole device pixels, so it stays a sharp square at any pixel ratio or zoom. The server renders an even pattern of the same dots in CSS, and that pattern stays where WebGL is missing. The field pauses off screen and holds still for visitors who prefer reduced motion. For soft, flowing colour use Mesh Gradient; for a static dot grid that works in Server Components, use Grid Background.",
     props: [
