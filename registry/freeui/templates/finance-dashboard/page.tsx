@@ -51,6 +51,23 @@ function Pending({ className }: { className?: string }) {
 }
 
 /** The latest transactions as a compact table, with the way to all of them. */
+/** The link at the end of a card's header to the page that holds all of it. */
+function ViewAll({ href, what }: { href: string; what: string }) {
+  return (
+    // Pages such as Transactions carry every row, so they load when chosen rather than on sight.
+    <Link
+      href={href}
+      prefetch={false}
+      className="-my-1 -me-2 inline-flex h-8 items-center gap-1 rounded-lg px-2 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      View all<span className="sr-only"> {what}</span>
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5">
+        <path d="m6 4 4 4-4 4" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Link>
+  )
+}
+
 function RecentTransactions() {
   const recent = transactions.slice(0, 8)
   return (
@@ -62,17 +79,7 @@ function RecentTransactions() {
         <h2 id="recent-transactions" className="text-sm font-medium">
           Recent transactions
         </h2>
-        {/* The transactions page carries every row, so it loads when chosen rather than on sight. */}
-        <Link
-          href="/dashboard/transactions"
-          prefetch={false}
-          className="-my-1 -me-2 inline-flex h-8 items-center gap-1 rounded-lg px-2 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          View all<span className="sr-only"> transactions</span>
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5">
-            <path d="m6 4 4 4-4 4" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
+        <ViewAll href="/dashboard/transactions" what="transactions" />
       </div>
       <table className="w-full border-t text-sm">
         <caption className="sr-only">The latest {recent.length} transactions, newest first</caption>
@@ -159,11 +166,15 @@ export default function OverviewPage() {
 
       {/* A wide column beside a 24rem one, which keeps each category's figures on one line. */}
       <div className="grid gap-4 @5xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <CashFlowChart months={cashFlow} description="Every account, by month" className="justify-between" />
+        <CashFlowChart months={cashFlow} description="Every account, by month" />
         <SpendingBreakdown categories={spending} period={period.label} />
         <RecentTransactions />
         <UpcomingBills bills={bills} today={today} />
-        <BudgetProgress budgets={budgets} period={period.label} />
+        <BudgetProgress
+          budgets={budgets}
+          period={period.label}
+          actions={<ViewAll href="/dashboard/budgets" what="budgets" />}
+        />
         <Watchlist
           items={watchlist.map((item) => ({ ...item, href: "/dashboard/investments" }))}
           description="Prices at today's close"
