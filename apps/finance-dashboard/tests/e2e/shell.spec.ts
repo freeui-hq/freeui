@@ -8,7 +8,7 @@ test("search finds a page, an account and a thing to do", async ({ page }) => {
     ["move money", () => expect(page.getByRole("dialog", { name: "Move money" })).toBeVisible()],
   ] as const) {
     await page.keyboard.press("ControlOrMeta+k")
-    await page.getByRole("combobox").fill(words)
+    await page.getByRole("dialog", { name: "Search Halcyon" }).getByRole("combobox").fill(words)
     await page.keyboard.press("Enter")
     await check()
   }
@@ -18,7 +18,7 @@ test("the menu reaches every page without loading it anew", async ({ page, isMob
   await page.goto("/")
   await page.evaluate(() => Object.assign(window, { kept: true }))
   for (const name of ["Transactions", "Accounts", "Cards", "Budgets", "Bills", "Goals", "Investments", "Reports", "Settings", "Overview"]) {
-    if (isMobile) await page.getByRole("button", { name: "Menu" }).click()
+    if (isMobile) await page.getByRole("button", { name: "Menu", exact: true }).click()
     const menu = isMobile ? page.getByRole("dialog", { name: "Menu" }) : page.getByRole("complementary")
     await menu.getByRole("link", { name: new RegExp(`^${name}`) }).click()
     await expect(page).toHaveTitle(`${name} · Halcyon`)
@@ -40,7 +40,8 @@ test("amounts can be hidden, and stay hidden", async ({ page }) => {
   await expect(figure).toHaveCSS("filter", "none")
 })
 
-test("the theme follows the system until one is chosen", async ({ page }) => {
+test("the theme follows the system until one is chosen", async ({ page, isMobile }) => {
+  test.skip(isMobile, "On a phone the switch is in Settings.")
   await page.emulateMedia({ colorScheme: "dark" })
   await page.goto("/")
   await expect(page.locator("html")).toHaveClass(/dark/)

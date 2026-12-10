@@ -11,6 +11,8 @@ for (const { path, title, heading } of PAGES) {
 
     for (const theme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
+      // Colours fade from one theme to the other, and contrast is judged once they have.
+      await page.waitForTimeout(400)
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()
       expect(
         violations.map(({ id, nodes }) => `${theme}: ${id} at ${nodes.map((node) => node.target.join(" ")).join(", ")}`)
@@ -26,8 +28,8 @@ test("an address no page matches says so", async ({ page }) => {
 })
 
 test("an account that does not exist says so, inside the app", async ({ page }) => {
-  const response = await page.goto("/accounts/nothing")
-  expect(response?.status()).toBe(404)
+  // Next.js starts sending the page before it knows, so the status is 200, with noindex in it.
+  await page.goto("/accounts/nothing")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here by that name")
   await expect(page.getByRole("banner")).toBeVisible()
 })

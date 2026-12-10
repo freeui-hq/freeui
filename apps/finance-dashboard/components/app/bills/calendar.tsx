@@ -122,10 +122,6 @@ export function Calendar({
                       tabIndex={date === day ? 0 : -1}
                       aria-selected={date === chosen}
                       aria-current={today ? "date" : undefined}
-                      aria-label={[
-                        formatDate(date, "long"),
-                        ...here.map((item) => `${item.recurring.name}, ${amountOf(item)}, ${standingOf(item)}`),
-                      ].join(". ")}
                       onClick={() => {
                         onMove(date)
                         onChoose(chosen === date ? null : date)
@@ -136,6 +132,13 @@ export function Calendar({
                         "aria-selected:bg-primary/5 aria-selected:not-focus-visible:inset-ring-2 aria-selected:not-focus-visible:inset-ring-primary"
                       )}
                     >
+                      {/* What a screen reader hears, in place of the chips. */}
+                      <span className="sr-only">
+                        {[
+                          formatDate(date, "long"),
+                          ...here.map((item) => `${item.recurring.name}, ${amountOf(item)}, ${standingOf(item)}`),
+                        ].join(". ")}
+                      </span>
                       <div aria-hidden className="flex flex-col items-center gap-1 p-1 @xl:items-stretch @xl:p-1.5">
                         <span
                           className={cn(

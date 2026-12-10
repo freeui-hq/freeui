@@ -3,7 +3,8 @@ import type { Page } from "@playwright/test"
 import { expect, test } from "./helpers"
 
 const card = (page: Page, name: RegExp) => page.getByRole("region", { name })
-const undo = (page: Page) => page.getByRole("button", { name: "Undo" }).click()
+/** The newest toast is on top. */
+const undo = (page: Page) => page.getByRole("button", { name: "Undo" }).first().click()
 
 /** Adds $100 of shopping on the card, from the overview. */
 async function spend(page: Page) {
@@ -103,5 +104,5 @@ test("a bank's file is read, looked over and added", async ({ page }) => {
   await expect(dialog.getByRole("checkbox")).toHaveCount(2)
   await expect(dialog).toContainText("Line 4 was left out: the date could not be read.")
   await dialog.getByRole("button", { name: "Add 1 transaction" }).click()
-  await expect(page.getByText("509 transactions")).toBeVisible()
+  await expect(page.getByText("509 transactions", { exact: true })).toBeVisible()
 })

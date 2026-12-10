@@ -130,12 +130,9 @@ function Owned({ position, then, ago }: { position: Position; then: number; ago:
         <Row term="Shares">{formatNumber(shares)}</Row>
         <Row term="What they cost">{formatMoney(cost)}</Row>
         <Row term="Each, on average">{formatMoney(cost / shares)}</Row>
-        <div>
-          <Row term="Of your portfolio">{formatPercent(weight)}</Row>
-          <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-chart-1" style={{ width: `${weight * 100}%` }} />
-          </div>
-        </div>
+        <Row term="Of your portfolio" bar={weight}>
+          {formatPercent(weight)}
+        </Row>
       </dl>
       <div className="mt-auto border-t pt-4 text-sm">
         <p className="text-pretty text-muted-foreground">
@@ -147,11 +144,17 @@ function Owned({ position, then, ago }: { position: Position; then: number; ago:
   )
 }
 
-function Row({ term, children }: { term: string; children: React.ReactNode }) {
+/** A figure and its name, over a bar of it when it is a fraction of something. */
+function Row({ term, bar, children }: { term: string; bar?: number; children: React.ReactNode }) {
   return (
-    <div className="flex justify-between gap-4">
+    <div className="flex flex-wrap justify-between gap-x-4 gap-y-2">
       <dt className="text-muted-foreground">{term}</dt>
       <dd className="font-medium tabular-nums">{children}</dd>
+      {bar === undefined ? null : (
+        <dd aria-hidden className="h-1.5 basis-full overflow-hidden rounded-full bg-muted">
+          <div className="h-full rounded-full bg-chart-1" style={{ width: `${bar * 100}%` }} />
+        </dd>
+      )}
     </div>
   )
 }

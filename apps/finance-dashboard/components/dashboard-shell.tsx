@@ -391,12 +391,13 @@ function BarMenu({
       <button
         ref={buttonRef}
         type="button"
-        aria-label={label}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen(!open)}
         className={triggerClassName}
       >
+        {/* Text rather than aria-label, which would have to contain the initials on the avatar. */}
+        <span className="sr-only">{label}</span>
         {trigger}
       </button>
       {open ? (

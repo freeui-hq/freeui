@@ -172,7 +172,7 @@ export function HoldButton({
         aria-hidden
         className={cn(
           "absolute inset-0 inline-flex items-center justify-center gap-2",
-          variant === "destructive" ? "bg-destructive text-white" : "bg-primary text-primary-foreground"
+          variant === "destructive" ? "bg-destructive text-background" : "bg-primary text-primary-foreground"
         )}
         style={{ clipPath }}
       >

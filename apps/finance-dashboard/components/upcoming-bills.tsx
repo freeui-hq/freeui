@@ -197,7 +197,7 @@ export function UpcomingBills({
               <>
                 {" "}
                 <span aria-hidden>·</span>{" "}
-                <span className={cn("inline-flex items-center gap-1 font-medium", WARNING)}>
+                <span className={cn("inline-flex items-center gap-1 font-medium tabular-nums", WARNING)}>
                   <Icon name="warning" />
                   {format(overdue)} overdue
                 </span>
