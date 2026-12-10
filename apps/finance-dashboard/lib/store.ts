@@ -9,6 +9,7 @@ import { cardPaidBy, late, running } from "@/lib/finance/bills"
 import { flawIn } from "@/lib/finance/check"
 import { addDays, monthOf } from "@/lib/finance/dates"
 import { cents } from "@/lib/finance/money"
+import { paidSince, paymentOf, transferOf } from "@/lib/finance/payments"
 import { reachBack } from "@/lib/finance/since"
 import type { Account, Card, Goal, Occurrence, Preferences, Profile, Recurring, State, Transaction } from "@/lib/finance/types"
 import { ADDED } from "@/lib/paths"
@@ -133,8 +134,28 @@ export function start(from: State) {
   }
   hadKept = kept().changes.length > 0
   follow()
+  passTime()
   window.addEventListener("storage", onStorage)
-  return () => window.removeEventListener("storage", onStorage)
+  window.addEventListener("focus", passTime)
+  return () => {
+    window.removeEventListener("storage", onStorage)
+    window.removeEventListener("focus", passTime)
+  }
+}
+
+/** The day it is where the person is. */
+function presentDay() {
+  const now = new Date()
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-")
+}
+
+/** Lets the days pass that have come since the last visit, for someone who lives by them. */
+function passTime() {
+  const today = presentDay()
+  if (!state.live || state.today >= today) return
+  // Days on which nothing was changed pass together.
+  const before = changes.at(-1)?.name === "passTime" ? changes.slice(0, -1) : changes
+  keep([...before, { id: newId("change"), name: "passTime", given: [today] }])
 }
 
 /** Whether two-step sign-in was turned on here. The sign-in page asks, as it opens before anything is loaded. */
@@ -237,11 +258,13 @@ export function reset(): Undo {
   return () => keep([...before, ...without(changes, ids)])
 }
 
-/** Clears everything but who you are and how you like things, so that you can begin with your own. */
-export const startWithNothing = () => clear(state.today)
+/** Clears everything but who you are and how you like things, so that you can begin with your own, today. */
+export const startWithNothing = () => clear(presentDay())
 
-const clear = changing("startWithNothing", (_, since: string) => ({
-  since,
+const clear = changing("startWithNothing", (_, today: string) => ({
+  today,
+  live: true,
+  since: today,
   accounts: [],
   transactions: [],
   recurring: [],
@@ -254,12 +277,21 @@ const clear = changing("startWithNothing", (_, since: string) => ({
   read: [],
 }))
 
-/** Puts a copy that readCopy() has checked in the place of everything. Today is still today. */
-export const restore = changing("restore", ({ today }, copy: State) => ({
-  ...copy,
+/** A state on a later day, with what has paid itself by then. */
+const on = (today: string, then: State) => ({
   today,
-  transactions: newestFirst(copy.transactions),
-}))
+  transactions: newestFirst([...paidSince({ ...then, today }, then.today), ...then.transactions]),
+})
+
+changing("passTime", (now, today: string) => on(today, now))
+
+/** Puts a copy that readCopy() has checked in the place of everything. */
+export function restore(copy: State) {
+  const today = presentDay()
+  return putBack(copy, copy.live && copy.today < today ? today : copy.today)
+}
+
+const putBack = changing("restore", (_, copy: State, today: string) => ({ ...copy, ...on(today, copy) }))
 
 // ─── Accounts ───────────────────────────────────────────────────────────────
 
@@ -346,70 +378,19 @@ export const removeTransactions = changing("removeTransactions", ({ transactions
 }))
 
 /** Moves money between two of your accounts: out of one and into the other. */
-export function transfer({
-  from,
-  to,
-  amount,
-  note,
-  settles,
-}: {
-  from: string
-  to: string
-  amount: number
-  note?: string
-  /** The recurring transfer it makes, and the month it makes it for. */
-  settles?: string
-}) {
+export function transfer({ from, to, amount, note }: { from: string; to: string; amount: number; note?: string }) {
   const { today } = state
   const account = accountOf(state, to)
   const card = account?.kind === "credit" ? account : undefined
   // Paying all a card owes settles this month's payment, however it came about.
   const payment = running(state).find((item) => card && cardPaidBy(state, item) === card)
   const isAll = card && amount >= owedOn(state, today, [card])
-  const settled = settles ?? (payment && isAll ? `${payment.id}:${monthOf(today)}` : undefined)
-  const [out, into] = [newId("txn"), newId("txn")]
-  return putTransactions([
-    {
-      id: out,
-      otherSide: into,
-      date: today,
-      description: card ? `${card.name} payment` : `Transfer to ${accountName(state, to)}`,
-      category: "Transfers",
-      account: from,
-      amount: -cents(amount),
-      status: "posted",
-      ...(note ? { note } : {}),
-      ...(settled ? { settles: settled } : {}),
-    },
-    {
-      id: into,
-      otherSide: out,
-      date: today,
-      description: card ? "Payment received" : `Transfer from ${accountName(state, from)}`,
-      category: "Transfers",
-      account: to,
-      amount: cents(amount),
-      status: "posted",
-    },
-  ])
+  const settles = payment && isAll ? `${payment.id}:${monthOf(today)}` : undefined
+  return putTransactions(transferOf(state, { from, to, amount, note, settles }, [newId("txn"), newId("txn")]))
 }
 
 /** Pays a bill from its account now. Pay comes into its account instead. */
-export function payBill({ id, recurring, amount }: Occurrence) {
-  if (recurring.kind === "transfer") return transfer({ from: recurring.account, to: recurring.to, amount, settles: id })
-  return addTransactions([
-    {
-      date: state.today,
-      description: recurring.name,
-      ...(recurring.merchant ? { merchant: recurring.merchant } : {}),
-      category: recurring.category,
-      account: recurring.account,
-      amount: recurring.kind === "income" ? cents(amount) : -cents(amount),
-      status: "posted",
-      settles: id,
-    },
-  ])
-}
+export const payBill = (bill: Occurrence) => putTransactions(paymentOf(state, bill, [newId("txn"), newId("txn")]))
 
 // ─── What comes every month ─────────────────────────────────────────────────
 

@@ -69,6 +69,7 @@ const object =
 
 const parts: Record<keyof State, Check> = {
   today: date,
+  live: maybe(flag),
   since: date,
   accounts: each(
     object<Account>({

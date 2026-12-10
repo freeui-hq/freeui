@@ -121,4 +121,5 @@ STATIC_EXPORT=1 pnpm build   # writes out/
 ## Good to know
 
 - Amara, the companies, the funds and the prices are made up. The sample data and the totals on every page come from the same 508 transactions, and the unit tests hold them to it.
+- For Amara it is always December 9, 2026. Once you start with nothing it is the day it is, and the bills that pay themselves are paid as the days go by.
 - Nothing here moves money or gives advice. Before you put real accounts behind it, read up on what your country asks of people who do.

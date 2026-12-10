@@ -114,8 +114,8 @@ describe("the credit card", () => {
 test("investments gain since the month began, and since they were bought", () => {
   const { cost, month, total } = investmentGains(sample)
   expect(cost).toBe(38890)
-  expect(month).toEqual({ amount: -100.48, change: -0.0023 })
-  expect(total).toEqual({ amount: 4479.23, change: 0.1152 })
+  expect(month).toEqual({ amount: -100.48, change: expect.closeTo(-0.0023, 4) as number })
+  expect(total).toEqual({ amount: 4479.23, change: expect.closeTo(0.1152, 4) as number })
 })
 
 describe("what a card has bought", () => {

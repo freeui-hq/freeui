@@ -35,7 +35,12 @@ async function aTab(from: State = loaded) {
 
 const ids = (things: { id: string }[]) => things.map(({ id }) => id)
 
+/** Makes it noon on some day, for a browser that asks. */
+const makeIt = (day: string) => vi.setSystemTime(`${day}T12:00`)
+
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] })
+  makeIt("2026-12-09")
   const kept = new Map<string, string>()
   const window = new EventTarget()
   vi.stubGlobal("window", window)
@@ -422,6 +427,7 @@ describe("starting with nothing", () => {
     expect(now()).toEqual(
       aState({
         since: "2026-12-09",
+        live: true,
         profile: loaded.profile,
         preferences: { ...loaded.preferences, twoStep: true },
         devices: loaded.devices,
@@ -441,15 +447,103 @@ describe("starting with nothing", () => {
   test("is nothing on the next visit too, and from the day it was done", async () => {
     const before = await aTab(some)
     before.startWithNothing()
+    makeIt("2026-12-20")
     const after = await aTab({ ...some, today: "2026-12-20" })
     expect(after.now()).toEqual({ ...before.now(), today: "2026-12-20" })
   })
 })
 
-describe("a copy that is brought back", () => {
-  const copy = { ...loaded, today: "2026-11-30", goals: [goal("kite", 5)], profile: { name: "Nina", email: "n@example.com" } }
+describe("the day it is", () => {
+  const rent = { name: "Rent", kind: "bill", category: "Housing", day: 1, amount: 400, autopay: true } as const
 
-  test("takes the place of everything but the day it is", async () => {
+  /** Begins with nothing on January 20, with an account, rent that pays itself, and a gym that does not. */
+  async function someoneBegins() {
+    makeIt("2027-01-20")
+    const tab = await aTab()
+    tab.startWithNothing()
+    tab.addAccount({ name: "Daily", kind: "checking", opening: 1000, since: "2027-01-20" })
+    const account = tab.now().accounts[0]!.id
+    tab.addRecurring({ ...rent, account })
+    tab.addRecurring({ ...rent, name: "Gym", day: 25, amount: 30, autopay: false, account })
+    tab.close()
+    return account
+  }
+  const list = (state: State) => state.transactions.map(({ date, description, amount }) => [date, description, amount])
+  const kept = () => (JSON.parse(localStorage.getItem("halcyon-data")!) as { changes: { name: string }[] }).changes.map(({ name }) => name)
+
+  test("is the one that was loaded, until someone begins with nothing", async () => {
+    makeIt("2027-01-20")
+    const { now, updateProfile, startWithNothing, reset } = await aTab()
+    updateProfile({ name: "Nina" })
+    expect((await aTab()).now()).toMatchObject({ today: "2026-12-09", since: loaded.since })
+    const undo = startWithNothing()
+    expect(now()).toMatchObject({ today: "2027-01-20", since: "2027-01-20" })
+    undo()
+    expect(now().today).toBe("2026-12-09")
+    startWithNothing()
+    reset()
+    expect(now()).toEqual(loaded)
+  })
+
+  test("moves on between visits, and what pays itself is paid on the way", async () => {
+    await someoneBegins()
+    makeIt("2027-03-02")
+    const { now } = await aTab()
+    expect(now().today).toBe("2027-03-02")
+    expect(list(now())).toEqual([
+      ["2027-03-01", "Rent", -400],
+      ["2027-02-01", "Rent", -400],
+    ])
+    expect(netWorthOn(now())).toBe(200)
+    expect(late(now()).map(({ due }) => due)).toEqual(["2027-01-25", "2027-02-25"])
+    // Nothing is paid twice, however often someone looks.
+    const then = now()
+    expect((await aTab()).now()).toEqual(then)
+    makeIt("2027-03-03")
+    expect((await aTab()).now()).toEqual({ ...then, today: "2027-03-03" })
+  })
+
+  test("moves on in a tab that was left open, and in the others", async () => {
+    await someoneBegins()
+    const [one, other] = [await aTab(), await aTab()]
+    makeIt("2027-02-01")
+    window.dispatchEvent(new Event("focus"))
+    for (const { now } of [one, other]) expect([now().today, now().transactions.length]).toEqual(["2027-02-01", 1])
+  })
+
+  test("keeps what someone makes of what was paid", async () => {
+    await someoneBegins()
+    makeIt("2027-03-02")
+    const { now, removeTransactions, updateTransaction } = await aTab()
+    const [march, february] = ids(now().transactions) as [string, string]
+    updateTransaction(february, { amount: -420 })
+    removeTransactions([march])
+    expect(list(now())).toEqual([["2027-02-01", "Rent", -420]])
+    makeIt("2027-04-02")
+    expect(list((await aTab()).now())).toEqual([
+      ["2027-04-01", "Rent", -400],
+      ["2027-02-01", "Rent", -420],
+    ])
+  })
+
+  test("takes one place among what the browser keeps, however many pass", async () => {
+    await someoneBegins()
+    const before = kept()
+    for (const day of ["2027-01-21", "2027-02-03", "2027-02-04", "2027-05-30"]) {
+      makeIt(day)
+      const tab = await aTab()
+      expect(tab.now().today).toBe(day)
+      tab.close()
+    }
+    expect(kept()).toEqual([...before, "passTime"])
+    expect(list((await aTab()).now())).toHaveLength(4)
+  })
+})
+
+describe("a copy that is brought back", () => {
+  const copy = { ...loaded, today: "2026-11-30", live: true, goals: [goal("kite", 5)], profile: { name: "Nina", email: "n@example.com" } }
+
+  test("takes the place of everything, and the days since it was made pass", async () => {
     const { now, restore, removeGoal } = await aTab()
     removeGoal("boat")
     const undo = restore({ ...copy, transactions: copy.transactions.toReversed() })
@@ -462,6 +556,17 @@ describe("a copy that is brought back", () => {
     const before = await aTab()
     before.restore(copy)
     expect((await aTab()).now()).toEqual({ ...copy, today: "2026-12-09" })
+  })
+
+  test("is of the day it was made, unless the days had begun to go by", async () => {
+    makeIt("2027-05-05")
+    const { now, restore } = await aTab()
+    restore({ ...copy, live: undefined })
+    expect(now().today).toBe("2026-11-30")
+    restore(copy)
+    expect(now().today).toBe("2027-05-05")
+    makeIt("2027-05-06")
+    expect((await aTab()).now().today).toBe("2027-05-06")
   })
 })
 

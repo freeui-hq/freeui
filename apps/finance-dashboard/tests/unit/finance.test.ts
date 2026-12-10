@@ -153,5 +153,5 @@ describe("investments", () => {
 })
 
 test("a copy of the sample can be read back in", () => {
-  expect(readCopy(JSON.stringify(sample), sample.today)).toEqual({ copy: sample })
+  expect(readCopy(JSON.stringify(sample))).toEqual({ copy: sample })
 })

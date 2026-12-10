@@ -169,6 +169,8 @@ export type Device = {
 export type State = {
   /** The day the app takes as today. */
   today: string
+  /** Whether the days go by in the browser, as they do once someone has begun with nothing. Otherwise it is the day that was loaded. */
+  live?: boolean
   /** The first day there is anything to look back on. */
   since: string
   accounts: Account[]

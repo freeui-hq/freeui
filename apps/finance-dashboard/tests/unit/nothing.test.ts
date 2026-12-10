@@ -8,6 +8,7 @@ import * as balances from "@/lib/finance/balances"
 import { late, nextPay, occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
 import { goalTotals } from "@/lib/finance/goals"
 import * as investments from "@/lib/finance/investments"
+import { paidSince } from "@/lib/finance/payments"
 import * as planning from "@/lib/finance/planning"
 import { portfolioMoves, pricesOver, ranked } from "@/lib/finance/prices"
 import * as reports from "@/lib/finance/reports"
@@ -25,11 +26,24 @@ const card: Account = { ...checking, id: "v", name: "Card", kind: "credit", open
 const stocks: Account = { ...checking, id: "b", name: "Stocks", kind: "brokerage", opening: 0 }
 const kite: Security = { symbol: "KITE", name: "Kite Labs", assetClass: "stocks", about: "Kites.", watched: true }
 
+const bill = { name: "Rent", kind: "bill", category: "Housing", account: "c", amount: 90, autopay: true } as const
+const aYear = aState({
+  since: "2025-12-10",
+  accounts: [{ ...checking, opening: 3000 }, savings, card],
+  recurring: [
+    { ...bill, id: "rent", day: 31 },
+    { ...bill, id: "music", kind: "subscription", category: "Subscriptions", account: "v", day: 5, amount: 9 },
+    { ...bill, id: "save", kind: "transfer", category: "Transfers", to: "s", day: 2, amount: 20 },
+    { ...bill, id: "card", kind: "transfer", category: "Transfers", to: "v", day: 20, amount: 0 },
+  ],
+})
+
 const STATES: [name: string, state: State][] = [
   ["nothing at all", aState({ since: "2026-12-09" })],
   ["accounts opened today", aState({ since: "2026-12-09", accounts: [checking, savings, card, stocks], securities: [kite] })],
   ["a year in which nothing happened", aState({ since: "2025-12-01", accounts: [checking] })],
   ["the first of a month", aState({ today: "2026-12-01", since: "2026-12-01", accounts: [checking] })],
+  ["a year in which only the bills were paid", { ...aYear, transactions: paidSince(aYear, aYear.since).toReversed() }],
 ]
 
 /** Everything that is worked out from a state. */
@@ -141,7 +155,7 @@ describe.each(STATES)("%s", (_, state) => {
     expect(attention(state)).toEqual([])
     expect(notices(state)).toEqual([])
     expect(late(state)).toEqual([])
-    expect(upcomingBills(state)).toEqual([])
+    expect(upcomingBills(state).filter(({ status }) => status !== "scheduled")).toEqual([])
   })
 
   test.each(QUESTIONS)("%s", (question) => {

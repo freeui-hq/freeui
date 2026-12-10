@@ -14,9 +14,10 @@ const NAMES: Record<string, string> = {
 }
 
 /** Whether what each part says of the others is true: what is in an account has one, and every price has its day. */
-function holdsTogether({ accounts, transactions, recurring, goals, cards, holdings, securities, prices }: State) {
+function holdsTogether({ today, since, accounts, transactions, recurring, goals, cards, holdings, securities, prices }: State) {
   const isAccount = (id: string) => accounts.some((account) => account.id === id)
   return (
+    since <= today &&
     [accounts, transactions, recurring, goals, cards].every((all) => new Set(all.map(({ id }) => id)).size === all.length) &&
     [...transactions, ...recurring, ...cards, ...holdings].every(({ account }) => isAccount(account)) &&
     recurring.every((item) => item.kind !== "transfer" || isAccount(item.to)) &&
@@ -26,7 +27,7 @@ function holdsTogether({ accounts, transactions, recurring, goals, cards, holdin
 }
 
 /** Reads back what "Download everything" wrote, or says what is wrong with it. Anyone may have opened the file since. */
-export function readCopy(text: string, today: string): { copy: State; problem?: never } | { problem: string; copy?: never } {
+export function readCopy(text: string): { copy: State; problem?: never } | { problem: string; copy?: never } {
   let found: unknown
   try {
     found = JSON.parse(text)
@@ -37,7 +38,5 @@ export function readCopy(text: string, today: string): { copy: State; problem?: 
   if (flaw) return { problem: `There is something wrong with its ${NAMES[part] ?? part}, so none of it was used.` }
 
   const copy = found as State
-  if (!holdsTogether(copy)) return { problem: "Some of it is missing, so none of it was used." }
-  if (copy.since > today) return { problem: "It begins on a day that has not come yet." }
-  return { copy }
+  return holdsTogether(copy) ? { copy } : { problem: "Some of it is missing, so none of it was used." }
 }

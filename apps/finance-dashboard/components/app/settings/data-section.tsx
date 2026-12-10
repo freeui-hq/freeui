@@ -75,14 +75,13 @@ export function DataSection() {
 
 /** Reads a file that was downloaded here, and says what is in it before any of it is used. */
 function CopySetting() {
-  const { today } = useAppState()
   const [file, setFile] = React.useState<{ name: string } & ReturnType<typeof readCopy>>()
   const input = React.useRef<HTMLInputElement>(null)
   const choose = React.useRef<HTMLButtonElement>(null)
   const copy = file?.copy
 
   async function read(chosen: File | undefined) {
-    if (chosen) setFile({ name: chosen.name, ...readCopy(await chosen.text(), today) })
+    if (chosen) setFile({ name: chosen.name, ...readCopy(await chosen.text()) })
   }
 
   /** The buttons under it go away, so focus goes back to the one above. */

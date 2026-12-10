@@ -1,13 +1,10 @@
 import { describe, expect, test } from "vitest"
 
 import { readCopy } from "@/lib/finance/copy"
-import type { State } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
 
 /* What "Download everything" in Settings wrote can be read back in, and nothing else can. */
-
-const TODAY = "2026-12-09"
 
 /** Something in every part. */
 const state = aState({
@@ -34,10 +31,10 @@ const state = aState({
   holdings: [{ symbol: "KITE", account: "stocks", shares: 2.5, cost: 100 }],
   prices: { days: ["2026-12-07", "2026-12-08"], closes: { KITE: [41, 42.5] } },
   read: ["failed:rent:2026-12"],
-  devices: [{ id: "here", name: "This browser", lastUsed: TODAY, current: true }],
+  devices: [{ id: "here", name: "This browser", lastUsed: "2026-12-09", current: true }],
 })
 
-const read = (copy: unknown) => readCopy(JSON.stringify(copy), TODAY)
+const read = (copy: unknown) => readCopy(JSON.stringify(copy))
 
 describe("a copy", () => {
   test("is read back as it was, whenever it was made", () => {
@@ -56,7 +53,7 @@ describe("what is not a copy is not used", () => {
     ["a number", "12"],
     ["nothing at all", "null"],
   ])("%s", (_, text) => {
-    expect(readCopy(text, TODAY)).toEqual({ problem: "That is not a file you downloaded here." })
+    expect(readCopy(text)).toEqual({ problem: "That is not a file you downloaded here." })
   })
 
   /** The first thing in a list, with something wrong with it. */
@@ -87,13 +84,8 @@ describe("what is not a copy is not used", () => {
     ["shares of something that is not there", spoilt("holdings", { symbol: "GONE" })],
     ["prices for more days than there are", { ...state, prices: { days: ["2026-12-08"], closes: { KITE: [41, 42.5] } } }],
     ["two of the same", { ...state, goals: state.goals, accounts: [...state.accounts, state.accounts[0]] }],
+    ["a first day after its last", { ...state, since: "2027-01-01" }],
   ])("%s", (_, copy) => {
     expect(read(copy)).toEqual({ problem: "Some of it is missing, so none of it was used." })
-  })
-
-  test("one from a time that has not come", () => {
-    expect(read({ ...state, since: "2027-01-01" } satisfies State)).toEqual({
-      problem: "It begins on a day that has not come yet.",
-    })
   })
 })

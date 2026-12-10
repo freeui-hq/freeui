@@ -1,6 +1,6 @@
 import { CATEGORIES, type Category } from "@/lib/categories"
 import { LOCALE } from "@/lib/config"
-import { readAmounts } from "@/lib/format"
+import { formatDate, readAmounts } from "@/lib/format"
 
 import { isDay } from "./dates"
 import { furthestBack } from "./since"
@@ -208,7 +208,7 @@ export function readTransactions(
     // Perhaps a comma that should have been in quotes, so what follows it may not be what it seems.
     if (line.cells.slice(width).some((each) => each.trim())) return "It has more values than there are columns."
     if (!date) return "The date could not be read."
-    if (date > today) return "The date is in the future."
+    if (date > today) return `The date is after today, ${formatDate(today, "full")}.`
     if (date < furthestBack({ today })) return "The date is more than ten years ago."
     if (!description) return "There is no description."
     if (other !== undefined) return "The amount could mean two things."

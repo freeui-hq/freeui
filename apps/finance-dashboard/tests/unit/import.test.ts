@@ -93,7 +93,7 @@ describe("a bank's export", () => {
       { line: 2, text: "soon,A,-1", reason: "The date could not be read." },
       { line: 3, text: "2026-12-05,,-1", reason: "There is no description." },
       { line: 4, text: "2026-12-05,C,x", reason: "The amount could not be read." },
-      { line: 6, text: "2027-01-01,D,-1", reason: "The date is in the future." },
+      { line: 6, text: "2027-01-01,D,-1", reason: "The date is after today, Dec 9, 2026." },
       { line: 7, text: "2016-12-08,E,-1", reason: "The date is more than ten years ago." },
       { line: 9, text: "2026-12-05,G,0", reason: "The amount is zero." },
       // It is not read as $45 and something.

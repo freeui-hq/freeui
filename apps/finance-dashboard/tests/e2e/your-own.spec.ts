@@ -5,8 +5,9 @@ import { expect, overflow, test } from "./helpers"
 
 /* Taking Amara's money out, and putting in your own. */
 
-/** Clears everything, as anyone would in Settings, which leads to the overview. */
+/** Clears everything, as anyone would in Settings, which leads to the overview. It is from then on the day it is. */
 async function startWithNothing(page: Page) {
+  await page.clock.setFixedTime("2026-12-09T12:00:00")
   await page.goto("/settings")
   await page.getByRole("button", { name: "Hold to clear it all" }).press("Enter", { delay: 1600 })
   await expect(page).toHaveURL("/")
@@ -192,6 +193,30 @@ test("a goal says what it is for, which can be changed and taken away", async ({
   await expect(goal).toContainText("A houseboat.")
 })
 
+test("the days go by, and what pays itself is paid", async ({ page }) => {
+  await startWithNothing(page)
+  const dialog = page.getByRole("dialog")
+  await press(page.getByRole("main").getByRole("button", { name: "Add an account" }))
+  await dialog.getByLabel("Name").fill("Everyday")
+  await dialog.getByLabel("What is in it now").fill("2400")
+  await dialog.getByRole("button", { name: "Add account" }).click()
+  await press(page.getByRole("button", { name: /^Add your bills/ }))
+  await dialog.getByLabel("Name").fill("Rent")
+  await dialog.getByLabel("Amount").fill("950")
+  await dialog.getByLabel("Day of the month").selectOption("28")
+  await dialog.getByRole("switch", { name: "Pays itself" }).click()
+  await dialog.getByRole("button", { name: "Add bill" }).click()
+  await expect(dialog).toBeHidden()
+
+  await page.clock.setFixedTime("2027-01-04T12:00:00")
+  await page.reload()
+  await expect(page.getByText("Here is your money on Monday, January 4.")).toBeVisible()
+  await expect(page.getByRole("region", { name: "Net worth" })).toContainText("$1,450.00")
+  await page.goto("/bills?month=2026-12")
+  const list = page.getByRole("region", { name: "All of December" })
+  await expect(list.getByRole("listitem").filter({ hasText: "Rent" })).toContainText("Dec 28")
+})
+
 /** What each page says with nothing on it, and the one thing to do next. */
 const NOTHING = [
   { path: "/", says: "Calm water, and nothing on it yet", next: "Add an account" },
@@ -294,7 +319,7 @@ test("someone can begin with nothing, and every page is about them", async ({ pa
   await main.getByPlaceholder("Ask a question").fill("How am I doing?")
   await main.getByPlaceholder("Ask a question").press("Enter")
   await expect(main).toContainText("You have $253.80 left to spend this month")
-  await expect(main).toContainText("Your net worth is $2,341.30, down 2.5% today")
+  await expect(main).toContainText("Your net worth is $2,341.30, down 2.4% today")
 
   // Search finds what is theirs.
   for (const [words, address] of [

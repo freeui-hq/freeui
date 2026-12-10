@@ -31,7 +31,7 @@ export function ThisMonth({ account }: { account: Account }) {
       }
     >
       {account.kind === "brokerage" ? <Gains /> : <InAndOut account={account} />}
-      {account.rate ? <Interest account={account} rate={account.rate} /> : null}
+      {account.rate && interestThisYear(state, account) > 0 ? <Interest account={account} rate={account.rate} /> : null}
       {account.kind === "credit" ? <Credit account={account} /> : null}
     </Panel>
   )
