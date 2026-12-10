@@ -1,0 +1,75 @@
+import { expect, test } from "./helpers"
+
+test("a goal fills up with money no goal has claimed", async ({ page }) => {
+  await page.goto("/goals")
+  const goal = page.getByRole("listitem").filter({ hasText: "A bike for the commute" }).last()
+  await expect(goal).toContainText("$1,150.00")
+  await goal.getByRole("button", { name: "Add money" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByRole("textbox", { name: /amount|add/i }).fill("100")
+  await dialog.getByRole("button", { name: /^Add/ }).last().click()
+  await expect(goal).toContainText("$1,250.00")
+  await page.getByRole("button", { name: "Undo" }).first().click()
+  await expect(goal).toContainText("$1,150.00")
+})
+
+test("a frozen card stays frozen", async ({ page }) => {
+  await page.goto("/cards")
+  const freeze = page.getByRole("switch", { name: "Freeze this card" })
+  await expect(freeze).not.toBeChecked()
+  await freeze.click()
+  await expect(freeze).toBeChecked()
+  await page.reload()
+  await expect(freeze).toBeChecked()
+})
+
+test("a bill is paid from its page", async ({ page }) => {
+  await page.goto("/bills")
+  await page.getByRole("button", { name: /^Pay now/ }).first().click()
+  await expect(page.getByText("Paid Kestrel Fitness").first()).toBeVisible()
+  await page.goto("/")
+  await expect(page.getByRole("region", { name: /needs your attention/i })).not.toContainText("Kestrel Fitness")
+})
+
+test("the assistant works answers out from the same figures", async ({ page }) => {
+  await page.goto("/assistant")
+  const ask = page.getByPlaceholder("Ask a question")
+  await ask.fill("how much did i spend on dining in november")
+  await ask.press("Enter")
+  await expect(page.getByRole("main")).toContainText("$348.97")
+  await ask.fill("what's the weather like?")
+  await ask.press("Enter")
+  await expect(page.getByRole("main")).not.toContainText(/sunny|rain(y|ing)/i)
+})
+
+test("signing in leads to the overview, and an empty form does not", async ({ page }) => {
+  await page.goto("/sign-in")
+  await page.getByRole("button", { name: "Sign in" }).click()
+  await expect(page.getByLabel("Email")).toBeFocused()
+  await expect(page).toHaveURL("/sign-in")
+  await page.getByLabel("Email").fill("amara@example.com")
+  await page.getByLabel("Password", { exact: true }).fill("a sample password")
+  await page.getByRole("button", { name: "Sign in" }).click()
+  await expect(page).toHaveURL("/")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back, Amara")
+})
+
+test("a new name is used everywhere", async ({ page }) => {
+  await page.goto("/settings")
+  await page.getByLabel("Name", { exact: true }).fill("Nina Petrova")
+  await page.getByRole("button", { name: "Save profile" }).click()
+  await page.goto("/")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back, Nina")
+})
+
+test("a dialog hands focus back to what opened it", async ({ page }) => {
+  await page.goto("/")
+  const button = page.getByRole("button", { name: "Move money" })
+  await button.focus()
+  await page.keyboard.press("Enter")
+  const dialog = page.getByRole("dialog", { name: "Move money" })
+  await expect(dialog.getByLabel("Amount")).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+  await expect(button).toBeFocused()
+})
