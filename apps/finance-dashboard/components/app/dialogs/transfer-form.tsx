@@ -20,7 +20,7 @@ const CARD = accounts.find((account) => account.kind === "credit")!
 export function TransferForm(initial: { from?: string | undefined; to?: string | undefined; amount?: number | undefined }) {
   const transactions = useStore("transactions")
   const [from, setFrom] = React.useState(initial.from ?? (initial.to === "checking" ? "savings" : "checking"))
-  const [to, setTo] = React.useState(initial.to ?? "savings")
+  const [to, setTo] = React.useState(initial.to ?? (from === "savings" ? "checking" : "savings"))
   const [amount, setAmount] = React.useState(initial.amount ? initial.amount.toFixed(2) : "")
   const [note, setNote] = React.useState("")
   const [error, setError] = React.useState<string>()
@@ -116,7 +116,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
             {...control}
             ref={input}
             symbol={currencySymbol}
-            autoFocus
+            data-start=""
             value={amount}
             onChange={(event) => {
               setAmount(event.target.value)

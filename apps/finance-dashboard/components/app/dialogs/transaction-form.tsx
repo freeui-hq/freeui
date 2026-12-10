@@ -114,7 +114,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
             {...control}
             name="amount"
             symbol={currencySymbol}
-            autoFocus={!transaction}
+            data-start={transaction ? undefined : ""}
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
           />

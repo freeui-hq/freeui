@@ -39,7 +39,8 @@ export function AccountTiles() {
                   </span>
                 </span>
                 <Sparkline
-                  values={account.history.map((point) => point.value)}
+                  // What a card owes is below zero, and more of it should climb.
+                  values={account.history.map((point) => (owes ? -point.value : point.value))}
                   color={owes ? "var(--muted-foreground)" : "var(--chart-1)"}
                   className="h-9 w-20 shrink-0"
                 />
