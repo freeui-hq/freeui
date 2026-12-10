@@ -47,12 +47,12 @@ Proposed for 1.1 and left out of its plan, so still open:
 - [ ] A studio or agency template.
 - [ ] Page transitions between routes, with a reduced-motion fallback.
 - [ ] More WebGL backgrounds alongside Mesh Gradient and Dither Background.
-- [ ] Call to Action with Aurora taking two equal actions, such as both app stores.
+- [x] Call to Action with Aurora taking two equal actions, such as both app stores.
 
 Added since:
 
 - [x] Finance Dashboard: a six-page template (overview, transactions, accounts, investments, budgets, settings), five Charts and data components (Bar Chart, Donut Chart, Area Chart, Sparkline, Data Table) and eleven Dashboards blocks.
-- [ ] Numbers and dates that format the same on the server and in the browser outside en-US. Today a non-US `locale` can differ between Node's and the browser's Intl data, which React reports as a hydration mismatch.
+- [x] Numbers and dates outside en-US: the server and the browser can format them differently, and neither is thrown away. `tests/hydration.spec.ts` holds every preview to it.
 
 ## Later: community
 
