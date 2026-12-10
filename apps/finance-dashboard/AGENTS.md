@@ -26,7 +26,7 @@ Halcyon is a personal finance app: accounts, spending, budgets, bills, goals and
 - `components/app/`: the app's own components, a folder for each page. Shared ones sit at the top: `Panel` (every card), `PageHeader` (the top of every page), `ViewAll`, `Change` (a rise or fall), `CategoryMark`, `Field` and `AmountInput` (forms).
 - `components/ui/` and `components/*.tsx`: installed from FreeUI (https://freeui.dev) and shadcn/ui. Installing one again overwrites it, so change the app's own components instead when you can.
 - `lib/data.ts`: `loadState()`, the one place the data comes from. Only that reads the sample, in `lib/finance/sample/`.
-- `lib/finance/`: the arithmetic. Pure functions of the state, which is `State` in `types.ts`, with unit tests in `tests/unit`. No React, no clock, no randomness.
+- `lib/finance/`: the arithmetic. Pure functions of the state, which is `State` in `types.ts`, with unit tests in `tests/unit`. No React, no clock, no randomness. `check.ts` there checks what comes from outside the app, so a new field of `State` has to be added to it.
 - `lib/store.ts`: the state in the browser, and every change to it. Read it with `useStore("transactions")` or `useAppState()`; change it by calling a function from there, which returns one that undoes it. Nothing else writes to localStorage except `lib/display.ts` (theme, hidden amounts).
 - `lib/categories.ts`: what money is spent on, in one list.
 - `lib/dialogs.ts`: opens the add-transaction and move-money dialogs from any page.

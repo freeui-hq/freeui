@@ -240,6 +240,40 @@ describe("what the browser keeps", () => {
     expect(one.now().goals).toHaveLength(3)
   })
 
+  test.each([
+    ["broken off", '{"version":2,"changes":[{"id"'],
+    ["something else", "[1, 2, 3]"],
+    ["from before", '{"version":1,"transactions":[]}'],
+    ["without its changes", '{"version":2,"whose":"nina@example.com","changes":{"id":"1"}}'],
+  ])("is nothing when it is %s", async (_, text) => {
+    localStorage.setItem("halcyon-data", text)
+    const { now, isTwoStep } = await aTab()
+    expect(now()).toEqual(loaded)
+    expect(isTwoStep()).toBe(false)
+  })
+
+  test("is left out where it makes no sense, and used where it does", async () => {
+    const changes = [
+      { id: "1", name: "fillGoal", given: ["boat", 50] },
+      { id: "2", name: "addTransactions", given: [[{ id: "cake", amount: "a lot" }]] },
+      { id: "3", name: "addTransactions", given: [] },
+      { id: "4", name: "sellTheHouse", given: [] },
+      { id: "5", name: "setLimits", given: [{ Dining: "all of it" }] },
+      { id: "6", name: "updatePreferences", given: [null] },
+      { id: "7", name: "updateProfile", given: [{ name: 7 }] },
+      { id: "8" },
+      null,
+      { id: "9", name: "fillGoal", given: ["bike", 25] },
+    ]
+    localStorage.setItem("halcyon-data", JSON.stringify({ version: 2, whose: loaded.profile.email, changes }))
+    const { now, isTwoStep, reset } = await aTab()
+    expect(now().goals.map(({ saved }) => saved)).toEqual([150, 225, 300])
+    expect({ ...now(), goals: [] }).toEqual({ ...loaded, goals: [] })
+    expect(isTwoStep()).toBe(false)
+    reset()
+    expect(now()).toEqual(loaded)
+  })
+
   test("says whether the sign-in page wants a code", async () => {
     const { isTwoStep, updatePreferences } = await aTab()
     expect(isTwoStep()).toBe(false)

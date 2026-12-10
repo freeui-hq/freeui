@@ -3,6 +3,7 @@ import { Suspense } from "react"
 import { Shell } from "@/components/app/shell"
 import { ShellOutline } from "@/components/app/shell-outline"
 import { loadState } from "@/lib/data"
+import { checked } from "@/lib/finance/check"
 import { StoreProvider } from "@/lib/store"
 
 /** The frame of every signed-in page: the sidebar, search, notifications and the dialogs, with everything the app knows. */
@@ -18,7 +19,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
 
 async function App({ children }: { children: React.ReactNode }) {
   return (
-    <StoreProvider state={await loadState()}>
+    <StoreProvider state={checked(await loadState())}>
       <Shell>{children}</Shell>
     </StoreProvider>
   )

@@ -54,6 +54,26 @@ test("signing in leads to the overview, and an empty form does not", async ({ pa
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back, Amara")
 })
 
+test("what the browser has kept cannot break the app", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "halcyon-data",
+      JSON.stringify({
+        version: 2,
+        whose: "amara.mensah@example.com",
+        changes: [
+          { id: "1", name: "addTransactions", given: [[{ id: "broken" }]] },
+          { id: "2", name: "updateProfile", given: [{ name: "Nina Petrova" }] },
+        ],
+      })
+    )
+  )
+  await page.goto("/")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back, Nina")
+  await page.goto("/transactions")
+  await expect(page.getByText("508 transactions", { exact: true })).toBeVisible()
+})
+
 test("a new name is used everywhere", async ({ page }) => {
   await page.goto("/settings")
   await page.getByLabel("Name", { exact: true }).fill("Nina Petrova")

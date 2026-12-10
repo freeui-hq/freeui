@@ -77,7 +77,7 @@ export const loadState = cache(async (): Promise<State> => {
 })
 ```
 
-The app shows its outline until that returns, and a way to try again if it throws. `today` is the date where the person is, and `since` is the first day you know anything about. Any list may be empty, and its page then says what will be there. The currency and the locale are in `lib/config.ts`.
+The app shows its outline until that returns, and a way to try again if it throws. If what comes back is not a `State`, the error in your server's log says which part of it is wrong. `today` is the date where the person is, and `since` is the first day you know anything about. Any list may be empty, and its page then says what will be there. The currency and the locale are in `lib/config.ts`.
 
 ### 2. Take out the sample
 
@@ -87,7 +87,7 @@ Delete the folder `lib/finance/sample`, the browser tests in `tests/e2e`, which 
 grep -l finance/sample tests/unit/*
 ```
 
-The others stay: they hold the arithmetic to its rules, whoever's money it is. Settings has two parts that go as well, "Put the sample data back" in `data-section.tsx` and "Make it yours" in `settings.tsx`.
+The others stay: they hold the arithmetic to its rules, whoever's money it is. Three things on the pages go as well: "Put the sample data back" in `data-section.tsx` and "Make it yours" in `settings.tsx`, which are both in Settings, and `start-again.tsx`, which offers the sample when a page has failed.
 
 Now `pnpm lint && pnpm typecheck && pnpm test && pnpm build` should pass, and every page be about your own data.
 

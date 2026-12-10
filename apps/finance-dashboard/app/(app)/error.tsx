@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { StartAgain } from "@/components/app/start-again"
 import { Button } from "@/components/ui/button"
 
 /** Shows inside the shell when a page throws, with the rest of the app still in reach. */
@@ -20,6 +21,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
       <Button size="lg" className="mt-6" onClick={retry}>
         Try again
       </Button>
+      <StartAgain />
     </div>
   )
 }

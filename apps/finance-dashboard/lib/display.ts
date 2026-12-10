@@ -28,14 +28,15 @@ function write(key: string, value: string | null) {
     if (value === null) localStorage.removeItem(key)
     else localStorage.setItem(key, value)
   } catch {}
-  apply()
+  applyDisplay()
   for (const listener of listeners) listener()
 }
 
 const isDark = (theme: string | null) =>
   theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
 
-function apply() {
+/** Sets on the page what was chosen, as the script in the head did when it opened. */
+export function applyDisplay() {
   const root = document.documentElement
   const dark = isDark(read(THEME))
   root.classList.toggle("dark", dark)
@@ -46,7 +47,7 @@ function apply() {
 
 function subscribe(listener: () => void) {
   const changed = () => {
-    apply()
+    applyDisplay()
     listener()
   }
   const system = matchMedia("(prefers-color-scheme: dark)")

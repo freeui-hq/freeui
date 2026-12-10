@@ -2,8 +2,10 @@
 
 import * as React from "react"
 
+import { DATA } from "@/lib/display-script"
 import { accountName, accountOf, owedOn } from "@/lib/finance/balances"
 import { cardPaidBy } from "@/lib/finance/bills"
+import { flawIn } from "@/lib/finance/check"
 import { monthOf } from "@/lib/finance/dates"
 import { cents } from "@/lib/finance/money"
 import type { Card, Goal, Occurrence, Preferences, Profile, State, Transaction } from "@/lib/finance/types"
@@ -36,7 +38,6 @@ import type { Card, Goal, Occurrence, Preferences, Profile, State, Transaction }
  * only the first line of keep(), and take out the tests of what the browser keeps.
  */
 
-const KEY = "halcyon-data"
 /** Raise it when State or a change looks different, and what browsers have kept is thrown away. */
 const VERSION = 2
 
@@ -59,9 +60,12 @@ let state!: State
 
 const listeners = new Set<() => void>()
 
+/** The parts of the state that are different after a change. */
+const made = (now: State, { name, given }: Change) => doing.get(name)!(now, ...given)
+
 function show(next: Change[]) {
   changes = next
-  state = changes.reduce((now, { name, given }) => ({ ...now, ...doing.get(name)?.(now, ...given) }), loaded!)
+  state = changes.reduce((now, change) => ({ ...now, ...made(now, change) }), loaded!)
   for (const listener of listeners) listener()
 }
 
@@ -69,16 +73,38 @@ function show(next: Change[]) {
 
 type Kept = { version: number; whose: string | undefined; changes: Change[] }
 
+const isChange = (value: unknown): value is Change => {
+  const { id, name, given } = (value ?? {}) as Partial<Record<keyof Change, unknown>>
+  return typeof id === "string" && typeof name === "string" && doing.has(name) && Array.isArray(given)
+}
+
 /** What this browser has kept, and whose money it was made to. */
 function kept(): Kept {
   const none = { version: VERSION, whose: loaded?.profile.email, changes: [] }
   try {
-    const found = JSON.parse(localStorage.getItem(KEY) ?? "null") as Kept | null
-    return found?.version === VERSION ? found : none
+    const found = JSON.parse(localStorage.getItem(DATA) ?? "null") as Kept | null
+    return found?.version === VERSION && Array.isArray(found.changes)
+      ? { ...found, changes: found.changes.filter(isChange) }
+      : none
   } catch {
     // Storage is turned off, and then the changes last until the page reloads.
     return { ...none, changes }
   }
+}
+
+/** Those of some changes that make sense. What a browser kept can be from another time, or have been broken since. */
+function sound(all: Change[]) {
+  let now = loaded!
+  return all.filter((change) => {
+    try {
+      const parts = made(now, change)
+      if (flawIn(parts)) return false
+      now = { ...now, ...parts }
+      return true
+    } catch {
+      return false
+    }
+  })
 }
 
 function keep(next: Change[]) {
@@ -86,7 +112,7 @@ function keep(next: Change[]) {
   try {
     const all: Kept = { version: VERSION, whose: loaded?.profile.email, changes }
     // A field is taken away by changing it to undefined, which JSON would leave out.
-    localStorage.setItem(KEY, JSON.stringify(all, (_, value: unknown) => value ?? null))
+    localStorage.setItem(DATA, JSON.stringify(all, (_, value: unknown) => value ?? null))
   } catch {}
 }
 
@@ -95,10 +121,10 @@ export function start(from: State) {
   loaded = from
   const follow = () => {
     const { whose, changes } = kept()
-    show(whose === from.profile.email ? changes : [])
+    show(whose === from.profile.email ? sound(changes) : [])
   }
   const onStorage = (event: StorageEvent) => {
-    if (event.key === KEY) follow()
+    if (event.key === DATA) follow()
   }
   follow()
   window.addEventListener("storage", onStorage)
@@ -108,7 +134,7 @@ export function start(from: State) {
 /** Whether two-step sign-in was turned on here. The sign-in page asks, as it opens before anything is loaded. */
 export function isTwoStep() {
   const said = kept().changes.flatMap(({ name, given }) =>
-    name === "updatePreferences" ? ((given[0] as Partial<Preferences>).twoStep ?? []) : []
+    name === "updatePreferences" ? ((given[0] as Partial<Preferences> | null)?.twoStep ?? []) : []
   )
   return said.at(-1) === true
 }
