@@ -37,6 +37,8 @@ export type Transaction = {
   note?: string
   /** The recurring payment it settles, and the month it settles it for: "rent:2026-12". */
   settles?: string
+  /** For money moved between two of your accounts, the id of the transaction in the other one. */
+  otherSide?: string
 }
 
 /** Something that comes every month: a bill, a subscription, pay, a transfer. */

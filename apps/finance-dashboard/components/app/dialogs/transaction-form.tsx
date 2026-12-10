@@ -5,7 +5,7 @@ import * as React from "react"
 import { Amount } from "@/components/app/amount"
 import { AmountInput, Field } from "@/components/app/field"
 import { Button } from "@/components/ui/button"
-import { DialogClose, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { DialogClose, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { SegmentedControl } from "@/components/ui/segmented-control"
@@ -27,19 +27,24 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
   const [amount, setAmount] = React.useState(transaction ? Math.abs(transaction.amount).toFixed(2) : "")
   const [description, setDescription] = React.useState(transaction?.description ?? "")
   const [category, setCategory] = React.useState(transaction?.category ?? "Groceries")
+  // The transaction in the other account, when this one is a transfer.
+  const other = state.transactions.find(({ id }) => id === transaction?.otherSide)
+  const otherAccount = other && accountName(state, other.account).toLowerCase()
   // Investments move with the market, so nothing is bought from the brokerage account by hand.
-  const spendable = accountsOf(state, "checking", "savings", "credit")
+  const places = accountsOf(state, "checking", "savings", "credit").filter(({ id }) => id !== other?.account)
   // Most of what people buy goes on a card.
-  const usual = accountsOf(state, "credit")[0] ?? spendable[0]
+  const usual = accountsOf(state, "credit")[0] ?? places[0]
   const [from, setFrom] = React.useState(transaction?.account ?? account ?? usual?.id ?? "")
   const [date, setDate] = React.useState(transaction?.date ?? state.today)
   const [note, setNote] = React.useState(transaction?.note ?? "")
   const [errors, setErrors] = React.useState<Errors>({})
   const form = React.useRef<HTMLFormElement>(null)
 
-  // Transfers are made with Move money, which writes both sides, so only one that is already a
-  // transfer can stay one.
-  const categories = CATEGORIES.filter((each) => each !== "Transfers" || transaction?.category === "Transfers")
+  // Transfers are made with Move money, which writes both sides. So only one that is already a
+  // transfer can stay one, and one with another side has to.
+  const categories = CATEGORIES.filter((each) =>
+    each === "Transfers" ? transaction?.category === "Transfers" : !other
+  )
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -86,13 +91,22 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     if (!transaction) return
     closeDialog()
     const undo = removeTransactions([transaction.id])
-    toast(`Deleted ${transaction.description}`, { action: { label: "Undo", onClick: undo } })
+    toast(`Deleted ${transaction.description}`, {
+      description: otherAccount && `Here and in ${otherAccount}.`,
+      action: { label: "Undo", onClick: undo },
+    })
   }
 
   return (
     <form ref={form} onSubmit={submit} noValidate className="flex flex-col gap-5">
       <DialogHeader>
         <DialogTitle>{transaction ? "Edit transaction" : "Add a transaction"}</DialogTitle>
+        {otherAccount ? (
+          <DialogDescription>
+            The other side of this transfer is in {otherAccount}. Its date and amount change with this one, and
+            deleting one deletes both.
+          </DialogDescription>
+        ) : null}
       </DialogHeader>
 
       <SegmentedControl
@@ -150,7 +164,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
         <Field label="Account">
           {(control) => (
             <NativeSelect {...control} className="w-full" value={from} onChange={(event) => setFrom(event.target.value)}>
-              {spendable.map((each) => (
+              {places.map((each) => (
                 <NativeSelectOption key={each.id} value={each.id}>
                   {each.name}
                 </NativeSelectOption>

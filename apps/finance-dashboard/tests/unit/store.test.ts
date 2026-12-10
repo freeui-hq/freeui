@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-import type { Goal, State, Transaction } from "@/lib/finance/types"
+import { netWorthOn } from "@/lib/finance/balances"
+import type { Account, Goal, State, Transaction } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
 
@@ -147,6 +148,59 @@ describe("undoing takes back one change, whatever has happened since", () => {
     undoPhoto()
     undoTwoStep()
     expect(now()).toEqual(loaded)
+  })
+})
+
+describe("a transfer has two sides", () => {
+  const accounts: Account[] = [
+    { id: "checking", name: "Checking", kind: "checking", last4: "1", institution: "A bank", opening: 500 },
+    { id: "savings", name: "Savings", kind: "savings", last4: "2", institution: "A bank", opening: 0 },
+  ]
+  /** Moves $200 to savings, and says what each side of that looks like. */
+  async function moved() {
+    const tab = await aTab({ ...loaded, accounts })
+    const undoTransfer = tab.transfer({ from: "checking", to: "savings", amount: 200 })
+    const side = (account: string) => tab.now().transactions.find((t) => t.account === account && t.category === "Transfers")
+    return { ...tab, undoTransfer, side, worth: () => netWorthOn(tab.now()) }
+  }
+
+  test("each knows the other", async () => {
+    const { side, worth, undoTransfer, now } = await moved()
+    const [out, into] = [side("checking")!, side("savings")!]
+    expect([out.amount, into.amount]).toEqual([-200, 200])
+    expect([out.otherSide, into.otherSide]).toEqual([into.id, out.id])
+    expect(worth()).toBe(netWorthOn({ ...loaded, accounts }))
+    undoTransfer()
+    expect(now().transactions).toEqual(loaded.transactions)
+  })
+
+  test.each(["checking", "savings"])("deleting the one in %s deletes both, and Undo brings both back", async (account) => {
+    const { side, now, removeTransactions } = await moved()
+    const before = now().transactions
+    const undo = removeTransactions([side(account)!.id])
+    expect(now().transactions).toEqual(loaded.transactions)
+    undo()
+    expect(now().transactions).toEqual(before)
+  })
+
+  test.each(["checking", "savings"])("a new date or amount of the one in %s is the other's too", async (account) => {
+    const { side, now, worth, updateTransaction } = await moved()
+    const before = now().transactions
+    const { id, amount } = side(account)!
+    const undo = updateTransaction(id, { date: "2026-12-03", amount: amount * 2, note: "For the trip." })
+    expect([side("checking")!.amount, side("savings")!.amount]).toEqual([-400, 400])
+    expect([side("checking")!.date, side("savings")!.date]).toEqual(["2026-12-03", "2026-12-03"])
+    expect(now().transactions.filter(({ note }) => note)).toHaveLength(1)
+    expect(worth()).toBe(netWorthOn({ ...loaded, accounts }))
+    undo()
+    expect(now().transactions).toEqual(before)
+  })
+
+  test("changing something else of one leaves the other as it was", async () => {
+    const { side, updateTransaction } = await moved()
+    const before = side("savings")
+    updateTransaction(side("checking")!.id, { description: "Put by" })
+    expect(side("savings")).toEqual(before)
   })
 })
 

@@ -44,6 +44,16 @@ describe("balances", () => {
   })
 })
 
+test("the two sides of every transfer know each other, and come to nothing", () => {
+  const transfers = transactions.filter((t) => t.category === "Transfers")
+  expect(transfers.length).toBeGreaterThan(40)
+  for (const t of transfers) {
+    const other = transactions.find(({ id }) => id === t.otherSide)
+    expect(other).toMatchObject({ otherSide: t.id, date: t.date, amount: -t.amount })
+    expect(other!.account).not.toBe(t.account)
+  }
+})
+
 describe("spending", () => {
   test("November comes to the same total everywhere", () => {
     expect(spentIn(transactions, "2026-11")).toBe(4638.3)

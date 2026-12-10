@@ -180,18 +180,24 @@ const putTransactions = changing("addTransactions", ({ transactions }, added: Tr
   transactions: newestFirst([...added, ...transactions]),
 }))
 
+/** Changes a transaction. The other side of a transfer takes its date and its amount. */
 export const updateTransaction = changing(
   "updateTransaction",
   ({ transactions }, id: string, fields: Partial<Omit<Transaction, "id">>) => ({
-    transactions: newestFirst(changedIn(transactions, id, fields)),
+    transactions: newestFirst(
+      changedIn(transactions, id, fields).map((t) =>
+        t.otherSide === id ? { ...t, date: fields.date ?? t.date, amount: -(fields.amount ?? -t.amount) } : t
+      )
+    ),
   })
 )
 
+/** Removes transactions, and the other sides of those that are transfers. */
 export const removeTransactions = changing("removeTransactions", ({ transactions }, ids: string[]) => ({
-  transactions: without(transactions, ids),
+  transactions: without(transactions, ids).filter(({ otherSide }) => !otherSide || !ids.includes(otherSide)),
 }))
 
-/** Moves money between two of your accounts. */
+/** Moves money between two of your accounts: out of one and into the other. */
 export function transfer({
   from,
   to,
@@ -213,8 +219,11 @@ export function transfer({
   const payment = state.recurring.find((item) => card && cardPaidBy(state, item) === card)
   const isAll = card && amount >= owedOn(state, today, [card])
   const settled = settles ?? (payment && isAll ? `${payment.id}:${monthOf(today)}` : undefined)
-  return addTransactions([
+  const [out, into] = [newId("txn"), newId("txn")]
+  return putTransactions([
     {
+      id: out,
+      otherSide: into,
       date: today,
       description: card ? `${card.name} payment` : `Transfer to ${accountName(state, to).toLowerCase()}`,
       category: "Transfers",
@@ -225,6 +234,8 @@ export function transfer({
       ...(settled ? { settles: settled } : {}),
     },
     {
+      id: into,
+      otherSide: out,
       date: today,
       description: card ? "Payment received" : `Transfer from ${accountName(state, from).toLowerCase()}`,
       category: "Transfers",

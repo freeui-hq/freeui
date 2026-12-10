@@ -64,6 +64,9 @@ const CARD_CHARGES = recurring.filter((item) => item.account === "card")
 
 type Draft = Omit<Transaction, "id" | "status">
 
+/** Transactions are numbered in the order they are posted. */
+const idOf = (i: number) => `txn-${String(i + 1).padStart(4, "0")}`
+
 /** Things that happened once: a bonus, trips, the dentist, Black Friday, a refund. */
 const EVENTS: Draft[] = [
   { date: "2025-12-12", description: "Pinewood Books", category: "Shopping", account: "card", amount: -86.4, note: "Presents for Kofi and Ines." },
@@ -146,6 +149,12 @@ function runLedger(): Draft[] {
     drafts.push(draft)
     balances[draft.account] = cents((balances[draft.account] ?? 0) + draft.amount)
   }
+  /** Moves money from one account to another, with a transaction on each side. */
+  const move = (out: Draft, into: Draft) => {
+    const i = drafts.length
+    post({ ...out, otherSide: idOf(i + 1) })
+    post({ ...into, otherSide: idOf(i) })
+  }
 
   for (let n = dayNumber(SINCE); n <= dayNumber(TODAY); n++) {
     const date = dateOf(n)
@@ -167,8 +176,10 @@ function runLedger(): Draft[] {
       })
     }
     if (day === 2) {
-      post({ date, description: "Transfer to savings", category: "Transfers", account: "checking", amount: -TO_SAVINGS, settles: `save:${month}` })
-      post({ date, description: "Transfer from checking", category: "Transfers", account: "savings", amount: TO_SAVINGS })
+      move(
+        { date, description: "Transfer to savings", category: "Transfers", account: "checking", amount: -TO_SAVINGS, settles: `save:${month}` },
+        { date, description: "Transfer from checking", category: "Transfers", account: "savings", amount: TO_SAVINGS }
+      )
     }
     for (const item of CARD_CHARGES) {
       if (item.day !== day) continue
@@ -184,8 +195,10 @@ function runLedger(): Draft[] {
     }
     if (day === 20 && balances.card! < 0) {
       const owed = -balances.card!
-      post({ date, description: "Halcyon card payment", category: "Transfers", account: "checking", amount: -owed, settles: `card:${month}` })
-      post({ date, description: "Payment received", category: "Transfers", account: "card", amount: owed })
+      move(
+        { date, description: "Halcyon card payment", category: "Transfers", account: "checking", amount: -owed, settles: `card:${month}` },
+        { date, description: "Payment received", category: "Transfers", account: "card", amount: owed }
+      )
     }
     for (const event of EVENTS) if (event.date === date) post(event)
     for (const draft of everyday(date, random)) post(draft)
@@ -203,7 +216,7 @@ const pendingFrom = addDays(TODAY, -1)
 export const transactions: Transaction[] = runLedger()
   .map(
     (draft, i): Transaction => ({
-      id: `txn-${String(i + 1).padStart(4, "0")}`,
+      id: idOf(i),
       ...draft,
       status: draft.account === "card" && draft.amount < 0 && draft.date >= pendingFrom ? "pending" : "posted",
     })
