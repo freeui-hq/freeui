@@ -25,6 +25,7 @@ type Errors = { name?: string; target?: string; monthly?: string }
 export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: () => void }) {
   const state = useAppState()
   const [name, setName] = React.useState(goal?.name ?? "")
+  const [note, setNote] = React.useState(goal?.note ?? "")
   const [target, setTarget] = React.useState(goal ? writeAmount(goal.target) : "")
   const [by, setBy] = React.useState(goal?.by ?? "")
   const [monthly, setMonthly] = React.useState(goal ? writeAmount(goal.monthly) : "")
@@ -33,6 +34,7 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
 
   const typed = {
     name: name.trim(),
+    note: note.trim() || undefined,
     target: parseAmount(target) ?? 0,
     monthly: parseAmount(monthly) ?? 0,
     by: by || undefined,
@@ -98,6 +100,19 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
             className="h-9"
             value={name}
             onChange={(event) => setName(event.target.value)}
+          />
+        )}
+      </Field>
+      <Field label="Note">
+        {(control) => (
+          <Input
+            {...control}
+            name="note"
+            autoComplete="off"
+            placeholder="A cabin, with a stove"
+            className="h-9"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
           />
         )}
       </Field>

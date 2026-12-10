@@ -12,8 +12,8 @@ import type { Account, Recurring, Transaction } from "@/lib/finance/types"
 export type OpenDialog =
   | { kind: "transaction"; transaction?: Transaction; account?: string }
   | { kind: "transfer"; from?: string | undefined; to?: string | undefined; amount?: number | undefined }
-  // `next` is what to open once there is an account for it.
-  | { kind: "account"; account?: Account; next?: OpenDialog }
+  // An account to change, or the kind to add. `next` is what to open once it is there.
+  | { kind: "account"; account?: Account | Account["kind"]; next?: OpenDialog }
   // A bill, or anything else that comes every month: one to change, or the kind to add.
   | { kind: "bill"; bill: Recurring | Recurring["kind"] }
 

@@ -169,3 +169,24 @@ test("a bill can be added, changed, paid and stopped, and pay can arrive", async
   await press(page.getByRole("button", { name: "Previous month, November 2026" }))
   await expect(page.getByRole("region", { name: "All of November" })).toContainText("Kestrel Fitness")
 })
+
+test("a goal says what it is for, which can be changed and taken away", async ({ page }) => {
+  await page.goto("/goals")
+  const goal = page.getByRole("list", { name: "Goals" }).getByRole("listitem").filter({ hasText: "A place of our own" })
+  const dialog = page.getByRole("dialog")
+  const note = async (from: string, to: string) => {
+    await goal.getByRole("button", { name: "Add money" }).click()
+    await dialog.getByRole("radio", { name: "Change" }).click()
+    await expect(dialog.getByLabel("Note")).toHaveValue(from)
+    await dialog.getByLabel("Note").fill(to)
+    await dialog.getByRole("button", { name: "Save" }).click()
+  }
+  await expect(goal).toContainText("Ten percent of something small, near the water.")
+  await note("Ten percent of something small, near the water.", "A houseboat.")
+  await expect(goal).toContainText("A houseboat.")
+  await page.reload()
+  await note("A houseboat.", "")
+  await expect(goal).not.toContainText("A houseboat.")
+  await page.getByRole("button", { name: "Undo" }).first().click()
+  await expect(goal).toContainText("A houseboat.")
+})

@@ -44,9 +44,16 @@ function typedBalance(text: string) {
 const typedPercent = (text: string) => (text.trim() ? (readAmounts(text).sort((a, b) => a - b)[0] ?? null) : undefined)
 
 /** Adds an account, or changes or removes the one it is given. */
-export function AccountForm({ account, next }: { account?: Account | undefined; next?: OpenDialog | undefined }) {
+export function AccountForm({
+  account: given = "checking",
+  next,
+}: {
+  account?: Account | Kind | undefined
+  next?: OpenDialog | undefined
+}) {
   const state = useAppState()
-  const [kind, setKind] = React.useState<Kind>(account?.kind ?? "checking")
+  const [account, first] = typeof given === "string" ? [undefined, given] : [given, given.kind]
+  const [kind, setKind] = React.useState(first)
   const [name, setName] = React.useState(account?.name ?? "")
   // A card's balance is what it owes, below zero.
   const sign = kind === "credit" ? -1 : 1
@@ -73,9 +80,9 @@ export function AccountForm({ account, next }: { account?: Account | undefined; 
     if (most === null) found.limit = `Enter an amount, such as ${writeAmount(5000)}.`
     if (percent === null) found.rate = "Enter a percentage, such as 4.2."
     setErrors(found)
-    const first = Object.keys(found)[0]
-    if (first || balance === null) {
-      form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
+    const wrong = Object.keys(found)[0]
+    if (wrong || balance === null) {
+      form.current?.querySelector<HTMLElement>(`[name="${wrong}"]`)?.focus()
       return
     }
 

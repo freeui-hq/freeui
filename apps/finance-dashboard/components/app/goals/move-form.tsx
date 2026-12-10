@@ -49,6 +49,7 @@ export function MoveForm({
   const [error, setError] = React.useState<React.ReactNode>()
   const input = React.useRef<HTMLInputElement>(null)
 
+  const hasSavings = accountsOf(state, "savings").length > 0
   const label = adding ? "How much to add" : "How much to take back"
   const typed = parseAmount(text) ?? 0
   const amount = Math.min(typed, most)
@@ -157,7 +158,9 @@ export function MoveForm({
               ? "It holds nothing to take back yet."
               : needs === 0
                 ? "It is full. Change the goal to save for more."
-                : "All of your savings has a goal already. Put more into savings, or take some back from another goal."}
+                : hasSavings
+                  ? "All of your savings has a goal already. Put more into savings, or take some back from another goal."
+                  : "A goal is filled from your savings, and there is no savings account yet."}
           </p>
           {adding && needs > 0 ? (
             <Button
@@ -165,10 +168,14 @@ export function MoveForm({
               variant="outline"
               onClick={() => {
                 onDone()
-                openDialog({ kind: "transfer", to: accountsOf(state, "savings")[0]?.id })
+                openDialog(
+                  hasSavings
+                    ? { kind: "transfer", to: accountsOf(state, "savings")[0]?.id }
+                    : { kind: "account", account: "savings" }
+                )
               }}
             >
-              Move money
+              {hasSavings ? "Move money" : "Add an account"}
             </Button>
           ) : null}
         </div>
