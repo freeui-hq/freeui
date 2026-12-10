@@ -50,8 +50,7 @@ function Row({ account, color }: { account: AccountSummary; color: string }) {
   return (
     <Link
       href={accountHref(account.id)}
-      // All of the page, ahead of time, so that it opens at once.
-      prefetch
+      // Not `prefetch`: on a static host Next.js takes a page's HTML for its data, and the link then leads nowhere.
       className="flex flex-col gap-3 rounded-xl px-2.5 py-3 transition-colors outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <span className="flex items-center gap-4">
