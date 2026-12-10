@@ -152,6 +152,10 @@ function Shell({ children }: { children: React.ReactNode }) {
       search={{ label: "Search Halcyon" }}
       notifications={notifications}
       onNavigate={(href) => router.push(href)}
+      // Charts draw their first series in --chart-1. shadcn's default theme makes it a light grey that
+      // barely shows on a white card, so in light mode it is the primary colour here. Dark mode keeps
+      // the theme's. Delete this line to use your theme's --chart-1 in both.
+      className="[--chart-1:var(--primary)] dark:[--chart-1:inherit]"
       // Blocks link with plain anchors. Send plain clicks on pages of this site through the router
       // too, so the shell stays in place. Search results route themselves.
       onClickCapture={(event) => {

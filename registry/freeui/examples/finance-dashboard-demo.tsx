@@ -165,6 +165,8 @@ export default function FinanceDashboardDemo() {
       search={{ label: "Search Halcyon" }}
       notifications={notifications}
       onNavigate={open}
+      // The first chart series in the primary colour in light mode, as in the template's layout.
+      className="[--chart-1:var(--primary)] dark:[--chart-1:inherit]"
       // Links in the pages switch the page here too, instead of leaving the preview.
       onClickCapture={(event) => {
         const link = (event.target as Element).closest("a")
