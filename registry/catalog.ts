@@ -420,7 +420,7 @@ export const registry: RegistryEntry[] = [
     example: example("mesh-gradient"),
     uses: ["shader-background"],
     whenToUse:
-      "A rich, moving backdrop for one hero or call-to-action panel per page. Wrap the content in it and keep text on a calm area or on a soft scrim of the background colour. The server renders the same colours as a CSS gradient, and that gradient stays where WebGL is missing. The flow pauses off screen and holds still for visitors who prefer reduced motion. Pass two to five colours to leave the theme palette. For a CSS-only wash that also works in Server Components, use Aurora Background.",
+      "A rich, moving backdrop for one hero or call-to-action panel per page. Wrap the content in it and keep text on a calm area or on a soft scrim of the background colour. The server renders the same colours as a CSS gradient, and that gradient stays where WebGL is missing. The flow pauses off screen and holds still for visitors who prefer reduced motion. Pass two to five colours to leave the theme palette. For a backdrop that text can sit on anywhere, use Contour Background; for a CSS-only wash that also works in Server Components, use Aurora Background.",
     props: [
       {
         name: "colors",
@@ -445,7 +445,7 @@ export const registry: RegistryEntry[] = [
     example: example("dither-background"),
     uses: ["shader-background"],
     whenToUse:
-      "A retro, print-like texture behind one hero or section break per page, the crisp counterpart to Mesh Gradient. Wrap the content in it. The dots are a light tint of --primary over --background, so foreground text stays readable on top. Each cell is pixelSize CSS pixels, snapped to whole device pixels, so it stays a sharp square at any pixel ratio or zoom. The server renders an even pattern of the same dots in CSS, and that pattern stays where WebGL is missing. The field pauses off screen and holds still for visitors who prefer reduced motion. For soft, flowing colour use Mesh Gradient; for a static dot grid that works in Server Components, use Grid Background.",
+      "A retro, print-like texture behind one hero or section break per page, the crisp counterpart to Mesh Gradient. Wrap the content in it. The dots are a light tint of --primary over --background, so foreground text stays readable on top. Each cell is pixelSize CSS pixels, snapped to whole device pixels, so it stays a sharp square at any pixel ratio or zoom. The server renders an even pattern of the same dots in CSS, and that pattern stays where WebGL is missing. The field pauses off screen and holds still for visitors who prefer reduced motion. For soft, flowing colour use Mesh Gradient; for fine lines in place of dots, use Contour Background; for a static dot grid that works in Server Components, use Grid Background.",
     props: [
       { name: "pixelSize", type: "number", default: "3", description: "CSS pixels per dither cell. Cells snap to whole device pixels, so they stay square and sharp." },
       { name: "speed", type: "number", default: "1", description: "How fast the field moves. 0 holds it still." },
@@ -465,7 +465,7 @@ export const registry: RegistryEntry[] = [
     file: ui("shader-background"),
     example: example("shader-background"),
     whenToUse:
-      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, stays sharp at any size and zoom, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, keep text on a calm area and use one per page. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour or Dither Background for crisp dots. For CSS only, use Aurora Background.",
+      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, stays sharp at any size and zoom, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, keep text on a calm area and use one per page. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour, Dither Background for crisp dots or Contour Background for map lines. For CSS only, use Aurora Background.",
     props: [
       {
         name: "paint",
@@ -488,6 +488,27 @@ export const registry: RegistryEntry[] = [
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
     ],
     tags: ["webgl", "shader", "glsl", "hero", "decorative"],
+  },
+  {
+    name: "contour-background",
+    kind: "component",
+    title: "Contour Background",
+    description: "Contour lines of a slowly drifting land behind your content, as on a survey map, drawn with WebGL in a tint of your theme colour.",
+    category: "backgrounds",
+    file: ui("contour-background"),
+    example: example("contour-background"),
+    uses: ["shader-background"],
+    whenToUse:
+      "A calm, precise backdrop for one hero or section per page, at home with maps, travel, planning and data. Wrap the content in it and set the text in text-foreground, which reads at 4.5:1 or better on every line; muted text does not. The server renders the lines as rings in CSS, the hills rise out of them once, and the rings stay where WebGL is missing. The land pauses off screen and holds still for visitors who prefer reduced motion. For straight lines that stay still and work in Server Components, use Grid Background; for soft, flowing colour, use Mesh Gradient.",
+    props: [
+      { name: "spacing", type: "number", default: "26", description: "CSS pixels between lines, about: steep ground draws them closer, flat ground further apart." },
+      { name: "speed", type: "number", default: "1", description: "How fast the land drifts. 0 holds it still." },
+      { name: "lineWidth", type: "number", default: "1", description: "CSS pixels across a line. Every fifth line is a third wider." },
+      classNameProp,
+      { name: "children", type: "ReactNode", description: "Content shown above the lines." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
+    ],
+    tags: ["topographic", "map", "lines", "webgl", "shader", "hero", "decorative"],
   },
 
   // ─── Cards ────────────────────────────────────────────────────────────────
