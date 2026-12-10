@@ -30,7 +30,7 @@ import { DashboardShell, type NavGroup, type ShellNotification } from "@/compone
 import { Button } from "@/components/ui/button"
 import type { CommandPaletteItem } from "@/components/ui/command-palette"
 import { Toaster } from "@/components/ui/toast-stack"
-import { APP_NAME, BASE_PATH } from "@/lib/config"
+import { APP_NAME } from "@/lib/config"
 import { openDialog } from "@/lib/dialogs"
 import { setTheme, toggleTheme, togglePrivate, useDark, usePrivate } from "@/lib/display"
 import { notices, type Notice } from "@/lib/finance/attention"
@@ -38,14 +38,11 @@ import { accounts } from "@/lib/finance/balances"
 import { occurrences } from "@/lib/finance/bills"
 import { securities } from "@/lib/finance/sample/market"
 import { ago, formatDate, formatMoney } from "@/lib/format"
+import { anchor, route } from "@/lib/paths"
 import { markRead, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 const icon = (Icon: React.ComponentType<{ strokeWidth?: number }>) => <Icon strokeWidth={1.75} />
-
-/** The shell's links are plain anchors, so they carry the base path. The router adds it by itself. */
-const anchor = (path: string) => BASE_PATH + path
-const route = (href: string) => (href.startsWith(`${BASE_PATH}/`) ? href.slice(BASE_PATH.length) : href)
 
 /** The pages in the sidebar. Add one by adding its folder under app/(app) and a line here. */
 const nav = (pending: number, overdue: number): NavGroup[] => [
@@ -231,12 +228,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
       }}
       actions={<BarActions />}
       onNavigate={(href) => router.push(route(href))}
-      // FreeUI's blocks link with plain anchors. A plain click on a page of this app goes through
-      // the router too, so the shell stays in place. Search results route themselves.
-      onClickCapture={(event) => {
+      // FreeUI's blocks link with plain anchors. A plain click on one that leads to a page of this
+      // app goes through the router too, so the shell stays in place.
+      onClick={(event) => {
         const link = (event.target as Element).closest("a")
         const href = link?.getAttribute("href")
-        if (!link || !href?.startsWith("/") || link.target || link.getAttribute("role") === "option") return
+        if (event.defaultPrevented || !link || !href?.startsWith("/") || link.target || link.hasAttribute("download")) return
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
         event.preventDefault()
         router.push(route(href))
