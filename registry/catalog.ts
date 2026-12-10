@@ -2479,6 +2479,41 @@ export const registry: RegistryEntry[] = [
     previewHeight: 800,
   },
   {
+    name: "case-study",
+    kind: "block",
+    title: "Case Study",
+    description:
+      "One project's page: the client and a large title, a row of facts, a cover from edge to edge, then text, pictures, results that count up and a quote in the order you give them, and the next project.",
+    category: "content",
+    file: block("case-study"),
+    example: example("case-study"),
+    uses: ["number-ticker", "page-transition"],
+    whenToUse:
+      "The page for one project of a studio, an agency or a freelancer, the counterpart of Work Grid. It is set on two margins: headings, numbers and names on the left for people who skim, text and quotes on the right for people who read, and pictures across both. Tell it in order: what the problem was, what you did, and a number that moved. Keep the title under about 50 characters, so that part of the cover is on screen when the page opens. To have the cover grow out of its picture in Work Grid, set morph, pass the project's id and link={Link} from next/link, and wrap both pages in Page Transition. The next project's picture grows the same way. The link back tells the router that it leads back, so slide and wipe play the other way. For a blog post, with an author and a table of contents, use Article.",
+    props: [
+      { name: "id", type: "string", description: "The project's id, the same as in Work Grid, which morph pairs the pictures by. It is also the article's id." },
+      { name: "client", type: "string", description: "Who it was for, the first line of the h1, in a quieter colour. An empty one is left out." },
+      { name: "title", type: "string", description: "What it was, in one line, the rest of the h1." },
+      { name: "facts", type: "{ label: string; value: string; href?: string }[]", description: "Up to four short facts in a ruled row, a list on phones: the year, what you did, the team. href makes the value a link. An empty array hides them." },
+      { name: "cover", type: "{ src: string; alt: string } | null", description: "The large picture under the header, preloaded with high priority. alt is read out, so describe the picture. Until a photo loads, or if it fails, a picture drawn from your theme colour shows. null hides the cover." },
+      {
+        name: "sections",
+        type: '({ type: "text"; title?; paragraphs: ReactNode[] } | { type: "pictures"; pictures: { src; alt; caption? }[] } | { type: "results"; title?; results: { value: number; label; format?: Intl.NumberFormatOptions; suffix? }[] } | { type: "quote"; quote; name; role?; image? })[]',
+        description:
+          "The story, in order. Text without a title is set larger, as an introduction. One picture takes the full width and two make a pair. Results are two to four large numbers, which count up once as they scroll into view. Keep them short, such as 1.2M with { notation: \"compact\" }. A quote can have the speaker's photo, over their initials.",
+      },
+      { name: "next", type: "{ id?: string; client: string; title: string; href: string; image?: string; label?: string } | null", description: "The project to read next, a link from edge to edge at the end. A project from Work Grid fits. label takes the place of the words Next project. null hides it." },
+      { name: "back", type: "{ label: string; href: string } | null", description: "The link back to all the work, at the top. With the project's anchor in Work Grid, such as /#work-tidewater, the cover shrinks back into its place. null hides it." },
+      { name: "morph", type: "boolean", default: "false", description: "Pairs the cover and the next project's picture with the pictures of the same id on other pages, so that one grows into the other. Needs id and link, and Page Transition on every page." },
+      { name: "link", type: "ElementType", default: '"a"', description: "The component the links render as, such as Link from next/link. A Server Component can pass it too. It gets href, className and children. The link back also gets transitionTypes, a prop of next/link." },
+      { name: "locale", type: "string", default: '"en-US"', description: `Locale of the results. ${localeNote}` },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'article'>", description: "Any native article attribute, on the root." },
+    ],
+    tags: ["work", "project", "portfolio", "studio", "agency", "results", "editorial"],
+    previewHeight: 800,
+  },
+  {
     name: "docs-shell",
     kind: "block",
     title: "Docs Shell",
