@@ -125,6 +125,17 @@ function Logo() {
  * to NAV.
  */
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  // The six pages here are static, so the shell renders in full on the server with the page
+  // marked. A page whose address is known only per request, such as a detail page you add under
+  // [id], reads the URL while it renders, which Next.js allows only inside Suspense.
+  return (
+    <React.Suspense>
+      <Shell>{children}</Shell>
+    </React.Suspense>
+  )
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
 
