@@ -448,6 +448,39 @@ export const registry: RegistryEntry[] = [
     ],
     tags: ["dither", "pixel", "retro", "webgl", "shader", "hero", "decorative"],
   },
+  {
+    name: "shader-background",
+    kind: "component",
+    title: "Shader Background",
+    description: "A WebGL background drawn by one GLSL function you write, in your theme's colours, with your content on top.",
+    category: "backgrounds",
+    file: ui("shader-background"),
+    example: example("shader-background"),
+    whenToUse:
+      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, stays sharp at any size and zoom, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, keep text on a calm area and use one per page. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour or Dither Background for crisp dots. For CSS only, use Aurora Background.",
+    props: [
+      {
+        name: "paint",
+        type: "string",
+        description:
+          "WebGL 1 GLSL that defines vec3 paint(vec2 p): the colour at p, in CSS pixels from the top left. It can read u_size (the box in CSS pixels), u_time (seconds, times speed), u_colors[COLORS] (your colours) and u_pixel (CSS pixels per drawn pixel, for sharp edges), and call hash(vec2) (random, 0 to 1) and noise(vec2) (smooth hills about one unit wide, -1 to 1).",
+      },
+      { name: "colors", type: "string[]", description: "CSS colours for u_colors, such as var(--primary). They follow the theme." },
+      {
+        name: "values",
+        type: "Record<string, number | number[]> | ((time: number) => Record<string, number | number[]>)",
+        description:
+          "Numbers for uniforms that paint declares itself, by name: one for a float, an array for a vector. Pass a function to work them out from u_time before each frame.",
+      },
+      { name: "speed", type: "number", default: "1", description: "Seconds of u_time per second. 0 holds it still." },
+      { name: "pixelSize", type: "number", description: "Draws in squares of this many CSS pixels, snapped to whole device pixels. Leave it out for full detail." },
+      { name: "fallback", type: "CSSProperties", description: "The first paint in CSS, which stays where WebGL is missing." },
+      classNameProp,
+      { name: "children", type: "ReactNode", description: "Content shown above the picture." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
+    ],
+    tags: ["webgl", "shader", "glsl", "hero", "decorative"],
+  },
 
   // ─── Cards ────────────────────────────────────────────────────────────────
   {
