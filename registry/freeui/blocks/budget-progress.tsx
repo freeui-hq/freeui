@@ -134,7 +134,11 @@ export function BudgetProgress({
           </h2>
           {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
         </div>
-        {period ? <p className="text-sm text-muted-foreground">{period}</p> : null}
+        {period ? (
+          <p suppressHydrationWarning className="text-sm text-muted-foreground">
+            {period}
+          </p>
+        ) : null}
         {/* The negative margins keep a 2rem control, such as a View all link, on the title's line
             without making the header taller. */}
         {actions ? <div className="-my-1.5 flex shrink-0 items-center gap-2">{actions}</div> : null}
@@ -149,7 +153,9 @@ export function BudgetProgress({
                 <dd className="mt-1 text-3xl font-semibold tracking-tight">
                   <NumberTicker value={spent} format={money} locales={locale} />
                 </dd>
-                <dd className="mt-1 text-xs text-muted-foreground tabular-nums">of {format(limit)} budgeted</dd>
+                <dd suppressHydrationWarning className="mt-1 text-xs text-muted-foreground tabular-nums">
+                  of {format(limit)} budgeted
+                </dd>
               </div>
               <div className="text-right">
                 <dt className="text-xs text-muted-foreground">{spent > limit ? "Over budget" : "Left"}</dt>
@@ -159,6 +165,7 @@ export function BudgetProgress({
               </div>
             </dl>
             <div
+              suppressHydrationWarning
               role="meter"
               aria-label={period ? `Total for ${period}` : "Total"}
               aria-valuemin={0}
@@ -170,7 +177,10 @@ export function BudgetProgress({
               <UsageBar used={spent} limit={limit} />
             </div>
             {overspent.length ? (
-              <p className={cn("mt-3 flex items-start gap-1.5 text-xs font-medium", WARNING)}>
+              <p
+                suppressHydrationWarning
+                className={cn("mt-3 flex items-start gap-1.5 text-xs font-medium", WARNING)}
+              >
                 <span className="flex h-4 items-center">
                   <WarningIcon />
                 </span>
@@ -191,17 +201,24 @@ export function BudgetProgress({
                       {row.category}
                     </p>
                     {over ? (
-                      <p className={cn("inline-flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums", WARNING)}>
+                      <p
+                        suppressHydrationWarning
+                        className={cn("inline-flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums", WARNING)}
+                      >
                         <WarningIcon />
                         {format(row.spent - row.limit)} over
                       </p>
                     ) : (
                       <p className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                        <span className="font-medium text-foreground">{format(row.limit - row.spent)}</span> left
+                        <span suppressHydrationWarning className="font-medium text-foreground">
+                          {format(row.limit - row.spent)}
+                        </span>{" "}
+                        left
                       </p>
                     )}
                   </div>
                   <div
+                    suppressHydrationWarning
                     role="meter"
                     aria-labelledby={row.nameId}
                     aria-valuemin={0}
@@ -212,7 +229,7 @@ export function BudgetProgress({
                   >
                     <UsageBar used={row.spent} limit={row.limit} />
                   </div>
-                  <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+                  <p suppressHydrationWarning className="mt-1.5 text-xs text-muted-foreground tabular-nums">
                     {format(row.spent)} of {format(row.limit)}
                   </p>
                 </li>
@@ -221,7 +238,9 @@ export function BudgetProgress({
           </ul>
         </>
       ) : (
-        <p className="text-sm text-muted-foreground">No budgets set{period ? ` for ${period}` : ""}.</p>
+        <p suppressHydrationWarning className="text-sm text-muted-foreground">
+          No budgets set{period ? ` for ${period}` : ""}.
+        </p>
       )}
     </section>
   )

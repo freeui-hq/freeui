@@ -23,7 +23,20 @@ const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
 type Glyph = { key: string; char: string; digit: number | null }
 
+const subscribeNothing = () => () => {}
+
+/** The figure on the page and its text, read from the server's HTML while React hydrates it. */
+function servedFigure(id: string) {
+  if (typeof document === "undefined") return null
+  const element = document.getElementById(id)
+  return element && { figure: element.dataset.figure, text: element.textContent }
+}
+
 const isDigit = (char: string) => char >= "0" && char <= "9"
+
+// Arabic and Hebrew read from right to left, and accents sit on the letter before them, so neither
+// can be drawn one character at a time.
+const INSEPARABLE = /(?=\p{L})[\u0590-\u08ff]|[\u061c\u200f]|\p{M}/u
 
 /**
  * Key glyphs by place value, counted from the right, so the ones column stays the ones column
@@ -31,7 +44,8 @@ const isDigit = (char: string) => char >= "0" && char <= "9"
  * suffix ("%") keep their identity, and a separator belongs to the digit place it follows.
  */
 function toGlyphs(text: string): Glyph[] {
-  const chars = Array.from(text)
+  // Inseparable text is one glyph before the digits and one after them.
+  const chars = INSEPARABLE.test(text) ? text.match(/^\D+|\D+$|./gsu)! : Array.from(text)
   const firstDigit = chars.findIndex(isDigit)
   let digitIndex = 0
   const glyphs: Glyph[] = []
@@ -60,6 +74,7 @@ export function NumberTicker({
   className,
   ...props
 }: NumberTickerProps) {
+  const id = React.useId()
   const ref = React.useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" })
   const reduce = useReducedMotion() ?? false
@@ -77,7 +92,20 @@ export function NumberTicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [locales, formatKey]
   )
-  const text = formatter.format(started ? value : (from ?? value))
+  const shown = started ? value : (from ?? value)
+
+  // A browser may write a figure another way than the server did: with another symbol, or one more.
+  // React has to find the columns that are on the page, so they keep the server's text until the
+  // figure changes. While React hydrates, the current figure is the server's.
+  const figure = `${shown} ${locales} ${formatKey}`
+  const [served, setServed] = React.useState(() => servedFigure(id))
+  const current = React.useSyncExternalStore(
+    subscribeNothing,
+    () => figure,
+    () => served?.figure ?? figure
+  )
+  if (served && served.figure !== current) setServed(null)
+  const text = served?.text ?? formatter.format(shown)
   const glyphs = toGlyphs(text)
 
   // The glyphs are flex items, which right-to-left text would lay out from the right, reversing the
@@ -90,7 +118,9 @@ export function NumberTicker({
       className={cn("inline-flex tabular-nums", className)}
       {...props}
     >
-      <span className="sr-only">{text}</span>
+      <span id={id} data-figure={figure} className="sr-only">
+        {text}
+      </span>
       <span aria-hidden className="inline-flex">
         {/* Columns that exist on first render sit still, digits included, because initial={false}
             reaches every motion element inside. Columns added later roll up from 0. */}

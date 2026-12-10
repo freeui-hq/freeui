@@ -106,7 +106,9 @@ export function StatCards({ stats, currency = "USD", locale = "en-US", className
               data-slot="stat-card"
               className="flex min-w-0 flex-col rounded-2xl border bg-card p-5 text-card-foreground"
             >
-              <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+              <dt suppressHydrationWarning className="text-sm text-muted-foreground">
+                {stat.label}
+              </dt>
               {/* On its own line, so the value growing as it rolls moves nothing else. */}
               <dd className="mt-1.5 text-2xl font-semibold tracking-tight">
                 <NumberTicker
@@ -135,15 +137,26 @@ export function StatCards({ stats, currency = "USD", locale = "en-US", className
                         strokeLinejoin="round"
                       />
                     </svg>
-                    <span aria-hidden>{change.text}</span>
-                    <span className="sr-only">{change.spoken}</span>
+                    <span aria-hidden suppressHydrationWarning>
+                      {change.text}
+                    </span>
+                    <span suppressHydrationWarning className="sr-only">
+                      {change.spoken}
+                    </span>
                   </span>
-                  {stat.changeLabel ? <span>{stat.changeLabel}</span> : null}
+                  {stat.changeLabel ? <span suppressHydrationWarning>{stat.changeLabel}</span> : null}
                 </dd>
               ) : null}
               {stat.trend?.length ? (
                 <dd className="mt-auto pt-4">
-                  <Sparkline values={stat.trend} variant="area" color={LINES[tone]} label={stat.label} className="h-10" />
+                  <Sparkline
+                    values={stat.trend}
+                    variant="area"
+                    color={LINES[tone]}
+                    label={stat.label}
+                    suppressHydrationWarning
+                    className="h-10"
+                  />
                 </dd>
               ) : null}
             </div>
