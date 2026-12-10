@@ -254,7 +254,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <div aria-hidden className="h-(--tab-bar) print:hidden" />
       <TabBar current={sectionOf(pathname)} />
       <Dialogs />
-      <Toaster className="max-sm:bottom-[calc(var(--tab-bar)+0.75rem)]" />
+      {/* Under a dialog, whose buttons it would cover on a phone. */}
+      <Toaster className="z-40 max-sm:bottom-[calc(var(--tab-bar)+0.75rem)]" />
     </DashboardShell>
   )
 }

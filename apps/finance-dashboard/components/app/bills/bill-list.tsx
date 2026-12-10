@@ -5,9 +5,10 @@ import { Check } from "lucide-react"
 import { CategoryMark } from "@/components/app/category-mark"
 import { Panel, type PanelProps } from "@/components/app/panel"
 import { Button } from "@/components/ui/button"
+import { openDialog } from "@/lib/dialogs"
 import { frozenCard } from "@/lib/finance/attention"
 import { dayOfMonth } from "@/lib/finance/dates"
-import { canPay } from "@/lib/finance/planning"
+import { canArrive, canPay } from "@/lib/finance/planning"
 import type { Occurrence } from "@/lib/finance/types"
 import { formatDate } from "@/lib/format"
 import { useAppState } from "@/lib/store"
@@ -15,6 +16,9 @@ import { cn } from "@/lib/utils"
 
 import { pay } from "./pay"
 import { amountOf, lookOf, standingOf } from "./standing"
+
+/** What the button does that pays one, or says that it has come. */
+const WAYS = { bill: "Pay now", subscription: "Pay now", transfer: "Move now", income: "It arrived" }
 
 function Amount({ item }: { item: Occurrence }) {
   return (
@@ -39,6 +43,25 @@ function Day({ item }: { item: Occurrence }) {
   )
 }
 
+/** What it is called, as a button to change it with, unless it has been stopped. All of its row presses it. */
+function Name({ item: { recurring } }: { item: Occurrence }) {
+  if (recurring.until) return <span className="truncate">{recurring.name}</span>
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={() => openDialog({ kind: "bill", bill: recurring })}
+      className="truncate text-start outline-none after:absolute after:inset-0"
+    >
+      <span className="sr-only">Change </span>
+      {recurring.name}
+    </button>
+  )
+}
+
+const ROW =
+  "relative -mx-2.5 flex items-center gap-3.5 rounded-xl px-2.5 has-aria-[haspopup]:transition-colors has-aria-[haspopup]:hover:bg-muted/70 has-[[aria-haspopup]:focus-visible]:ring-[3px] has-[[aria-haspopup]:focus-visible]:ring-ring/50"
+
 /** One bill: how it stands, what it comes to, and a way to pay it when it waits for one. */
 function Row({
   item,
@@ -53,10 +76,12 @@ function Row({
   const late = item.status === "overdue"
   const frozen = late ? frozenCard(state, item) : undefined
   return (
-    <li className="flex items-center gap-3.5 py-2">
+    <li className={cn(ROW, "py-2")}>
       {mark}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{item.recurring.name}</p>
+        <p className="flex text-sm font-medium">
+          <Name item={item} />
+        </p>
         <p className={cn("mt-0.5 text-xs", late ? "font-medium text-destructive" : "text-muted-foreground")}>
           {standingOf(item, state.today)}
         </p>
@@ -64,9 +89,9 @@ function Row({
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
         <Amount item={item} />
-        {canPay(state, item) ? (
-          <Button size="sm" variant={late ? "default" : "outline"} onClick={onPay}>
-            {item.recurring.kind === "transfer" ? "Move" : "Pay"} now
+        {canPay(state, item) || canArrive(item) ? (
+          <Button size="sm" variant={late ? "default" : "outline"} className="relative" onClick={onPay}>
+            {WAYS[item.recurring.kind]}
             <span className="sr-only"> for {item.recurring.name}</span>
           </Button>
         ) : null}
@@ -78,13 +103,13 @@ function Row({
 /** One that is done with: a line, and quiet. */
 function DoneRow({ item }: { item: Occurrence }) {
   return (
-    <li className="flex items-center gap-3.5 py-1.5 text-muted-foreground">
+    <li className={cn(ROW, "py-1.5 text-muted-foreground")}>
       <span aria-hidden className="grid w-10 shrink-0 place-items-center">
         <Check className="size-4" strokeWidth={1.75} />
       </span>
-      <p className="min-w-0 flex-1 truncate text-sm">
-        {item.recurring.name}
-        <span className="ms-2 text-xs">{formatDate(item.paidBy?.date ?? item.due)}</span>
+      <p className="flex min-w-0 flex-1 items-baseline gap-2 text-sm">
+        <Name item={item} />
+        <span className="shrink-0 text-xs">{formatDate(item.paidBy?.date ?? item.due)}</span>
       </p>
       <Amount item={item} />
     </li>

@@ -111,6 +111,8 @@ const parts: Record<keyof State, Check> = {
       amount: number,
       amounts: maybe(named(number)),
       autopay: flag,
+      from: maybe(date),
+      until: maybe(date),
       kind: oneOf("bill", "subscription", "income", "transfer"),
     })
   ),

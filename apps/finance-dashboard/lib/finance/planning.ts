@@ -1,5 +1,5 @@
 import { accountOf } from "./balances"
-import { late, occurrences } from "./bills"
+import { late, occurrences, running } from "./bills"
 import {
   addDays,
   addMonths,
@@ -56,8 +56,8 @@ export const usualSpending = (state: State, category: string) =>
   cents(sum([1, 2, 3].map((back) => spentIn(state.transactions, addMonths(thisMonth(state), -back), category))) / 3)
 
 /** What arrives in a month as pay, before any bonus. */
-export const monthlyPay = ({ recurring }: State) =>
-  sum(recurring.filter((item) => item.kind === "income").map((item) => item.amount))
+export const monthlyPay = (state: State) =>
+  sum(running(state).filter((item) => item.kind === "income").map((item) => item.amount))
 
 // ─── Bills ──────────────────────────────────────────────────────────────────
 
@@ -71,6 +71,10 @@ const isBill = ({ recurring: item }: Occurrence) => item.kind === "bill" || item
 export const canPay = (state: State, item: Occurrence) =>
   item.status === "overdue" ||
   (item.status === "due" && item.recurring.kind !== "income" && monthOf(item.due) <= thisMonth(state))
+
+/** Whether it is pay that may have come by now, for which there is no transaction yet. */
+export const canArrive = ({ recurring, status }: Occurrence) =>
+  recurring.kind === "income" && (status === "due" || status === "expected")
 
 /** Whether its amount is a guess: a bill that differs from month to month, for a month that has not come. */
 export const isEstimate = ({ recurring: item, due, status }: Occurrence) =>
@@ -122,7 +126,7 @@ export function dayAfterKey(state: State, date: string, key: string): string | n
 /** What moves into savings every month, for the goals to share. */
 export const monthlySaving = (state: State) =>
   sum(
-    state.recurring.flatMap((item) =>
+    running(state).flatMap((item) =>
       item.kind === "transfer" && accountOf(state, item.to)?.kind === "savings" ? [item.amount] : []
     )
   )

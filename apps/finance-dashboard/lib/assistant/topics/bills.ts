@@ -1,6 +1,6 @@
 import { frozenCard } from "@/lib/finance/attention"
 import { accountsOf } from "@/lib/finance/balances"
-import { cardPaidBy, isOwed, late, nextPay, occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
+import { cardPaidBy, isOwed, late, nextPay, occurrences, running, upcomingBills, yearlyCost } from "@/lib/finance/bills"
 import { addDays, addMonths, daysBetween, monthOf } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
 import { thisMonth } from "@/lib/finance/spending"
@@ -65,7 +65,7 @@ export const bills: Topic = {
       (!q.cues.has("spend") || q.cues.has("biggest") || / fixed costs /.test(q.words)) &&
       q.categories.every((category) => /^bills?$/i.test(category))),
   takes: ["periods", "stranger"],
-  among: { what: "bills", names: ({ recurring }) => recurring.filter((item) => item.kind === "bill").map((item) => item.name) },
+  among: { what: "bills", names: (state) => running(state).filter((item) => item.kind === "bill").map((item) => item.name) },
   answer(q, state) {
     if (q.cues.has("overdue")) return whatIsLate(state)
     if ((q.cues.has("rate") || q.cues.has("biggest") || / fixed costs /.test(q.words)) && !q.periods.length)
@@ -123,7 +123,7 @@ function comingOrGone(state: State, when: Period, words: string): Period {
 }
 
 function cost(state: State): Answer {
-  const all = state.recurring.filter((item) => item.kind === "bill").sort((a, b) => b.amount - a.amount)
+  const all = running(state).filter((item) => item.kind === "bill").sort((a, b) => b.amount - a.amount)
   const next = ["What bills are coming up?", "What subscriptions do I have?"]
   const [biggest] = all
   if (!biggest) return { text: "No bills are down to come every month.", link: BILLS, next }
@@ -177,7 +177,7 @@ export const oneBill: Topic = {
   takes: ["bill", "periods"],
   answer(q, state) {
     const card = q.accounts.find(({ kind }) => kind === "credit") ?? accountsOf(state, "credit")[0]
-    const item = q.bill ?? state.recurring.find((each) => card && cardPaidBy(state, each) === card)
+    const item = q.bill ?? running(state).find((each) => card && cardPaidBy(state, each) === card)
     const inMonth = (month: string) => occurrences(state, month).find((bill) => bill.recurring === item)
     const asked = q.periods[0] && monthIn(q.periods[0])
     const bill = inMonth(asked ?? thisMonth(state))
@@ -231,7 +231,7 @@ export const oneBill: Topic = {
 export const subscriptions: Topic = {
   hears: (q) => q.cues.has("subscription") && q.bill === null && !q.periods.length,
   answer(_, state) {
-    const found = state.recurring.filter((item) => item.kind === "subscription")
+    const found = running(state).filter((item) => item.kind === "subscription")
     const year = yearlyCost(state, "subscription")
     const next = ["How much are my bills a month?", "What bills are coming up?"]
     if (!found.length) return { text: "You have no subscriptions.", link: BILLS, next }

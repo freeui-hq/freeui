@@ -2,7 +2,7 @@ import { CalendarClock, PiggyBank, type LucideIcon } from "lucide-react"
 
 import type { CommandPaletteItem } from "@/components/ui/command-palette"
 import { CATEGORIES, categories } from "@/lib/categories"
-import { dueBetween } from "@/lib/finance/bills"
+import { dueBetween, running } from "@/lib/finance/bills"
 import { addDays, firstDay } from "@/lib/finance/dates"
 import { places } from "@/lib/finance/reports"
 import { thisMonth } from "@/lib/finance/spending"
@@ -14,7 +14,7 @@ const icon = (Icon: LucideIcon) => <Icon strokeWidth={1.75} />
 
 /** What search finds of the money itself: what it goes on and where, what is due, and what it is saved for. */
 export function findable(state: State): CommandPaletteItem[] {
-  const { since, today, transactions, recurring, goals } = state
+  const { since, today, transactions, goals } = state
   const due = dueBetween(state, firstDay(thisMonth(state)), addDays(today, 31)).filter(({ status }) => status !== "paid")
   return [
     ...CATEGORIES.map((category) => ({
@@ -31,7 +31,7 @@ export function findable(state: State): CommandPaletteItem[] {
       href: anchor(transactionsPath({ name })),
       icon: icon(categories[category].icon),
     })),
-    ...recurring
+    ...running(state)
       .filter(({ kind }) => kind === "bill" || kind === "subscription")
       .map(({ id, name, aka }) => {
         const next = due.find((bill) => bill.recurring.id === id)?.due

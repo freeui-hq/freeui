@@ -29,7 +29,7 @@ Open http://localhost:3000. You are Amara Mensah, and it is December 9, 2026. Ad
 | Accounts | What you have and owe, net worth over time, and a page for each account, to add, change and remove |
 | Cards | Freeze, monthly limits, where a card may be used |
 | Budgets | Each month against its limits, where it stands today, and the limits themselves |
-| Bills | A calendar of bills, subscriptions and pay, and paying what is due |
+| Bills | A calendar of bills, subscriptions, pay and transfers, to add, change, pay and stop |
 | Goals | Savings shared out between goals, and when each will be reached |
 | Investments | The portfolio, what is in it, and a page for each holding |
 | Reports | Where the money came from and went, day by day and month by month, to print or export |

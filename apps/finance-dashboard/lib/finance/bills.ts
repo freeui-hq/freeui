@@ -25,18 +25,32 @@ function cardAmount(state: State, card: Account, month: string, paidBy: Transact
 export const isOwed = (state: State, item: Recurring) =>
   item.kind === "bill" || item.kind === "subscription" || cardPaidBy(state, item) !== undefined
 
+/** The recurring payments that have not been stopped. */
+export const running = ({ recurring, today }: State) => recurring.filter(({ until }) => !until || until >= today)
+
+/** The day something recurring is due in a month. Pay that would land on a weekend arrives on the Monday. */
+function dueIn(month: string, { kind, day }: Pick<Recurring, "kind" | "day">) {
+  let due = dayIn(month, day)
+  if (kind === "income") while (isWeekend(due)) due = addDays(due, 1)
+  return due
+}
+
+/** The next day something recurring is due, which may be today. */
+export const nextDue = ({ today }: State, item: Pick<Recurring, "kind" | "day">) =>
+  monthsFrom(today, addDays(today, 62))
+    .map((month) => dueIn(month, item))
+    .find((due) => due >= today)!
+
 /** Every recurring payment's turn in a month, in order of the day. Nobody knows of any from before the first day. */
 export function occurrences(state: State, month = thisMonth(state)): Occurrence[] {
   const { today, since } = state
   return state.recurring
     .flatMap((item): Occurrence[] => {
       const id = `${item.id}:${month}`
-      let due = dayIn(month, item.day)
-      // Pay that would land on a weekend arrives on the Monday.
-      if (item.kind === "income") while (isWeekend(due)) due = addDays(due, 1)
-
+      const due = dueIn(month, item)
       const paidBy = state.transactions.find((t) => t.settles === id)
-      if (!paidBy && due < since) return []
+      // What was paid stays, whenever it began and ended.
+      if (!paidBy && (due < (item.from ?? since) || (item.until && due > item.until))) return []
       const card = cardPaidBy(state, item)
       const amount = card
         ? cardAmount(state, card, month, paidBy)
@@ -62,6 +76,12 @@ export const dueBetween = (state: State, from: string, to: string) =>
 export const late = (state: State) =>
   dueBetween(state, state.since, state.today).filter(({ status }) => status === "overdue")
 
+/** When one of them is next to be paid. It has passed when that is late. */
+export const nextUnpaid = (state: State, id: string) =>
+  [...late(state), ...dueBetween(state, state.today, addDays(state.today, 62))].find(
+    ({ recurring, status }) => recurring.id === id && status !== "paid"
+  )?.due
+
 /** Everything to pay in the next thirty days, after anything late: bills, subscriptions and what cards owe. */
 export const upcomingBills = (state: State) =>
   [
@@ -78,5 +98,5 @@ export const lastPay = ({ recurring, transactions }: State) =>
   transactions.find((t) => recurring.some(({ id, kind }) => kind === "income" && t.settles?.startsWith(`${id}:`)))
 
 /** What subscriptions and bills come to in a year. */
-export const yearlyCost = ({ recurring }: State, kind: "bill" | "subscription") =>
-  sum(recurring.filter((item) => item.kind === kind).map((item) => item.amount * 12))
+export const yearlyCost = (state: State, kind: "bill" | "subscription") =>
+  sum(running(state).filter((item) => item.kind === kind).map((item) => item.amount * 12))

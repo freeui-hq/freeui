@@ -5,12 +5,12 @@ import * as React from "react"
 import { DATA } from "@/lib/display-script"
 import { belongingTo, cardName } from "@/lib/finance/accounts"
 import { accountName, accountOf, owedOn } from "@/lib/finance/balances"
-import { cardPaidBy } from "@/lib/finance/bills"
+import { cardPaidBy, late, running } from "@/lib/finance/bills"
 import { flawIn } from "@/lib/finance/check"
-import { monthOf } from "@/lib/finance/dates"
+import { addDays, monthOf } from "@/lib/finance/dates"
 import { cents } from "@/lib/finance/money"
 import { reachBack } from "@/lib/finance/since"
-import type { Account, Card, Goal, Occurrence, Preferences, Profile, State, Transaction } from "@/lib/finance/types"
+import type { Account, Card, Goal, Occurrence, Preferences, Profile, Recurring, State, Transaction } from "@/lib/finance/types"
 import { ADDED } from "@/lib/paths"
 
 /*
@@ -364,7 +364,7 @@ export function transfer({
   const account = accountOf(state, to)
   const card = account?.kind === "credit" ? account : undefined
   // Paying all a card owes settles this month's payment, however it came about.
-  const payment = state.recurring.find((item) => card && cardPaidBy(state, item) === card)
+  const payment = running(state).find((item) => card && cardPaidBy(state, item) === card)
   const isAll = card && amount >= owedOn(state, today, [card])
   const settled = settles ?? (payment && isAll ? `${payment.id}:${monthOf(today)}` : undefined)
   const [out, into] = [newId("txn"), newId("txn")]
@@ -394,7 +394,7 @@ export function transfer({
   ])
 }
 
-/** Pays a bill from its account now. */
+/** Pays a bill from its account now. Pay comes into its account instead. */
 export function payBill({ id, recurring, amount }: Occurrence) {
   if (recurring.kind === "transfer") return transfer({ from: recurring.account, to: recurring.to, amount, settles: id })
   return addTransactions([
@@ -404,11 +404,34 @@ export function payBill({ id, recurring, amount }: Occurrence) {
       ...(recurring.merchant ? { merchant: recurring.merchant } : {}),
       category: recurring.category,
       account: recurring.account,
-      amount: -cents(amount),
+      amount: recurring.kind === "income" ? cents(amount) : -cents(amount),
       status: "posted",
       settles: id,
     },
   ])
+}
+
+// ─── What comes every month ─────────────────────────────────────────────────
+
+/** Each kind of something, before it has an id. */
+type Draft<Thing> = Thing extends unknown ? Omit<Thing, "id"> : never
+
+/** Adds a bill, a subscription, pay or a transfer, from today on. */
+export const addRecurring = (item: Draft<Recurring>) =>
+  putRecurring({ ...item, id: newId("monthly"), from: state.today })
+
+const putRecurring = changing("addRecurring", ({ recurring }, item: Recurring) => ({ recurring: [...recurring, item] }))
+
+/** Changes one from now on. What has been paid stays as it was. */
+export const updateRecurring = changing(
+  "updateRecurring",
+  ({ recurring }, id: string, fields: Partial<Omit<Recurring, "id">>) => ({ recurring: changedIn(recurring, id, fields) })
+)
+
+/** Stops one, from the first time it has not been paid. What has been paid stays paid. */
+export function stopRecurring(id: string) {
+  const unpaid = late(state).find(({ recurring }) => recurring.id === id)?.due ?? state.today
+  return updateRecurring(id, { until: addDays(unpaid, -1) })
 }
 
 // ─── Budgets and goals ──────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 import { expect, test } from "./helpers"
 
@@ -10,6 +10,9 @@ async function startWithNothing(page: Page) {
   await page.getByRole("button", { name: "Hold to clear it all" }).press("Enter", { delay: 1600 })
   await expect(page).toHaveURL("/")
 }
+
+/** Presses a control as a keyboard does, since on a phone a toast can be in the way of a finger. */
+const press = (control: Locator) => control.press("Enter")
 
 test("starting with nothing leaves who you are, and can be undone", async ({ page }) => {
   await startWithNothing(page)
@@ -120,4 +123,49 @@ test("a transaction asks for an account first, and then for itself", async ({ pa
   // Checking comes with a card.
   await page.goto("/cards")
   await expect(page.getByRole("radio", { name: /Daily card/ })).toBeChecked()
+})
+
+test("a bill can be added, changed, paid and stopped, and pay can arrive", async ({ page }) => {
+  await page.goto("/bills")
+  const dialog = page.getByRole("dialog")
+  const list = page.getByRole("region", { name: "All of December" })
+  const add = async (kind: string, name: string, amount: string, day: string) => {
+    await page.getByRole("button", { name: "Add a bill" }).click()
+    await dialog.getByRole("radio", { name: kind, exact: true }).click()
+    await dialog.getByLabel("Name").fill(name)
+    await dialog.getByLabel("Amount").fill(amount)
+    await dialog.getByLabel("Day of the month").selectOption(day)
+    await dialog.getByRole("button", { name: /^Add/ }).click()
+  }
+
+  // It begins today, so one that falls on an earlier day is not late already.
+  await add("Subscription", "Tidal Radio", "9", "2")
+  await expect(list).not.toContainText("Tidal Radio")
+  await add("Bill", "Heating", "30", "28")
+  const heating = list.getByRole("listitem").filter({ hasText: "Heating" })
+  await expect(heating).toContainText("Due on Dec 28")
+  await press(heating.getByRole("button", { name: "Change Heating" }))
+  await dialog.getByLabel("Amount").fill("35")
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await press(heating.getByRole("button", { name: "Pay now for Heating" }))
+  await expect(page.getByText("Paid Heating").first()).toBeVisible()
+  await expect(heating).toContainText("Dec 9")
+  await expect(heating).toContainText("$35.00")
+
+  await add("Pay", "Wages", "900", "9")
+  const wages = list.getByRole("listitem").filter({ hasText: "Wages" })
+  await press(wages.getByRole("button", { name: "It arrived for Wages" }))
+  await expect(wages).toContainText("+$900.00")
+  await expect(wages.getByRole("button", { name: /^It arrived/ })).toBeHidden()
+
+  // What has been paid stays paid, and nothing more is asked for.
+  await expect(list).toContainText("2 days overdue")
+  await press(list.getByRole("button", { name: "Change Kestrel Fitness" }))
+  await dialog.getByRole("button", { name: "Stop it" }).click()
+  await expect(list).not.toContainText("Kestrel Fitness")
+  await press(page.getByRole("button", { name: "Next month, January 2027" }))
+  await expect(page.getByRole("region", { name: "All of January" })).not.toContainText("Kestrel Fitness")
+  await press(page.getByRole("button", { name: "This month" }))
+  await press(page.getByRole("button", { name: "Previous month, November 2026" }))
+  await expect(page.getByRole("region", { name: "All of November" })).toContainText("Kestrel Fitness")
 })

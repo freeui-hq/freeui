@@ -1,4 +1,4 @@
-import { nextPay } from "@/lib/finance/bills"
+import { nextPay, running } from "@/lib/finance/bills"
 import { sum } from "@/lib/finance/money"
 import { inAndOut, isIncome } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
@@ -22,7 +22,7 @@ export const pay: Topic = {
   takes: ["periods"],
   answer(q, state) {
     const income = state.transactions.filter(isIncome)
-    const salary = state.recurring.filter((item) => item.kind === "income")
+    const salary = running(state).filter((item) => item.kind === "income")
     const [when] = q.periods
     const coming = nextPay(state)
     const soon =

@@ -10,7 +10,7 @@ import {
   weekly,
   type Point,
 } from "./balances"
-import { cardPaidBy, occurrences } from "./bills"
+import { cardPaidBy, occurrences, running } from "./bills"
 import { addMonths, dayIn, daysBetween, lastDay, monthOf, sameDay } from "./dates"
 import { investedOn, positions } from "./investments"
 import { cents, changeBetween, sum } from "./money"
@@ -79,7 +79,8 @@ export function creditUsed(state: State, card: Account) {
 
 /** This month's payment of a credit card, and the day of the one after it. Null when nothing pays it off by the month, or there is nothing to pay. */
 export function cardPayment(state: State, card: Account) {
-  const payment = occurrences(state).find(({ recurring }) => cardPaidBy(state, recurring)?.id === card.id)
+  const item = running(state).find((each) => cardPaidBy(state, each)?.id === card.id)
+  const payment = occurrences(state).find(({ recurring }) => recurring === item)
   return payment ? { ...payment, next: dayIn(addMonths(monthOf(payment.due), 1), payment.recurring.day) } : null
 }
 

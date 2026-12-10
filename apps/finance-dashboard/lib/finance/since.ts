@@ -9,8 +9,12 @@ export const furthestBack = ({ today }: Pick<State, "today">) => sameDay(today, 
  * was said of the first day before is still said of that day: what the accounts held, and that
  * nothing was due earlier.
  */
-export function reachBack({ since, accounts }: State, dates: string[]): Partial<State> {
+export function reachBack({ since, accounts, recurring }: State, dates: string[]): Partial<State> {
   const first = dates.reduce((first, date) => (date < first ? date : first), since)
   if (first === since) return {}
-  return { since: first, accounts: accounts.map((account) => ({ since, ...account })) }
+  return {
+    since: first,
+    accounts: accounts.map((account) => ({ since, ...account })),
+    recurring: recurring.map((item) => ({ from: since, ...item })),
+  }
 }

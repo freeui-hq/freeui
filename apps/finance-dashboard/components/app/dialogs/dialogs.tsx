@@ -9,6 +9,7 @@ import { accountsOf } from "@/lib/finance/balances"
 import { useAppState } from "@/lib/store"
 
 import { AccountForm } from "./account-form"
+import { BillForm } from "./bill-form"
 import { TransactionForm } from "./transaction-form"
 import { TransferForm } from "./transfer-form"
 
@@ -61,6 +62,15 @@ function Form({ dialog }: { dialog: OpenDialog }) {
         )
       }
       return <TransferForm from={dialog.from} to={dialog.to} amount={dialog.amount} />
+    case "bill":
+      if (!cash && !cards) {
+        return (
+          <AccountFirst title="What comes every month" next={dialog}>
+            Bills are paid from an account, and pay comes into one. There is none to choose from yet.
+          </AccountFirst>
+        )
+      }
+      return <BillForm bill={dialog.bill} />
     case "account":
       return <AccountForm account={dialog.account} next={dialog.next} />
   }

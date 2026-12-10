@@ -63,6 +63,9 @@ export type Recurring = {
   amounts?: Record<string, number>
   /** Whether it is paid without you doing anything. */
   autopay: boolean
+  /** The first day it can be due, when that is not the state's first, and the last, once it has been stopped. */
+  from?: string
+  until?: string
 } & (
   | { kind: "bill" | "subscription" | "income" }
   // The id of the account it goes to.

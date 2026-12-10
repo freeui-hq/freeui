@@ -2,11 +2,11 @@
 
 import { useSyncExternalStore } from "react"
 
-import type { Account, Transaction } from "@/lib/finance/types"
+import type { Account, Recurring, Transaction } from "@/lib/finance/types"
 
 /*
- * The dialogs any page can open: adding or changing a transaction or an account, and moving money.
- * One is open at a time. The shell draws it, so it stays while the page under it changes.
+ * The dialogs any page can open: adding or changing a transaction, an account or a bill, and moving
+ * money. One is open at a time. The shell draws it, so it stays while the page under it changes.
  */
 
 export type OpenDialog =
@@ -14,6 +14,8 @@ export type OpenDialog =
   | { kind: "transfer"; from?: string | undefined; to?: string | undefined; amount?: number | undefined }
   // `next` is what to open once there is an account for it.
   | { kind: "account"; account?: Account; next?: OpenDialog }
+  // A bill, or anything else that comes every month: one to change, or the kind to add.
+  | { kind: "bill"; bill: Recurring | Recurring["kind"] }
 
 let current: OpenDialog | null = null
 const listeners = new Set<() => void>()

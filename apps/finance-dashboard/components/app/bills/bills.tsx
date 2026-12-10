@@ -2,9 +2,12 @@
 
 import * as React from "react"
 import { flushSync } from "react-dom"
+import { Plus } from "lucide-react"
 
 import { PageHeader } from "@/components/app/page-header"
+import { Button } from "@/components/ui/button"
 import { monthAsked, useAddress } from "@/lib/address"
+import { openDialog } from "@/lib/dialogs"
 import { late, occurrences } from "@/lib/finance/bills"
 import { firstDay, isDay, monthOf } from "@/lib/finance/dates"
 import { firstMonth, lastBillMonth } from "@/lib/finance/planning"
@@ -47,7 +50,15 @@ export function Bills() {
 
   return (
     <div className="@container flex flex-col gap-6">
-      <PageHeader title="Bills" description="What is due, what is paid, and what comes next." />
+      <PageHeader
+        title="Bills"
+        description="What is due, what is paid, and what comes next."
+        actions={
+          <Button size="lg" onClick={() => openDialog({ kind: "bill", bill: "bill" })}>
+            <Plus data-icon="inline-start" /> Add a bill
+          </Button>
+        }
+      />
       <div className="grid items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <Glance />

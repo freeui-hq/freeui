@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 import { netWorthOn } from "@/lib/finance/balances"
+import { late, occurrences } from "@/lib/finance/bills"
 import type { Account, Goal, Recurring, State, Transaction } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
@@ -152,8 +153,19 @@ describe("undoing takes back one change, whatever has happened since", () => {
 })
 
 describe("every kind of change is undone in any order", () => {
+  const monthly = (id: string): Recurring => ({
+    id,
+    name: id,
+    kind: "bill",
+    category: "Health",
+    account: "checking",
+    day: 7,
+    amount: 39,
+    autopay: true,
+  })
   const everything = aState({
     ...loaded,
+    recurring: [monthly("rent"), monthly("water")],
     accounts: [
       { id: "checking", name: "Checking", kind: "checking", last4: "1", institution: "A bank", opening: 500 },
       { id: "savings", name: "Savings", kind: "savings", last4: "2", institution: "A bank", opening: 0 },
@@ -176,23 +188,13 @@ describe("every kind of change is undone in any order", () => {
       },
     ],
   })
-  const gym: Recurring = {
-    id: "gym",
-    name: "Gym",
-    kind: "bill",
-    category: "Health",
-    account: "checking",
-    day: 7,
-    amount: 39,
-    autopay: true,
-  }
   type Tab = Awaited<ReturnType<typeof aTab>>
   const CHANGES: Record<string, (tab: Tab) => () => void> = {
     addTransactions: (tab) => tab.addTransactions([bought("", "2026-12-05", -20)]),
     updateTransaction: (tab) => tab.updateTransaction("tea", { amount: -4, note: "With Hana." }),
     removeTransactions: (tab) => tab.removeTransactions(["cake"]),
     transfer: (tab) => tab.transfer({ from: "checking", to: "savings", amount: 200 }),
-    payBill: (tab) => tab.payBill({ id: "gym:2026-12", recurring: gym, due: "2026-12-07", amount: 39, status: "overdue" }),
+    payBill: (tab) => tab.payBill({ id: "gym:2026-12", recurring: monthly("gym"), due: "2026-12-07", amount: 39, status: "overdue" }),
     setLimits: (tab) => tab.setLimits({ Dining: 50, Travel: undefined }),
     addGoal: (tab) => tab.addGoal({ name: "A shed for it", target: 900, saved: 0, monthly: 10 }),
     updateGoal: (tab) => tab.updateGoal("bike", { target: 1500, by: "2027-05" }),
@@ -206,6 +208,9 @@ describe("every kind of change is undone in any order", () => {
     addAccount: (tab) => tab.addAccount({ name: "Blue card", kind: "credit", opening: -40 }),
     updateAccount: (tab) => tab.updateAccount("savings", { name: "Rainy day", rate: 0.03 }),
     removeAccount: (tab) => tab.removeAccount("spare"),
+    addRecurring: (tab) => tab.addRecurring({ ...monthly("Tidal Radio"), amount: 9 }),
+    updateRecurring: (tab) => tab.updateRecurring("rent", { amount: 50, autopay: false }),
+    stopRecurring: (tab) => tab.stopRecurring("water"),
     startWithNothing: (tab) => tab.startWithNothing(),
     restore: (tab) => tab.restore({ ...everything, goals: [goal("kite", 5)], limits: { Dining: 10 } }),
   }
@@ -213,7 +218,7 @@ describe("every kind of change is undone in any order", () => {
   /** Those that take the place of everything. Until they are undone there is nothing else to see. */
   const WHOLE = ["startWithNothing", "restore"]
   /** What there is, whatever ids the store has made up for it. */
-  const plain = (tab: Tab) => JSON.stringify(tab.now(), null, 1).replace(/"(txn|goal|added|card)-\w+"/g, '"an id"')
+  const plain = (tab: Tab) => JSON.stringify(tab.now(), null, 1).replace(/"(txn|goal|added|card|monthly)-\w+"/g, '"an id"')
 
   test("and this tries them all", async () => {
     const others = ["start", "close", "now", "reset", "isTwoStep", "exportState", "StoreProvider", "useAppState", "useHadKept", "useHasStarted", "useStore"]
@@ -324,6 +329,64 @@ describe("an account of your own", () => {
     expect(now().transactions.filter((t) => t.account === from)).toEqual([])
     undo()
     expect(now()).toEqual(before)
+  })
+})
+
+describe("what comes every month", () => {
+  const accounts: Account[] = [
+    { id: "daily", name: "Daily", kind: "checking", opening: 500 },
+    { id: "rainy", name: "Rainy", kind: "savings", opening: 0 },
+  ]
+  const water = { name: "Water", kind: "bill", category: "Bills", account: "daily", day: 4, amount: 20, autopay: false } as const
+  const from = { ...loaded, since: "2025-12-01", accounts }
+  const paidIn = (state: State, month: string) => occurrences(state, month).map(({ due, status }) => [due, status])
+
+  test("begins the day it is added, so that it is never late for what came before", async () => {
+    const { now, addRecurring } = await aTab(from)
+    const undo = addRecurring(water)
+    expect(now().recurring).toMatchObject([{ ...water, from: "2026-12-09" }])
+    expect(late(now())).toEqual([])
+    expect(paidIn(now(), "2027-01")).toEqual([["2027-01-04", "due"]])
+    undo()
+    expect(now().recurring).toEqual([])
+  })
+
+  test("is changed from now on, and what has been paid stays as it was", async () => {
+    const rent = { ...water, id: "rent", amounts: { "2026-12": 30 } }
+    const paid = { ...bought("paid", "2026-12-04", -30), settles: "rent:2026-12" }
+    const { now, updateRecurring } = await aTab({ ...from, since: "2026-12-01", recurring: [rent], transactions: [paid] })
+    const undo = updateRecurring("rent", { amount: 25, amounts: undefined, day: 6 })
+    expect(occurrences(now())).toMatchObject([{ due: "2026-12-06", status: "paid", amount: 30 }])
+    expect(occurrences(now(), "2027-01")).toMatchObject([{ due: "2027-01-06", amount: 25 }])
+    undo()
+    expect(now().recurring).toEqual([rent])
+  })
+
+  test("is stopped from the first time it was not paid, and what has been paid stays paid", async () => {
+    const paid = { ...bought("paid", "2026-10-04", -20), settles: "water:2026-10" }
+    const start = { ...from, since: "2026-10-01", recurring: [{ ...water, id: "water" }], transactions: [paid] }
+    const { now, stopRecurring } = await aTab(start)
+    expect(late(now()).map(({ id }) => id)).toEqual(["water:2026-11", "water:2026-12"])
+    const undo = stopRecurring("water")
+    expect(late(now())).toEqual([])
+    expect(paidIn(now(), "2026-10")).toEqual([["2026-10-04", "paid"]])
+    expect(paidIn(now(), "2027-01")).toEqual([])
+    undo()
+    expect(now()).toEqual(start)
+  })
+
+  test("is paid out of its account, or into it", async () => {
+    const pay = { ...water, id: "pay", name: "Pay", kind: "income", category: "Income", day: 9, amount: 900, autopay: true } as const
+    const { now, payBill } = await aTab({ ...from, since: "2026-12-01", recurring: [{ ...water, id: "water" }, pay], transactions: [] })
+    for (const item of occurrences(now())) payBill(item)
+    expect(now().transactions.map(({ description, amount }) => [description, amount])).toEqual([
+      ["Pay", 900],
+      ["Water", -20],
+    ])
+    expect(paidIn(now(), "2026-12")).toEqual([
+      ["2026-12-04", "paid"],
+      ["2026-12-09", "paid"],
+    ])
   })
 })
 
