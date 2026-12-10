@@ -118,7 +118,7 @@ export const recipes: PageRecipe[] = [
       "holdings-table",
     ],
     notes:
-      "For a whole app, start from Halcyon instead, the project in apps/finance-dashboard that is made of these blocks: `npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/freeui/tree/main/apps/finance-dashboard`. To add a dashboard to an app you have, put Dashboard Shell in a layout and the other blocks on its pages. Work every figure out from one list of transactions, so the pages agree, and pass currency and locale to the blocks for money that is not US dollars.",
+      "For a whole app, start instead from Halcyon, the project in apps/finance-dashboard, which is built with FreeUI: `npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/freeui/tree/main/apps/finance-dashboard`. To add a dashboard to an app you have, put Dashboard Shell in a layout and the other blocks on its pages. Work every figure out from one list of transactions, so the pages agree, and pass currency and locale to the blocks for money that is not US dollars.",
   },
   {
     id: "portfolio",
