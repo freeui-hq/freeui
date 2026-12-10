@@ -200,7 +200,9 @@ export function BarChart({
   React.useEffect(() => {
     if (current === null) return
     function onPointerDown(event: PointerEvent) {
-      if (!plotRef.current?.contains(event.target as Node)) setActive(null)
+      if (plotRef.current?.contains(event.target as Node)) return
+      setActive(null)
+      setAnnouncement("")
     }
     document.addEventListener("pointerdown", onPointerDown)
     return () => document.removeEventListener("pointerdown", onPointerDown)
@@ -212,13 +214,22 @@ export function BarChart({
     setAnnouncement(`${group.label}: ${keys.map((key) => `${key.label} ${format(valueOf(group, key))}`).join(", ")}`)
   }
 
+  // The live region empties with the tooltip, so showing the same group again announces it again.
+  function hide() {
+    setActive(null)
+    setAnnouncement("")
+  }
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape" && current !== null) {
       event.preventDefault()
-      setActive(null)
+      hide()
       return
     }
-    const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[event.key]
+    // Left and right follow the screen. In right-to-left text the groups run leftward, so the two swap.
+    const forward = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1
+    const steps: Record<string, number> = { ArrowRight: forward, ArrowDown: 1, ArrowLeft: -forward, ArrowUp: -1 }
+    const step = steps[event.key]
     let next: number
     if (event.key === "Home") next = 0
     else if (event.key === "End") next = count - 1
@@ -263,14 +274,14 @@ export function BarChart({
           aria-roledescription="bar chart"
           aria-label={label}
           aria-describedby={count > 1 ? hintId : undefined}
-          tabIndex={0}
+          tabIndex={count ? 0 : undefined}
           onKeyDown={handleKeyDown}
           onFocus={(event) => {
             if (count && event.currentTarget.matches(":focus-visible")) show(current ?? 0)
           }}
-          onBlur={() => setActive(null)}
+          onBlur={hide}
           onPointerLeave={(event) => {
-            if (event.pointerType !== "touch") setActive(null)
+            if (event.pointerType !== "touch") hide()
           }}
           className="relative rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           style={{ height }}
@@ -319,9 +330,15 @@ export function BarChart({
                     const size = `${round(Math.abs(percent(value) - zero))}%`
                     return (
                       <div key={key.id} className="relative h-full min-w-0 flex-1">
+                        {/* Print shows every bar grown, even in a chart never scrolled into view.
+                            Forced colours replace backgrounds with the page's own, so bars take
+                            the text colour there. */}
                         {value === 0 ? null : (
                           <motion.div
-                            className={cn("absolute inset-x-0 min-h-0.5", value > 0 ? "rounded-t-[4px]" : "rounded-b-[4px]")}
+                            className={cn(
+                              "absolute inset-x-0 min-h-0.5 print:[transform:none]! forced-colors:bg-[CanvasText]!",
+                              value > 0 ? "rounded-t-[4px]" : "rounded-b-[4px]"
+                            )}
                             style={{
                               ...(value > 0 ? { bottom: `${zero}%` } : { top: `${round(100 - zero)}%` }),
                               height: size,
@@ -346,6 +363,10 @@ export function BarChart({
             className="pointer-events-none absolute inset-x-0 border-t border-muted-foreground/40"
             style={{ bottom: `${zero}%` }}
           />
+
+          {count === 0 ? (
+            <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">No data</p>
+          ) : null}
 
           {current === null ? null : (
             <div

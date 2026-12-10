@@ -84,10 +84,18 @@ function Icon({ d, className }: { d: string; className?: string }) {
   )
 }
 
-function compare(a: string | number, b: string | number, collator: Intl.Collator) {
-  return typeof a === "number" && typeof b === "number"
-    ? a - b
-    : collator.compare(String(a), String(b))
+/**
+ * Numbers by size and text in the locale's order, reversed when sign is -1. NaN, such as a
+ * missing number, sorts last in both directions.
+ */
+function compare(a: string | number, b: string | number, collator: Intl.Collator, sign: number) {
+  const aMissing = Number.isNaN(a)
+  const bMissing = Number.isNaN(b)
+  if (aMissing || bMissing) return Number(aMissing) - Number(bMissing)
+  return (
+    sign *
+    (typeof a === "number" && typeof b === "number" ? a - b : collator.compare(String(a), String(b)))
+  )
 }
 
 /**
@@ -142,7 +150,7 @@ export function DataTable<Row>({
   const sign = sort?.direction === "desc" ? -1 : 1
   // Array sort is stable, so rows with equal values keep their given order, in both directions.
   const sorted = sortValue
-    ? [...rows].sort((a, b) => sign * compare(sortValue(a), sortValue(b), collator))
+    ? [...rows].sort((a, b) => compare(sortValue(a), sortValue(b), collator, sign))
     : rows
 
   const size = Math.max(1, Math.floor(pageSize))
@@ -168,27 +176,28 @@ export function DataTable<Row>({
     return () => observer.disconnect()
   }, [])
 
-  // The sorted column's cells light up and fade, so the eye finds what changed.
+  // The sorted column's cells light up and fade, so the eye finds what changed. It plays once per
+  // sort. A page that Activity hides and shows again runs this effect again, and must not replay it.
+  const highlighted = React.useRef(view.highlights)
   React.useLayoutEffect(() => {
+    if (highlighted.current === view.highlights) return
+    highlighted.current = view.highlights
     const table = tableRef.current
     const header = table?.querySelector<HTMLTableCellElement>("th[aria-sort]")
-    if (!view.highlights || !table || !header) return
+    if (!table || !header) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const style = getComputedStyle(table)
     const tint = `color-mix(in srgb, ${style.getPropertyValue("--primary")} 10%, ${style.getPropertyValue("--card")})`
     const width = header.parentElement?.children.length
+    // With no closing keyframe, each cell fades back to its own background. Reading that colour
+    // instead would recalculate style once per row, after each animate() call.
     for (const row of table.rows) {
       const cell = row.cells[header.cellIndex]
       if (!cell || row.cells.length !== width) continue
-      const rest = getComputedStyle(cell).backgroundColor
-      cell.animate(
-        [
-          { backgroundColor: tint },
-          { backgroundColor: tint, offset: 0.2 },
-          { backgroundColor: rest },
-        ],
-        { duration: 900, easing: "ease-out" }
-      )
+      cell.animate([{ backgroundColor: tint }, { backgroundColor: tint, offset: 0.2 }], {
+        duration: 900,
+        easing: "ease-out",
+      })
     }
   }, [view.highlights])
 
@@ -196,7 +205,7 @@ export function DataTable<Row>({
     const current = sortColumn?.id === column.id ? sort?.direction : undefined
     // Numbers start high to low and text from A to Z, as in a file browser.
     const start =
-      rows.length > 0 && typeof column.sortValue?.(rows[0]) === "number" ? "desc" : "asc"
+      rows.length > 0 && typeof column.sortValue?.(rows[0]!) === "number" ? "desc" : "asc"
     const next: DataTableSort = {
       id: column.id,
       direction: current ? (current === "asc" ? "desc" : "asc") : start,
@@ -333,7 +342,9 @@ export function DataTable<Row>({
     <div
       data-slot="data-table"
       className={cn(
-        "overflow-hidden rounded-xl border bg-card text-sm text-card-foreground",
+        // One column of minmax(0, 1fr) keeps the table's width out of the frame's minimum width, so
+        // a card or grid cell around the frame never widens to fit the table. It scrolls inside.
+        "grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border bg-card text-sm text-card-foreground",
         "has-[>[data-scroller]:focus-visible]:ring-[3px] has-[>[data-scroller]:focus-visible]:ring-ring/50",
         className
       )}
