@@ -45,7 +45,7 @@ FreeUI wins on three things: everything is free (blocks and templates included),
 Proposed for 1.1 and left out of its plan, so still open:
 
 - [ ] A studio or agency template.
-- [ ] Page transitions between routes, with a reduced-motion fallback.
+- [x] Page transitions between routes, with a reduced-motion fallback: Page Transition, with covers that grow into the next page.
 - [ ] More WebGL backgrounds alongside Mesh Gradient and Dither Background.
 - [x] Call to Action with Aurora taking two equal actions, such as both app stores.
 
