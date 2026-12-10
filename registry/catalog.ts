@@ -1133,7 +1133,7 @@ export const registry: RegistryEntry[] = [
     example: example("toast-stack"),
     dependencies: ["motion"],
     whenToUse:
-      "Brief feedback after something the person did: copied, saved, published, failed, with an Undo when the action can be reversed. Render one Toaster near the root of the app, then call toast() from any event handler, even outside React. Toasts close by themselves, so anything that needs a decision or must not be missed belongs in a dialog or inline on the page. When the feedback belongs on the button that was pressed, Async Button or Copy Button shows it in place. Errors are announced with role=\"alert\", everything else politely. Named so it does not clash with shadcn's toast and sonner.",
+      "Brief feedback after something the person did: copied, saved, published, failed, with an Undo when the action can be reversed. Render one Toaster near the root of the app, then call toast() from any event handler, even outside React. A toast closes by itself after four seconds, or ten when it has an action such as Undo, and the time stops while the pointer or the keyboard focus is on the stack. So anything that needs a decision or must not be missed belongs in a dialog or inline on the page. When the feedback belongs on the button that was pressed, Async Button or Copy Button shows it in place. Errors are announced with role=\"alert\", everything else politely. Named so it does not clash with shadcn's toast and sonner.",
     props: [
       { name: "position", type: '"bottom-right" | "bottom-center" | "top-right" | "top-center"', default: '"bottom-right"', description: "Toaster: the corner the toasts stack in." },
       { name: "hotkey", type: "boolean", default: "true", description: "Toaster: Alt+T moves focus to the newest toast, which opens the stack and pauses it, so keyboard users can reach its buttons." },
@@ -1141,8 +1141,8 @@ export const registry: RegistryEntry[] = [
       { name: "toast(message, options?)", type: "(message: ReactNode, options?: ToastOptions) => number", description: "Shows a toast and returns its id. Call it from anywhere once a Toaster is on the page." },
       { name: "options.description", type: "ReactNode", description: "A second, quieter line under the message." },
       { name: "options.type", type: '"default" | "success" | "error"', default: '"default"', description: "Adds a check or a warning icon. Errors are announced with role=\"alert\"." },
-      { name: "options.duration", type: "number", default: "4000", description: "Milliseconds before the toast closes by itself. Infinity keeps it until dismissed. Timers pause while the stack is open." },
-      { name: "options.action", type: "{ label: ReactNode; onClick: () => void }", description: "A button such as Undo. The toast closes after onClick runs." },
+      { name: "options.duration", type: "number", default: "4000, or 10000 with an action", description: "Milliseconds before the toast closes by itself. Infinity keeps it until dismissed. Timers pause while the stack is open." },
+      { name: "options.action", type: "{ label: ReactNode; onClick: () => void }", description: "A button such as Undo. A toast with one stays ten seconds by default, so there is time to reach it, and closes after onClick runs." },
       { name: "toast.dismiss(id?)", type: "(id?: number) => void", description: "Closes one toast, or every toast when called without an id." },
     ],
     tags: ["toast", "notification", "snackbar", "feedback"],

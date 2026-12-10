@@ -40,7 +40,6 @@ export default function ToastStackDemo() {
         className={button}
         onClick={() =>
           toast("Design review archived", {
-            duration: 6000,
             action: { label: "Undo", onClick: () => toast("Design review restored") },
           })
         }
