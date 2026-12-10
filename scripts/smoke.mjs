@@ -27,7 +27,10 @@ const fullPageItems = registryIndex.items
 
 // The projects in apps/, when `pnpm build:apps` has put their demos in out/.
 const demos = await access(path.join(OUT, "demo")).then(
-  async () => (await readdir(path.join(OUT, "demo"))).map((name) => `/demo/${name}`),
+  async () => {
+    const entries = await readdir(path.join(OUT, "demo"), { withFileTypes: true })
+    return entries.filter((entry) => entry.isDirectory()).map((entry) => `/demo/${entry.name}`)
+  },
   () => []
 )
 
