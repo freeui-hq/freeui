@@ -4,7 +4,7 @@ import { accountsOf, balanceOn, cashOn, lastDays, netWorthHistory, netWorthOn, o
 import { addDays, daysBetween, sameDay } from "@/lib/finance/dates"
 import { dayChange, investedOn, positions, priceHistory, priceOf, securityOf } from "@/lib/finance/investments"
 import { cents, changeBetween, sum } from "@/lib/finance/money"
-import { leftToSpend } from "@/lib/finance/spending"
+import { leftToSpend } from "@/lib/finance/planning"
 import type { Account, State } from "@/lib/finance/types"
 import { formatChange, formatMoney, formatPercent } from "@/lib/format"
 
@@ -281,7 +281,7 @@ export const status: Topic = {
     return {
       text: sentences(
         left < 0
-          ? `You have spent ${money(-left)} more than you planned for the month.`
+          ? `You are ${money(-left)} over what you planned for the month.`
           : `You have ${money(left)} left to spend this month, ${money(perDay)} a day.`,
         `Your net worth is ${money(now)}, ${upOrDown(changeBetween(then, now))} in six months.`,
         need()

@@ -1,6 +1,6 @@
 import { SPENDING, type Spending } from "@/lib/categories"
 
-import { addMonths, daysBetween, lastDay, monthOf, monthsFrom } from "./dates"
+import { addMonths, lastDay, monthOf, monthsFrom } from "./dates"
 import { cents, sum } from "./money"
 import type { Flow } from "./streams"
 import type { State, Transaction } from "./types"
@@ -123,13 +123,4 @@ export function spendingByDay(transactions: Transactions) {
   const days = new Map<string, Transaction[]>()
   for (const t of transactions) days.set(t.date, [...(days.get(t.date) ?? []), t])
   return new Map([...days].map(([date, all]) => [date, costOf(all)]))
-}
-
-/** What the budgets leave for the rest of this month, and what that is a day, today included. */
-export function leftToSpend(state: State) {
-  const limit = limitOf(state)
-  const spent = spentIn(state.transactions, thisMonth(state))
-  const left = cents(limit - spent)
-  const days = daysBetween(state.today, lastDay(thisMonth(state))) + 1
-  return { limit, spent, left, days, perDay: cents(Math.max(0, left) / days) }
 }

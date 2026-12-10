@@ -18,14 +18,14 @@ async function spend(page: Page) {
 
 test("a transaction counts on every page, and stays after a reload", async ({ page }) => {
   await page.goto("/")
-  await expect(card(page, /^Left to spend/)).toContainText("$2,218.93")
+  await expect(card(page, /^Left to spend/)).toContainText("$1,816.95")
   await expect(card(page, /^Net worth/)).toContainText("$77,508.64")
   await spend(page)
-  await expect(card(page, /^Left to spend/)).toContainText("$2,118.93")
+  await expect(card(page, /^Left to spend/)).toContainText("$1,716.95")
   await expect(card(page, /^Net worth/)).toContainText("$77,408.64")
 
   await page.reload()
-  await expect(card(page, /^Left to spend/)).toContainText("$2,118.93")
+  await expect(card(page, /^Left to spend/)).toContainText("$1,716.95")
 
   await page.goto("/transactions")
   await page.getByRole("searchbox", { name: "Search transactions" }).fill("test of the till")
@@ -35,9 +35,9 @@ test("a transaction counts on every page, and stays after a reload", async ({ pa
 test("Undo takes a transaction back", async ({ page }) => {
   await page.goto("/")
   await spend(page)
-  await expect(card(page, /^Left to spend/)).toContainText("$2,118.93")
+  await expect(card(page, /^Left to spend/)).toContainText("$1,716.95")
   await undo(page)
-  await expect(card(page, /^Left to spend/)).toContainText("$2,218.93")
+  await expect(card(page, /^Left to spend/)).toContainText("$1,816.95")
 })
 
 test("a form that is not filled in says what is missing", async ({ page }) => {

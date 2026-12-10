@@ -3,7 +3,24 @@ import { describe, expect, test } from "vitest"
 import type { Category } from "@/lib/categories"
 import { weekdayOf } from "@/lib/finance/dates"
 import { sum } from "@/lib/finance/money"
-import { before, flowsIn, keptByMonth, lastMonths, monthsIn, places, quietDays, reportCsv, shades, shareKept, monthSoFar, totalsIn, trends, within, yearOfDays, yearTo } from "@/lib/finance/reports"
+import {
+  before,
+  flowsIn,
+  keptByMonth,
+  lastMonths,
+  monthsIn,
+  monthSoFar,
+  places,
+  quietDays,
+  reportCsv,
+  shades,
+  shareKept,
+  totalsIn,
+  trends,
+  within,
+  yearOfDays,
+  yearTo,
+} from "@/lib/finance/reports"
 import { sample } from "@/lib/finance/sample"
 import { cashFlow, isSpending, spentIn } from "@/lib/finance/spending"
 import type { Transaction } from "@/lib/finance/types"

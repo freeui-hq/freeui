@@ -10,6 +10,7 @@ import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { BudgetBar } from "./budget-bar"
+import { LeftADay } from "./left-a-day"
 
 const list = new Intl.ListFormat(LOCALE, { type: "conjunction" })
 
@@ -23,7 +24,8 @@ function ending(over: string[], left: number) {
 /** The month's budgets taken together: what is left, and what that is a day, or how the month ended. */
 export function MonthTotal({ month }: { month: string }) {
   const state = useAppState()
-  const { limit, spent, left, days, perDay } = budgetTotal(state, month)
+  const total = budgetTotal(state, month)
+  const { limit, spent, setAside, left } = total
   const over = budgetsFor(state, month)
     .filter(isOver)
     .map((budget) => budget.category)
@@ -38,15 +40,7 @@ export function MonthTotal({ month }: { month: string }) {
             <NumberTicker value={Math.abs(left)} format={moneyOptions} />
           </p>
           <p className="mt-1.5 text-sm text-pretty text-muted-foreground">
-            {now && left > 0 ? (
-              <>
-                <span className="tabular-nums">{formatMoney(perDay)}</span> a day for {days} days
-              </>
-            ) : now ? (
-              "Nothing left for the rest of the month"
-            ) : (
-              ending(over, left)
-            )}
+            {now ? <LeftADay {...total} /> : ending(over, left)}
           </p>
         </div>
         <dl className="flex gap-8 text-sm">
@@ -60,7 +54,7 @@ export function MonthTotal({ month }: { month: string }) {
           </div>
         </dl>
       </div>
-      <BudgetBar spent={spent} limit={limit} className="h-3" />
+      <BudgetBar spent={spent} setAside={setAside} limit={limit} className="h-3" />
     </Panel>
   )
 }

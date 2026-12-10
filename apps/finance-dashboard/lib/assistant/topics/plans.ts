@@ -1,7 +1,8 @@
 import { upcomingBills } from "@/lib/finance/bills"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { cents, sum } from "@/lib/finance/money"
-import { budgetsFor, hasLimit, isOver, leftToSpend, thisMonth, type Budget } from "@/lib/finance/spending"
+import { leftToSpend } from "@/lib/finance/planning"
+import { budgetsFor, hasLimit, isOver, thisMonth, type Budget } from "@/lib/finance/spending"
 import type { Goal, State } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatWhole } from "@/lib/format"
 
@@ -55,7 +56,8 @@ export const budgets: Topic = {
       }
     }
 
-    const { limit, spent, left, days, perDay } = leftToSpend(state)
+    const { limit, spent, setAside, left, days, perDay } = leftToSpend(state)
+    const aside = setAside > 0 && `${money(setAside)} set aside for bills`
     const over = all.filter(isOver)
     const asksOver = / over /.test(q.words)
     const asksHow = asksOver || !now || / (overspen|within|inside|under|stick|stay|track|keep|kept)/.test(q.words)
@@ -70,8 +72,8 @@ export const budgets: Topic = {
             now && left > 0 && `You have ${money(left)} left for the rest of the month.`
           )
         : left < 0
-          ? `You have spent ${money(-left)} more than you planned for the month.`
-          : `You have ${money(left)} left to spend this month, which is ${money(perDay)} a day for ${some(days, "day")}. So far you have spent ${money(spent)} of ${whole(limit)}.`,
+          ? `You are ${money(-left)} over what you planned for the month${aside ? `, with ${aside}` : ""}.`
+          : `You have ${money(left)} left to spend this month, which is ${money(perDay)} a day for ${some(days, "day")}. So far you have spent ${money(spent)} of ${whole(limit)}${aside ? `, with ${aside}` : ""}.`,
       figure: all.length ? { kind: "rows", title: `Spent ${during}`, rows: fullest.map(budgetRow) } : undefined,
       link: BUDGETS,
       next,

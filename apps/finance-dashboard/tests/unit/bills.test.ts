@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest"
 import { answer } from "@/lib/assistant/answer"
 import { attention, notices } from "@/lib/finance/attention"
 import { late, occurrences, upcomingBills } from "@/lib/finance/bills"
-import { billTotals, canPay, isEstimate } from "@/lib/finance/planning"
+import { billTotals, canPay, isEstimate, leftToSpend } from "@/lib/finance/planning"
 import type { Account, Card, Recurring, State, Transaction } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
@@ -179,5 +179,29 @@ describe("what is to pay in the next thirty days", () => {
       ["Music:2026-12", 11],
       ["card:2026-12", 80],
     ])
+  })
+})
+
+describe("what is left to spend", () => {
+  const left = (recurring: Recurring[], transactions: Transaction[], limit = 1000) =>
+    leftToSpend(state(recurring, transactions, { since: "2026-11-01", limits: { Bills: limit } }))
+  const rent = [recurring("Rent", 1, 600), recurring("Phone", 28, 45), recurring("Pay", 15, 2650, { kind: "income" })]
+  const november = ["Rent:2026-11", "Phone:2026-11"].map((id) => paid(id, "2026-11-28", -1))
+
+  test("sets aside what bills are still to take this month, late ones with them", () => {
+    expect(left(rent, november)).toMatchObject({ spent: 0, setAside: 645, left: 355 })
+    const december = [...november, paid("Rent:2026-12", "2026-12-01", -600)]
+    expect(left(rent, december)).toMatchObject({ spent: 600, setAside: 45, left: 355 })
+    // November's phone bill has not been paid, and will be.
+    expect(left(rent, december.filter(({ id }) => id !== "Phone:2026-11"))).toMatchObject({ setAside: 90, left: 310 })
+  })
+  test("does not set aside pay, or money that stays yours", () => {
+    const savings: Account = { ...checking, id: "savings", kind: "savings" }
+    const move: Recurring = { ...recurring("Save", 20, 500), kind: "transfer", to: "savings" }
+    const found = leftToSpend(state([move, rent[2]!], [], { accounts: [checking, savings], limits: { Bills: 100 } }))
+    expect(found).toMatchObject({ setAside: 0, left: 100 })
+  })
+  test("can be less than nothing, and is then nothing a day", () => {
+    expect(left(rent, november, 600)).toMatchObject({ left: -45, perDay: 0 })
   })
 })

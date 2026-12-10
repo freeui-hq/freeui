@@ -6,8 +6,9 @@ import { addMonths, dayIn, daysInMonth, sameDay } from "@/lib/finance/dates"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { allocation, investedOn, portfolioHistory, positions } from "@/lib/finance/investments"
 import { sum } from "@/lib/finance/money"
+import { leftToSpend } from "@/lib/finance/planning"
 import { sample } from "@/lib/finance/sample"
-import { budgetsFor, cashFlow, costOf, isSpending, leftToSpend, merchants, spendingByCategory, spendingByDay, spentIn } from "@/lib/finance/spending"
+import { budgetsFor, cashFlow, costOf, isSpending, merchants, spendingByCategory, spendingByDay, spentIn } from "@/lib/finance/spending"
 
 const { transactions } = sample
 
@@ -65,10 +66,15 @@ describe("spending", () => {
     expect(transactions.filter(isSpending).some((t) => t.category === "Transfers" || t.category === "Income")).toBe(false)
     expect(spendingByCategory(sample).find((category) => category.id === "shopping")!.amount).toBe(420.5)
   })
-  test("what is left this month is the budgets less what was spent", () => {
-    const { limit, spent, left, days, perDay } = leftToSpend(sample)
-    expect({ limit, spent, left, days }).toEqual({ limit: 4735, spent: 2516.07, left: 2218.93, days: 23 })
-    expect(perDay).toBeCloseTo(left / days, 2)
+  test("what is left this month is the budgets less what was spent, and what bills are still to take", () => {
+    expect(leftToSpend(sample)).toEqual({
+      limit: 4735,
+      spent: 2516.07,
+      setAside: 401.98,
+      left: 1816.95,
+      days: 23,
+      perDay: 79,
+    })
   })
   test("merchants add up to the year, and days to what was bought", () => {
     const bought = transactions.filter((t) => isSpending(t) && t.amount < 0)

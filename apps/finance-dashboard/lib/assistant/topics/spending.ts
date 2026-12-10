@@ -1,7 +1,8 @@
 import type { Spending } from "@/lib/categories"
 import { addMonths, dayIn, dayOfMonth, daysBetween, firstDay, lastDay, monthOf } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
-import { costOf, lastMonth, leftToSpend, merchants, thisMonth } from "@/lib/finance/spending"
+import { leftToSpend } from "@/lib/finance/planning"
+import { costOf, lastMonth, merchants, thisMonth } from "@/lib/finance/spending"
 import type { State, Transaction } from "@/lib/finance/types"
 import { formatMoney } from "@/lib/format"
 

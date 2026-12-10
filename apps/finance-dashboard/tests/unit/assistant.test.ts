@@ -7,6 +7,7 @@ import { daysBetween, sameDay } from "@/lib/finance/dates"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { investedOn, positions } from "@/lib/finance/investments"
 import { cents, sum } from "@/lib/finance/money"
+import { leftToSpend } from "@/lib/finance/planning"
 import { sample } from "@/lib/finance/sample"
 import {
   budgetsFor,
@@ -14,7 +15,6 @@ import {
   costOf,
   earnedIn,
   isSpending,
-  leftToSpend,
   merchants,
   spentIn,
 } from "@/lib/finance/spending"
@@ -57,7 +57,7 @@ const fromChecking = sum(
     .filter((bill) => bill.recurring.account === "checking")
     .map((bill) => bill.amount)
 )
-const { left, perDay } = leftToSpend(sample)
+const { left, perDay, setAside } = leftToSpend(sample)
 const goal = (id: string) => goals.find((each) => each.id === id)!
 const reached = (id: string) => formatDate(goalOutlook(goal(id), sample.today).reachedBy!, "monthYear")
 const gained = sum(positions(sample).map((position) => position.gain))
@@ -328,7 +328,7 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
   ],
 
   "what is left": [
-    ["How much is left this month?", formatMoney(left), formatMoney(perDay)],
+    ["How much is left this month?", formatMoney(left), formatMoney(perDay), `${formatMoney(setAside)}** set aside for bills`],
     ["how much do i have left to spend", formatMoney(left)],
     ["how much do I have to live on until payday", formatMoney(left)],
     ["How much can I spend today?", formatMoney(perDay)],

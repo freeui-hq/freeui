@@ -4,11 +4,13 @@ import { ArrowLeftRight, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { NumberTicker } from "@/components/ui/number-ticker"
+import { LeftADay } from "@/components/app/budgets/left-a-day"
 import { Panel } from "@/components/app/panel"
 import { openDialog } from "@/lib/dialogs"
 import { nextPay, upcomingBills } from "@/lib/finance/bills"
 import { sum } from "@/lib/finance/money"
-import { leftToSpend, thisMonth } from "@/lib/finance/spending"
+import { leftToSpend } from "@/lib/finance/planning"
+import { thisMonth } from "@/lib/finance/spending"
 import { formatDate, formatMoney, formatWhole, moneyOptions } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -16,9 +18,10 @@ import { cn } from "@/lib/utils"
 /** What the budgets leave for the rest of the month, and what is coming before the next pay. */
 export function LeftToSpend({ className }: { className?: string }) {
   const state = useAppState()
-  const { limit, spent, left, days, perDay } = leftToSpend(state)
+  const total = leftToSpend(state)
+  const { limit, spent, setAside, left } = total
   const month = formatDate(thisMonth(state), "month")
-  const used = limit === 0 ? 1 : Math.min(1, spent / limit)
+  const part = (amount: number) => `${limit === 0 ? 100 : Math.min(1, amount / limit) * 100}%`
 
   const pay = nextPay(state)!
   const bills = upcomingBills(state).filter((bill) => bill.due < pay.due)
@@ -29,14 +32,8 @@ export function LeftToSpend({ className }: { className?: string }) {
         <p className={cn("text-3xl font-semibold tracking-tight", left < 0 && "text-destructive")}>
           <NumberTicker value={left} format={moneyOptions} />
         </p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {left > 0 ? (
-            <>
-              <span className="tabular-nums">{formatMoney(perDay)}</span> a day for {days} days
-            </>
-          ) : (
-            "Over what you planned for the month"
-          )}
+        <p className="mt-1 text-sm text-pretty text-muted-foreground">
+          <LeftADay {...total} />
         </p>
         <div
           role="meter"
@@ -45,9 +42,11 @@ export function LeftToSpend({ className }: { className?: string }) {
           aria-valuemax={limit}
           aria-valuenow={Math.min(spent, limit)}
           aria-valuetext={`${formatMoney(spent)} of ${formatMoney(limit)} spent`}
-          className="mt-4 h-2.5 overflow-hidden rounded-full bg-muted"
+          className="relative mt-4 h-2.5 overflow-hidden rounded-full bg-muted *:absolute *:inset-y-0 *:start-0 *:rounded-full"
         >
-          <div className={cn("h-full rounded-full", left < 0 ? "bg-destructive" : "bg-primary")} style={{ width: `${used * 100}%` }} />
+          {/* What the bills will take, paler, on from what is spent. */}
+          {left < 0 ? null : <div className="bg-primary/30" style={{ width: part(spent + setAside) }} />}
+          <div className={left < 0 ? "bg-destructive" : "bg-primary"} style={{ width: part(spent) }} />
         </div>
         <p className="mt-2 flex justify-between gap-4 text-xs text-muted-foreground tabular-nums">
           <span>{formatMoney(spent)} spent</span>

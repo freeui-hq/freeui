@@ -1,8 +1,19 @@
 import { accountOf } from "./balances"
 import { late, occurrences } from "./bills"
-import { addDays, addMonths, dayOfMonth, daysInMonth, firstDay, lastDay, monthOf, sameDay, weekdayOf } from "./dates"
+import {
+  addDays,
+  addMonths,
+  dayOfMonth,
+  daysBetween,
+  daysInMonth,
+  firstDay,
+  lastDay,
+  monthOf,
+  sameDay,
+  weekdayOf,
+} from "./dates"
 import { cents, sum } from "./money"
-import { leftToSpend, limitOf, spentIn, thisMonth } from "./spending"
+import { limitOf, spentIn, thisMonth } from "./spending"
 import type { Goal, Occurrence, State } from "./types"
 
 /** The first month there is anything to look back on. */
@@ -10,12 +21,25 @@ export const firstMonth = ({ since }: State) => monthOf(since)
 
 // ─── Budgets ────────────────────────────────────────────────────────────────
 
+/**
+ * What the budgets leave for the rest of this month, and what that is a day, today included. The
+ * bills that are still to come have to be paid out of them, so as much is set aside.
+ */
+export function leftToSpend(state: State) {
+  const limit = limitOf(state)
+  const spent = spentIn(state.transactions, thisMonth(state))
+  const setAside = sum(billTotals(state).toPay.bills.filter(isBill).map((bill) => bill.amount))
+  const left = cents(limit - spent - setAside)
+  const days = daysBetween(state.today, lastDay(thisMonth(state))) + 1
+  return { limit, spent, setAside, left, days, perDay: cents(Math.max(0, left) / days) }
+}
+
 /** A month's budgets taken together. This month's are what the overview shows. */
-export function budgetTotal(state: State, month: string) {
+export function budgetTotal(state: State, month: string): ReturnType<typeof leftToSpend> {
   if (month === thisMonth(state)) return leftToSpend(state)
   const limit = limitOf(state)
   const spent = spentIn(state.transactions, month)
-  return { limit, spent, left: cents(limit - spent), days: 0, perDay: 0 }
+  return { limit, spent, setAside: 0, left: cents(limit - spent), days: 0, perDay: 0 }
 }
 
 /** How much of this month has gone, today included: 9 days of 31 on December 9. */

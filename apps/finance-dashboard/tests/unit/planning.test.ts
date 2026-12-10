@@ -2,9 +2,25 @@ import { describe, expect, test } from "vitest"
 
 import { occurrences, yearlyCost } from "@/lib/finance/bills"
 import { sum } from "@/lib/finance/money"
-import { billTotals, budgetTotal, canPay, dayAfterKey, isEstimate, monthlyPay, monthlySaving, monthlyAsked, monthGone, monthsBetween, progressOf, spendingUpTo, usualSpending, weeksOf } from "@/lib/finance/planning"
+import {
+  billTotals,
+  budgetTotal,
+  canPay,
+  dayAfterKey,
+  isEstimate,
+  leftToSpend,
+  monthGone,
+  monthlyAsked,
+  monthlyPay,
+  monthlySaving,
+  monthsBetween,
+  progressOf,
+  spendingUpTo,
+  usualSpending,
+  weeksOf,
+} from "@/lib/finance/planning"
 import { sample } from "@/lib/finance/sample"
-import { budgetsFor, leftToSpend, spentIn } from "@/lib/finance/spending"
+import { budgetsFor, spentIn } from "@/lib/finance/spending"
 
 const { transactions } = sample
 
