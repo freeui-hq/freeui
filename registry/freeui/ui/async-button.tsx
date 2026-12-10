@@ -154,7 +154,7 @@ export function AsyncButton({
       className={cn(
         "relative inline-flex h-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-sm font-medium text-primary-foreground shadow-xs transition-colors outline-none",
         "hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
-        "data-[status=error]:bg-destructive data-[status=error]:text-white data-[status=pending]:cursor-progress",
+        "data-[status=error]:bg-destructive data-[status=error]:text-background data-[status=pending]:cursor-progress",
         className
       )}
       {...props}
