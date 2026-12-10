@@ -43,20 +43,25 @@ export type Transaction = {
 export type Recurring = {
   id: string
   name: string
+  /** What else people call it, so that the assistant knows: "electricity". */
+  aka?: string[]
   merchant?: string
-  kind: "bill" | "subscription" | "income" | "transfer"
   category: string
   /** The id of the account it is paid from, or into. */
   account: string
   /** The day of the month it falls on. */
   day: number
-  /** Always positive. `kind` says which way it goes. */
+  /** Always positive. `kind` says which way it goes. A credit card is paid all it owes, whatever this says. */
   amount: number
   /** Amounts for months that differ, such as a power bill's. */
   amounts?: Record<string, number>
   /** Whether it is paid without you doing anything. */
   autopay: boolean
-}
+} & (
+  | { kind: "bill" | "subscription" | "income" }
+  // The id of the account it goes to.
+  | { kind: "transfer"; to: string }
+)
 
 /** One month's turn of something recurring. */
 export type Occurrence = {
@@ -75,6 +80,8 @@ export type Occurrence = {
 export type Goal = {
   id: string
   name: string
+  /** What else people call it, so that the assistant knows: "emergency fund". */
+  aka?: string[]
   target: number
   saved: number
   /** Set aside every month. */

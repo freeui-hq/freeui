@@ -11,7 +11,7 @@ import type { Transaction } from "@/lib/finance/types"
 
 export type OpenDialog =
   | { kind: "transaction"; transaction?: Transaction; account?: string }
-  | { kind: "transfer"; from?: string; to?: string; amount?: number }
+  | { kind: "transfer"; from?: string | undefined; to?: string | undefined; amount?: number | undefined }
 
 let current: OpenDialog | null = null
 const listeners = new Set<() => void>()

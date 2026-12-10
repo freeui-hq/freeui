@@ -1,6 +1,6 @@
 import type { OpenDialog } from "@/lib/dialogs"
 import type { Point } from "@/lib/finance/balances"
-import type { Goal, Recurring, Security, State, Transaction } from "@/lib/finance/types"
+import type { Account, Goal, Recurring, Security, State, Transaction } from "@/lib/finance/types"
 
 import type { Period } from "./period"
 import type { Cue } from "./words"
@@ -26,8 +26,8 @@ export type Question = {
   apart: boolean
   /** Words that some transactions have in them, or in their notes: "desk". */
   mention: string | null
-  /** The id of an account. */
-  account: string | null
+  /** Accounts it names, or every one of the kind it names. */
+  accounts: Account[]
   bill: Recurring | null
   goal: Goal | null
   security: Security | null

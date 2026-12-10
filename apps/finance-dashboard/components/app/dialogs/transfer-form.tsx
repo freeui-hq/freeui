@@ -17,19 +17,20 @@ import { transfer, useAppState } from "@/lib/store"
 /** Moves money between checking and savings, or pays the card. */
 export function TransferForm(initial: { from?: string | undefined; to?: string | undefined; amount?: number | undefined }) {
   const state = useAppState()
-  const [from, setFrom] = React.useState(initial.from ?? (initial.to === "checking" ? "savings" : "checking"))
-  const [to, setTo] = React.useState(initial.to ?? (from === "savings" ? "checking" : "savings"))
+  const cash = accountsOf(state, "checking", "savings")
+  const cards = accountsOf(state, "credit")
+  const [from, setFrom] = React.useState(initial.from ?? cash.find(({ id }) => id !== initial.to)?.id ?? "")
+  const [to, setTo] = React.useState(initial.to ?? [...cash, ...cards].find(({ id }) => id !== from)?.id ?? "")
   const [amount, setAmount] = React.useState(initial.amount ? initial.amount.toFixed(2) : "")
   const [note, setNote] = React.useState("")
   const [error, setError] = React.useState<React.ReactNode>()
   const input = React.useRef<HTMLInputElement>(null)
 
-  const cash = accountsOf(state, "checking", "savings")
-  const card = accountsOf(state, "credit")[0]!
+  const card = cards.find(({ id }) => id === to)
   const balance = balanceOn(state, from)
-  const owed = owedOn(state)
+  const owed = card ? owedOn(state, state.today, [card]) : 0
   const value = parseAmount(amount)
-  const destinations = [...cash, card].filter((account) => account.id !== from)
+  const destinations = [...cash, ...cards].filter((account) => account.id !== from)
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -39,7 +40,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
       <>
         There is <Amount>{formatMoney(balance)}</Amount> in {accountName(state, from).toLowerCase()}.
       </>
-    ) : to === card.id && value > owed ? (
+    ) : card && value > owed ? (
       <>
         The card owes <Amount>{formatMoney(owed)}</Amount>.
       </>
@@ -95,7 +96,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
           label="To"
           hint={
             <span className="tabular-nums">
-              {to === card.id ? `${formatMoney(owed)} owed` : `${formatMoney(balanceOn(state, to))} now`}
+              {card ? `${formatMoney(owed)} owed` : `${formatMoney(balanceOn(state, to))} now`}
             </span>
           }
         >
@@ -134,7 +135,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
           />
         )}
       </Field>
-      {to === card.id && owed > 0 ? (
+      {owed > 0 ? (
         <Button type="button" variant="secondary" className="-mt-2 self-start" onClick={() => setAmount(owed.toFixed(2))}>
           Pay it all, <Amount>{formatMoney(owed)}</Amount>
         </Button>

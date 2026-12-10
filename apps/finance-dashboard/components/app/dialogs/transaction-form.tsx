@@ -27,14 +27,16 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
   const [amount, setAmount] = React.useState(transaction ? Math.abs(transaction.amount).toFixed(2) : "")
   const [description, setDescription] = React.useState(transaction?.description ?? "")
   const [category, setCategory] = React.useState(transaction?.category ?? "Groceries")
-  const [from, setFrom] = React.useState(transaction?.account ?? account ?? "card")
+  // Investments move with the market, so nothing is bought from the brokerage account by hand.
+  const spendable = accountsOf(state, "checking", "savings", "credit")
+  // Most of what people buy goes on a card.
+  const usual = accountsOf(state, "credit")[0] ?? spendable[0]
+  const [from, setFrom] = React.useState(transaction?.account ?? account ?? usual?.id ?? "")
   const [date, setDate] = React.useState(transaction?.date ?? state.today)
   const [note, setNote] = React.useState(transaction?.note ?? "")
   const [errors, setErrors] = React.useState<Errors>({})
   const form = React.useRef<HTMLFormElement>(null)
 
-  // Investments move with the market, so nothing is bought from the brokerage account by hand.
-  const spendable = accountsOf(state, "checking", "savings", "credit")
   // Transfers are made with Move money, which writes both sides, so only one that is already a
   // transfer can stay one.
   const categories = CATEGORIES.filter((each) => each !== "Transfers" || transaction?.category === "Transfers")

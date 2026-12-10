@@ -2,7 +2,9 @@
 
 import * as React from "react"
 
-import { accountName, owedOn } from "@/lib/finance/balances"
+import { accountName, accountOf, owedOn } from "@/lib/finance/balances"
+import { cardPaidBy } from "@/lib/finance/bills"
+import { monthOf } from "@/lib/finance/dates"
 import { cents } from "@/lib/finance/money"
 import type { Card, Goal, Occurrence, Preferences, Profile, State, Transaction } from "@/lib/finance/types"
 
@@ -205,13 +207,16 @@ export function transfer({
   settles?: string
 }) {
   const { today } = state
-  const toCard = to === "card"
-  // Paying all the card owes settles this month's payment, however it came about.
-  const settled = settles ?? (toCard && amount >= owedOn(state) ? `card:${today.slice(0, 7)}` : undefined)
+  const account = accountOf(state, to)
+  const card = account?.kind === "credit" ? account : undefined
+  // Paying all a card owes settles this month's payment, however it came about.
+  const payment = state.recurring.find((item) => card && cardPaidBy(state, item) === card)
+  const isAll = card && amount >= owedOn(state, today, [card])
+  const settled = settles ?? (payment && isAll ? `${payment.id}:${monthOf(today)}` : undefined)
   return addTransactions([
     {
       date: today,
-      description: toCard ? "Halcyon card payment" : `Transfer to ${accountName(state, to).toLowerCase()}`,
+      description: card ? `${card.name} payment` : `Transfer to ${accountName(state, to).toLowerCase()}`,
       category: "Transfers",
       account: from,
       amount: -cents(amount),
@@ -221,7 +226,7 @@ export function transfer({
     },
     {
       date: today,
-      description: toCard ? "Payment received" : `Transfer from ${accountName(state, from).toLowerCase()}`,
+      description: card ? "Payment received" : `Transfer from ${accountName(state, from).toLowerCase()}`,
       category: "Transfers",
       account: to,
       amount: cents(amount),
@@ -232,8 +237,7 @@ export function transfer({
 
 /** Pays a bill from its account now. */
 export function payBill({ id, recurring, amount }: Occurrence) {
-  if (recurring.kind === "transfer")
-    return transfer({ from: recurring.account, to: recurring.id === "card" ? "card" : "savings", amount, settles: id })
+  if (recurring.kind === "transfer") return transfer({ from: recurring.account, to: recurring.to, amount, settles: id })
   return addTransactions([
     {
       date: state.today,

@@ -90,7 +90,7 @@ describe("a month of an account", () => {
   })
   test("interest is this year's alone", () => {
     const months = [41.47, 45.82, 50.18, 54.56, 58.95, 63.35, 67.77, 72.21, 76.66, 81.13, 85.62]
-    expect(interestThisYear(sample)).toBeCloseTo(months.reduce((total, month) => total + month, 0), 2)
+    expect(interestThisYear(sample, savings)).toBeCloseTo(months.reduce((total, month) => total + month, 0), 2)
   })
 })
 
@@ -103,11 +103,11 @@ describe("the credit card", () => {
     expect(creditUsed({ ...sample, transactions: and({ amount: 1200 }) }, card)).toMatchObject({ used: 0, left: 8084.55 })
   })
   test("its payment is what it owes, on the 20th", () => {
-    expect(cardPayment(sample)).toMatchObject({ status: "scheduled", due: "2026-12-20", amount: 1115.45, next: "2027-01-20" })
+    expect(cardPayment(sample, card)).toMatchObject({ status: "scheduled", due: "2026-12-20", amount: 1115.45, next: "2027-01-20" })
   })
   test("a payment made is the one that was made, whatever is owed since", () => {
     const paid = and({ account: "checking", amount: -1115.45, settles: "card:2026-12" })
-    expect(cardPayment({ ...sample, transactions: paid })).toMatchObject({ status: "paid", amount: 1115.45, next: "2027-01-20" })
+    expect(cardPayment({ ...sample, transactions: paid }, card)).toMatchObject({ status: "paid", amount: 1115.45, next: "2027-01-20" })
   })
 })
 

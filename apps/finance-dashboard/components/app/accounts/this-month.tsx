@@ -20,7 +20,7 @@ export function ThisMonth({ account }: { account: Account }) {
   return (
     <Panel title={`${formatDate(thisMonth(state), "month")} so far`}>
       {account.kind === "brokerage" ? <Gains /> : <InAndOut account={account} />}
-      {account.kind === "savings" ? <Interest rate={account.rate} /> : null}
+      {account.kind === "savings" ? <Interest account={account} /> : null}
       {account.kind === "credit" ? <Credit account={account} /> : null}
     </Panel>
   )
@@ -74,7 +74,7 @@ function InAndOut({ account }: { account: Account }) {
   )
 }
 
-function Interest({ rate = 0 }: { rate?: number | undefined }) {
+function Interest({ account }: { account: Account }) {
   const state = useAppState()
   return (
     <Figures className="border-t pt-5">
@@ -82,11 +82,11 @@ function Interest({ rate = 0 }: { rate?: number | undefined }) {
         label={`Interest in ${state.today.slice(0, 4)}`}
         note={
           <>
-            At <span className="tabular-nums">{formatRate(rate)}</span> a year, paid on the last day of the month
+            At <span className="tabular-nums">{formatRate(account.rate ?? 0)}</span> a year, paid on the last day of the month
           </>
         }
       >
-        {formatMoney(interestThisYear(state))}
+        {formatMoney(interestThisYear(state, account))}
       </Figure>
     </Figures>
   )
@@ -95,7 +95,7 @@ function Interest({ rate = 0 }: { rate?: number | undefined }) {
 function Credit({ account }: { account: Account }) {
   const state = useAppState()
   const { owed, limit, left, used } = creditUsed(state, account)
-  const { paidBy, due, next, amount, recurring } = cardPayment(state)
+  const payment = cardPayment(state, account)
   return (
     <Figures className="border-t pt-5">
       <Figure
@@ -111,16 +111,18 @@ function Credit({ account }: { account: Account }) {
       >
         {formatMoney(owed)}
       </Figure>
-      <Figure
-        label={paidBy ? `Paid on ${formatDate(paidBy.date)}` : `Due on ${formatDate(due)}`}
-        note={
-          paidBy
-            ? `The next payment is on ${formatDate(next)}.`
-            : `It pays itself from ${accountName(state, recurring.account).toLowerCase()}.`
-        }
-      >
-        {formatMoney(amount)}
-      </Figure>
+      {payment ? (
+        <Figure
+          label={payment.paidBy ? `Paid on ${formatDate(payment.paidBy.date)}` : `Due on ${formatDate(payment.due)}`}
+          note={
+            payment.paidBy
+              ? `The next payment is on ${formatDate(payment.next)}.`
+              : `It pays itself from ${accountName(state, payment.recurring.account).toLowerCase()}.`
+          }
+        >
+          {formatMoney(payment.amount)}
+        </Figure>
+      ) : null}
     </Figures>
   )
 }

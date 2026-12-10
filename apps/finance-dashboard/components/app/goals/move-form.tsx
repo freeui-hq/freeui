@@ -9,6 +9,7 @@ import { Slider } from "@/components/ui/slider"
 import { toast } from "@/components/ui/toast-stack"
 import { LOCALE } from "@/lib/config"
 import { openDialog } from "@/lib/dialogs"
+import { accountsOf } from "@/lib/finance/balances"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { cents } from "@/lib/finance/money"
 import { progressOf } from "@/lib/finance/planning"
@@ -171,7 +172,7 @@ export function MoveForm({
               variant="outline"
               onClick={() => {
                 onDone()
-                openDialog({ kind: "transfer", from: "checking", to: "savings" })
+                openDialog({ kind: "transfer", to: accountsOf(state, "savings")[0]?.id })
               }}
             >
               Move money

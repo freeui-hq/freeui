@@ -105,7 +105,7 @@ export const spent: Topic = {
     const month = monthIn(when)
     const about = subject(state, q)
     const only =
-      q.categories.length === 1 && !q.merchants.length && !q.account && !q.except ? q.categories[0] : undefined
+      q.categories.length === 1 && !q.merchants.length && !q.accounts.length && !q.except ? q.categories[0] : undefined
     const next = only
       ? [`And in ${monthName(state, addMonths(month ?? lastMonth(state), -1))}?`, `What is left in my ${lower(only)} budget?`]
       : ["Where does my money go?", "What were my biggest purchases this year?"]

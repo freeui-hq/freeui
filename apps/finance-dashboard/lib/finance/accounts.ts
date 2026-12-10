@@ -1,9 +1,9 @@
 import { balanceHistory, cashOn, lastDays, netWorthOn, owedOn, weekly, type Point } from "./balances"
-import { occurrences } from "./bills"
+import { cardPaidBy, occurrences } from "./bills"
 import { addMonths, dayIn, daysBetween, lastDay, monthOf, sameDay } from "./dates"
 import { investedOn, positions } from "./investments"
 import { cents, changeBetween, sum } from "./money"
-import { costOf, inMonth, isSpending, lastMonth, thisMonth } from "./spending"
+import { costOf, inMonth, isIncome, isSpending, lastMonth, thisMonth } from "./spending"
 import type { Account, Card, State, Transaction } from "./types"
 
 /** Net worth, and the parts that make it up. Every share is of what you have, so that what you owe can be weighed against it. */
@@ -49,24 +49,25 @@ export function moved(state: State, { id, kind }: Account, month = thisMonth(sta
   }
 }
 
-/** What the savings account has earned since the year began. */
-export const interestThisYear = ({ transactions, today }: State) =>
+/** What a savings account has earned since the year began. */
+export const interestThisYear = ({ transactions, today }: State, { id }: Account) =>
   sum(
     transactions
-      .filter((t) => t.account === "savings" && t.description === "Savings interest" && t.date.slice(0, 4) === today.slice(0, 4))
+      .filter((t) => t.account === id && isIncome(t) && t.date.slice(0, 4) === today.slice(0, 4))
       .map((t) => t.amount)
   )
 
 /** How much of a credit card's limit is used. A card that has been overpaid uses none of it. */
-export function creditUsed(state: State, { limit = 0 }: Account) {
-  const owed = owedOn(state)
+export function creditUsed(state: State, card: Account) {
+  const { limit = 0 } = card
+  const owed = owedOn(state, state.today, [card])
   return { owed, limit, left: cents(limit - owed), used: limit > 0 ? Math.max(0, owed / limit) : 0 }
 }
 
-/** This month's payment of the card, and the day of the one after it. */
-export function cardPayment(state: State) {
-  const payment = occurrences(state).find((each) => each.recurring.id === "card")!
-  return { ...payment, next: dayIn(addMonths(monthOf(payment.due), 1), payment.recurring.day) }
+/** This month's payment of a credit card, and the day of the one after it. Null when nothing pays it off by the month. */
+export function cardPayment(state: State, card: Account) {
+  const payment = occurrences(state).find(({ recurring }) => cardPaidBy(state, recurring)?.id === card.id)
+  return payment ? { ...payment, next: dayIn(addMonths(monthOf(payment.due), 1), payment.recurring.day) } : null
 }
 
 /** What investments gained or lost since this month began, and since they were bought. */

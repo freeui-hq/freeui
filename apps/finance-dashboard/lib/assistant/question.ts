@@ -1,6 +1,6 @@
 import { CATEGORIES } from "@/lib/categories"
 import { isSpending } from "@/lib/finance/spending"
-import type { Recurring, State, Transaction } from "@/lib/finance/types"
+import type { Account, Recurring, State, Transaction } from "@/lib/finance/types"
 
 import { blanked, findPeriods, numberOf } from "./period"
 import type { Question } from "./types"
@@ -20,30 +20,12 @@ const CATEGORY_WORDS: Record<string, string> = {
   Subscriptions: "subscription, subs, streaming",
 }
 
-/** Words for an account, by its id. */
-const ACCOUNT_WORDS: Record<string, string> = {
+/** Words for the accounts of a kind. */
+const ACCOUNT_WORDS: Record<Account["kind"], string> = {
   checking: "checking, debit card",
   savings: "savings, have i saved",
-  card: "card, credit card, credit limit, much credit",
+  credit: "card, cards, credit card, credit cards, credit limit, much credit",
   brokerage: "brokerage",
-}
-
-/** Words for a bill, by its id. Its name is found among the shops. */
-const BILL_WORDS: Record<string, string> = {
-  rent: "rent",
-  power: "power, electric, electricity, energy",
-  gym: "gym",
-  internet: "internet, wifi, broadband",
-  insurance: "insurance",
-  tv: "tv",
-  music: "music",
-  phone: "phone, mobile",
-}
-
-/** Words for a goal, by its id, besides its name. */
-const GOAL_WORDS: Record<string, string> = {
-  "rainy-day": "emergency, emergency fund",
-  home: "a house, a home, the home, our home, house deposit, down payment, buy a place, buy a flat, buy an apartment",
 }
 
 const MONTHS = "january february march april june july august september october november december".split(" ")
@@ -60,8 +42,8 @@ const BEFORE_NAMES = new Set("about on at for from in with of my the a an our an
 
 const list = (words: string | undefined) => words?.split(", ") ?? []
 const tokens = (words: string) => words.split(" ").filter(Boolean)
-const pairs = (words: Record<string, string>) =>
-  Object.entries(words).flatMap(([one, phrases]) => list(phrases).map((phrase) => [phrase, one] as const))
+/** Each of some phrases, with what it stands for. */
+const pairs = <T>(phrases: string[], one: T) => phrases.map((phrase) => [phrase, one] as const)
 
 /** Who a transaction paid, as merchants() in lib/finance names them. */
 export const payee = (t: Transaction) => t.merchant ?? t.description
@@ -84,7 +66,7 @@ export function read(text: string, state: State): Question {
   const spending = state.transactions.filter(isSpending)
   const payees = [...new Set(spending.map(payee))]
   const categories = CATEGORIES.filter((each) => each !== "Income" && each !== "Transfers").flatMap((category) =>
-    [category.toLowerCase(), ...list(CATEGORY_WORDS[category])].map((phrase) => [phrase, category] as const)
+    pairs([category.toLowerCase(), ...list(CATEGORY_WORDS[category])], category)
   )
   const names = [...payees, ...state.goals.map((goal) => goal.name), ...state.securities.map((each) => each.name)]
   const known = [...MONTHS, ...categories.map(([phrase]) => phrase), ...names.flatMap((name) => tokens(plain(name)))]
@@ -114,13 +96,17 @@ export function read(text: string, state: State): Question {
   // is only a common word, such as a transaction someone called "It", is not looked for.
   const isName = ([name]: readonly [string, unknown]) => tokens(name).length > 1 || !isCommon(name)
   const inFull = find(payees.map((each) => [plain(each).trim(), each] as const).filter(isName))
+  const accountsInFull = find(state.accounts.map((each) => [plain(each.name).trim(), each] as const).filter(isName))
   const goalNames = state.goals.flatMap((each) =>
-    [
-      plain(each.name)
-        .trim()
-        .replace(/^(a|the|my) /, ""),
-      ...list(GOAL_WORDS[each.id]),
-    ].map((phrase) => [phrase, each] as const)
+    pairs(
+      [
+        plain(each.name)
+          .trim()
+          .replace(/^(a|the|my) /, ""),
+        ...(each.aka ?? []),
+      ],
+      each
+    )
   )
   const goalInFull = find(goalNames.filter(isName))[0]
   const cues = cuesIn(rest)
@@ -131,9 +117,13 @@ export function read(text: string, state: State): Question {
   const count = COUNT.exec(rest)
   if (count) blank(count.index + 1, count[0].length - 2)
   const inCategories = find(categories)
-  const account = find(pairs(ACCOUNT_WORDS))[0]
+  const ofKind = find(state.accounts.flatMap((each) => pairs(list(ACCOUNT_WORDS[each.kind]), each)))
+  const accounts = accountsInFull.length ? accountsInFull : ofKind
   // "A new phone" is not the phone bill.
-  const billId = / (a|new) (phone|tv) /.test(rest) ? undefined : find(pairs(BILL_WORDS))[0]
+  const bills = state.recurring.filter(({ kind }) => kind === "bill" || kind === "subscription")
+  const billInFull = / (a|new) (phone|tv) /.test(rest)
+    ? undefined
+    : find(bills.flatMap((each) => pairs([plain(each.name).trim(), ...(each.aka ?? [])], each)))[0]
   const loose = / (\d{2,}(?:\.\d+)?) /.exec(rest)?.[1]
 
   // What is left that is not a common word is a name, or part of one.
@@ -160,11 +150,8 @@ export function read(text: string, state: State): Question {
   const merchants = (inFull.length ? inFull : best(payees, (each) => each, alike)).filter(
     (each) => !inCategories.length || isList || isIn(each)
   )
-  const bill = state.recurring.find(
-    (item) =>
-      (item.kind === "bill" || item.kind === "subscription") &&
-      (item.id === billId || (merchants.length === 1 && payeeOf(item) === merchants[0] && !security))
-  )
+  const bill =
+    billInFull ?? bills.find((item) => merchants.length === 1 && payeeOf(item) === merchants[0] && !security)
   const named = merchants.length || inCategories.length || bill || goal || security
   const paid = bill && !merchants.length ? [payeeOf(bill)] : merchants
   // A bill says more than its category: "my travel insurance" is not about travel.
@@ -195,7 +182,7 @@ export function read(text: string, state: State): Question {
     merchants: paid,
     apart: about.length > 0 && paid.some((each) => !isIn(each)),
     mention: !named && mention ? asWritten(mention, text) : null,
-    account: account ?? null,
+    accounts,
     bill: bill ?? null,
     goal: goal ?? null,
     security: security ?? null,

@@ -1,4 +1,5 @@
-import { occurrences } from "./bills"
+import { accountOf } from "./balances"
+import { cardPaidBy, occurrences } from "./bills"
 import { addDays, addMonths, dayOfMonth, daysInMonth, firstDay, lastDay, monthOf, sameDay, weekdayOf } from "./dates"
 import { cents, sum } from "./money"
 import { leftToSpend, spentIn, thisMonth } from "./spending"
@@ -46,7 +47,7 @@ const isBill = ({ recurring: item }: Occurrence) => item.kind === "bill" || item
 export const canPay = (state: State, item: Occurrence) =>
   (item.status === "due" || item.status === "overdue") &&
   monthOf(item.due) <= thisMonth(state) &&
-  (isBill(item) || item.recurring.id === "card")
+  (isBill(item) || cardPaidBy(state, item.recurring) !== undefined)
 
 /** Whether its amount is a guess: a bill that differs from month to month, for a month that has not come. */
 export const isEstimate = ({ recurring: item, due }: Occurrence) =>
@@ -98,7 +99,12 @@ export function dayAfterKey(state: State, date: string, key: string): string | n
 // ─── Goals ──────────────────────────────────────────────────────────────────
 
 /** What moves into savings every month, for the goals to share. */
-export const monthlySaving = ({ recurring }: State) => recurring.find((item) => item.id === "save")?.amount ?? 0
+export const monthlySaving = (state: State) =>
+  sum(
+    state.recurring.flatMap((item) =>
+      item.kind === "transfer" && accountOf(state, item.to)?.kind === "savings" ? [item.amount] : []
+    )
+  )
 
 /** How full a goal is, from 0 to 1. */
 export const progressOf = ({ saved, target }: Pick<Goal, "saved" | "target">) =>

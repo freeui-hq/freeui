@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast-stack"
 import { cardPayment, chargesOn } from "@/lib/finance/accounts"
-import { accountName } from "@/lib/finance/balances"
+import { accountName, accountOf } from "@/lib/finance/balances"
 import { costOf, inMonth, thisMonth } from "@/lib/finance/spending"
 import type { Card } from "@/lib/finance/types"
 import { formatDate } from "@/lib/format"
@@ -28,7 +28,8 @@ const USES = [
 /** Everything that can be done with a card. */
 export function CardControls({ card }: { card: Card }) {
   const state = useAppState()
-  const payment = cardPayment(state)
+  const account = accountOf(state, card.account)
+  const payment = account && cardPayment(state, account)
   const freeze = React.useRef<HTMLElement>(null)
   // A card that has been unfrozen since it was lost has been found.
   const lost = card.frozen && card.lost === true
@@ -43,7 +44,7 @@ export function CardControls({ card }: { card: Card }) {
     <Panel
       title={card.name}
       description={
-        card.kind === "credit"
+        payment
           ? `Paid off in full on ${formatDate(payment.paidBy ? payment.next : payment.due, "long")}.`
           : `Spends from ${accountName(state, card.account).toLowerCase()}.`
       }

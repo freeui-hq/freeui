@@ -49,7 +49,8 @@ function Import({ onDone }: { onDone: () => void }) {
   const state = useAppState()
   const [file, setFile] = React.useState<{ name: string; result: ImportResult } | null>(null)
   const [left, setLeft] = React.useState<Set<number>>(new Set())
-  const [account, setAccount] = React.useState("card")
+  const accounts = accountsOf(state, "checking", "savings", "credit")
+  const [account, setAccount] = React.useState((accountsOf(state, "credit")[0] ?? accounts[0])?.id ?? "")
 
   async function choose(chosen: File | undefined) {
     if (!chosen) return
@@ -130,7 +131,7 @@ function Import({ onDone }: { onDone: () => void }) {
       <Field label="Add them to">
         {(control) => (
           <NativeSelect {...control} className="w-full" value={account} onChange={(event) => setAccount(event.target.value)}>
-            {accountsOf(state, "checking", "savings", "credit").map((each) => (
+            {accounts.map((each) => (
               <NativeSelectOption key={each.id} value={each.id}>
                 {each.name}
               </NativeSelectOption>

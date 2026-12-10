@@ -1,3 +1,4 @@
+import { accountsOf } from "@/lib/finance/balances"
 import { cents, sum } from "@/lib/finance/money"
 import { cashFlow, earnedIn, isIncome, spentIn, thisMonth } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
@@ -5,7 +6,8 @@ import type { State } from "@/lib/finance/types"
 import { aYear, monthIn, monthName, monthsIn, within } from "../period"
 import { bold, list, money, moneyAnd, sentences, some } from "../say"
 import type { Question, Topic } from "../types"
-import { REPORTS } from "./parts"
+import { isAbout, REPORTS } from "./parts"
+import { starters } from "./talk"
 
 /* What is kept of what comes in, and what it earns. */
 
@@ -24,7 +26,7 @@ export const kept: Topic = {
   hears: (q) =>
     (q.cues.has("keep") &&
       !q.cues.has("trim") &&
-      (q.account !== "savings" || / rate /.test(q.words)) &&
+      (!isAbout(q, "savings") || / rate /.test(q.words)) &&
       (!/ will /.test(q.words) || q.amount !== null)) ||
     (q.cues.has("pay") && q.cues.has("spend") && q.cues.has("compare")),
   takes: ["periods"],
@@ -103,11 +105,12 @@ function howMuch(q: Question, state: State): { text: string; about?: string[] } 
 
 /** "How much interest have I earned this year?" */
 export const interest: Topic = {
-  hears: (q) => q.cues.has("interest") && q.account !== "card",
+  hears: (q) => q.cues.has("interest") && !isAbout(q, "credit"),
   takes: ["periods"],
   answer(q, state) {
     const when = q.periods[0] ?? aYear(state)
-    const savings = state.accounts.find((account) => account.kind === "savings")!
+    const [savings] = accountsOf(state, "savings")
+    if (!savings) return { text: "You have no savings account to earn it.", next: starters(state).slice(1, 3) }
     const found = within(state.transactions, when).filter((t) => isIncome(t) && t.account === savings.id)
     const earned = `Your savings ${when.to >= state.today ? "have earned" : "earned"} ${money(sum(found.map((t) => t.amount)))} in interest ${when.says}.`
     return {

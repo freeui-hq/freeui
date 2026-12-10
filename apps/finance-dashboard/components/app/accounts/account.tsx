@@ -44,8 +44,7 @@ export function AccountPage({ id }: { id: string }) {
 }
 
 function Actions({ account }: { account: Account }) {
-  const state = useAppState()
-  const owed = owedOn(state)
+  const owed = owedOn(useAppState(), undefined, [account])
   // Investments move with the market, and nothing is bought here by hand.
   if (account.kind === "brokerage")
     return (
@@ -65,7 +64,7 @@ function Actions({ account }: { account: Account }) {
       ) : (
         <Button
           size="lg"
-          onClick={() => openDialog({ kind: "transfer", from: account.id, to: account.id === "savings" ? "checking" : "savings" })}
+          onClick={() => openDialog({ kind: "transfer", from: account.id })}
         >
           <ArrowLeftRight data-icon="inline-start" /> Move money
         </Button>

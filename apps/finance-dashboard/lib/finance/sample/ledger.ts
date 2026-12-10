@@ -44,19 +44,18 @@ const POWER: Record<string, number> = {
 /** Everything that comes every month. Pay comes twice, on the 1st and the 15th. */
 export const recurring: Recurring[] = [
   { id: "rent", name: "Rent", merchant: "Cedar Lane Apartments", kind: "bill", category: "Housing", account: "checking", day: 1, amount: 2150, autopay: true },
-  { id: "power", name: "Brightwater Utilities", kind: "bill", category: "Bills", account: "checking", day: 3, amount: 105, amounts: POWER, autopay: false },
-  { id: "gym", name: "Kestrel Fitness", kind: "bill", category: "Health", account: "checking", day: 7, amount: 39, autopay: true },
+  { id: "power", name: "Brightwater Utilities", aka: ["power", "electric", "electricity", "energy"], kind: "bill", category: "Bills", account: "checking", day: 3, amount: 105, amounts: POWER, autopay: false },
+  { id: "gym", name: "Kestrel Fitness", aka: ["gym"], kind: "bill", category: "Health", account: "checking", day: 7, amount: 39, autopay: true },
   { id: "transit", name: "Northline Transit", kind: "bill", category: "Transport", account: "card", day: 10, amount: 98, autopay: true },
-  { id: "internet", name: "Harbor Fiber", kind: "bill", category: "Bills", account: "checking", day: 12, amount: 65, autopay: true },
-  { id: "insurance", name: "Seabright Insurance", kind: "bill", category: "Bills", account: "checking", day: 14, amount: 128, autopay: true },
-  { id: "tv", name: "Lumio TV", kind: "subscription", category: "Subscriptions", account: "card", day: 18, amount: 15.99, autopay: true },
-  { id: "music", name: "Cadence Music", kind: "subscription", category: "Subscriptions", account: "card", day: 24, amount: 10.99, autopay: true },
-  { id: "phone", name: "Orbit Mobile", kind: "bill", category: "Bills", account: "checking", day: 28, amount: 45, autopay: false },
+  { id: "internet", name: "Harbor Fiber", aka: ["internet", "wifi", "broadband"], kind: "bill", category: "Bills", account: "checking", day: 12, amount: 65, autopay: true },
+  { id: "insurance", name: "Seabright Insurance", aka: ["insurance"], kind: "bill", category: "Bills", account: "checking", day: 14, amount: 128, autopay: true },
+  { id: "tv", name: "Lumio TV", aka: ["tv"], kind: "subscription", category: "Subscriptions", account: "card", day: 18, amount: 15.99, autopay: true },
+  { id: "music", name: "Cadence Music", aka: ["music"], kind: "subscription", category: "Subscriptions", account: "card", day: 24, amount: 10.99, autopay: true },
+  { id: "phone", name: "Orbit Mobile", aka: ["phone", "mobile"], kind: "bill", category: "Bills", account: "checking", day: 28, amount: 45, autopay: false },
   { id: "pay-1", name: "Salary", merchant: "Fernhill", kind: "income", category: "Income", account: "checking", day: 1, amount: SALARY, autopay: true },
   { id: "pay-2", name: "Salary", merchant: "Fernhill", kind: "income", category: "Income", account: "checking", day: 15, amount: SALARY, autopay: true },
-  { id: "save", name: "Transfer to savings", kind: "transfer", category: "Transfers", account: "checking", day: 2, amount: TO_SAVINGS, autopay: true },
-  // The card is paid in full, so the amount is whatever it owes on the day.
-  { id: "card", name: "Halcyon card payment", kind: "transfer", category: "Transfers", account: "checking", day: 20, amount: 0, autopay: true },
+  { id: "save", name: "Transfer to savings", kind: "transfer", category: "Transfers", account: "checking", to: "savings", day: 2, amount: TO_SAVINGS, autopay: true },
+  { id: "card", name: "Halcyon card payment", kind: "transfer", category: "Transfers", account: "checking", to: "card", day: 20, amount: 0, autopay: true },
 ]
 
 /** The order the ledger posts a day's bills in, checking's before the card's. */

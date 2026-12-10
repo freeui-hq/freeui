@@ -7,6 +7,8 @@ import { Amount } from "@/components/app/amount"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast-stack"
 import { attention, type Attention } from "@/lib/finance/attention"
+import { accountName } from "@/lib/finance/balances"
+import type { State } from "@/lib/finance/types"
 import { formatMoney } from "@/lib/format"
 import { payBill, updateCard, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -14,7 +16,7 @@ import { cn } from "@/lib/utils"
 const ICONS = { overdue: CircleAlert, "over-budget": Gauge, unassigned: PiggyBank }
 
 /** What the item says, and what it offers to do. */
-function wording(item: Attention): { title: React.ReactNode; body: React.ReactNode; actions: React.ReactNode } {
+function wording(state: State, item: Attention): { title: React.ReactNode; body: React.ReactNode; actions: React.ReactNode } {
   switch (item.kind) {
     case "overdue": {
       const { bill, days, frozenCard } = item
@@ -47,7 +49,8 @@ function wording(item: Attention): { title: React.ReactNode; body: React.ReactNo
                 toast(`Paid ${bill.recurring.name}`, {
                   description: (
                     <>
-                      <Amount>{formatMoney(bill.amount)}</Amount> from checking.
+                      <Amount>{formatMoney(bill.amount)}</Amount> from{" "}
+                      {accountName(state, bill.recurring.account).toLowerCase()}.
                     </>
                   ),
                   type: "success",
@@ -89,14 +92,15 @@ function wording(item: Attention): { title: React.ReactNode; body: React.ReactNo
 
 /** What needs doing, each with the way to do it. Nothing to do shows nothing. */
 export function AttentionList() {
-  const items = attention(useAppState())
+  const state = useAppState()
+  const items = attention(state)
   if (!items.length) return null
   return (
     <section aria-label="Needs your attention">
       <ul className="divide-y rounded-2xl border bg-card shadow-xs">
         {items.map((item) => {
           const Icon = ICONS[item.kind]
-          const { title, body, actions } = wording(item)
+          const { title, body, actions } = wording(state, item)
           const urgent = item.kind === "overdue"
           return (
             <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3.5">

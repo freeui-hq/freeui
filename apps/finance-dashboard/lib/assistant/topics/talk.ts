@@ -1,4 +1,5 @@
 import { APP_NAME } from "@/lib/config"
+import { accountsOf } from "@/lib/finance/balances"
 import { lastMonth } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
 
@@ -56,6 +57,9 @@ const VERBS =
   "pay|move|transfer|send|add|record|create|make a|set|change(?! (?:in|since|from) )|edit|update|raise|increase|lower|reduce|decrease|freeze|unfreeze|block|cancel|delete|remove|turn|switch|hide|export|download|buy|sell|invest"
 const DO = new RegExp(`^ (?:${ASKED})*(${VERBS}) `)
 
+/** What people call the kinds of account they move money between. */
+const KINDS = { checking: "checking", savings: "savings", card: "credit" } as const
+
 /** The page to do something on, by the words for it. */
 const PLACES: [words: RegExp, label: string, href: string][] = [
   [
@@ -77,12 +81,14 @@ export const act: Topic = {
   hears: (q) => DO.test(q.words) && !q.cues.has("trim") && (!q.words.includes(" buy ") || q.security !== null),
   answer(q, state) {
     const verb = DO.exec(q.words)?.[1] ?? ""
-    const payingCard = verb === "pay" && q.account === "card"
-    if (["move", "transfer", "send"].includes(verb) || payingCard) {
-      const account = (after: string) =>
-        new RegExp(` ${after} (?:my |the )?(?:credit )?(checking|savings|card) `).exec(q.words)?.[1]
+    const card = verb === "pay" ? q.accounts.find(({ kind }) => kind === "credit") : undefined
+    if (["move", "transfer", "send"].includes(verb) || card) {
+      const account = (after: string) => {
+        const said = new RegExp(` ${after} (?:my |the )?(?:credit )?(checking|savings|card) `).exec(q.words)?.[1]
+        return said && accountsOf(state, KINDS[said as keyof typeof KINDS])[0]?.id
+      }
       const from = account("from")
-      const to = payingCard ? "card" : account("(?:to|into)")
+      const to = card ? card.id : account("(?:to|into)")
       return {
         text: `I cannot move money, but the form is ready for you${q.amount ? `, with ${money(q.amount)} in it` : ""}.`,
         link: {

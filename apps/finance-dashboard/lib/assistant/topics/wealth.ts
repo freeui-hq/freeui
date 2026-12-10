@@ -1,11 +1,11 @@
+import { cardPayment } from "@/lib/finance/accounts"
 import { attention } from "@/lib/finance/attention"
-import { accountOf, balanceOn, cashOn, lastDays, netWorthHistory, netWorthOn, owedOn, weekly } from "@/lib/finance/balances"
-import { occurrences } from "@/lib/finance/bills"
+import { accountsOf, balanceOn, cashOn, lastDays, netWorthHistory, netWorthOn, owedOn, weekly } from "@/lib/finance/balances"
 import { addDays, daysBetween, sameDay } from "@/lib/finance/dates"
 import { dayChange, investedOn, positions, priceHistory, priceOf, securityOf } from "@/lib/finance/investments"
 import { cents, changeBetween, sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/spending"
-import type { State } from "@/lib/finance/types"
+import type { Account, State } from "@/lib/finance/types"
 import { formatChange, formatMoney, formatPercent } from "@/lib/format"
 
 import { aYear, dayName, monthIn, monthName, within, type Period } from "../period"
@@ -37,7 +37,7 @@ const halfYear = (state: State) =>
 
 /** "What's my net worth?" and "How has it changed this year?" */
 export const worth: Topic = {
-  hears: (q) => q.cues.has("worth") && q.account === null,
+  hears: (q) => q.cues.has("worth") && !q.accounts.length,
   takes: ["periods"],
   answer(q, state) {
     const when = q.periods.find(({ from }) => from <= state.today)
@@ -78,16 +78,26 @@ export const balances: Topic = {
     !q.cues.has("spend") &&
     // What other people owe, and the numbers of accounts, are not written down anywhere.
     !/ owes? (me|us) | numbers? /.test(q.words) &&
-    (q.account !== null ||
+    (q.accounts.length > 0 ||
       ((q.cues.has("account") || q.cues.has("owe")) && !q.categories.length && !q.merchants.length)),
-  takes: ["account", "periods", "stranger"],
+  takes: ["accounts", "periods", "stranger"],
   among: { what: "accounts", names: ({ accounts }) => accounts.map((account) => account.name) },
   answer(q, state) {
-    const id = q.account ?? (q.cues.has("owe") ? "card" : null)
-    if (id) return oneAccount(id, q, state)
+    const named = q.accounts.length ? q.accounts : q.cues.has("owe") ? accountsOf(state, "credit") : []
+    const [account] = named
+    if (account) {
+      return {
+        text: named.map((each) => aboutAccount(each, q, state)).join(" "),
+        link: named.length > 1 ? ACCOUNTS : { label: account.name, href: `/accounts/${account.id}` },
+        next:
+          account.kind === "credit"
+            ? ["How much did I spend on my card last month?", "What bills are coming up?"]
+            : ["What's my net worth?", account.kind === "savings" ? "How are my goals doing?" : "What bills are coming up?"],
+      }
+    }
     const over = past(state, q.periods[0])
     const date = over?.to
-    const cash = state.accounts.filter(({ kind }) => kind === "checking" || kind === "savings")
+    const cash = accountsOf(state, "checking", "savings")
     return {
       text: sentences(
         isAhead(q.words),
@@ -108,40 +118,35 @@ export const balances: Topic = {
   },
 }
 
-function oneAccount(id: string, { words, periods }: Question, state: State): Answer {
-  const account = accountOf(state, id)!
+/** What an account holds or owes, and held or owed. */
+function aboutAccount(account: Account, { words, periods }: Question, state: State) {
+  const { id } = account
   const when = periods[0] ?? (/ (moved|transfers?|transferred|put|sent) /.test(words) ? aYear(state) : undefined)
   const over = past(state, when)
-  const link = { label: account.name, href: `/accounts/${id}` }
 
   if (account.kind === "credit") {
-    const owed = owedOn(state, over?.to)
-    const payment = occurrences(state).find((bill) => bill.recurring.id === "card" && bill.status !== "paid")
-    return {
-      text: over
-        ? `${endOf(state, over)} the ${account.name} owed ${money(owed)}.`
-        : sentences(
-            `The ${account.name} owes ${money(owed)}${account.limit ? `, which leaves ${money(cents(account.limit - owed))} of its ${whole(account.limit)} limit` : ""}.`,
-            payment && `It is paid in full from ${accountCalled(state, payment.recurring.account)} on ${dayName(state, payment.due)}.`
-          ),
-      link,
-      next: ["How much did I spend on my card last month?", "What bills are coming up?"],
-    }
+    const owed = owedOn(state, over?.to, [account])
+    const payment = cardPayment(state, account)
+    if (over) return `${endOf(state, over)} the ${account.name} owed ${money(owed)}.`
+    return sentences(
+      `The ${account.name} owes ${money(owed)}${account.limit ? `, which leaves ${money(cents(account.limit - owed))} of its ${whole(account.limit)} limit` : ""}.`,
+      payment &&
+        payment.status !== "paid" &&
+        `It is paid in full from ${accountCalled(state, payment.recurring.account)} on ${dayName(state, payment.due)}.`
+    )
   }
 
   const balance = balanceOn(state, id, over?.to)
   const moved = when ? within(state.transactions, when).filter((t) => t.account === id) : []
   const flow = (way: 1 | -1) => money(sum(moved.map((t) => Math.max(0, t.amount * way))))
-  return {
-    text: sentences(
-      isAhead(words),
-      over ? `${endOf(state, over)} ${accountCalled(state, id)} held ${money(balance)}.` : `${account.name} holds ${money(balance)}.`,
-      !over && account.rate !== undefined && `It pays ${bold(`${cents(account.rate * 100)}%`)} a year.`,
-      when && moved.length > 0 && `${flow(1)} went in and ${flow(-1)} came out ${when.says}.`
-    ),
-    link,
-    next: ["What's my net worth?", id === "savings" ? "How are my goals doing?" : "What bills are coming up?"],
-  }
+  return sentences(
+    isAhead(words),
+    over
+      ? `${endOf(state, over)} ${accountCalled(state, id)} held ${money(balance)}.`
+      : `${account.name} holds ${money(balance)}.`,
+    !over && account.rate !== undefined && `It pays ${bold(`${cents(account.rate * 100)}%`)} a year.`,
+    when && moved.length > 0 && `${flow(1)} went in and ${flow(-1)} came out ${when.says}.`
+  )
 }
 
 /** "Is my debit card frozen?" and "When does my card expire?" */

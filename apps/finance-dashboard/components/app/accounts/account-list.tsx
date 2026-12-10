@@ -6,6 +6,7 @@ import { Change } from "@/components/app/change"
 import { Sparkline } from "@/components/ui/sparkline"
 import { cardPayment, creditUsed, historyOf } from "@/lib/finance/accounts"
 import { accountSummaries, lastDays, type AccountSummary } from "@/lib/finance/balances"
+import type { Account } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatRate, formatWhole } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
@@ -89,16 +90,17 @@ function Credit({ account }: { account: AccountSummary }) {
         <span>
           <span className="tabular-nums">{formatPercent(used)}</span> of <span className="tabular-nums">{formatWhole(limit)}</span> used
         </span>
-        <Payment />
+        <Payment card={account} />
       </span>
     </span>
   )
 }
 
 /** When the card is paid off. */
-function Payment() {
-  const state = useAppState()
-  const { status, due, amount, paidBy, next } = cardPayment(state)
+function Payment({ card }: { card: Account }) {
+  const payment = cardPayment(useAppState(), card)
+  if (!payment) return null
+  const { status, due, amount, paidBy, next } = payment
   const sum = <span className="tabular-nums">{formatMoney(amount)}</span>
   if (paidBy) return <span>Paid on {formatDate(paidBy.date)}, next on {formatDate(next)}</span>
   if (amount <= 0) return <span>Nothing to pay on {formatDate(due)}</span>

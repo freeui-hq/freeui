@@ -31,8 +31,9 @@ const together = (state: State, accounts: Account[], date: string) =>
 export const cashOn = (state: State, date = state.today) =>
   together(state, accountsOf(state, "checking", "savings"), date)
 
-/** What the credit cards owe, above zero. */
-export const owedOn = (state: State, date = state.today) => cents(0 - together(state, accountsOf(state, "credit"), date))
+/** What the credit cards owe, above zero: all of them, or one. */
+export const owedOn = (state: State, date = state.today, cards = accountsOf(state, "credit")) =>
+  cents(0 - together(state, cards, date))
 
 export const netWorthOn = (state: State, date = state.today) => together(state, state.accounts, date)
 

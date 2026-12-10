@@ -43,7 +43,7 @@ const NAMES = {
   categories: [],
   merchants: [],
   mention: null,
-  account: null,
+  accounts: [],
   bill: null,
   goal: null,
   security: null,

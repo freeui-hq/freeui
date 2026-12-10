@@ -1,4 +1,3 @@
-import { balanceOn } from "@/lib/finance/balances"
 import { upcomingBills } from "@/lib/finance/bills"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { cents, sum } from "@/lib/finance/money"
@@ -9,6 +8,7 @@ import { formatDate, formatMoney, formatPercent, formatWhole } from "@/lib/forma
 import { dayName, monthIn, monthName } from "../period"
 import { list, lower, money, sentences, some, whole } from "../say"
 import type { Answer, Question, Row, Topic } from "../types"
+import { inChecking } from "./parts"
 import { keptAMonth } from "./saving"
 
 /* What the budgets leave, whether something can be afforded, and what savings are for. */
@@ -28,7 +28,7 @@ const budgetRow = ({ category, spent, limit }: ReturnType<typeof budgetsFor>[num
 
 /** "How much is left this month?", "What's left in my dining budget?" and "Did I go over budget last month?" */
 export const budgets: Topic = {
-  hears: (q) => (q.cues.has("left") || q.cues.has("budget")) && q.account === null && !/ (cash|bank) /.test(q.words),
+  hears: (q) => (q.cues.has("left") || q.cues.has("budget")) && !q.accounts.length && !/ (cash|bank) /.test(q.words),
   takes: ["categories", "periods", "stranger"],
   among: { what: "budgets", names: (state) => Object.keys(state.limits) },
   answer(q, state) {
@@ -107,7 +107,7 @@ export const afford: Topic = {
     const coming = upcomingBills(state)
     const due = sum(coming.map((bill) => bill.amount))
     const by = coming.at(-1)?.due ?? state.today
-    const checking = balanceOn(state, "checking")
+    const checking = inChecking(state) ?? 0
     const rest = cents(checking - due - price)
     const afterwards = `Once every bill due by ${dayName(state, by)} is paid, checking would still hold ${money(rest)}.`
     const budget = budgetsFor(state, thisMonth(state)).find(({ category }) => category === q.categories[0])

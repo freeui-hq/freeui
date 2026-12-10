@@ -1,8 +1,8 @@
-import { accountName, accountOf } from "@/lib/finance/balances"
+import { accountName, accountOf, accountsOf, balanceOn } from "@/lib/finance/balances"
 import { monthOf } from "@/lib/finance/dates"
 import { sum } from "@/lib/finance/money"
 import { costOf, isSpending, thisMonth } from "@/lib/finance/spending"
-import type { Recurring, State, Transaction } from "@/lib/finance/types"
+import type { Account, Recurring, State, Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatSigned } from "@/lib/format"
 
 import { aMonth, aYear, monthsIn, monthsTo, within, type Period } from "../period"
@@ -14,7 +14,7 @@ import type { Answer, Figure, Question, Row, Topic } from "../types"
 
 /** Every topic about spending takes these, so that each can follow on from any other. */
 export const aboutSpending: Pick<Topic, "takes" | "among"> = {
-  takes: ["categories", "merchants", "bill", "mention", "account", "periods", "stranger"],
+  takes: ["categories", "merchants", "bill", "mention", "accounts", "periods", "stranger"],
   among: { what: "transactions", names: () => [] },
 }
 
@@ -25,7 +25,10 @@ export const REPORTS = { label: "Reports", href: "/reports" }
 // ─── Which spending ─────────────────────────────────────────────────────────
 
 /** Whether a question is about some of the spending, rather than all of it. */
-export const isNarrow = (q: Question) => q.categories.length > 0 || q.merchants.length > 0 || q.account !== null
+export const isNarrow = (q: Question) => q.categories.length > 0 || q.merchants.length > 0 || q.accounts.length > 0
+
+/** Whether it names an account of a kind. */
+export const isAbout = (q: Question, kind: Account["kind"]) => q.accounts.some((account) => account.kind === kind)
 
 function isNamed(q: Question, t: Transaction) {
   const inCategory = q.categories.includes(t.category)
@@ -33,7 +36,7 @@ function isNamed(q: Question, t: Transaction) {
   const isOne = q.apart
     ? inCategory || toMerchant
     : (inCategory || !q.categories.length) && (toMerchant || !q.merchants.length)
-  return isOne && (!q.account || t.account === q.account)
+  return isOne && (!q.accounts.length || q.accounts.some(({ id }) => id === t.account))
 }
 
 /** The spending a question is about, whenever it was. */
@@ -75,6 +78,12 @@ export const youSpent = ({ today }: State, when: Period) => (when.to >= today ? 
 export const accountCalled = (state: State, id: string) =>
   accountOf(state, id)?.kind === "credit" ? "your card" : lower(accountName(state, id))
 
+/** What there is to pay bills from, if there is an account for it. */
+export function inChecking(state: State) {
+  const accounts = accountsOf(state, "checking")
+  return accounts.length ? sum(accounts.map(({ id }) => balanceOn(state, id))) : null
+}
+
 /** A bill in the middle of a sentence: "rent", but "Harbor Fiber". */
 export const billName = ({ name, merchant }: Recurring) => (merchant ? lower(name) : name)
 
@@ -86,7 +95,8 @@ export function subject(state: State, q: Question) {
   const said = [on.length > 0 && `on ${list(on)}`, at.length > 0 && `at ${list(at)}`]
     .filter(Boolean)
     .join(q.apart ? " and " : " ")
-  const account = q.account && `${accountOf(state, q.account)?.kind === "credit" ? "on" : "from"} ${accountCalled(state, q.account)}`
+  const called = [...new Set(q.accounts.map(({ id }) => accountCalled(state, id)))]
+  const account = called.length > 0 && `${isAbout(q, "credit") ? "on" : "from"} ${list(called)}`
   return [said, account].map((each) => (each ? ` ${each}` : "")).join("")
 }
 
