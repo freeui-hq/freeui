@@ -68,21 +68,21 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
               <CategoryMark category={category} />
               <div className="min-w-0 flex-1">
                 <Label htmlFor={`${id}-${i}`}>{category}</Label>
-                <div className="mt-0.5 flex min-h-6 items-center text-xs text-muted-foreground">
-                  <p id={`${id}-${i}-note`} className={cn(error && "font-medium text-destructive")}>
-                    {error ? (
-                      readAmounts(texts[category] ?? "").length > 1 ? (
+                <div className="mt-0.5 flex min-h-6 items-center text-xs text-muted-foreground empty:hidden">
+                  {error || usual > 0 ? (
+                    <p id={`${id}-${i}-note`} className={cn(error && "font-medium text-destructive")}>
+                      {!error ? (
+                        <>
+                          Averages <span className="tabular-nums">{formatWhole(usual)}</span>
+                        </>
+                      ) : readAmounts(texts[category] ?? "").length > 1 ? (
                         <WhichAmount text={texts[category] ?? ""} onChoose={(text) => change(category, text)} />
                       ) : (
                         "Enter an amount, or nothing."
-                      )
-                    ) : (
-                      <>
-                        Averaged <span className="tabular-nums">{formatWhole(usual)}</span>
-                      </>
-                    )}
-                  </p>
-                  {error || amountOf(category) === usual ? null : (
+                      )}
+                    </p>
+                  ) : null}
+                  {!error && usual > 0 && amountOf(category) !== usual ? (
                     <Button
                       type="button"
                       size="xs"
@@ -96,7 +96,7 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
                     >
                       Use it<span className="sr-only"> for {category}</span>
                     </Button>
-                  )}
+                  ) : null}
                 </div>
               </div>
               <div className="w-27 shrink-0">
@@ -104,7 +104,7 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
                   compact
                   id={`${id}-${i}`}
                   name={category}
-                  aria-describedby={`${id}-${i}-note`}
+                  aria-describedby={error || usual > 0 ? `${id}-${i}-note` : undefined}
                   aria-invalid={error || undefined}
                   placeholder="None"
                   value={texts[category] ?? ""}
@@ -144,6 +144,7 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
 
 /** Every category's limit at once, and what they come to against a month's pay. */
 export function LimitsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const state = useAppState()
   const dialog = React.useRef<HTMLDivElement>(null)
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -155,8 +156,8 @@ export function LimitsDialog({ open, onClose }: { open: boolean; onClose: () => 
         className="max-h-[calc(100dvh-2rem)] scroll-pb-52 gap-2 overflow-y-auto p-5 sm:max-w-md"
       >
         <DialogHeader>
-          <DialogTitle>Change limits</DialogTitle>
-          <DialogDescription>What each category may spend in a month, beside its average over the last three.</DialogDescription>
+          <DialogTitle>{Object.keys(state.limits).length ? "Change limits" : "Set limits"}</DialogTitle>
+          <DialogDescription>What each category may spend in a month. Leave one empty for no limit.</DialogDescription>
         </DialogHeader>
         <LimitsForm onDone={onClose} />
       </DialogContent>

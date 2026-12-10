@@ -14,10 +14,11 @@ import { useAppState } from "@/lib/store"
 import { MonthBars } from "./month-bars"
 import { periodBefore } from "./period"
 
-/** A small chart for each category: what it came to, how that changed, and its twelve months. */
+/** A small chart for each category there is anything in: what it came to, how that changed, and its twelve months. */
 export function CategoryTrends({ period }: { period: Period }) {
   const state = useAppState()
   const earlier = before(state, period)
+  const all = trends(state, period).filter(({ total, months }) => total > 0 || months.some(({ value }) => value !== 0))
   return (
     <Panel
       title="Categories over time"
@@ -28,7 +29,7 @@ export function CategoryTrends({ period }: { period: Period }) {
       }
     >
       <ul className="grid grid-cols-2 gap-x-6 gap-y-8 @xl:grid-cols-3 @4xl:gap-x-10">
-        {trends(state, period).map(({ category, total, previous, months }) => (
+        {all.map(({ category, total, previous, months }) => (
           <li key={category} className="flex min-w-0 flex-col gap-3">
             <div className="flex flex-col gap-x-3 @4xl:flex-row @4xl:items-center print:flex-row print:items-center">
               <CategoryMark category={category} className="@max-4xl:hidden" />

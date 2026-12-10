@@ -63,10 +63,13 @@ function Form({ dialog }: { dialog: OpenDialog }) {
       }
       return <TransferForm from={dialog.from} to={dialog.to} amount={dialog.amount} />
     case "bill":
-      if (!cash && !cards) {
+      // Pay comes into an account that holds money, and a card does not.
+      if (!cash && (!cards || dialog.bill === "income")) {
         return (
-          <AccountFirst title="What comes every month" next={dialog}>
-            Bills are paid from an account, and pay comes into one. There is none to choose from yet.
+          <AccountFirst title={dialog.bill === "income" ? "Add your pay" : "Add a bill"} next={dialog}>
+            {dialog.bill === "income"
+              ? "Pay comes into a checking or savings account, and there is none yet."
+              : "Bills are paid from an account, and there is none to choose from yet."}
           </AccountFirst>
         )
       }
@@ -87,6 +90,7 @@ function AccountFirst({ title, next, children }: { title: string; next: OpenDial
         <DialogClose render={<Button type="button" variant="outline" size="lg" />}>Cancel</DialogClose>
         <Button
           size="lg"
+          data-start
           onClick={(event) => {
             // This button goes away, and the dialog stays.
             event.currentTarget.closest<HTMLElement>("[role=dialog]")?.focus()

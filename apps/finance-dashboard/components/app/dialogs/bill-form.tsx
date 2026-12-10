@@ -26,7 +26,7 @@ const ASKS: Record<Kind, { label: string; title: string; example: string; accoun
   subscription: {
     label: "Subscription",
     title: "Add a subscription",
-    example: "Lumio TV",
+    example: "Music",
     account: "Paid from",
     category: "Subscriptions",
   },
@@ -98,7 +98,7 @@ export function BillForm({ bill }: { bill: Recurring | Kind }) {
         ? item.name
         : isPayment
           ? `${accountName(state, to)} payment`
-          : `Transfer to ${accountName(state, to).toLowerCase()}`
+          : `Transfer to ${accountName(state, to)}`
     const fields = { name: called, category, account, day, amount: value, autopay: kind === "income" || autopay }
     closeDialog()
     if (item) {

@@ -2,6 +2,7 @@
 
 import { CalendarClock, Gauge, PiggyBank, ShoppingBag, TrendingUp, Utensils } from "lucide-react"
 
+import { FirstAccount } from "@/components/app/first-account"
 import { Horizon } from "@/components/app/horizon"
 import { starters } from "@/lib/assistant/answer"
 import { useAppState } from "@/lib/store"
@@ -12,6 +13,16 @@ const ICONS = [Utensils, Gauge, CalendarClock, ShoppingBag, PiggyBank, TrendingU
 /** What can be asked, before anything has been. */
 export function Welcome({ onAsk }: { onAsk: (question: string) => void }) {
   const state = useAppState()
+  if (!state.accounts.length) {
+    return (
+      <FirstAccount
+        title="Nothing to ask about yet"
+        description="Once there is an account, ask what you have spent, what is due, or whether you can afford something."
+        className="min-h-full"
+      />
+    )
+  }
+
   return (
     <Horizon className="min-h-full rounded-3xl">
       <div className="p-4 pt-16 sm:p-6 sm:pt-24">

@@ -8,7 +8,7 @@ import { payBill } from "@/lib/store"
 /** Pays a bill, makes a transfer that did not go out, or takes in pay, and says so with a way back. */
 export function pay(state: State, bill: Occurrence) {
   const { recurring, amount } = bill
-  const called = (account: string) => accountName(state, account).toLowerCase()
+  const called = (account: string) => accountName(state, account)
   const undo = payBill(bill)
   const done = {
     bill: `Paid ${recurring.name}`,

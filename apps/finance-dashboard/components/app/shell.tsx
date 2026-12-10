@@ -120,7 +120,7 @@ function notification(notice: Notice, today: string): Omit<ShellNotification, "i
         title: `Your pay from ${notice.from} arrived`,
         description: (
           <>
-            <Amount>{formatMoney(notice.amount)}</Amount> is in {notice.account.toLowerCase()}.
+            <Amount>{formatMoney(notice.amount)}</Amount> is in {notice.account}.
           </>
         ),
         time: ago(notice.date, today),
@@ -197,6 +197,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const commands: CommandPaletteItem[] = [
     { label: "Add a transaction", group: "Do", icon: icon(Plus), keywords: "new expense income spend", onSelect: () => openDialog({ kind: "transaction" }) },
     { label: "Move money", group: "Do", icon: icon(ArrowLeftRight), keywords: "transfer pay card savings", onSelect: () => openDialog({ kind: "transfer" }) },
+    { label: "Add an account", group: "Do", icon: icon(Landmark), keywords: "new bank card savings investments", onSelect: () => openDialog({ kind: "account" }) },
+    { label: "Add a bill", group: "Do", icon: icon(CalendarClock), keywords: "new subscription pay salary rent monthly", onSelect: () => openDialog({ kind: "bill", bill: "bill" }) },
     { label: "Hide or show amounts", group: "Do", icon: icon(Eye), keywords: "private blur", onSelect: togglePrivate },
     { label: "Light theme", group: "Do", icon: icon(Sun), keywords: "appearance colour mode", onSelect: () => setTheme("light") },
     { label: "Dark theme", group: "Do", icon: icon(Moon), keywords: "appearance colour mode night", onSelect: () => setTheme("dark") },

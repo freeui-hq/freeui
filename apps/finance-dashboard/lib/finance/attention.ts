@@ -13,7 +13,7 @@ export type Attention =
   | { id: string; kind: "over-budget"; category: string; spent: number; limit: number }
   | { id: string; kind: "unassigned"; amount: number }
 
-/** Below this, savings without a goal are not worth a mention. */
+/** Below this, savings without a goal are not worth a mention, and nor are they to someone who has no goals. */
 const SPARE = 250
 /** As many late bills as there is room to go into. */
 const ROOM = 5
@@ -51,7 +51,7 @@ export function attention(state: State): Attention[] {
     ...overdue,
     ...(more > 0 ? [{ id: "more-overdue", kind: "more-overdue", count: more } as const] : []),
     ...overBudget,
-    ...(unassigned >= SPARE ? [{ id: "unassigned", kind: "unassigned", amount: unassigned } as const] : []),
+    ...(state.goals.length && unassigned >= SPARE ? [{ id: "unassigned", kind: "unassigned", amount: unassigned } as const] : []),
   ]
 }
 

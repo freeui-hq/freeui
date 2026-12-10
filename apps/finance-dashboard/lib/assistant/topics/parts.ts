@@ -84,9 +84,9 @@ export const partlyInSight = (state: State, when: Period) =>
 /** "You have spent" of a time that is not over, and "You spent" of one that is. */
 export const youSpent = ({ today }: State, when: Period) => (when.to >= today ? "You have spent" : "You spent")
 
-/** An account in the middle of a sentence: "everyday checking", "your card". */
+/** An account in the middle of a sentence: "Everyday checking", "your card". */
 export const accountCalled = (state: State, id: string) =>
-  accountOf(state, id)?.kind === "credit" ? "your card" : lower(accountName(state, id))
+  accountOf(state, id)?.kind === "credit" ? "your card" : accountName(state, id)
 
 /** What checking holds, what some bills take out of it, and what that leaves. Null with no account of the kind. */
 export function inChecking(state: State, bills: Occurrence[] = []) {

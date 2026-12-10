@@ -6,6 +6,7 @@ import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
 import { cardPayment, creditUsed, interestThisYear, investmentGains, moved } from "@/lib/finance/accounts"
 import { accountName } from "@/lib/finance/balances"
+import { firstMonth } from "@/lib/finance/planning"
 import { lastMonth, thisMonth } from "@/lib/finance/spending"
 import type { Account } from "@/lib/finance/types"
 import { formatChange, formatDate, formatMoney, formatPercent, formatRate, formatSigned, formatWhole } from "@/lib/format"
@@ -59,6 +60,7 @@ function InAndOut({ account }: { account: Account }) {
   const state = useAppState()
   const now = moved(state, account)
   const before = moved(state, account, lastMonth(state))
+  const began = firstMonth(state)
   const most = Math.max(now.in, now.out)
   const ways =
     account.kind === "credit"
@@ -73,7 +75,12 @@ function InAndOut({ account }: { account: Account }) {
           note={
             <>
               <Bar value={most ? now[way] / most : 0} color={color} className="my-2" />
-              <span className="tabular-nums">{formatMoney(before[way])}</span> in all of {formatDate(lastMonth(state), "month")}
+              {began < thisMonth(state) ? (
+                <>
+                  <span className="tabular-nums">{formatMoney(before[way])}</span> in all of{" "}
+                  {formatDate(lastMonth(state), "month")}
+                </>
+              ) : null}
             </>
           }
         >
@@ -135,7 +142,7 @@ function Credit({ account }: { account: Account }) {
           note={
             payment.paidBy
               ? `The next payment is on ${formatDate(payment.next)}.`
-              : `It pays itself from ${accountName(state, payment.recurring.account).toLowerCase()}.`
+              : `It pays itself from ${accountName(state, payment.recurring.account)}.`
           }
         >
           {formatMoney(payment.amount)}

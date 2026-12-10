@@ -1,11 +1,14 @@
 "use client"
 
 import Link from "next/link"
+import { Plus } from "lucide-react"
 
 import { Change } from "@/components/app/change"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { Sparkline } from "@/components/ui/sparkline"
+import { openDialog } from "@/lib/dialogs"
 import { accountSummaries } from "@/lib/finance/balances"
+import type { Account } from "@/lib/finance/types"
 import { tickerMoney } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
@@ -13,13 +16,19 @@ import { cn } from "@/lib/utils"
 
 const KINDS = { checking: "Checking", savings: "Savings", credit: "Credit card", brokerage: "Investments" }
 
+/** As many accounts as there is a row for. With fewer, it ends in a place for another. */
+const ROOM = 4
+
 /** Every account, each the way into its own page. */
-export function AccountTiles() {
+export function AccountTiles({ kinds }: { /** Only those of some kinds. */ kinds?: Account["kind"][] }) {
   const state = useAppState()
-  if (!state.accounts.length) return null
+  const accounts = accountSummaries(state).filter(({ kind }) => !kinds || kinds.includes(kind))
   return (
-    <ul aria-label="Accounts" className="grid gap-4 @xl:grid-cols-2 @5xl:grid-cols-4">
-      {accountSummaries(state).map((account) => {
+    <ul
+      aria-label="Accounts"
+      className="grid gap-4 @xl:grid-cols-2 @5xl:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]"
+    >
+      {accounts.map((account) => {
         const owes = account.kind === "credit"
         const { balance } = account
         return (
@@ -61,6 +70,18 @@ export function AccountTiles() {
           </li>
         )
       })}
+      {accounts.length < ROOM ? (
+        <li>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => openDialog({ kind: "account", account: kinds?.[0] })}
+            className="flex size-full min-h-16 items-center justify-center gap-2 rounded-2xl border border-dashed p-5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:border-ring/60 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <Plus aria-hidden className="size-4" /> Add an account
+          </button>
+        </li>
+      ) : null}
     </ul>
   )
 }

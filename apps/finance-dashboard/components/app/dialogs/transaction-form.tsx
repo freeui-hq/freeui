@@ -33,7 +33,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
   const [picked, setPicked] = React.useState<Category>(transaction?.category ?? usually)
   // The transaction in the other account, when this one is a transfer.
   const other = state.transactions.find(({ id }) => id === transaction?.otherSide)
-  const otherAccount = other && accountName(state, other.account).toLowerCase()
+  const otherAccount = other && accountName(state, other.account)
   // Investments move with the market, so nothing is bought from the brokerage account by hand.
   const places = accountsOf(state, "checking", "savings", "credit").filter(({ id }) => id !== other?.account)
   // Most of what people buy goes on a card.
@@ -91,7 +91,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     toast(`Added ${draft.description}`, {
       description: (
         <>
-          <Amount>{formatMoney(value)}</Amount> {direction === "in" ? "into" : "from"} {accountName(state, from).toLowerCase()}.
+          <Amount>{formatMoney(value)}</Amount> {direction === "in" ? "into" : "from"} {accountName(state, from)}.
         </>
       ),
       type: "success",

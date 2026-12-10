@@ -86,7 +86,7 @@ test("an amount is read as it was meant, and asked about when it could mean two 
   await expect(amount).toHaveValue("1,250.00")
   await amount.fill("1.250,50")
   await dialog.getByRole("button", { name: "Add transaction" }).click()
-  await expect(page.getByText("$1,250.50 from halcyon card.").first()).toBeVisible()
+  await expect(page.getByText("$1,250.50 from Halcyon card.").first()).toBeVisible()
 })
 
 test("a transaction can be changed and deleted from its receipt", async ({ page }) => {
@@ -112,7 +112,7 @@ test("money moves between two accounts, never more than there is", async ({ page
   const dialog = page.getByRole("dialog", { name: "Move money" })
   await dialog.getByLabel("Amount").fill("99999")
   await dialog.getByRole("button", { name: /^Move/ }).click()
-  await expect(dialog.getByLabel("Amount")).toHaveAccessibleDescription("There is $9,507.20 in everyday checking.")
+  await expect(dialog.getByLabel("Amount")).toHaveAccessibleDescription("There is $9,507.20 in Everyday checking.")
   await dialog.getByLabel("Amount").fill("250")
   await dialog.getByRole("button", { name: "Move $250.00" }).click()
   await expect(page.getByRole("link", { name: /Everyday checking/ })).toContainText("$9,257.20")

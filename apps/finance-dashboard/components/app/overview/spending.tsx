@@ -2,23 +2,25 @@
 
 import { SpendingBreakdown } from "@/components/spending-breakdown"
 import { CURRENCY, LOCALE } from "@/lib/config"
-import { lastMonth, spendingByCategory } from "@/lib/finance/spending"
+import { monthBehind, spendingByCategory } from "@/lib/finance/spending"
 import { formatDate } from "@/lib/format"
 import { anchor, transactionsPath } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 
-/** What last month's money went on, each category the way to its transactions. */
+/** What last month's money went on or, in the first one, this month's. Each category is the way to its transactions. */
 export function Spending() {
   const state = useAppState()
-  const month = lastMonth(state)
+  const month = monthBehind(state)
+  const categories = spendingByCategory(state, month)
+  if (!categories.length) return null
   return (
     <SpendingBreakdown
-      categories={spendingByCategory(state).map((category) => ({
+      categories={categories.map((category) => ({
         ...category,
         href: anchor(transactionsPath({ category: category.label, month })),
       }))}
       period={formatDate(month, "month")}
-      className="content-start"
+      className="flex-1 content-start"
       currency={CURRENCY}
       locale={LOCALE}
     />

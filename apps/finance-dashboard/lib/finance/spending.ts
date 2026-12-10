@@ -73,7 +73,11 @@ export const costs = (transactions: Transactions) =>
 export const listed = (...all: Map<string, number>[]) =>
   [...new Set([...SPENDING, ...all.flatMap((each) => [...each.keys()])])] as Spending[]
 
-/** What a month's money went on, with the month before for the change. */
+/** The month to look back on: the last whole one or, until anything was spent in one, this. */
+export const monthBehind = (state: State) =>
+  spentIn(state.transactions, lastMonth(state)) > 0 ? lastMonth(state) : thisMonth(state)
+
+/** What a month's money went on, with the month before for the change when there was one. */
 export function spendingByCategory({ transactions, today }: State, month = lastMonth({ today })) {
   const now = costs(inMonth(transactions, month))
   const before = costs(inMonth(transactions, addMonths(month, -1)))
@@ -82,9 +86,9 @@ export function spendingByCategory({ transactions, today }: State, month = lastM
       id: category.toLowerCase(),
       label: category,
       amount: now.get(category) ?? 0,
-      previous: before.get(category) ?? 0,
+      ...(before.size ? { previous: before.get(category) ?? 0 } : {}),
     }))
-    .filter(({ amount, previous }) => amount > 0 || previous > 0)
+    .filter(({ amount, previous = 0 }) => amount > 0 || previous > 0)
 }
 
 /** What a category has spent in a month, and may. Its limit is undefined until it has one. */

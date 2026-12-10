@@ -4,31 +4,29 @@ import * as React from "react"
 
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { SegmentedControl } from "@/components/ui/segmented-control"
-import { lastDays, netWorthHistory, weekly } from "@/lib/finance/balances"
-import { daysBetween, sameDay } from "@/lib/finance/dates"
+import { lastMonths } from "@/lib/finance/accounts"
+import { netWorthHistory } from "@/lib/finance/balances"
+import { sameDay } from "@/lib/finance/dates"
 import { cents, changeBetween } from "@/lib/finance/money"
-import { formatChange, formatMoney, formatSigned, tickerMoney } from "@/lib/format"
+import { formatChange, formatMoney, formatSigned, inThePast, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 import { Waterline } from "./waterline"
 
+/** How far back it can look, in months. */
 const RANGES = [
-  { value: "1", label: "1M", words: "month" },
-  { value: "3", label: "3M", words: "3 months" },
-  { value: "6", label: "6M", words: "6 months" },
-  { value: "12", label: "1Y", words: "year" },
+  { value: "1", label: "1M" },
+  { value: "3", label: "3M" },
+  { value: "6", label: "6M" },
+  { value: "12", label: "1Y" },
 ]
 
 /** The headline: what everything comes to, and how it got there. */
 export function NetWorth({ className }: { className?: string }) {
   const state = useAppState()
   const [months, setMonths] = React.useState("6")
-  const range = RANGES.find((each) => each.value === months)!
-
-  const daily = netWorthHistory(state)
-  const period = lastDays(daily, daysBetween(sameDay(state.today, -Number(months)), state.today))
-  // A year of days would be a thicket, so the longer ranges show the ends of weeks.
-  const points = Number(months) > 3 ? weekly(period) : period
+  const points = lastMonths(netWorthHistory(state), Number(months))
+  const past = inThePast(state, Number(months))
   const first = points[0]?.value ?? 0
   const now = points.at(-1)?.value ?? 0
   const change = cents(now - first)
@@ -47,23 +45,26 @@ export function NetWorth({ className }: { className?: string }) {
             <NumberTicker value={now} {...tickerMoney} />
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            <span className="font-medium text-foreground tabular-nums">
-              {formatSigned(change)} ({formatChange(changeBetween(first, now))})
-            </span>{" "}
-            in the past {range.words}
+            {change === 0 && state.since === state.today ? (
+              "The line starts today."
+            ) : (
+              <>
+                <span className="font-medium text-foreground tabular-nums">
+                  {formatSigned(change)} ({formatChange(changeBetween(first, now))})
+                </span>{" "}
+                {past}
+              </>
+            )}
           </p>
         </div>
-        <SegmentedControl
-          size="sm"
-          aria-label="Range"
-          options={RANGES.map(({ value, label }) => ({ value, label }))}
-          value={months}
-          onValueChange={setMonths}
-        />
+        {/* In the first month, they would all be the same. */}
+        {state.since > sameDay(state.today, -1) ? null : (
+          <SegmentedControl size="sm" aria-label="Range" options={RANGES} value={months} onValueChange={setMonths} />
+        )}
       </div>
       <Waterline
         points={points}
-        label={`Net worth over the past ${range.words}, from ${formatMoney(first)} to ${formatMoney(now)}`}
+        label={`Net worth ${past}, from ${formatMoney(first)} to ${formatMoney(now)}`}
       />
     </section>
   )

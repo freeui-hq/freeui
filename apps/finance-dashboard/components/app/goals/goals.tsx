@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Plus } from "lucide-react"
 
+import { Empty } from "@/components/app/empty"
 import { PageHeader } from "@/components/app/page-header"
 import { Button } from "@/components/ui/button"
 import { progressOf } from "@/lib/finance/planning"
@@ -28,37 +29,42 @@ export function Goals() {
         title="Goals"
         description="What your savings are for."
         actions={
-          <Button size="lg" onClick={newGoal}>
-            <Plus data-icon="inline-start" /> New goal
-          </Button>
+          goals.length ? (
+            <Button size="lg" onClick={newGoal}>
+              <Plus data-icon="inline-start" /> New goal
+            </Button>
+          ) : null
         }
       />
-      <SharedOut
-        onGive={(goal) => setOpened({ goal, all: true })}
-        onTake={(goal) => setOpened({ goal, task: "take" })}
-        onNew={newGoal}
-      />
       {goals.length ? (
-        <ul aria-label="Goals" className="grid gap-4 @4xl:grid-cols-2">
-          {goals.map((goal) => (
-            <GoalCard
-              key={goal.id}
-              goal={goal}
-              onOpen={() => setOpened({ goal, task: progressOf(goal) < 1 ? "add" : "take" })}
-            />
-          ))}
-        </ul>
+        <>
+          <SharedOut
+            onGive={(goal) => setOpened({ goal, all: true })}
+            onTake={(goal) => setOpened({ goal, task: "take" })}
+            onNew={newGoal}
+          />
+          <ul aria-label="Goals" className="grid gap-4 @4xl:grid-cols-2">
+            {goals.map((goal) => (
+              <GoalCard
+                key={goal.id}
+                goal={goal}
+                onOpen={() => setOpened({ goal, task: progressOf(goal) < 1 ? "add" : "take" })}
+              />
+            ))}
+          </ul>
+        </>
       ) : (
-        <div className="flex flex-col items-center gap-5 rounded-2xl border bg-card px-5 py-12 text-center shadow-xs">
-          <Porthole value={0} className="w-32" />
-          <div>
-            <p className="font-medium">No goals yet</p>
-            <p className="mt-1 text-sm text-muted-foreground">A goal sets part of your savings aside for something.</p>
-          </div>
-          <Button size="lg" onClick={newGoal}>
-            Make your first
-          </Button>
-        </div>
+        <Empty
+          drawing={<Porthole value={0} className="w-32" />}
+          title="No goals yet"
+          action={
+            <Button size="lg" onClick={newGoal}>
+              <Plus data-icon="inline-start" /> Make a goal
+            </Button>
+          }
+        >
+          A goal sets part of your savings aside for something, and says when you will get there.
+        </Empty>
       )}
       <GoalDialog opened={opened} onClose={() => setOpened(null)} />
     </div>

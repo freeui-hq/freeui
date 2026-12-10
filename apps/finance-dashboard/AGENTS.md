@@ -23,7 +23,7 @@ Halcyon is a personal finance app: accounts, spending, budgets, bills, goals and
 ### Where things are
 
 - `app/(app)/<page>/page.tsx`: a server file with the page's `metadata`, rendering one client component from `components/app/<page>/`. `app/(auth)` holds sign-in. The sidebar is the `nav` list in `components/app/shell.tsx`.
-- `components/app/`: the app's own components, a folder for each page. Shared ones sit at the top: `Panel` (every card), `PageHeader` (the top of every page), `ViewAll`, `Change` (a rise or fall), `CategoryMark`, `Field` and `AmountField` (forms), `toast()`.
+- `components/app/`: the app's own components, a folder for each page. Shared ones sit at the top: `Panel` (every card), `PageHeader` (the top of every page), `Empty` (a page with nothing on it yet), `ViewAll`, `Change` (a rise or fall), `CategoryMark`, `Field` and `AmountField` (forms), `toast()`.
 - `components/ui/` and `components/*.tsx`: installed from FreeUI (https://freeui.dev) and shadcn/ui. Installing one again overwrites it, so change the app's own components instead when you can.
 - `lib/data.ts`: `loadState()`, the one place the data comes from. Only that reads the sample, in `lib/finance/sample/`.
 - `lib/finance/`: the arithmetic. Pure functions of the state, which is `State` in `types.ts`, with unit tests in `tests/unit`. No React, no clock, no randomness. `check.ts` there checks what comes from outside the app, so a new field of `State` has to be added to it.
@@ -36,7 +36,7 @@ Halcyon is a personal finance app: accounts, spending, budgets, bills, goals and
 ### Rules
 
 - A figure is worked out once, in `lib/finance`, and every page that shows it calls the same function. Two pages never disagree. What came in and went out is always `inAndOut()`, which knows about refunds.
-- Anyone's state will do. An account is found by its `kind`, and there may be none of it, or three. Any list may be empty, and then the page says what will be there.
+- Anyone's state will do. An account is found by its `kind`, and there may be none of it, or three. Any list may be empty, and then the page says what will be there and leads to it.
 - Never `new Date()` without an argument, `Date.now()` or `Math.random()` while rendering, and never `toLocaleString()`. Today is `state.today`.
 - Colour comes from the theme's tokens: `bg-card`, `text-muted-foreground`, `bg-primary`, `text-positive`, `text-destructive`, `text-warm`, `var(--chart-1)` to `var(--chart-5)`. No hex colours. `.sea` is the deep water panel; use it once on a page at most.
 - Set figures in `tabular-nums`. That lines them up and is also what Hide amounts blurs.

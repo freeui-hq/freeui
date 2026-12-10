@@ -16,6 +16,9 @@ export function Kept({ period }: { period: Period }) {
   const rate = shareKept({ income, kept })
   const earlier = before(state, period)
   const then = earlier && shareKept(totalsIn(transactions, earlier))
+  const months = keptByMonth(transactions, period)
+  // Nothing came in to keep any of.
+  if (months.every(({ value }) => value === null)) return null
 
   return (
     <Panel title="Kept" description="What part of your income you kept.">
@@ -45,7 +48,7 @@ export function Kept({ period }: { period: Period }) {
         </p>
       </div>
       <MonthBars
-        months={keptByMonth(transactions, period)}
+        months={months}
         period={period}
         label="The part of your income you kept, by month"
         format={formatPercent}

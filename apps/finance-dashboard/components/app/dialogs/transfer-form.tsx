@@ -42,7 +42,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
     ) : value > balance ? (
       <>
         There is {balance > 0 ? <Amount>{formatMoney(balance)}</Amount> : "nothing"} in{" "}
-        {accountName(state, from).toLowerCase()}.
+        {accountName(state, from)}.
       </>
     ) : card && owed === 0 ? (
       "The card owes nothing."
@@ -61,7 +61,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
         Moved <Amount>{formatMoney(value)}</Amount>
       </>,
       {
-        description: `From ${accountName(state, from).toLowerCase()} to ${accountName(state, to).toLowerCase()}.`,
+        description: `From ${accountName(state, from)} to ${accountName(state, to)}.`,
         type: "success",
         action: { label: "Undo", onClick: undo },
       }

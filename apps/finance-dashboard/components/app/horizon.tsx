@@ -25,17 +25,42 @@ function swell({ y, length, rise }: (typeof DEPTHS)[number]) {
   return `M0,${y}${wave.repeat(WIDTH / length)}`
 }
 
+const water = `${swell(DEPTHS[0])}V${HEIGHT}H0Z`
+
 /**
  * Deep water with the sun going down on it, in the colours of `.sea`. What is put inside it floats on
  * the water, and the sky takes up the rest of its height.
  */
-export function Horizon({ className, children }: { className?: string; children: React.ReactNode }) {
+export function Horizon({
+  rising = false,
+  className,
+  children,
+}: {
+  /** Whether the sun comes up as it opens. */
+  rising?: boolean
+  className?: string
+  children: React.ReactNode
+}) {
   const id = React.useId()
+  const dawn =
+    rising && "transition-[translate,opacity] duration-1600 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
   return (
     <div className={cn("sea flex flex-col overflow-hidden", className)}>
       <div aria-hidden className="relative min-h-24 flex-1 overflow-hidden">
-        <span className="absolute top-full left-[70%] size-[36rem] -translate-1/2 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--warm)_42%,transparent),color-mix(in_oklab,var(--warm)_11%,transparent)_55%,transparent)]" />
-        <span className="absolute top-full left-[70%] size-28 -translate-1/2 rounded-full bg-warm sm:size-34" />
+        <span
+          className={cn(
+            "absolute top-full left-[70%] size-[36rem] -translate-1/2 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--warm)_42%,transparent),color-mix(in_oklab,var(--warm)_11%,transparent)_55%,transparent)]",
+            dawn,
+            rising && "starting:opacity-0"
+          )}
+        />
+        <span
+          className={cn(
+            "absolute top-full left-[70%] size-28 -translate-1/2 rounded-full bg-warm sm:size-34",
+            dawn,
+            rising && "starting:translate-y-0"
+          )}
+        />
       </div>
       <div className="relative">
         <svg
@@ -49,8 +74,14 @@ export function Horizon({ className, children }: { className?: string; children:
               <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.3} />
               <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
             </linearGradient>
+            {/* The sea itself, or the sun would show through the crests. */}
+            <linearGradient id={`${id}-sea`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--sea)" />
+              <stop offset="100%" stopColor="oklch(from var(--sea) calc(l - 0.04) c h)" />
+            </linearGradient>
           </defs>
-          <path d={`${swell(DEPTHS[0])}V${HEIGHT}H0Z`} fill={`url(#${id})`} />
+          <path d={water} fill={`url(#${id}-sea)`} />
+          <path d={water} fill={`url(#${id})`} />
           {DEPTHS.map((depth) => (
             <path
               key={depth.y}

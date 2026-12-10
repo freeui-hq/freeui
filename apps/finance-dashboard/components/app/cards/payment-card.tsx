@@ -50,6 +50,31 @@ const ICE: Colors = {
   "--ink": "oklch(from var(--sea) 0.3 0.06 h)",
 }
 
+/** Nothing but the contours, in the colours of the page. */
+const BLANK: Colors = {
+  "--sun": "color-mix(in oklab, var(--warm) 70%, var(--card))",
+  "--sun-low": "color-mix(in oklab, var(--warm) 70%, var(--card))",
+  "--chip": "transparent",
+  "--deep": "var(--card)",
+  "--shore": "color-mix(in oklab, var(--chart-1) 22%, var(--card))",
+  "--line": "var(--chart-1)",
+  "--shade": "transparent",
+  "--ink": "var(--foreground)",
+}
+
+/** A card there is none of yet. */
+export function BlankCard({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden
+      style={{ ...BLANK, "--lean-x": 0, "--lean-y": 0 } as React.CSSProperties}
+      className={cn("relative aspect-[856/540] overflow-hidden rounded-[4%/6.35%] border border-dashed border-ring/60", className)}
+    >
+      <Water kind="debit" />
+    </div>
+  )
+}
+
 /** The spring that Tilt Card leans with. */
 const SPRING = { stiffness: 220, damping: 22, mass: 0.6 }
 

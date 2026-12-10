@@ -1,6 +1,6 @@
 import { APP_NAME } from "@/lib/config"
 import { accountsOf } from "@/lib/finance/balances"
-import { lastMonth } from "@/lib/finance/spending"
+import { monthBehind } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
 
 import { monthName } from "../period"
@@ -12,7 +12,7 @@ import { DESK } from "./parts"
 
 /** Questions to begin with. */
 export const starters = (state: State) => [
-  `How much was dining in ${monthName(state, lastMonth(state))}?`,
+  `How much was dining in ${monthName(state, monthBehind(state))}?`,
   "How much is left this month?",
   "What bills are coming up?",
   DESK,

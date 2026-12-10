@@ -1,6 +1,7 @@
+import AxeBuilder from "@axe-core/playwright"
 import type { Locator, Page } from "@playwright/test"
 
-import { expect, test } from "./helpers"
+import { expect, overflow, test } from "./helpers"
 
 /* Taking Amara's money out, and putting in your own. */
 
@@ -190,3 +191,41 @@ test("a goal says what it is for, which can be changed and taken away", async ({
   await page.getByRole("button", { name: "Undo" }).first().click()
   await expect(goal).toContainText("A houseboat.")
 })
+
+/** What each page says with nothing on it, and the one thing to do next. */
+const NOTHING = [
+  { path: "/", says: "Calm water, and nothing on it yet", next: "Add an account" },
+  { path: "/assistant", says: "Nothing to ask about yet", next: "Add an account" },
+  { path: "/transactions", says: "No transactions yet", next: "Add transaction" },
+  { path: "/accounts", says: "No accounts yet", next: "Add an account" },
+  { path: "/cards", says: "No cards yet", next: "Add an account" },
+  { path: "/budgets", says: "No budget yet", next: "Set limits" },
+  { path: "/bills", says: "No bills yet", next: "Add a bill" },
+  { path: "/goals", says: "No goals yet", next: "Make a goal" },
+  { path: "/investments", says: "Nothing invested yet", next: "Add an account" },
+  { path: "/reports", says: "Nothing has come in or gone out yet", next: "Add a transaction" },
+]
+
+/** What people with other eyes, hands and ears would trip over. */
+async function obstacles(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()
+  return violations.map(({ id, nodes }) => `${id} at ${nodes.map((node) => node.target.join(" ")).join(", ")}`)
+}
+
+for (const theme of ["light", "dark"] as const) {
+  test(`every page with nothing on it says what will be there, and leads to it, in the ${theme}`, async ({ page }) => {
+    test.slow()
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
+    await startWithNothing(page)
+    for (const { path, says, next } of NOTHING) {
+      await page.goto(path)
+      const main = page.getByRole("main")
+      await expect(main.getByRole("heading", { level: 2, name: says })).toBeVisible()
+      await expect(main).not.toContainText("$")
+      expect(await overflow(page)).toBeLessThanOrEqual(0)
+      expect(await obstacles(page), path).toEqual([])
+      await main.getByRole("button", { name: next, exact: true }).first().click()
+      await expect(page.getByRole("dialog")).toBeVisible()
+    }
+  })
+}

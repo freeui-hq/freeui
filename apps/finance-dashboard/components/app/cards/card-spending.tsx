@@ -6,6 +6,7 @@ import { Bar } from "@/components/app/accounts/bar"
 import { CategoryMark } from "@/components/app/category-mark"
 import { Panel } from "@/components/app/panel"
 import { NumberTicker } from "@/components/ui/number-ticker"
+import { firstMonth } from "@/lib/finance/planning"
 import { costOf, inMonth, lastMonth, spendingByCategory, thisMonth } from "@/lib/finance/spending"
 import type { Card, Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, tickerMoney } from "@/lib/format"
@@ -26,10 +27,12 @@ export function CardSpending({ card, charges }: { card: Card; charges: Transacti
         <p className="text-3xl font-semibold tracking-tight">
           <NumberTicker value={costOf(inMonth(charges, thisMonth(state)))} {...tickerMoney} />
         </p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          <span className="tabular-nums">{formatMoney(costOf(inMonth(charges, lastMonth(state))))}</span> in all of{" "}
-          {formatDate(lastMonth(state), "month")}
-        </p>
+        {firstMonth(state) < thisMonth(state) ? (
+          <p className="mt-1 text-sm text-muted-foreground">
+            <span className="tabular-nums">{formatMoney(costOf(inMonth(charges, lastMonth(state))))}</span> in all of{" "}
+            {formatDate(lastMonth(state), "month")}
+          </p>
+        ) : null}
       </div>
       {categories.length ? (
         <ul className="-mx-2.5 -mb-2 flex flex-col">

@@ -2,8 +2,9 @@
 
 import * as React from "react"
 import { flushSync } from "react-dom"
-import { Plus } from "lucide-react"
+import { Banknote, House, Music, Plus } from "lucide-react"
 
+import { Afloat, Empty } from "@/components/app/empty"
 import { PageHeader } from "@/components/app/page-header"
 import { Button } from "@/components/ui/button"
 import { monthAsked, useAddress } from "@/lib/address"
@@ -48,30 +49,45 @@ export function Bills() {
     if (next) list.current?.scrollIntoView({ block: "nearest" })
   }
 
+  const isEmpty = !state.recurring.length
+  const add = (
+    <Button size="lg" onClick={() => openDialog({ kind: "bill", bill: "bill" })}>
+      <Plus data-icon="inline-start" /> Add a bill
+    </Button>
+  )
+
   return (
     <div className="@container flex flex-col gap-6">
       <PageHeader
         title="Bills"
         description="What is due, what is paid, and what comes next."
-        actions={
-          <Button size="lg" onClick={() => openDialog({ kind: "bill", bill: "bill" })}>
-            <Plus data-icon="inline-start" /> Add a bill
-          </Button>
-        }
+        actions={isEmpty ? null : add}
       />
       <div className="grid items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
-          <Glance />
+          {isEmpty ? null : <Glance />}
           <Calendar day={day} chosen={chosen} items={items} onMove={move} onChoose={choose} />
         </div>
-        <BillList
-          ref={list}
-          month={month}
-          day={chosen}
-          items={[...before, ...items]}
-          onShowAll={() => choose(null)}
-          className="@5xl:sticky @5xl:top-20"
-        />
+        {isEmpty ? (
+          <Empty
+            drawing={<Afloat icons={[House, Banknote, Music]} />}
+            title="No bills yet"
+            action={add}
+            // Before the calendar, where the two are one above the other.
+            className="@max-5xl:order-first"
+          >
+            What comes every month shows here, each on its day: rent, subscriptions, and your pay.
+          </Empty>
+        ) : (
+          <BillList
+            ref={list}
+            month={month}
+            day={chosen}
+            items={[...before, ...items]}
+            onShowAll={() => choose(null)}
+            className="@5xl:sticky @5xl:top-20"
+          />
+        )}
       </div>
     </div>
   )

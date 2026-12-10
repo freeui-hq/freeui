@@ -1,11 +1,15 @@
 "use client"
 
 import * as React from "react"
+import { Plus } from "lucide-react"
 
 import { TransactionRow } from "@/components/app/accounts/transaction-row"
+import { Empty } from "@/components/app/empty"
 import { PageHeader } from "@/components/app/page-header"
 import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
+import { Button } from "@/components/ui/button"
+import { openDialog } from "@/lib/dialogs"
 import { chargesOn } from "@/lib/finance/accounts"
 import { accountName } from "@/lib/finance/balances"
 import { accountHref } from "@/lib/paths"
@@ -13,7 +17,9 @@ import { useAppState } from "@/lib/store"
 
 import { CardControls } from "./card-controls"
 import { CardSpending } from "./card-spending"
-import { PaymentCard } from "./payment-card"
+import { BlankCard, PaymentCard } from "./payment-card"
+
+const ABOUT = "Spend, freeze and set limits."
 
 /** The cards themselves, and what can be done with the one that is chosen. */
 export function Cards() {
@@ -21,12 +27,29 @@ export function Cards() {
   const { cards, transactions } = state
   const [chosen, setChosen] = React.useState(cards[0]?.id)
   const card = cards.find((each) => each.id === chosen) ?? cards[0]
-  if (!card) return <PageHeader title="Cards" description="You have no cards yet." />
+  if (!card) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader title="Cards" description={ABOUT} />
+        <Empty
+          drawing={<BlankCard className="w-60" />}
+          title="No cards yet"
+          action={
+            <Button size="lg" onClick={() => openDialog({ kind: "account" })}>
+              <Plus data-icon="inline-start" /> Add an account
+            </Button>
+          }
+        >
+          A checking account or a credit card brings a card with it, to freeze and to set limits on.
+        </Empty>
+      </div>
+    )
+  }
 
   const charges = chargesOn(transactions, card)
   return (
     <div className="@container flex flex-col gap-6">
-      <PageHeader title="Cards" description="Spend, freeze and set limits." />
+      <PageHeader title="Cards" description={ABOUT} />
 
       <div className="grid items-start gap-x-8 gap-y-6 @4xl:grid-cols-[26rem_minmax(0,1fr)]">
         <fieldset className="grid min-w-0 gap-5 @2xl:grid-cols-2 @4xl:grid-cols-1">

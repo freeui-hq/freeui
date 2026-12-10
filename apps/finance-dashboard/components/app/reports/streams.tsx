@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils"
 import { useTapOutside } from "./use-tap-outside"
 
 /** The water the streams run through, in px. Its width stretches to the panel's. */
-const BASIN = {
+export const BASIN = {
   width: 1000,
   height: 460,
   meet: 300,
@@ -24,9 +24,9 @@ const BASIN = {
   sources: { room: 40, gap: 12 },
   uses: { room: 22, gap: 8 },
 }
-const WATER = "var(--chart-1)"
+export const WATER = "var(--chart-1)"
 /** The colour of what is kept, and of what comes out of what there was. */
-const SUN = "var(--warm)"
+export const SUN = "var(--warm)"
 const EASE = [0.22, 1, 0.36, 1] as const
 
 /**
@@ -220,7 +220,7 @@ function Figure({ term, value, note }: { term: React.ReactNode; value: number; n
  * The fill and the line of a stream, out of the mist on the left and clearest on the right. A lit
  * one also parts from the rest of the water, where the streams meet.
  */
-function Water({ id, colour, opacity, lit = false }: { id: string; colour: string; opacity: number; lit?: boolean }) {
+export function Water({ id, colour, opacity, lit = false }: { id: string; colour: string; opacity: number; lit?: boolean }) {
   const meet = BASIN.meet / BASIN.width
   const stops: [offset: number, colour: string, opacity: number][] = [
     [0, colour, 0],
@@ -239,7 +239,7 @@ function Water({ id, colour, opacity, lit = false }: { id: string; colour: strin
 }
 
 /** A stream: its water, the line of its surface, and the contours of its depth. */
-function Ribbon({ stream, water }: { stream: Stream; water: string }) {
+export function Ribbon({ stream, water }: { stream: Stream; water: string }) {
   const line = { fill: "none", stroke: `url(#${water}-line)`, vectorEffect: "non-scaling-stroke" }
   return (
     <>
@@ -291,7 +291,7 @@ function StreamLabel({
     <li
       className={cn(
         "@2xl:absolute @2xl:top-(--y) @2xl:-translate-y-1/2",
-        side === "source" ? "@2xl:start-5 @2xl:w-36" : "@2xl:end-5 @2xl:w-63"
+        side === "source" ? "@2xl:start-5 @2xl:w-42" : "@2xl:end-5 @2xl:w-63"
       )}
       style={{ "--y": `${stream.y}px` } as React.CSSProperties}
     >

@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { CATEGORIES, type Category } from "@/lib/categories"
+import { openDialog } from "@/lib/dialogs"
 import { accountName, accountsOf } from "@/lib/finance/balances"
 import { readTransactions, type ImportedRow, type ImportResult, type Problem } from "@/lib/finance/import"
 import { formatDate, formatMoney, formatSigned } from "@/lib/format"
@@ -77,6 +78,23 @@ function Import({ onDone }: { onDone: () => void }) {
     if (chosen) read(chosen.name, await chosen.text())
   }
 
+  if (!accounts.length) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <p className="text-sm text-muted-foreground">There is no account to put them in yet.</p>
+        <Button
+          size="lg"
+          onClick={() => {
+            onDone()
+            openDialog({ kind: "account" })
+          }}
+        >
+          Add an account
+        </Button>
+      </div>
+    )
+  }
+
   if (!file?.rows.length) return <FilePicker onChoose={choose} failed={file} />
 
   const { name, text, isTurned, rows, problems } = file
@@ -102,7 +120,7 @@ function Import({ onDone }: { onDone: () => void }) {
     )
     onDone()
     toast(`Added ${transactionsWord(wanted.length)}`, {
-      description: `To ${accountName(state, account).toLowerCase()}.`,
+      description: `To ${accountName(state, account)}.`,
       type: "success",
       action: { label: "Undo", onClick: undo },
     })

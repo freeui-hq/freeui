@@ -9,11 +9,11 @@ import { CURRENCY, LOCALE } from "@/lib/config"
 import { historyOf, lastMonths } from "@/lib/finance/accounts"
 import { cents, changeBetween } from "@/lib/finance/money"
 import type { Account } from "@/lib/finance/types"
-import { formatChange, formatSigned, tickerMoney } from "@/lib/format"
+import { formatChange, formatSigned, inThePast, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-import { RangeControl, rangeInWords } from "./range"
+import { RangeControl } from "./range"
 
 const TITLES: Record<Account["kind"], string> = { checking: "Balance", savings: "Balance", credit: "Owed", brokerage: "Value" }
 
@@ -41,14 +41,14 @@ export function Balance({ account }: { account: Account }) {
             {/* From one side of zero to the other is no percentage. */}
             {first * now > 0 ? ` (${formatChange(changeBetween(first, now))})` : ""}
           </span>{" "}
-          in the past {rangeInWords(months)}
+          {inThePast(state, months)}
         </p>
       </div>
       <AreaChart
         series={[{ id: account.id, label: TITLES[account.kind], points }]}
         // Down to zero shows how much there is. A portfolio hardly moves at that scale, so its line fits the chart instead.
         variant={account.kind === "brokerage" ? "line" : "area"}
-        label={`${account.name} over the past ${rangeInWords(months)}`}
+        label={`${account.name} ${inThePast(state, months)}`}
         height={260}
         currency={CURRENCY}
         locale={LOCALE}

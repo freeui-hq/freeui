@@ -21,7 +21,6 @@ export function AccountList() {
   const summaries = accountSummaries(state)
   return (
     <div className="flex min-w-0 flex-col divide-y self-start rounded-2xl border bg-card shadow-xs">
-      {summaries.length ? null : <p className="p-5 text-sm text-muted-foreground">Each of your accounts shows here.</p>}
       {GROUPS.filter(({ kinds }) => summaries.some(({ kind }) => kinds.includes(kind))).map(({ id, label, kinds }) => (
         <section key={id} aria-label={label} className="px-5 pt-4 pb-2">
           <h2 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">

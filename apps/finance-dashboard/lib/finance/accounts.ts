@@ -42,11 +42,11 @@ export const historyOf = (state: State, account: Account): Point[] =>
     value: account.kind === "credit" ? cents(0 - value) : value,
   }))
 
-/** The last months of a history. A year of days would be a thicket, so the longer spans keep the ends of weeks. */
+/** The last months of a history. A year of days would be a thicket, so a long one keeps the ends of weeks. */
 export function lastMonths(points: Point[], months: number) {
   const last = points.at(-1)?.date
   const span = last ? lastDays(points, daysBetween(sameDay(last, -months), last)) : points
-  return months > 3 ? weekly(span) : span
+  return span.length > 100 ? weekly(span) : span
 }
 
 /** Money into and out of an account in a month. */

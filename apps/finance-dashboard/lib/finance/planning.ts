@@ -56,9 +56,11 @@ export const spendingUpTo = (state: State, category: string, month: string, coun
     .filter((each) => each >= firstMonth(state))
     .map((each) => ({ month: each, spent: spentIn(state.transactions, each, category) }))
 
-/** What a category spends in a month, averaged over the last three whole ones. */
-export const usualSpending = (state: State, category: string) =>
-  cents(sum([1, 2, 3].map((back) => spentIn(state.transactions, addMonths(thisMonth(state), -back), category))) / 3)
+/** What a category spends in a month, averaged over the last three whole ones, or as many as there have been. */
+export function usualSpending(state: State, category: string) {
+  const months = [1, 2, 3].map((back) => addMonths(thisMonth(state), -back)).filter((month) => month >= firstMonth(state))
+  return cents(sum(months.map((month) => spentIn(state.transactions, month, category))) / Math.max(1, months.length))
+}
 
 /** What arrives in a month as pay, before any bonus. */
 export const monthlyPay = (state: State) =>

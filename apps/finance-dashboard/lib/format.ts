@@ -1,8 +1,8 @@
 import { CURRENCY, LOCALE } from "@/lib/config"
-import { dayOfMonth, daysBetween, firstDay, lastDay, monthOf } from "@/lib/finance/dates"
+import { dayOfMonth, daysBetween, firstDay, lastDay, monthOf, sameDay } from "@/lib/finance/dates"
 import { goalOutlook } from "@/lib/finance/goals"
 import { cents } from "@/lib/finance/money"
-import type { Goal } from "@/lib/finance/types"
+import type { Goal, State } from "@/lib/finance/types"
 
 const number = (options: Intl.NumberFormatOptions) => new Intl.NumberFormat(LOCALE, options)
 const date = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE, { ...options, timeZone: "UTC" })
@@ -83,6 +83,13 @@ export function formatPeriod({ from, to }: { from: string; to: string }) {
   if (from === to) return formatDate(to, "full")
   if (first === last) return `${formatDate(last, "month")} ${dayOfMonth(from)} to ${dayOfMonth(to)}, ${year}`
   return `${formatDate(from, isThatYear ? "short" : "full")} to ${formatDate(to, "full")}`
+}
+
+/** "in the past 3 months" or, for someone who has not been here as long as that, "since Dec 1". */
+export function inThePast({ today, since }: Pick<State, "today" | "since">, months: number) {
+  if (since === today) return "today"
+  if (sameDay(today, -months) < since) return `since ${formatDate(since)}`
+  return `in the past ${months === 1 ? "month" : months === 12 ? "year" : `${months} months`}`
 }
 
 /** "Today", "Yesterday", "3 days ago" or "Dec 1", counted back from today. */

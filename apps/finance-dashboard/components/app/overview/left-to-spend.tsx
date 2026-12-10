@@ -11,7 +11,7 @@ import { openDialog } from "@/lib/dialogs"
 import { nextPay, upcomingBills } from "@/lib/finance/bills"
 import { sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
-import { thisMonth } from "@/lib/finance/spending"
+import { spentIn, thisMonth } from "@/lib/finance/spending"
 import { formatDate, formatMoney, formatWhole, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils"
 /** What the budgets leave for the rest of the month, and what is coming before the next pay. */
 export function LeftToSpend({ className }: { className?: string }) {
   const state = useAppState()
+  const isPlanned = Object.keys(state.limits).length > 0
   const total = leftToSpend(state)
   const { limit, spent, setAside, left } = total
   const month = formatDate(thisMonth(state), "month")
@@ -26,10 +27,12 @@ export function LeftToSpend({ className }: { className?: string }) {
 
   const pay = nextPay(state)
   const bills = upcomingBills(state).filter((bill) => !pay || bill.due < pay.due)
+  const all = spentIn(state.transactions, thisMonth(state))
+  if (!isPlanned && !all && !pay && !bills.length) return null
 
   return (
-    <Panel title={`Left to spend in ${month}`} className={className}>
-      {Object.keys(state.limits).length ? (
+    <Panel title={`${isPlanned ? "Left to spend" : "Spent"} in ${month}`} className={className}>
+      {isPlanned ? (
         <div>
           <p className={cn("text-3xl font-semibold tracking-tight", left < 0 && "text-destructive")}>
             <NumberTicker value={left} {...tickerMoney} />
@@ -56,13 +59,17 @@ export function LeftToSpend({ className }: { className?: string }) {
           </p>
         </div>
       ) : (
-        <p className="text-sm text-pretty text-muted-foreground">
-          Say what each category may spend in a month, on{" "}
-          <Link href="/budgets" className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-            Budgets
-          </Link>
-          , and what is left of it shows here.
-        </p>
+        <div>
+          <p className="text-3xl font-semibold tracking-tight">
+            <NumberTicker value={all} {...tickerMoney} />
+          </p>
+          <p className="mt-1 text-sm text-pretty text-muted-foreground">
+            <Link href="/budgets" className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              Set a budget
+            </Link>
+            , and what is left of it shows here.
+          </p>
+        </div>
       )}
 
       <dl className="mt-auto grid gap-2.5 border-t pt-4 text-sm empty:border-t-0">

@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation"
 
 import { PageHeader } from "@/components/app/page-header"
-import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
 import { CashFlowChart } from "@/components/cash-flow-chart"
 import { PortfolioPerformance } from "@/components/portfolio-performance"
@@ -19,9 +18,11 @@ import { useAppState } from "@/lib/store"
 
 import { AccountTiles } from "./account-tiles"
 import { AttentionList } from "./attention-list"
+import { Beginning } from "./beginning"
 import { GoalsCard } from "./goals-card"
 import { LeftToSpend } from "./left-to-spend"
 import { NetWorth } from "./net-worth"
+import { NextSteps } from "./next-steps"
 import { RecentTransactions } from "./recent-transactions"
 import { Spending } from "./spending"
 
@@ -30,13 +31,38 @@ const money = { currency: CURRENCY, locale: LOCALE }
 /** As many transactions as stand as tall as the bills beside them, 56px each to their 75px. */
 const asTallAs = (bills: number) => Math.max(8, Math.floor((bills * 75 + 80) / 56))
 
+/** A wide panel beside a 22rem one or, where there is only one of them, that one across the page. */
+function Pair({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="grid gap-4 not-has-[>:not(:empty)]:hidden @5xl:has-[>:not(:empty)+:not(:empty)]:grid-cols-[minmax(0,1fr)_22rem]">
+      {children}
+    </div>
+  )
+}
+
+/** Panels one under another, on one side of a pair. */
+const Stack = ({ children }: { children: React.ReactNode }) => (
+  <div className="flex min-w-0 flex-col gap-4 empty:hidden">{children}</div>
+)
+
 /**
  * The overview: what everything comes to, what needs doing, every account, then where the money
- * came from and went, what is due and what it is being saved for.
+ * came from and went, what is due and what it is being saved for. What there is nothing of yet is
+ * left out, and said once, in what comes next.
  */
 export function Overview() {
   const router = useRouter()
   const state = useAppState()
+  const name = state.profile.name.split(" ")[0]
+  if (!state.accounts.length) {
+    return (
+      <div className="@container/overview flex flex-col gap-6">
+        <PageHeader title={`Welcome, ${name}`} />
+        <Beginning />
+      </div>
+    )
+  }
+
   const months = cashFlow(state)
   const bills = upcomingBills(state).map(({ id, recurring, due, amount, status }) => ({
     id,
@@ -46,54 +72,63 @@ export function Overview() {
     href: anchor(billsPath(due)),
     ...(status === "scheduled" ? { status } : {}),
   }))
+  const watched = watchlist(state)
+
+  const flow = months.some(({ income, spending }) => income || spending) ? (
+    <CashFlowChart
+      months={months}
+      description="Every account, by month"
+      // Blue beside the spending's orange, rather than the green of money that comes in.
+      className="flex-1 [--positive:initial]"
+      {...money}
+    />
+  ) : null
+  const recent = state.transactions.length ? (
+    <RecentTransactions
+      count={asTallAs(bills.length)}
+      // Where nothing is beside them, eight will do.
+      className="@max-5xl/overview:[&_li:nth-child(n+9)]:hidden"
+    />
+  ) : null
+  const due = bills.length ? (
+    <UpcomingBills bills={bills} today={state.today} actions={<ViewAll href="/bills" what="bills" />} {...money} />
+  ) : null
 
   return (
-    <div className="@container/overview flex flex-col gap-6">
+    // The pairs are closer to each other than to the rest.
+    <div className="@container/overview flex flex-col gap-6 [&>div.grid+div.grid]:-mt-2">
       <PageHeader
-        title={`Welcome back, ${state.profile.name.split(" ")[0]}`}
+        title={`Welcome back, ${name}`}
         description={`Here is your money on ${formatDate(state.today, "long")}.`}
       />
 
-      {/* A wide column beside a 22rem one, all the way down the page. */}
-      <div className="grid gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <Pair>
         <NetWorth />
         <LeftToSpend />
-      </div>
+      </Pair>
 
       <AttentionList />
+      <NextSteps />
       <AccountTiles />
 
-      <div className="grid gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="flex min-w-0 flex-col gap-4">
-          {months.some(({ income, spending }) => income || spending) ? (
-            <CashFlowChart
-              months={months}
-              description="Every account, by month"
-              // Blue beside the spending's orange, rather than the green of money that comes in.
-              className="flex-1 [--positive:initial]"
-              {...money}
-            />
-          ) : (
-            <Panel title="Cash flow" className="flex-1">
-              <p className="text-sm text-pretty text-muted-foreground">
-                What comes in and goes out each month shows here, once there has been a whole one.
-              </p>
-            </Panel>
-          )}
-          <GoalsCard />
-        </div>
-        <Spending />
-        {/* Where nothing is beside them, eight will do. */}
-        <RecentTransactions
-          count={asTallAs(bills.length)}
-          className="@max-5xl/overview:[&_li:nth-child(n+9)]:hidden"
-        />
-        <UpcomingBills
-          bills={bills}
-          today={state.today}
-          actions={<ViewAll href="/bills" what="bills" />}
-          {...money}
-        />
+      {/* Until there has been a whole month, what is under the cash flow and the spending moves up. */}
+      <Pair>
+        <Stack>
+          {flow ?? recent}
+          {state.goals.length ? <GoalsCard /> : null}
+        </Stack>
+        <Stack>
+          <Spending />
+          {flow ? null : due}
+        </Stack>
+      </Pair>
+      {flow ? (
+        <Pair>
+          {recent}
+          {due}
+        </Pair>
+      ) : null}
+      <Pair>
         {state.holdings.length ? (
           <PortfolioPerformance
             history={portfolioHistory(state)}
@@ -102,20 +137,16 @@ export function Overview() {
             actions={<ViewAll href="/investments" what="investments" />}
             {...money}
           />
-        ) : (
-          <Panel title="Investments" actions={<ViewAll href="/investments" what="investments" />}>
-            <p className="text-sm text-pretty text-muted-foreground">
-              What you own shows here, with what it is worth and how it is doing.
-            </p>
-          </Panel>
-        )}
-        <Watchlist
-          items={watchlist(state)}
-          description="At today's close"
-          onNavigate={(href) => router.push(href)}
-          {...money}
-        />
-      </div>
+        ) : null}
+        {watched.length ? (
+          <Watchlist
+            items={watched}
+            description="At today's close"
+            onNavigate={(href) => router.push(href)}
+            {...money}
+          />
+        ) : null}
+      </Pair>
     </div>
   )
 }

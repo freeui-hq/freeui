@@ -9,14 +9,17 @@ import { Button } from "@/components/ui/button"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { useAddress } from "@/lib/address"
 import { APP_NAME } from "@/lib/config"
+import { firstMonth } from "@/lib/finance/planning"
 import { lastMonths, monthSoFar, reportCsv, totalsIn } from "@/lib/finance/reports"
 import { lastMonth, thisMonth } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPeriod } from "@/lib/format"
 import { useAppState } from "@/lib/store"
+import { cn } from "@/lib/utils"
 
 import { CategoryTrends } from "./category-trends"
 import { Kept } from "./kept"
+import { NoReports } from "./no-reports"
 import { Streams } from "./streams"
 import { TopPlaces } from "./top-places"
 import { YearByDay } from "./year-by-day"
@@ -44,6 +47,8 @@ function save(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+const ABOUT = "Where it came from, and where it went."
+
 /** Where the money came from and where it went, over a period to choose. */
 export function Reports() {
   const state = useAppState()
@@ -51,8 +56,10 @@ export function Reports() {
   const [asked, ask] = useAddress()
   // Nothing is announced until the period changes: what the page shows on arrival is not news.
   const [changed, setChanged] = React.useState(false)
+  // Until there is a month to look back on, there is only this one.
+  const isFirst = firstMonth(state) === thisMonth(state)
   const called = (id: string | null) => periods.find((each) => each.id === id)
-  const { id, period } = called(asked.get("period")) ?? called(USUAL)!
+  const { id, period } = called(isFirst ? "this" : asked.get("period")) ?? called(USUAL)!
   const { income, spending } = totalsIn(state.transactions, period)
 
   function exportCsv() {
@@ -61,11 +68,20 @@ export function Reports() {
     toast(`Exported ${formatPeriod(period)}`, { type: "success", description: `Saved as ${name}.` })
   }
 
+  if (!state.transactions.length) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader title="Reports" description={ABOUT} />
+        <NoReports />
+      </div>
+    )
+  }
+
   return (
     <div className="@container flex flex-col gap-6">
       <PageHeader
         title="Reports"
-        description="Where it came from, and where it went."
+        description={ABOUT}
         actions={
           <>
             <SegmentedControl
@@ -87,7 +103,7 @@ export function Reports() {
                   </>
                 ),
               }))}
-              className="max-sm:w-full print:hidden max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center"
+              className={cn("max-sm:w-full print:hidden max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center", isFirst && "hidden")}
             />
             <Button variant="outline" size="lg" className="max-sm:flex-1 print:hidden" onClick={() => window.print()}>
               <Printer data-icon="inline-start" /> Print
@@ -103,9 +119,13 @@ export function Reports() {
       </p>
 
       <Streams period={period} />
-      <YearByDay period={period} />
-      <CategoryTrends period={period} />
-      <div className="grid gap-4 @2xl:grid-cols-2">
+      {isFirst ? null : (
+        <>
+          <YearByDay period={period} />
+          <CategoryTrends period={period} />
+        </>
+      )}
+      <div className="grid gap-4 @2xl:has-[>:nth-child(2)]:grid-cols-2">
         <TopPlaces period={period} />
         <Kept period={period} />
       </div>

@@ -53,7 +53,7 @@ export function CardControls({ card }: { card: Card }) {
             ? owedOn(state, state.today, [account]) === 0
               ? "It owes nothing."
               : "Nothing pays it off by itself yet."
-            : `Spends from ${accountName(state, card.account).toLowerCase()}.`
+            : `Spends from ${accountName(state, card.account)}.`
       }
     >
       <Toggle

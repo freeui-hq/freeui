@@ -23,7 +23,7 @@ import { MonthBars } from "./month-bars"
 import { Remaining } from "./remaining"
 
 function LimitForm({ category, limit, onDone }: { category: Spending; limit: number | undefined; onDone: () => void }) {
-  const state = useAppState()
+  const usual = usualSpending(useAppState(), category)
   const [text, setText] = React.useState(typed(limit))
   const [error, setError] = React.useState<string>()
   const input = React.useRef<HTMLInputElement>(null)
@@ -57,10 +57,11 @@ function LimitForm({ category, limit, onDone }: { category: Spending; limit: num
           label="Monthly limit"
           error={error}
           hint={
-            <>
-              It averaged <span className="tabular-nums">{formatWhole(usualSpending(state, category))}</span> over the
-              last three months.
-            </>
+            usual > 0 ? (
+              <>
+                It averages <span className="tabular-nums">{formatWhole(usual)}</span> a month.
+              </>
+            ) : undefined
           }
           ref={input}
           compact
@@ -105,7 +106,7 @@ function Detail({ category, month, onClose }: { category: Spending; month: strin
             </span>
             <Remaining spent={spent} limit={limit} />
           </p>
-          <BudgetBar spent={spent} limit={limit} className="mt-3 h-2.5" />
+          {limit === undefined ? null : <BudgetBar spent={spent} limit={limit} className="mt-3 h-2.5" />}
         </div>
         <MonthBars category={category} month={month} limit={limit} />
         <LimitForm category={category} limit={limit} onDone={onClose} />

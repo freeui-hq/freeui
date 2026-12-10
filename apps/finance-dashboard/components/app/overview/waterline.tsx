@@ -40,7 +40,8 @@ export function Waterline({ points, label }: { points: Point[]; label: string })
   const line = curve(surface) + toEdge
   const depths = DEPTHS.map(({ down, reach, opacity }) => ({
     opacity,
-    d: curve(calm(surface, reach).map((point) => ({ x: point.x, y: point.y + down }))) + toEdge,
+    // Calmer than the surface, and never out of the water.
+    d: curve(calm(surface, reach).map(({ x, y }, i) => ({ x, y: Math.max(y + down, surface[i]!.y + down / 2) }))) + toEdge,
   }))
 
   const last = points.length - 1

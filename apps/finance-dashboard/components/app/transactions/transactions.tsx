@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { Plus, Upload, X } from "lucide-react"
+import { Plus, ShoppingBasket, TrainFront, Upload, Utensils, X } from "lucide-react"
 
 import { CategoryMark } from "@/components/app/category-mark"
+import { Afloat, Empty } from "@/components/app/empty"
 import { PageHeader } from "@/components/app/page-header"
 import { Panel } from "@/components/app/panel"
 import { TransactionsTable, type TransactionFilters } from "@/components/transactions-table"
@@ -73,6 +74,17 @@ export function Transactions() {
     return { in: income, out: spending }
   }
 
+  const actions = (
+    <>
+      <Button variant="outline" size="lg" onClick={() => setImporting(true)}>
+        <Upload data-icon="inline-start" /> Import
+      </Button>
+      <Button size="lg" onClick={() => openDialog({ kind: "transaction" })}>
+        <Plus data-icon="inline-start" /> Add transaction
+      </Button>
+    </>
+  )
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -87,16 +99,7 @@ export function Transactions() {
             "Every account, newest first. Choose one for its receipt."
           )
         }
-        actions={
-          <>
-            <Button variant="outline" size="lg" onClick={() => setImporting(true)}>
-              <Upload data-icon="inline-start" /> Import
-            </Button>
-            <Button size="lg" onClick={() => openDialog({ kind: "transaction" })}>
-              <Plus data-icon="inline-start" /> Add transaction
-            </Button>
-          </>
-        }
+        actions={transactions.length ? actions : null}
       />
       {listed.length ? (
         <TransactionsTable
@@ -122,14 +125,16 @@ export function Transactions() {
           }}
           className={LOOK}
         />
-      ) : (
-        <Panel title={transactions.length ? "No transactions match" : "No transactions yet"}>
+      ) : transactions.length ? (
+        <Panel title="No transactions match">
           <p className="text-sm text-pretty text-muted-foreground">
-            {transactions.length
-              ? "Clear what they are narrowed to, above, and the rest show here."
-              : "What you spend and what you are paid shows here. Add a transaction, or import a file from your bank."}
+            Clear what they are narrowed to, above, and the rest show here.
           </p>
         </Panel>
+      ) : (
+        <Empty drawing={<Afloat icons={[ShoppingBasket, Utensils, TrainFront]} />} title="No transactions yet" action={actions}>
+          What you spend and what you are paid shows here. Add it as you go, or bring in a file from your bank.
+        </Empty>
       )}
       <ImportDialog open={importing} onOpenChange={setImporting} />
     </div>

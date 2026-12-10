@@ -177,7 +177,7 @@ export function BillList({
         ))}
         {groups.length ? null : (
           <p className="pb-2 text-sm text-muted-foreground">
-            {day ? "Nothing on this day." : "What comes every month shows here: bills, subscriptions and pay."}
+            {day ? "Nothing on this day." : `Nothing in ${formatDate(month, "month")}.`}
             {next ? ` Next is ${next.recurring.name}, on ${formatDate(next.due)}.` : ""}
           </p>
         )}

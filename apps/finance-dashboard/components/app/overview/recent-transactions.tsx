@@ -15,11 +15,6 @@ export function RecentTransactions({ count = 7, className }: { count?: number; c
   const { transactions } = state
   return (
     <Panel title="Recent transactions" actions={<ViewAll href="/transactions" what="transactions" />} className={className}>
-      {transactions.length ? null : (
-        <p className="text-sm text-pretty text-muted-foreground">
-          The latest ones show here. Add one, or bring in a file from your bank on the transactions page.
-        </p>
-      )}
       <ul className="-mx-2.5 -mb-2 flex flex-col">
         {transactions.slice(0, count).map((t) => (
           <li key={t.id}>
