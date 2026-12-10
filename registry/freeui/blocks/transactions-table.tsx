@@ -59,6 +59,8 @@ export interface TransactionsTableProps extends Omit<React.ComponentProps<"secti
   onFiltersChange?: (filters: TransactionFilters) => void
   /** What stands before each row and on its receipt, such as the category's icon, in place of the initials. Screen readers skip it. */
   mark?: (transaction: Transaction) => React.ReactNode
+  /** What the listed transactions brought in and took out, for an app that counts it its own way, such as a refund as that much less spent. */
+  totals?: (transactions: Transaction[]) => { in: number; out: number }
   /** Adds an Edit button to a transaction's receipt. It closes the receipt and calls this with the transaction. */
   onEdit?: (transaction: Transaction) => void
   currency?: string
@@ -229,6 +231,11 @@ function narrowing(filters: TransactionFilters) {
 const cameIn = (t: Transaction) => t.amount > 0 && !t.transfer
 const wentOut = (t: Transaction) => t.amount < 0 && !t.transfer
 
+function inAndOut(transactions: Transaction[]) {
+  const sum = (some: Transaction[]) => some.reduce((total, t) => total + t.amount, 0)
+  return { in: sum(transactions.filter(cameIn)), out: 0 - sum(transactions.filter(wentOut)) }
+}
+
 function matches(
   transaction: Dated,
   filters: TransactionFilters,
@@ -338,6 +345,7 @@ export function TransactionsTable({
   filters: givenFilters,
   onFiltersChange,
   mark,
+  totals = inAndOut,
   onEdit,
   currency = "USD",
   locale = "en-US",
@@ -450,12 +458,7 @@ export function TransactionsTable({
   ]
   const activeChoices = choices.filter((choice) => filters[choice.key]).length
 
-  let totalIn = 0
-  let totalOut = 0
-  for (const t of shown) {
-    if (cameIn(t)) totalIn += t.amount
-    if (wentOut(t)) totalOut -= t.amount
-  }
+  const total = totals(shown)
   const noun = (n: number) => (n === 1 ? "transaction" : "transactions")
   const summary =
     shown.length === transactions.length
@@ -789,7 +792,7 @@ export function TransactionsTable({
                 <span aria-hidden>·</span>
                 <span>
                   <NumberTicker
-                    value={totalIn}
+                    value={total.in}
                     format={currencyFormat}
                     locales={locale}
                     className="text-foreground"
@@ -799,7 +802,7 @@ export function TransactionsTable({
                 <span aria-hidden>·</span>
                 <span>
                   <NumberTicker
-                    value={totalOut}
+                    value={total.out}
                     format={currencyFormat}
                     locales={locale}
                     className="text-foreground"

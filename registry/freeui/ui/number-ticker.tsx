@@ -40,7 +40,7 @@ const INSEPARABLE = /(?=\p{L})[\u0590-\u08ff]|[\u061c\u200f]|\p{M}/u
 
 /**
  * Key glyphs by place value, counted from the right, so the ones column stays the ones column
- * when the number gains or loses digits. Symbols are keyed by role: a prefix ("$", "-") and a
+ * when the number gains or loses digits. Symbols are keyed by role: a prefix ("$", "−") and a
  * suffix ("%") keep their identity, and a separator belongs to the digit place it follows.
  */
 function toGlyphs(text: string): Glyph[] {
@@ -105,7 +105,8 @@ export function NumberTicker({
     () => served?.figure ?? figure
   )
   if (served && served.figure !== current) setServed(null)
-  const text = served?.text ?? formatter.format(shown)
+  // A true minus is as wide as the plus, and is read out as minus.
+  const text = served?.text ?? formatter.format(shown).replace("-", "−")
   const glyphs = toGlyphs(text)
 
   // The glyphs are flex items, which right-to-left text would lay out from the right, reversing the

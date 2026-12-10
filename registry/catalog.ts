@@ -2187,6 +2187,11 @@ export const registry: RegistryEntry[] = [
         description: "Draws what stands before each row, and larger on its receipt, such as the category's icon in a circle of 2rem. Defaults to the initials. Screen readers skip it, so put nothing in it to press.",
       },
       {
+        name: "totals",
+        type: "(transactions: Transaction[]) => { in: number; out: number }",
+        description: "Adds up the money in and out that the table shows for the transactions it lists, when your app counts it another way, such as a refund as that much less spent. By default every amount above zero is in and every one below is out, transfers aside.",
+      },
+      {
         name: "onEdit",
         type: "(transaction: Transaction) => void",
         description: "Adds an Edit button to a transaction's receipt. It closes the receipt and calls this with the transaction.",
