@@ -4,11 +4,11 @@ import { APP_NAME } from "@/lib/config"
 
 export { expect }
 
-/** Waits until React has taken the page over, so that what a test types and presses is heard. */
+/** Waits until React has taken the page over, down to the last control, so that what a test types and presses is heard. */
 const ready = (page: Page) =>
   page.waitForFunction(() => {
-    const main = document.querySelector("main")
-    return main !== null && Object.keys(main).some((key) => key.startsWith("__reactProps$"))
+    const parts = document.querySelectorAll("main, main :is(a, button, input, select, textarea)")
+    return parts.length > 0 && [...parts].every((part) => Object.keys(part).some((key) => key.startsWith("__reactProps$")))
   })
 
 /** Safari logs a request it gave up on, such as a page being fetched ahead when another was opened. */

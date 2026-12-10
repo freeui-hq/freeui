@@ -13,8 +13,8 @@ for (const { path, title, heading } of PAGES) {
 
     for (const theme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
-      // Colours fade from one theme to the other, and contrast is judged once they have.
-      await page.waitForTimeout(400)
+      // Opened again, so that no colour is caught on its way from one theme to the other.
+      await page.goto(path)
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()
       expect(
         violations.map(({ id, nodes }) => `${theme}: ${id} at ${nodes.map((node) => node.target.join(" ")).join(", ")}`)
