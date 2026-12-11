@@ -70,7 +70,7 @@ export default function AiAnswerDemo() {
   const [sent, setSent] = React.useState(0)
   // Answers the visitor asked for, with Replay or a follow-up.
   const [asked, setAsked] = React.useState(0)
-  const chunks = CHUNKS[question]
+  const chunks = CHUNKS[question]!
   const streaming = sent < chunks.length
 
   React.useEffect(() => {
@@ -119,7 +119,7 @@ export default function AiAnswerDemo() {
       </div>
       {/* The first answer, finished and invisible, keeps the preview from growing as text arrives. */}
       <div aria-hidden className="invisible col-start-1 row-start-1 flex flex-col gap-10">
-        <AiAnswer question={FIRST} answer={ANSWERS[FIRST]} sources={SOURCES} followUps={FOLLOW_UPS} />
+        <AiAnswer question={FIRST} answer={ANSWERS[FIRST]!} sources={SOURCES} followUps={FOLLOW_UPS} />
         <div className="h-8" />
       </div>
     </div>
