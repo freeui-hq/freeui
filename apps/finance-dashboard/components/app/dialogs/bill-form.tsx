@@ -200,7 +200,7 @@ export function BillForm({ bill }: { bill: Recurring | Kind }) {
       )}
 
       {isTransfer ? null : (
-        <div className={isCost ? "grid grid-cols-2 gap-4" : undefined}>
+        <div className={isCost ? "grid gap-x-4 gap-y-5 sm:grid-cols-2" : undefined}>
           {isCost ? (
             <Field label="Category">
               {(control) => (

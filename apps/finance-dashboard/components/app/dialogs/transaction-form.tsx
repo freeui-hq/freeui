@@ -179,7 +179,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
         )}
       </Field>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
         <Field label="Category">
           {(control) => (
             <NativeSelect {...control} className="w-full" value={category} onChange={(event) => setPicked(event.target.value as Category)}>
