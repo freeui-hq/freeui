@@ -102,7 +102,7 @@ test("an account of your own can be added, opened, changed and removed", async (
   await expect(page.getByRole("link", { name: /Beach pot/ })).toBeVisible()
 })
 
-test("removing an account says what goes with it, and takes it", async ({ page }) => {
+test("removing an account says what goes with it, and takes it", async ({ page, isMobile }) => {
   await page.goto("/accounts/checking")
   await page.getByRole("button", { name: "Change", exact: true }).click()
   const dialog = page.getByRole("dialog")
@@ -115,6 +115,13 @@ test("removing an account says what goes with it, and takes it", async ({ page }
   await expect(page.getByRole("region", { name: "Net worth" })).toContainText("$68,001.44")
   await page.goto("/cards")
   await expect(page.getByRole("radio")).toHaveCount(1)
+  // What the one that is left has spent is right under it, where there is room beside what can be done with it.
+  if (isMobile) return
+  const [card, spent] = await Promise.all([
+    page.getByRole("group", { name: "Choose a card" }).boundingBox(),
+    page.getByRole("region", { name: "Spent in December" }).boundingBox(),
+  ])
+  expect(spent!.y - card!.y - card!.height).toBeLessThan(30)
 })
 
 test("a transaction asks for an account first, and then for itself", async ({ page }) => {
@@ -304,6 +311,17 @@ for (const theme of ["light", "dark"] as const) {
   })
 }
 
+/** How much of its drawing the steepest line of money on a page goes up or down. 1 is all of it. */
+const steepest = (page: Page) =>
+  page.getByRole("main").evaluate((main) => {
+    const lines = main.querySelectorAll<SVGPathElement>(
+      "[data-slot=sparkline] path, [data-variant=line] path, [aria-roledescription=chart] path[stroke-width='2.5']"
+    )
+    const height = (part: Element) => part.getBoundingClientRect().height
+    const drawn = [...lines].filter((line) => height(line.ownerSVGElement!) > 0)
+    return Math.max(0, ...drawn.map((line) => height(line) / height(line.ownerSVGElement!)))
+  })
+
 test("someone can begin with nothing, and every page is about them", async ({ page }) => {
   test.slow()
   await startWithNothing(page)
@@ -355,7 +373,7 @@ test("someone can begin with nothing, and every page is about them", async ({ pa
     "/investments": ["Nothing invested yet"],
     "/reports": ["December 1 to 9, 2026", "$58.70", "Green grocer"],
     "/settings": ["1 account, 3 transactions, 2 monthly payments, 1 budget, and 1 goal"],
-    "/assistant": ["How much was dining in December?"],
+    "/assistant": ["How much was transport in December?"],
   }
   for (const [path, says] of Object.entries(story)) {
     await page.goto(path)
@@ -363,6 +381,8 @@ test("someone can begin with nothing, and every page is about them", async ({ pa
     await expect(main, path).not.toContainText(/NaN|undefined|Infinity|Invalid|What comes next|Kestrel|Juniper|Lantern|Rainy|Lisbon/)
     expect(await overflow(page), path).toBeLessThanOrEqual(0)
     expect(await obstacles(page), path).toEqual([])
+    // They have spent 2.4% of what they had, which is no cliff.
+    expect(await steepest(page), path).toBeLessThan(0.4)
   }
 
   await main.getByPlaceholder("Ask a question").fill("How am I doing?")
