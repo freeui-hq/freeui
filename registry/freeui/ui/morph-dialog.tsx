@@ -211,6 +211,16 @@ function focusedNow() {
   return focused
 }
 
+/** Hands focus back as a dialog goes, unless it went somewhere of its own accord. */
+function giveBack(dialog: HTMLElement, to: Element | null) {
+  const focused = document.activeElement
+  if (focused && focused !== document.body && !dialog.contains(focused)) return
+  if (to instanceof HTMLElement) to.focus({ preventScroll: true })
+  // That may be out of reach itself, behind another one.
+  const below = layers.at(-1)?.dialog
+  if (below) focusOn(below)
+}
+
 /**
  * What a dialog goes in: the page, unless it is opened from something that is in front of that, such
  * as a native dialog. Out of one of Base UI's it goes where those put what is opened in them.
@@ -307,10 +317,11 @@ export function ModalDialog({
       // way back. Strict Mode comes through here as well, and goes on at once.
       dialog.style.display = "none"
       queueMicrotask(() => {
-        if (dialog.isConnected && dialog.style.display === "none") state.current.onGone()
+        if (!dialog.isConnected) giveBack(dialog, document.getElementById(triggerId) ?? before)
+        else if (dialog.style.display === "none") state.current.onGone()
       })
     }
-  }, [])
+  }, [triggerId, before])
 
   // What it is in may close, as an app's own dialog may do once it has opened this one. Then nothing
   // of it would be there to see, with the page out of reach.
@@ -340,14 +351,7 @@ export function ModalDialog({
     const check = () => {
       if (open || shown.get() > 0 || !isOpenNow(dialog)) return
       leave(dialog)
-      const back = document.getElementById(triggerId) ?? before
-      const focused = document.activeElement
-      // Unless it went somewhere of its own accord.
-      const isLost = !focused || focused === document.body || dialog.contains(focused)
-      if (isLost && back instanceof HTMLElement) back.focus({ preventScroll: true })
-      // That may be out of reach itself, behind another one.
-      const below = layers.at(-1)?.dialog
-      if (isLost && below) focusOn(below)
+      giveBack(dialog, document.getElementById(triggerId) ?? before)
       latest.current.onGone()
     }
     const animation = animate(shown, open ? 1 : 0, {
