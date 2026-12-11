@@ -87,10 +87,11 @@ export const canArrive = ({ recurring, status }: Occurrence) =>
 export const isEstimate = ({ recurring: item, due, status }: Occurrence) =>
   status !== "paid" && item.amounts !== undefined && !(monthOf(due) in item.amounts)
 
-/** This month's bills and subscriptions, and anything late: what is left to pay, how much of that is late, and what is paid. */
-export function billTotals(state: State) {
-  const all = occurrences(state).filter(isBill)
-  const overdue = late(state)
+/** A month's bills and subscriptions, and what of it is late: what is left to pay, how much of that is late, and what is paid. */
+export function billTotals(state: State, month = thisMonth(state)) {
+  const all = occurrences(state, month).filter(isBill)
+  // What is late from a month before is still to pay in this one.
+  const overdue = late(state).filter(({ due }) => month === thisMonth(state) || monthOf(due) === month)
   const toPay = [...overdue, ...all.filter(({ status }) => status !== "paid" && status !== "overdue")]
   const paid = all.filter(({ status }) => status === "paid")
   const part = (bills: Occurrence[]) => ({ bills, amount: sum(bills.map((bill) => bill.amount)) })

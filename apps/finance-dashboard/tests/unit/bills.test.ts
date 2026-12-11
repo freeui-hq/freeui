@@ -141,6 +141,23 @@ describe("what is late", () => {
   })
 })
 
+test("what there is to pay, and what is paid, is of the month that is asked about", () => {
+  const bills = [recurring("Rent", 1, 900), recurring("Gym", 7, 39), recurring("Phone", 28, 45, { autopay: false })]
+  const december = [paid("Rent:2026-12", "2026-12-01", -900), paid("Rent:2027-01", "2026-12-09", -910)]
+  const november = [paid("Rent:2026-11", "2026-11-01", -900), paid("Gym:2026-11", "2026-11-07", -39)]
+  const found = state(bills, [...december, ...november], { since: "2026-11-01" })
+  const totals = (month?: string) => {
+    const { count, toPay, overdue, paid } = billTotals(found, month)
+    return { count, toPay: toPay.amount, overdue: overdue.amount, paid: paid.amount }
+  }
+  // November's phone bill is late, and so is December's gym.
+  expect(totals("2026-11")).toEqual({ count: 3, toPay: 45, overdue: 45, paid: 939 })
+  expect(totals("2026-12")).toEqual({ count: 4, toPay: 129, overdue: 84, paid: 900 })
+  expect(totals()).toEqual(totals("2026-12"))
+  // January's rent was paid early.
+  expect(totals("2027-01")).toEqual({ count: 3, toPay: 84, overdue: 0, paid: 910 })
+})
+
 describe("a card's payment", () => {
   const blue: Account = { id: "blue", name: "Blue", kind: "credit", opening: -420.75 }
   const payment = (day: number): Recurring => ({

@@ -65,7 +65,7 @@ export function Bills() {
       />
       <div className="grid items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-4">
-          {isEmpty ? null : <Glance />}
+          {isEmpty ? null : <Glance month={month} />}
           <Calendar day={day} chosen={chosen} items={items} onMove={move} onChoose={choose} />
         </div>
         {isEmpty ? (
