@@ -2,6 +2,7 @@
 
 import { SpendingBreakdown } from "@/components/spending-breakdown"
 import { CURRENCY, LOCALE } from "@/lib/config"
+import { addMonths } from "@/lib/finance/dates"
 import { monthBehind, spendingByCategory } from "@/lib/finance/spending"
 import { formatDate } from "@/lib/format"
 import { anchor, transactionsPath } from "@/lib/paths"
@@ -19,8 +20,16 @@ export function Spending() {
         ...category,
         href: anchor(transactionsPath({ category: category.label, month })),
       }))}
+      top={5}
+      rest={{ href: anchor(transactionsPath({ month })) }}
+      heads={{
+        label: "Category",
+        amount: "Spent",
+        share: "Share",
+        change: `Against ${formatDate(addMonths(month, -1), "month")}`,
+      }}
       period={formatDate(month, "month")}
-      className="flex-1 content-start"
+      className="flex-1"
       currency={CURRENCY}
       locale={LOCALE}
     />
