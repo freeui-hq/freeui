@@ -67,6 +67,26 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 /** Lower case without accents, so "cafe" finds "Café". */
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 
+/** Sentences that run on. It goes by the same name as long as one of them is left. */
+type Paragraph = { name: string; sentences: CitedSentence[] }
+
+/** The paragraphs of a draft. `before` is what there was until now. */
+function paragraphsOf(draft: CitedSentence[], before: Paragraph[]): Paragraph[] {
+  const groups: CitedSentence[][] = []
+  for (const sentence of draft) {
+    if (sentence.paragraph || !groups.length) groups.push([sentence])
+    else groups.at(-1)!.push(sentence)
+  }
+  const names = new Map(before.flatMap(({ name, sentences }) => sentences.map(({ id }) => [id, name] as const)))
+  const taken = new Set<string>()
+  return groups.map((sentences) => {
+    let name = sentences.map(({ id }) => names.get(id)).find(Boolean) ?? sentences[0]!.id
+    while (taken.has(name)) name += "'"
+    taken.add(name)
+    return { name, sentences }
+  })
+}
+
 /** "2 sentences need a source", or another look where what is wrong differs. */
 function summary(issues: string[]) {
   const [first] = issues
@@ -124,8 +144,13 @@ function EditBar() {
     if (typeof bar.showPopover === "function" && !bar.matches(":popover-open")) bar.showPopover()
     const update = () => place(bar, sentence)
     update()
-    const observer = new ResizeObserver(update)
-    observer.observe(sentence.closest("p") ?? sentence)
+    // Out of sight when its sentence is, as where a box scrolled it away.
+    const seen = new IntersectionObserver(([entry]) => {
+      bar.style.visibility = entry?.isIntersecting === false ? "hidden" : ""
+    })
+    seen.observe(sentence)
+    const resized = new ResizeObserver(update)
+    resized.observe(sentence.closest("p") ?? sentence)
     const view = window.visualViewport
     sentence.addEventListener("input", update)
     window.addEventListener("scroll", update, { capture: true, passive: true })
@@ -133,7 +158,8 @@ function EditBar() {
     view?.addEventListener("resize", update)
     view?.addEventListener("scroll", update)
     return () => {
-      observer.disconnect()
+      seen.disconnect()
+      resized.disconnect()
       sentence.removeEventListener("input", update)
       window.removeEventListener("scroll", update, { capture: true })
       window.removeEventListener("resize", update)
@@ -504,10 +530,13 @@ export function CitationEditor({
       if (byId.has(source) && !numbers.has(source)) numbers.set(source, numbers.size + 1)
     }
   }
-  const paragraphs: CitedSentence[][] = []
-  for (const sentence of sentences) {
-    if (sentence.paragraph || !paragraphs.length) paragraphs.push([sentence])
-    else paragraphs.at(-1)!.push(sentence)
+  // A paragraph stays the same element when its first sentence goes, or another one above it comes,
+  // and so do its sentences, with focus and what is being typed.
+  const [shown, setShown] = React.useState(() => ({ sentences, paragraphs: paragraphsOf(sentences, []) }))
+  let { paragraphs } = shown
+  if (sentences !== shown.sentences) {
+    paragraphs = paragraphsOf(sentences, paragraphs)
+    setShown({ sentences, paragraphs })
   }
   const issues = sentences.flatMap(({ issue }) => issue ?? [])
   const panelSentence = sentences.find((sentence) => sentence.id === panel?.sentence)
@@ -539,9 +568,12 @@ export function CitationEditor({
 
   /** Takes a sentence out. One that still has words closes up first. */
   function remove(which: string, closesUp: boolean) {
-    const index = sentences.findIndex((sentence) => sentence.id === which)
-    textOf((sentences[index + 1] ?? sentences[index - 1])?.id)?.focus()
     const holder = holderOf(which)
+    // Focus goes on to the next one, unless it went elsewhere.
+    if (holder?.contains(document.activeElement)) {
+      const index = sentences.findIndex((sentence) => sentence.id === which)
+      textOf((sentences[index + 1] ?? sentences[index - 1])?.id)?.focus()
+    }
     if (!holder || !closesUp || reduce) return drop(which)
     const closing = holder.animate({ fontSize: "0px", opacity: 0 }, { duration: 240, easing: EASING, fill: "forwards" })
     const done = () => {
@@ -617,6 +649,7 @@ export function CitationEditor({
       const anchor = textOf(which)
       if (anchor) show(which, anchor)
     } else if (action === "delete") {
+      textOf(which)?.focus()
       flushSync(() => setEditing(null))
       remove(which, true)
     } else if (editable && editing?.id !== which && target.closest("[data-text]")) {
@@ -760,9 +793,9 @@ export function CitationEditor({
         className="flex flex-col gap-4 [overflow-wrap:anywhere]"
       >
         {paragraphs.length ? null : <p className="text-muted-foreground">There is nothing in this draft.</p>}
-        {paragraphs.map((paragraph, index) => (
-          <p key={index}>
-            {paragraph.map(({ id: which, text, issue, sources: cited = [] }) => (
+        {paragraphs.map((paragraph) => (
+          <p key={paragraph.name}>
+            {paragraph.sentences.map(({ id: which, text, issue, sources: cited = [] }) => (
               <React.Fragment key={which}>
                 <Sentence
                   id={which}
