@@ -90,6 +90,8 @@ export function SegmentedControl({
             className={cn(
               "relative inline-flex items-center gap-1.5 rounded-full font-medium whitespace-nowrap transition-colors",
               "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              // On a touch screen there are 44px to press, past the edges and up to the next one.
+              "pointer-coarse:min-w-10 pointer-coarse:justify-center pointer-coarse:after:absolute pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:-inset-y-2",
               size === "sm" ? "h-7 px-3 text-xs" : "h-8 px-4 text-sm",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
             )}

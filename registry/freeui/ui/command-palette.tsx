@@ -29,7 +29,14 @@ type Section = { group: string; entries: Entry[] }
 /** Lower case without accents, so "cafe" finds "Café". */
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 
-/** 0 when a word matches nowhere. A word counts most in the label, then the keywords, then the description. */
+/** Whether one of the words in a text starts with this one. */
+const hasStart = (text: string, word: string) =>
+  text.split(/[^\p{L}\p{N}]+/u).some((each) => each.startsWith(word))
+
+/**
+ * 0 when a word matches nowhere. A word counts for more at the start of another than inside one, and
+ * either way most in the label, then the keywords, then the description.
+ */
 function score(item: CommandPaletteItem, words: string[]) {
   const label = fold(item.label)
   const keywords = fold(item.keywords ?? "")
@@ -37,16 +44,20 @@ function score(item: CommandPaletteItem, words: string[]) {
   let total = 0
   for (const word of words) {
     const points = label.startsWith(word)
-      ? 8
-      : label.includes(` ${word}`)
-        ? 6
-        : label.includes(word)
-          ? 4
-          : keywords.includes(word)
-            ? 2
-            : description.includes(word)
-              ? 1
-              : 0
+      ? 14
+      : hasStart(label, word)
+        ? 13
+        : hasStart(keywords, word)
+          ? 12
+          : hasStart(description, word)
+            ? 11
+            : label.includes(word)
+              ? 3
+              : keywords.includes(word)
+                ? 2
+                : description.includes(word)
+                  ? 1
+                  : 0
     if (!points) return 0
     total += points
   }
@@ -123,7 +134,7 @@ export interface CommandPaletteProps extends Omit<
 /**
  * A search dialog for pages and actions. A native modal dialog keeps focus inside, closes on
  * Escape and hands focus back. The input is a combobox over grouped results: every word must
- * match, the label counts most, the arrows wrap and Enter runs the active item.
+ * match, the starts of words and the label count most, the arrows wrap and Enter runs the active item.
  */
 export function CommandPalette({
   items,
@@ -314,9 +325,13 @@ export function CommandPalette({
           <button
             type="button"
             onClick={close}
-            className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 shrink-0 rounded-md border px-1.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-[3px]"
+            className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 shrink-0 rounded-md border px-1.5 py-0.5 text-xs transition-colors outline-none focus-visible:ring-[3px] pointer-coarse:-me-2 pointer-coarse:h-11 pointer-coarse:border-transparent pointer-coarse:px-2 pointer-coarse:text-sm"
           >
-            Esc<span className="sr-only"> to close</span>
+            <span className="pointer-coarse:hidden">
+              Esc<span className="sr-only"> to close</span>
+            </span>
+            {/* A touch screen seldom has a key for it. */}
+            <span className="hidden pointer-coarse:inline">Close</span>
           </button>
         </div>
 

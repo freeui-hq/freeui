@@ -1053,6 +1053,7 @@ export default function Spring() {
       { name: "formatValue", type: "(value: number) => string", description: "Formats values on the axis, in the tooltip and in the table. Defaults to compact currency on the axis ($40K) and whole currency elsewhere ($41,250), or cents when the data has them." },
       { name: "formatDate", type: "(date: string) => string", description: "Formats the ISO dates on the axis, in the tooltip and in the table. Defaults to a format picked from the spacing of the dates (months, days or hours), in UTC." },
       { name: "height", type: "number", default: "240", description: "Height in px, date labels included. The legend adds to it." },
+      { name: "minRange", type: "number", default: "0", description: "The least difference the height stands for, in the values' own units, so a small change looks small. Without it, lines fit the data however close together it is." },
       { name: "yAxis", type: "boolean", default: "true", description: "Value labels on the left." },
       { name: "grid", type: "boolean", default: "true", description: "Horizontal grid lines at each value label. Zero gets a stronger line." },
       { name: "legend", type: "boolean", description: "A legend above the chart. Shown by default for two or more series." },
@@ -1085,6 +1086,7 @@ export default function Spring() {
       { name: "variant", type: '"line" | "area"', default: '"line"', description: "A line, or a line over a fill that fades downward." },
       { name: "trend", type: '"auto" | "up" | "down" | "flat"', default: '"auto"', description: "The direction it shows, which picks the colour and the words screen readers hear. auto compares the last value with the first." },
       { name: "color", type: "string", description: "Any CSS colour, in place of the trend's: var(--destructive) for a figure where up is bad, such as spending." },
+      { name: "minRange", type: "number", default: "0", description: "The least difference the height stands for, in the values' own units, so a small change looks small. Without it, any change fills the box." },
       { name: "label", type: "string", description: "What it shows, such as \"Cash balance, last 12 weeks\". Screen readers hear it with the direction. Leave it out when the sparkline is decoration." },
       { ...classNameProp, description: "Size and extra classes, merged last so they win. Defaults to h-8 w-full." },
       { name: "...props", type: "ComponentProps<'div'>", description: "Other attributes go to the root element." },
@@ -1835,7 +1837,7 @@ export default function Spring() {
     dependencies: ["motion"],
     uses: ["copy-button", "streaming-text", "text-shimmer"],
     whenToUse:
-      "The message list of an AI chat, above a prompt composer. It fills the height its parent gives it and scrolls on its own, so put it in a flex column or grid row that has a height. Pass every message, with streaming true on the reply that is still arriving, and thinking while you wait for the first token; end thinking in the same update that adds the reply, so the reply takes the Thinking row's place. Set stopped on a reply that Stop cut short. While the reader is at the end it follows new text; once they scroll up it stays put and Jump to latest takes them back. Replies render with Streaming Text (paragraphs, lists, bold, inline and fenced code); user messages show as typed. Copy appears on finished replies, Regenerate and Retry only when you pass their handlers. A polite live region says when the assistant is thinking, when a reply finishes and when something fails, and never reads tokens. For one AI answer without a conversation around it, use Streaming Text on its own.",
+      "The message list of an AI chat, above a prompt composer. It fills the height its parent gives it and scrolls on its own, so put it in a flex column or grid row that has a height. Pass every message, with streaming true on the reply that is still arriving, and thinking while you wait for the first token; end thinking in the same update that adds the reply, so the reply takes the Thinking row's place. Set stopped on a reply that Stop cut short. While the reader is at the end it follows new text; once they scroll up it stays put and Jump to latest takes them back. Replies render with Streaming Text (paragraphs, lists, bold, inline and fenced code); user messages show as typed. Copy appears on finished replies, Regenerate and Retry only when you pass their handlers, and renderUnder puts a chart, a table or sources under a reply. A polite live region says when the assistant is thinking, when a reply finishes and when something fails, and never reads tokens. For one AI answer without a conversation around it, use Streaming Text on its own.",
     props: [
       {
         name: "messages",
@@ -1844,6 +1846,7 @@ export default function Spring() {
           "The conversation, oldest first. Keep ids stable: a message renders and animates once per id. Mark a reply that Stop cut short with stopped, so bold or code left open keeps its look.",
       },
       { name: "thinking", type: "boolean", default: "false", description: "The assistant is preparing a reply: a Thinking row follows the last message." },
+      { name: "renderUnder", type: "(message: ChatMessage) => ReactNode", description: "What goes under the words of a reply once it has ended, such as a chart. It slides open. Your messages can have fields of their own for it to read." },
       { name: "onRegenerate", type: "(id: string) => void", description: "Adds Regenerate to finished replies, called with the reply's id." },
       { name: "onRetry", type: "(id: string) => void", description: "Adds Retry to messages with an error, called with the message's id." },
       { name: "assistantName", type: "string", default: '"Kite"', description: "Shown next to the assistant's mark and used in announcements." },
@@ -2072,6 +2075,12 @@ export default function Spring() {
         default: "6",
         description: "The range shown first. When ranges leaves it out, the longest range is shown.",
       },
+      {
+        name: "labels",
+        type: "{ income?: string; spending?: string; net?: string; share?: string; over?: string }",
+        description:
+          'Other names for the figures, such as "Came in" for the income. share follows how much of the income was saved, "23% of income", and over how much more was spent, "12% more than income". Any left out keep theirs.',
+      },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
       {
         name: "locale",
@@ -2096,12 +2105,19 @@ export default function Spring() {
     example: example("spending-breakdown"),
     uses: ["donut-chart"],
     whenToUse:
-      "The overview or budgets page of a personal finance app, to show where a month's money went and what changed since the month before. Pass each category's amount and, for the change, previous; the card ranks them itself. What was spent is a positive amount. An amount of zero or less was not spent, so it has no slice and adds nothing to the total, and one below zero is listed last as a refund, in --positive if your theme defines it. A rise shows ▲ in the destructive colour and a fall ▼ in a quiet one, because less spending is the good direction, and the arrow carries the direction so it never rests on colour alone. Keep it to about eight categories and fold the rest into Other. Hovering, focusing or tapping a row highlights its slice and shows it in the donut's hole, and hovering or tapping a slice highlights its row. The list is one tab stop with the arrow keys, Home and End between rows, and each row reads its amount, share and change, with the change's direction in words. Give a category href, such as the way to its transactions, and its row is a link with a tab stop of its own. Inside an app's shell, pass onNavigate={router.push} from a client component, so a plain click or Enter on a row moves on the client and the shell keeps its state. Every other prop can come from a server page. For income against spending over months use Cash Flow, and for a split without changes, such as a portfolio by asset class, Donut Chart alone.",
+      "The overview or budgets page of a personal finance app, to show where a month's money went and what changed since the month before. Pass each category's amount and, for the change, previous; the card ranks them itself. What was spent is a positive amount. An amount of zero or less was not spent, so it has no slice and adds nothing to the total, and one below zero is listed last as a refund, in --positive if your theme defines it. A rise shows ▲ in the destructive colour and a fall ▼ in a quiet one, because less spending is the good direction, and the arrow carries the direction so it never rests on colour alone. With more than about eight categories, pass top, and the smallest share one row. Hovering, focusing or tapping a row highlights its slice and shows it in the donut's hole, and hovering or tapping a slice highlights its row. The list is one tab stop with the arrow keys, Home and End between rows, and each row reads its amount, share and change, with the change's direction in words. Give a category href, such as the way to its transactions, and its row is a link with a tab stop of its own. Inside an app's shell, pass onNavigate={router.push} from a client component, so a plain click or Enter on a row moves on the client and the shell keeps its state. Every other prop can come from a server page. For income against spending over months use Cash Flow, and for a split without changes, such as a portfolio by asset class, Donut Chart alone.",
     props: [
       {
         name: "categories",
         type: "{ id: string; label: string; amount: number; previous?: number; href?: string }[]",
         description: "The categories, in any order; the list ranks them, largest first. amount is what was spent, and below zero it is a refund. previous is the amount in the period before, for the change. href makes the row a link.",
+      },
+      { name: "top", type: "number", description: "How many of the largest have a row and a slice of their own. The rest share one, after them. Without it, every category has its own." },
+      { name: "rest", type: "{ label?: string; href?: string }", description: 'What the rest are called together, "Other" unless you say, and where their row leads.' },
+      {
+        name: "heads",
+        type: "{ label: string; amount: string; share: string; change: string }",
+        description: 'What to write over the figures in the list, such as { label: "Category", amount: "Spent", share: "Share", change: "Since October" }. Without it, nothing is.',
       },
       { name: "period", type: "string", description: 'The period shown, such as "November", beside the heading and in the chart\'s name.' },
       { name: "title", type: "string", default: '"Spending by category"', description: "Heading of the card, which also names it for screen readers." },
@@ -2163,7 +2179,7 @@ export default function Spring() {
     dependencies: ["motion"],
     uses: ["number-ticker", "segmented-control", "sparkline"],
     whenToUse:
-      `Stocks, funds or coins someone follows, beside a portfolio or on an investing dashboard. Pass each symbol's last price, its change on the day as a fraction and its recent closes, oldest first. The badge and the sparkline take the colour of the day's change, so each row reads up or down at a glance, and an arrow and a sign carry it without colour. ${positiveNote} The control sorts by symbol from A to Z, by price from highest, or by change from the biggest gain; rows slide to their new places, and screen readers hear the new order. Give a row href to make it a link to the symbol's page; rows without one are plain. In an app, pass onNavigate={router.push} from a client component, so a plain click or Enter on a row moves on the client and a Dashboard Shell around the card keeps its state; modifier and middle clicks still open the link the browser's way. Prices are Number Tickers, so new prices roll their digits, and a list sorted by price or change moves its rows. A price below the currency's smallest unit keeps four significant digits, so $0.0042 never reads $0.00. The columns have fixed widths, so prices and badges line up and nothing shifts while digits roll; on narrow cards the name is cut short with an ellipsis. actions sits at the end of the header, after the sort control, for a link to the full list. For positions with shares, value and weight, use Holdings, and for one symbol over time use Area Chart.`,
+      `Stocks, funds or coins someone follows, beside a portfolio or on an investing dashboard. Pass each symbol's last price, its change on the day as a fraction and its recent closes, oldest first. The badge takes the colour of the day's change, so each row reads up or down at a glance, and an arrow and a sign carry it without colour. The sparkline is of many days, so it takes no side. ${positiveNote} The control sorts by symbol from A to Z, by price from highest, or by change from the biggest gain; rows slide to their new places, and screen readers hear the new order. Give a row href to make it a link to the symbol's page; rows without one are plain. In an app, pass onNavigate={router.push} from a client component, so a plain click or Enter on a row moves on the client and a Dashboard Shell around the card keeps its state; modifier and middle clicks still open the link the browser's way. Prices are Number Tickers, so new prices roll their digits, and a list sorted by price or change moves its rows. A price below the currency's smallest unit keeps four significant digits, so $0.0042 never reads $0.00. The columns have fixed widths, so prices and badges line up and nothing shifts while digits roll; on narrow cards the name is cut short with an ellipsis. actions sits at the end of the header, after the sort control, for a link to the full list. For positions with shares, value and weight, use Holdings, and for one symbol over time use Area Chart.`,
     props: [
       {
         name: "items",
@@ -2355,6 +2371,8 @@ export default function Spring() {
       { name: "title", type: "string", default: '"Upcoming bills"', description: "Heading of the card, which also names the section." },
       { name: "description", type: "ReactNode", description: "Line under the heading, such as which accounts pay the bills." },
       { name: "actions", type: "ReactNode", description: "Controls at the end of the header, such as a link to every bill." },
+      { name: "scheduledLabel", type: "string", default: '"Scheduled"', description: 'What marks a bill that a payment is set up for, such as "Pays itself".' },
+      { name: "cents", type: "boolean", default: "false", description: 'Writes the cents when no amount has any: "$950.00" rather than "$950".' },
       {
         name: "onNavigate",
         type: "(href: string) => void",
