@@ -27,9 +27,9 @@ const COUNT = new RegExp(
 const BEFORE_NAMES = new Set(
   "about on at to for from in with by of my the a an our any some called and or vs versus than compare did does is are was were pay paid paying owe".split(" ")
 )
-/** Words after "at" that are not a place. Any other is, as in "at Best Buy". */
+/** Words after "at" that are not a place. Any others are, as in "at Best Buy". */
 const NO_PLACES = new Set(
-  "the a an my our any all each every this that these those least most first last once end work home night shops stores places".split(" ")
+  "the a an my our any all each every this that these those least most first last once end work home night shops stores places about around in on for from to and or than with by of besides".split(" ")
 )
 /** What money can be spent at, on or in, though a question with one of these in it is mostly about something else. */
 const BOUGHT = / (?:at|on|in) (?:the |my )?(market|stocks?|shares?|investments?|debt|cash) /
@@ -156,7 +156,12 @@ export function read(text: string, state: State): Question {
   const about = bill && !isList ? [] : inCategories
 
   // Words that name nothing, and that it cannot do without, may be in what a transaction says, or in the note on it.
-  const isPlaceName = (i: number) => left[i - 1] === "at" && !NO_PLACES.has(left[i]) && !left[i].includes("_")
+  // It cannot do without the name of a place, whatever else that means: "Best Buy".
+  const isPlaceName = (i: number): boolean =>
+    i > 0 &&
+    !NO_PLACES.has(left[i]) &&
+    !left[i].includes("_") &&
+    (left[i - 1] === "at" || (isFiller(left[i - 1]) && isPlaceName(i - 1)))
   const needed = left.filter((word, i) => !isFiller(word) || word === bought || isPlaceName(i))
   const isMentioned = (some: string) => state.transactions.some((t) => mentions(t, some))
   const mention = [needed.join(" "), ...[...needed].reverse()].find((some) => some !== "" && isMentioned(some))

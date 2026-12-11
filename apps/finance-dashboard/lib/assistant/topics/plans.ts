@@ -221,9 +221,10 @@ function oneGoal(state: State, goal: Goal, q: Question): Answer {
   const says = () => {
     if (left === 0) return `${goal.name} is there: all ${money(goal.target)} of it.`
     if (q.amount && (q.cues.has("rate") || / (if|about) /.test(q.words))) {
-      const instead = goalOutlook({ ...goal, monthly: q.amount }, today).reachedBy
+      const monthly = / (more|extra|another) /.test(q.words) ? cents(goal.monthly + q.amount) : q.amount
+      const instead = goalOutlook({ ...goal, monthly }, today).reachedBy
       const when = instead ? `get there in ${formatDate(instead, "monthYear")}` : "take more than a hundred years"
-      return `${goal.name} would ${when} at ${money(q.amount)} a month${arrives && instead !== reachedBy ? `, rather than in ${arrives}` : ""}.`
+      return `${goal.name} would ${when} at ${money(monthly)} a month${arrives && instead !== reachedBy ? `, rather than in ${arrives}` : ""}.`
     }
     return sentences(
       isYesOrNo && (!onTrack ? "No." : coversGoals(state) ? "Yes." : "If you save for it."),

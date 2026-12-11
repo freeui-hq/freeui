@@ -68,6 +68,7 @@ export const bills: Topic = {
   hears: (q) =>
     q.cues.has("overdue") ||
     (q.cues.has("bill") &&
+      q.bill === null &&
       (!q.cues.has("spend") || q.cues.has("biggest") || / fixed costs /.test(q.words)) &&
       q.categories.every((category) => /^bills?$/i.test(category))),
   takes: ["periods", "stranger"],
@@ -189,7 +190,10 @@ function paid(when: Period, state: State): Answer {
 /** "When is my rent due?", "Have I paid the gym?" and "Do I have enough for the internet?" */
 export const oneBill: Topic = {
   hears: (q) =>
-    (q.bill !== null && (!q.cues.has("spend") || / do (i|we) pay /.test(q.words)) && !q.cues.has("invest")) ||
+    (q.bill !== null &&
+      (!q.cues.has("spend") || / do (i|we) pay /.test(q.words)) &&
+      // "Has the power bill gone up?" is about what it was before.
+      !(["invest", "trend", "change"] as const).some((cue) => q.cues.has(cue))) ||
     (isAbout(q, "credit") && (q.cues.has("bill") || / paid /.test(q.words))),
   takes: ["bill", "periods", "stranger"],
   among: amongRecurring("bill"),

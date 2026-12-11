@@ -88,8 +88,7 @@ export const against: Topic = {
     (isPair(q) && / or /.test(q.words)) ||
     (q.cues.has("usual") && /^ (is|are|am|was|were) /.test(q.words)) ||
     q.cues.has("why") ||
-    (q.cues.has("change") &&
-      (q.cues.has("spend") || q.categories.length > 0 || / (category|categories) /.test(q.words))),
+    (q.cues.has("change") && (q.cues.has("spend") || isNarrow(q) || / (category|categories) /.test(q.words))),
   answer(q, state) {
     if (isPair(q) && q.periods.length < 2) return twoThings(q, state)
     return q.cues.has("usual") ? thanUsual(q, state) : twoTimes(q, state)
@@ -115,10 +114,13 @@ export const trend: Topic = {
     const [most, least] = [ranked[0], ranked[ranked.length - 1]]
     const average = (some: typeof months) => cents(sum(some.map(({ cost }) => cost)) / Math.max(1, some.length))
     const [lately, before] = [average(months.slice(-3)), average(months.slice(-6, -3))]
-    const ends = `You spent the most${subject(state, q)} in ${monthName(state, most.month)}, ${money(most.cost)}, and the least in ${monthName(state, least.month)}, ${money(least.cost)}.`
+    const ends =
+      most.cost === least.cost
+        ? `You spent ${money(most.cost)}${subject(state, q)} in each of the last ${months.length} months.`
+        : `You spent the most${subject(state, q)} in ${monthName(state, most.month)}, ${money(most.cost)}, and the least in ${monthName(state, least.month)}, ${money(least.cost)}.`
+    const than = lately === before ? "as they did" : `${lately < before ? "down" : "up"} from ${money(before)}`
     const course =
-      months.length >= 6 &&
-      `The last three months came to ${money(lately)} each on average, ${lately < before ? "down" : "up"} from ${money(before)} in the three before.`
+      months.length >= 6 && `The last three months came to ${money(lately)} each on average, ${than} in the three before.`
     return {
       text: / month /.test(q.words) ? sentences(ends, course) : sentences(course, ends),
       figure: monthsFigure(state, q, all, monthsTo(state, lastMonth(state), 12), [most.month]),

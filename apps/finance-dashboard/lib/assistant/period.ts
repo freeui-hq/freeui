@@ -211,6 +211,13 @@ const RULES = [
     ({ first, year, last, other }, state) =>
       monthsFromTo(state, monthNamed(state, first, year ?? other), monthNamed(state, last, other))
   ),
+  rule(
+    `(?:from|between|since) (?<name>${MONTH})(?: (?<year>${YEAR}))? (?:to|and|through|until|till) (?:now|today|date)`,
+    ({ name, year }, state) => {
+      const { from, says } = aMonth(state, monthNamed(state, name, year))
+      return days(from, state.today, says.replace(/^in /, "since "))
+    }
+  ),
   rule(`(?<!compared? )(?<first>${MONTH}) (?:to|through|until|till) (?<last>${MONTH})`, ({ first, last }, state) =>
     monthsFromTo(state, monthNamed(state, first), monthNamed(state, last))
   ),
