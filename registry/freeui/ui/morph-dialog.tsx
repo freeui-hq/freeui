@@ -179,8 +179,12 @@ export function ModalDialog({
     if (!dialog) return
     if (!dialog.open) {
       // The page stops scrolling. A scrollbar that takes up room keeps it, so that nothing shifts.
-      dialog.toggleAttribute("data-gutter", window.innerWidth > document.documentElement.clientWidth)
+      const page = document.documentElement
+      const width = page.offsetWidth
+      const gutter = dialog.toggleAttribute("data-gutter", window.innerWidth > page.clientWidth)
       dialog.showModal()
+      // Chrome keeps no room for one that the site has styled.
+      if (gutter) page.style.setProperty("--modal-gutter", `${page.offsetWidth - width}px`)
     }
     if (open) focusOn(dialog)
     const dim = (value: number) => {
@@ -242,7 +246,7 @@ export function ModalDialog({
       closedby={locked ? "none" : undefined}
       className={cn(
         "pointer-events-auto fixed inset-0 m-0 size-auto max-h-none max-w-none touch-pinch-zoom overflow-clip border-0 bg-transparent p-0 text-popover-foreground transition-[padding-bottom] duration-200 outline-none backdrop:hidden motion-reduce:transition-none open:flex",
-        "[html:has(&:modal)]:overflow-hidden [html:has(&:modal[data-gutter])]:[scrollbar-gutter:stable]",
+        "[html:has(&:modal)]:overflow-hidden [html:has(&:modal[data-gutter])]:pe-(--modal-gutter) [html:has(&:modal[data-gutter])]:[scrollbar-gutter:stable]",
         className
       )}
       {...props}
