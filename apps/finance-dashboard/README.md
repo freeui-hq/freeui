@@ -83,7 +83,7 @@ export const loadState = cache(async (): Promise<State> => {
 })
 ```
 
-The app shows its outline until that returns, and a way to try again if it throws. If what comes back is not a `State`, the error in your server's log says which part of it is wrong. `today` is the date where the person is, and `since` is the first day you know anything about. A transaction that paid a bill says which in `settles`, such as `rent:2026-12`, or the bill shows as overdue. Any list may be empty, and its page then says what will be there.
+The app shows its outline until that returns, and a way to try again if it throws. If what comes back is not a `State`, the error in your server's log says which part of it is wrong. `today` is the date where the person is, and `since` is the first day you know anything about. A transaction that paid a bill says which in `settles`, such as `rent:2026-12`, or the bill shows as overdue. Any list may be empty, and its page then says what will be there. All of it goes to the browser with the first page, so send the years people look at rather than all there are.
 
 ### 2. Take out the sample
 
