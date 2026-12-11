@@ -123,6 +123,8 @@ describe("a bank's export", () => {
     const [first] = someone.transactions
     const { rows } = read(`Date,Description,Amount\n${first!.date},${first!.description},${first!.amount}`)
     expect(rows[0]!.duplicate).toBe(true)
+    // Another of the same day, at the same place, is another.
+    expect(read(`Date,Description,Amount\n${first!.date},${first!.description},${first!.amount - 1}`).rows[0]!.duplicate).toBe(false)
   })
   test("lines that cannot be read say which, what and why", () => {
     const { rows, problems } = read("Date,Description,Amount\nsoon,A,-1\n2026-12-05,,-1\n2026-12-05,C,x\n\n2027-01-01,D,-1\n2016-12-08,E,-1\n2026-12-05,F,-1\n2026-12-05,G,0\n2026-12-05,H,-45,10")

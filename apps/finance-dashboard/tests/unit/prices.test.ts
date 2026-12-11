@@ -1,11 +1,14 @@
 import { describe, expect, test } from "vitest"
 
 import { answer } from "@/lib/assistant/answer"
-import { closedOn, dayChange, priceHistory } from "@/lib/finance/investments"
+import { closedOn, dayChange, priceHistory, watchlist } from "@/lib/finance/investments"
 import { portfolioHistory, positions } from "@/lib/finance/portfolio"
 import { cents, sum } from "@/lib/finance/money"
 import { dayMove, madeSince, portfolioMoves, pricesOver, ranked, type Range } from "@/lib/finance/prices"
 import { sample } from "@/lib/finance/sample"
+import type { Security } from "@/lib/finance/types"
+
+import { aState } from "./a-state"
 
 describe("prices over a range", () => {
   test("start at the last close on or before its first day", () => {
@@ -60,4 +63,17 @@ test("one close is no change, and prices of another day say which", () => {
   const one = { ...sample, prices: { days: ["2026-12-04"], closes: { KITE: [182.4] } } }
   expect(dayChange(one, "KITE")).toBe(0)
   expect([closedOn(sample), closedOn(one), closedOn({ ...sample, prices: { days: [], closes: {} } })]).toEqual([null, "2026-12-04", null])
+})
+
+test("the watchlist has what is watched, at what it closed at, and how far it moved that day", () => {
+  const security = (symbol: string, watched: boolean): Security => ({ symbol, name: symbol, assetClass: "stocks", about: "", watched })
+  const closes = { UP: [10, 20, 25], DOWN: [50, 40, 30], OWNED: [5, 5, 5] }
+  const state = aState({
+    securities: [security("UP", true), security("DOWN", true), security("OWNED", false)],
+    prices: { days: ["2026-12-07", "2026-12-08", "2026-12-09"], closes },
+  })
+  expect(watchlist(state).map(({ symbol, price, change, history }) => ({ symbol, price, change, history }))).toEqual([
+    { symbol: "UP", price: 25, change: 0.25, history: closes.UP },
+    { symbol: "DOWN", price: 30, change: -0.25, history: closes.DOWN },
+  ])
 })

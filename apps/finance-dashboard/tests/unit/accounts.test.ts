@@ -12,12 +12,15 @@ import {
   moved,
   standing,
 } from "@/lib/finance/accounts"
-import { accountOf, balanceHistory, balanceOn } from "@/lib/finance/balances"
+import { accountOf, accountSummary, balanceHistory, balanceOn } from "@/lib/finance/balances"
 import { weekdayOf } from "@/lib/finance/dates"
 import { sample } from "@/lib/finance/sample"
 import { costOf, inMonth, spentIn } from "@/lib/finance/spending"
 import type { Account, Card, Transaction } from "@/lib/finance/types"
-import { dayName } from "@/lib/format"
+import { curve, plot } from "@/lib/finance/waterline"
+import { ago, dayName } from "@/lib/format"
+
+import { aState } from "./a-state"
 
 const { transactions } = sample
 const [credit, debit] = sample.cards as [Card, Card]
@@ -73,6 +76,26 @@ describe("an account's history", () => {
   })
 })
 
+describe("the line of it", () => {
+  const points = plot([400, 900, 880, 200, 210, 600], 100, 10, 60)
+
+  test("is at the top where there was the most, and at the bottom where there was the least", () => {
+    expect([points[1]!.y, points[3]!.y]).toEqual([10, 60])
+  })
+  test("goes no further up or down between two days than on them", () => {
+    const bends = curve(points).split("C").slice(1)
+    expect(bends).toHaveLength(5)
+    bends.forEach((bend, i) => {
+      const [from, to] = [points[i]!.y, points[i + 1]!.y]
+      for (const pair of bend.split(" ")) {
+        const y = Number(pair.split(",")[1])
+        expect(y).toBeGreaterThanOrEqual(Math.min(from, to))
+        expect(y).toBeLessThanOrEqual(Math.max(from, to))
+      }
+    })
+  })
+})
+
 describe("a month of an account", () => {
   test("transfers count, both ways", () => {
     // Pay in; rent, power and the transfer to savings out.
@@ -98,6 +121,11 @@ describe("the credit card", () => {
   test("what it owes is a part of its limit", () => {
     expect(creditUsed(sample, card)).toMatchObject({ owed: 1115.45, limit: 8000, left: 6884.55 })
     expect(creditUsed(sample, card).used).toBeCloseTo(0.1394, 4)
+  })
+  test("has changed by what it owes, not by what is in it", () => {
+    const blue: Account = { id: "blue", name: "Blue", kind: "credit", opening: -100 }
+    const state = aState({ accounts: [blue], transactions: [and({ account: "blue", amount: -50 })[0]!] })
+    expect(accountSummary(state, blue)).toMatchObject({ balance: -150, change: 0.5 })
   })
   test("one that is overpaid uses none of it", () => {
     expect(creditUsed({ ...sample, transactions: and({ amount: 1200 }) }, card)).toMatchObject({ owed: 0, credit: 84.55, used: 0, left: 8000 })
@@ -145,5 +173,9 @@ describe("days", () => {
     expect(dayName("2026-12-08", sample.today)).toBe("Yesterday")
     expect(dayName("2026-12-05", sample.today)).toBe("Saturday, December 5")
     expect(dayName("2025-12-12", sample.today)).toBe("Friday, December 12, 2025")
+  })
+  test("a day that has gone is as long ago as it was, for a week", () => {
+    const days = ["2026-12-09", "2026-12-08", "2026-12-07", "2026-12-03", "2026-12-02"].map((date) => ago(date, sample.today))
+    expect(days).toEqual(["Today", "Yesterday", "2 days ago", "6 days ago", "Dec 2"])
   })
 })

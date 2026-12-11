@@ -1,3 +1,7 @@
+import type { Page } from "@playwright/test"
+
+import { APP_NAME } from "@/lib/config"
+
 import { expect, test } from "./helpers"
 
 test("a goal fills up with money no goal has claimed", async ({ page }) => {
@@ -45,15 +49,48 @@ test("a bill is paid from its page", async ({ page }) => {
   await expect(page.getByRole("region", { name: /needs your attention/i })).not.toContainText("Kestrel Fitness")
 })
 
+/** Asks the assistant something. Returns the answer, once all of it is there. */
+async function ask(page: Page, question: string) {
+  const box = page.getByPlaceholder("Ask a question")
+  await box.fill(question)
+  await box.press("Enter")
+  await expect(page.getByRole("main").getByText(question)).toBeVisible()
+  // Until then it is the button that stops it.
+  await expect(page.getByRole("button", { name: "Send message" })).toBeVisible()
+  return page.locator("[data-message]").last()
+}
+
 test("the assistant works answers out from the same figures", async ({ page }) => {
+  await page.goto("/budgets?month=2026-11")
+  const dining = await page.getByRole("button", { name: /^Dining/ }).innerText()
+  const [spent] = /\$[\d.,]+(?= of)/.exec(dining) ?? []
+
   await page.goto("/assistant")
-  const ask = page.getByPlaceholder("Ask a question")
-  await ask.fill("how much did i spend on dining in november")
-  await ask.press("Enter")
-  await expect(page.getByRole("main")).toContainText("$348.97")
-  await ask.fill("what's the weather like?")
-  await ask.press("Enter")
-  await expect(page.getByRole("main")).not.toContainText(/sunny|rain(y|ing)/i)
+  expect(await (await ask(page, "how much did i spend on dining in november")).innerText()).toContain(
+    `You spent ${spent} on dining in November`
+  )
+  await expect(await ask(page, "what did netflix cost me in november")).toContainText("I could not find “netflix”")
+  await expect(await ask(page, "what's the weather like?")).toContainText("I do not know that.")
+})
+
+test("signing out leaves nothing of what was asked", async ({ page, isMobile }) => {
+  await page.goto("/assistant")
+  await expect(await ask(page, "How much is in my savings?")).toContainText("$25,747.66")
+  await page.getByPlaceholder("Ask a question").fill("And what do I owe")
+  await page.getByRole("button", { name: "Account menu" }).click()
+  await page.getByRole("link", { name: "Sign out" }).click()
+
+  await page.getByLabel("Email").fill("nina@example.com")
+  await page.getByLabel("Password", { exact: true }).fill("a sample password")
+  await page.getByRole("button", { name: "Sign in" }).click()
+  await expect(page).toHaveURL("/")
+  // By the menu, as going to its address would load the page anew.
+  if (isMobile) await page.getByRole("button", { name: "Menu", exact: true }).click()
+  const menu = isMobile ? page.getByRole("dialog", { name: "Menu" }) : page.getByRole("complementary")
+  await menu.getByRole("link", { name: `Ask ${APP_NAME}` }).click()
+  await expect(page.getByRole("heading", { name: "What would you like to know?" })).toBeVisible()
+  await expect(page.locator("[data-message]")).toHaveCount(0)
+  await expect(page.getByPlaceholder("Ask a question")).toHaveValue("")
 })
 
 test("signing in leads to the overview, and an empty form does not", async ({ page }) => {
