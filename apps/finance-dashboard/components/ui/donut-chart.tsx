@@ -352,7 +352,7 @@ export function DonutChart({
                   onActiveChange?.(null)
                 }}
                 {...pointer(slice.id)}
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.75rem] items-center gap-x-3 rounded-md px-2 py-1.5 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-muted"
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.75rem] items-center gap-x-3 rounded-md px-2 py-1.5 outline-none transition-colors pointer-coarse:min-h-11 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-muted"
               >
                 <span aria-hidden className="size-2.5 rounded-full" style={{ background: slice.color }} />
                 <span className="truncate">{slice.label}</span>
