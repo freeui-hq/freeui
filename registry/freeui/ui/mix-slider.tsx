@@ -188,7 +188,8 @@ export function MixSlider<const Id extends string>({
   const barRef = React.useRef<HTMLDivElement>(null)
   const handles = React.useRef<(HTMLElement | null)[]>([])
   const drag = React.useRef<Drag | null>(null)
-  const tap = React.useRef({ edge: 0, at: -Infinity })
+  // The edge pressed last, when, and how many times in a row without dragging it.
+  const tap = React.useRef({ edge: 0, at: -Infinity, count: 0 })
   // Key presses on one edge, one after another, are like one drag.
   const run = React.useRef<{ edge: number; start: number[]; sent: number[] } | null>(null)
 
@@ -276,7 +277,7 @@ export function MixSlider<const Id extends string>({
       .sort((a, b) => a.away - b.away)
     const nearest = reached[0]
     if (!nearest) {
-      tap.current = { edge: 0, at: -Infinity }
+      tap.current = { edge: 0, at: -Infinity, count: 0 }
       const part = (event.target as Element).closest<HTMLElement>("[data-part]")?.dataset.part
       if (touch) setPinned(part === undefined || Number(part) === pinned ? null : Number(part))
       return
@@ -295,7 +296,7 @@ export function MixSlider<const Id extends string>({
       sent: edges,
       moved: false,
     }
-    if (tap.current.edge !== edge) tap.current = { edge, at: -Infinity }
+    if (tap.current.edge !== edge) tap.current = { edge, at: -Infinity, count: 0 }
     run.current = null
     setPinned(null)
     setHeld({ edge, start: edges })
@@ -329,6 +330,7 @@ export function MixSlider<const Id extends string>({
     if (current?.pointer !== event.pointerId) return
     drag.current = null
     setHeld(null)
+    tap.current.count = current.moved ? 0 : tap.current.count + 1
     if (current.moved) return
     // Two quick taps are a double click, which not every phone reports.
     if (event.pointerType === "touch" && event.timeStamp - tap.current.at < DOUBLE_TAP_MS) evenOut(current.edge)
@@ -346,6 +348,7 @@ export function MixSlider<const Id extends string>({
 
   function handleEdgeKey(event: React.KeyboardEvent<HTMLDivElement>, edge: number) {
     if (event.altKey || event.ctrlKey || event.metaKey) return
+    if (event.currentTarget.closest("fieldset:disabled")) return
     // As its button does, which Tab skips in Safari unless it is set not to.
     if (event.key === "Enter") return evenOut(edge)
     const by = event.shiftKey ? 10 : 1
@@ -431,7 +434,11 @@ export function MixSlider<const Id extends string>({
       aria-label={label}
       aria-disabled={disabled || undefined}
       data-slot="mix-slider"
-      className={cn("w-full text-sm", disabled && "opacity-50", className)}
+      className={cn(
+        "w-full text-sm in-[fieldset:disabled]:pointer-events-none in-[fieldset:disabled]:opacity-50",
+        disabled && "opacity-50",
+        className
+      )}
       {...props}
     >
       <div
@@ -443,7 +450,7 @@ export function MixSlider<const Id extends string>({
         onLostPointerCapture={handlePointerUp}
         onPointerLeave={leave}
         onDoubleClick={() => {
-          if (tap.current.edge) evenOut(tap.current.edge)
+          if (tap.current.edge && tap.current.count > 1) evenOut(tap.current.edge)
         }}
         className="relative flex h-14 touch-pan-y touch-pinch-zoom select-none"
         style={readOnly ? { gap: 4 } : undefined}

@@ -320,7 +320,8 @@ function Growing({ className, children }: { className?: string; children: React.
   React.useLayoutEffect(() => {
     const content = ref.current
     if (!content) return
-    const observer = new ResizeObserver(() => setHeight(content.offsetHeight))
+    // It has no size on a page that is left, which Next.js keeps.
+    const observer = new ResizeObserver(() => content.offsetHeight && setHeight(content.offsetHeight))
     observer.observe(content)
     return () => observer.disconnect()
   }, [])
@@ -734,8 +735,11 @@ export function AnimatedCombobox({
               layout="position"
               layoutDependency={chipKeys}
               transition={reduce ? { duration: 0 } : SPRING}
-              // Little room at rest, or after some chips it would be a line of its own with nothing on it.
-              className={cn("flex-1 focus-within:min-w-16", picked.length ? "min-w-2" : "min-w-16")}
+              // After some chips it takes no room at rest, or it would be a line of its own with nothing on it.
+              className={cn(
+                "min-w-16 flex-1",
+                picked.length > 0 && "not-focus-within:-ms-1.5 not-focus-within:min-w-0 pointer-coarse:not-focus-within:-ms-2"
+              )}
             >
               <input
                 ref={inputRef}

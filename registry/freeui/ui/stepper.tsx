@@ -219,7 +219,8 @@ export function Stepper<const Id extends string>({
   React.useLayoutEffect(() => {
     const body = bodyRef.current
     if (!body) return
-    const observer = new ResizeObserver(() => setHeight(body.offsetHeight))
+    // It has no size on a page that is left, which Next.js keeps.
+    const observer = new ResizeObserver(() => body.offsetHeight && setHeight(body.offsetHeight))
     observer.observe(body)
     return () => observer.disconnect()
   }, [hasPanel])
@@ -297,11 +298,15 @@ export function Stepper<const Id extends string>({
   const bar = hasBar ? (
     <div className={room?.bar}>
       <p aria-hidden className="text-xs text-muted-foreground tabular-nums">
-        {here ? `Step ${here.number} of ${steps.length}` : `All ${steps.length} steps done`}
+        {here
+          ? `Step ${here.number} of ${steps.length}`
+          : stands.every(({ done }) => done)
+            ? `All ${steps.length} steps done`
+            : `${stands.filter(({ done }) => done).length} of ${steps.length} steps done`}
       </p>
-      {here ? <p aria-hidden className="mt-0.5 font-medium">{here.step.label}</p> : null}
+      {here ? <p aria-hidden className="mt-0.5 font-medium break-words">{here.step.label}</p> : null}
       {here?.step.description ? (
-        <p aria-hidden className="mt-0.5 text-sm text-pretty text-muted-foreground">
+        <p aria-hidden className="mt-0.5 text-sm text-pretty break-words text-muted-foreground">
           {here.step.description}
         </p>
       ) : null}

@@ -175,6 +175,13 @@ export function SplitView({
     const isThere = open && detailRef.current?.contains(focused)
     if (elsewhere || isThere || !isNarrow()) return
     const target = open ? scrollerRef.current : last.current?.isConnected ? last.current : listRef.current
+    // What scrolls takes focus for now, so that the arrow keys scroll it. For good it cannot have a
+    // tabindex, or Chrome's Tab would pass it by.
+    const scroller = scrollerRef.current
+    if (open && scroller) {
+      scroller.tabIndex = -1
+      scroller.addEventListener("blur", () => scroller.removeAttribute("tabindex"), { once: true })
+    }
     target?.focus({ preventScroll: true })
   }, [open])
 
@@ -303,7 +310,7 @@ export function SplitView({
               "after:absolute after:inset-y-0 after:-start-0.5 after:-end-2 pointer-coarse:after:-start-3 pointer-coarse:after:-end-8",
               "before:absolute before:-inset-x-px before:inset-y-0 before:scale-x-0 before:bg-border before:transition-transform before:duration-150 motion-reduce:before:transition-none",
               "hover:before:scale-x-100",
-              "focus-visible:before:scale-x-100 focus-visible:before:bg-primary",
+              "focus-visible:before:scale-x-100 focus-visible:before:bg-primary forced-colors:focus-visible:before:bg-[Highlight]",
               "data-dragging:before:scale-x-100 data-dragging:before:bg-primary"
             )}
           />
@@ -349,8 +356,6 @@ export function SplitView({
             ref={scrollerRef}
             role="group"
             aria-label={detailLabel}
-            // What scrolls has focus, so that the arrow keys scroll it.
-            tabIndex={-1}
             className={cn("min-h-0 flex-1 overflow-y-auto outline-none", swipeable)}
           >
             {detail}

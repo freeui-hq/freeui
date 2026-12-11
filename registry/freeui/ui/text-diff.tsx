@@ -711,12 +711,14 @@ function Choices({ onChoose, onDismiss, pointer, focused, moving }: ChoicesProps
   )
 }
 
-/** Moves focus on from a change that was decided, or from all of them, to the next one or the count. */
+/** Moves focus on from a change that was decided, or from all of them, to the next one or the count. Says which. */
 function focusNext(root: Element | null, index: number | null) {
   const stops = Array.from(root?.querySelectorAll<HTMLElement>("[data-stop]") ?? [])
   const at = stops.findIndex((stop) => stop.dataset.stop === `${index}`)
   const next = index === null ? undefined : (stops[at + 1] ?? stops.find((_, i) => i !== at))
-  ;(next ?? root?.querySelector<HTMLElement>("[data-count]"))?.focus()
+  const target = next ?? root?.querySelector<HTMLElement>("[data-count]")
+  target?.focus()
+  return next ? `[data-stop="${next.dataset.stop}"]` : "[data-count]"
 }
 
 /**
@@ -731,6 +733,7 @@ export function TextDiff({
   granularity = "word",
   onResolve,
   className,
+  ref,
   ...props
 }: TextDiffProps) {
   const id = React.useId()
@@ -785,6 +788,22 @@ export function TextDiff({
     return () => window.clearTimeout(timeout)
   }, [over])
 
+  // What got focus after a decision, which gets it again if the text it is in closes up, as where
+  // two paragraphs become one.
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!)
+  const wanted = React.useRef("")
+  React.useLayoutEffect(() => {
+    if (!wanted.current || document.activeElement !== document.body) return
+    rootRef.current?.querySelector<HTMLElement>(wanted.current)?.focus({ preventScroll: true })
+  })
+  React.useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      wanted.current = ""
+    }, 2 * CLOSE)
+    return () => window.clearTimeout(timeout)
+  }, [parts])
+
   const dismiss = React.useCallback(() => {
     setOver(null)
     setHovered(null)
@@ -802,7 +821,7 @@ export function TextDiff({
       // Only words close up. A break between paragraphs is there or not.
       return { ...part, fresh: false, choice, closed: !`${part.removed}${part.added}`.trim() }
     })
-    focusNext(from.closest("[data-slot='text-diff']"), index)
+    wanted.current = focusNext(from.closest("[data-slot='text-diff']"), index)
     setOver(null)
     setHovered(null)
     setShown({ ...shown, parts: next })
@@ -904,6 +923,7 @@ export function TextDiff({
 
   return (
     <div
+      ref={rootRef}
       data-slot="text-diff"
       className={cn("@container relative flex min-w-0 flex-col gap-4 leading-relaxed [overflow-wrap:anywhere]", className)}
       {...props}

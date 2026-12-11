@@ -918,7 +918,7 @@ useHotkeys(
       {
         name: "useHotkeys(bindings)",
         type: "Record<string, (event: KeyboardEvent) => void>",
-        description: "What to run, by its keys. The handlers may be new on every render.",
+        description: "What to run, by its keys. The handlers may be new on every render. Where two of these have the same keys, both run.",
       },
       { name: "useHotkeys options.enabled", type: "boolean", default: "true", description: "Turns them all off." },
       {
@@ -1437,7 +1437,7 @@ useHotkeys(
     example: example("animated-popover"),
     dependencies: ["motion"],
     whenToUse:
-      "A few controls or details that belong to one button and do not need a whole dialog: a time to pick, a share panel, the source behind a citation. It sits in the top layer, so nothing clips it, inside a dialog too. Focus moves to the first thing in it, or to the panel itself on a touch screen, so that no keyboard comes up. Tab goes on past it and closes it, and Escape closes it and hands focus back. To hang one panel from any element, such as the citation that was pressed, pass anchor instead of trigger: it is open while there is one, and onOpenChange(false) asks you to let go of it. FreeUI's own fields open in front of it. shadcn/ui's select, date picker and menus open behind, so for those use Morph Dialog. For a word or two on hover use Animated Tooltip. Native popover and no Radix or Base UI. Named so it does not clash with shadcn's own popover.",
+      "A few controls or details that belong to one button and do not need a whole dialog: a time to pick, a share panel, the source behind a citation. It sits in the top layer, so nothing clips it, inside a dialog too. Focus moves to the first thing in it, or to the panel itself on a touch screen, so that no keyboard comes up. Tab goes on past it and closes it, and Escape closes it and hands focus back. To hang one panel from any element, such as the citation that was pressed, pass anchor instead of trigger: it is open while there is one, and onOpenChange(false) asks you to let go of it. FreeUI's own fields work in it. shadcn/ui's select, date picker and menus do not, so for those use Morph Dialog. For a word or two on hover use Animated Tooltip. Native popover and no Radix or Base UI. Named so it does not clash with shadcn's own popover.",
     props: [
       { name: "trigger", type: "ReactElement", description: "The button that opens it. It gets onClick and the aria attributes that say it opens a panel." },
       { name: "anchor", type: "Element | null", description: "Without a trigger, what the panel hangs from. It is open while there is one." },
