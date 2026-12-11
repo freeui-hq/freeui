@@ -1253,6 +1253,52 @@ export default function Spring() {
     previewHeight: 260,
   },
 
+  // ─── Feedback ─────────────────────────────────────────────────────────────
+  {
+    name: "status-badge",
+    kind: "component",
+    title: "Status Badge",
+    description:
+      "How something is going, in a word with a mark. Each tone has a mark of its own shape, and when the status changes the badge glides from one word to the next.",
+    category: "feedback",
+    file: ui("status-badge"),
+    example: example("status-badge"),
+    dependencies: ["motion"],
+    whenToUse:
+      "The state of one thing in a list or at the head of its page: a draft in review, a payment that failed, a build that is running. There are five tones, each with a mark of another shape, an empty ring, a dot, a tick, a triangle and a cross, so it reads without colour. Map your states onto them and keep the word to one or two. When the word or the tone changes, the old word rolls away and the badge grows or shrinks to the new one. live makes the mark breathe, for what is happening now. shadcn's Badge is a plain label with no states: use that for a category or a count. Green and amber are the theme's red, turned, unless it names --positive and --warning.",
+    props: [
+      { name: "children", type: "string", description: "What it is, in a word or two, such as \"In review\"." },
+      { name: "tone", type: '"neutral" | "info" | "success" | "warning" | "danger"', default: '"neutral"', description: "How it is going. It sets the colour and the shape of the mark." },
+      { name: "mark", type: "boolean", default: "true", description: "The mark before the word. Without it only the colour tells the tones apart, so leave it on for anything people act on." },
+      { name: "live", type: "boolean", default: "false", description: "It is happening now: the mark breathes, except with reduced motion." },
+      { name: "size", type: '"sm" | "md"', default: '"md"', description: "20px or 24px tall." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'span'>", description: "Any native span attribute." },
+    ],
+    tags: ["badge", "status", "tag", "pill", "label", "state"],
+  },
+  {
+    name: "auto-skeleton",
+    kind: "component",
+    title: "Auto Skeleton",
+    description:
+      "A loading state drawn from the thing that is loading: each line of its text becomes a bar and each picture and button a block, right where they will be.",
+    category: "feedback",
+    file: ui("auto-skeleton"),
+    example: example("auto-skeleton"),
+    whenToUse:
+      "Cards, lists and panels whose data takes a moment. Wrap what will be there, filled with sample data about as long as the real thing, and pass loading. There is no second layout to draw and to keep in step, which is what a set of Skeleton boxes is. Pictures, icons, buttons and fields become blocks, with the corners they have, and every line of text a bar. Backgrounds and borders stay, so a card keeps its frame. Put data-bone on anything else that should be one block. Until it has loaded it is inert, and screen readers hear the label once. One sheen passes over all of it, except with reduced motion. Data Table has its own placeholder rows, through its loading prop. Do not use it for what takes under half a second, which only flickers.",
+    props: [
+      { name: "loading", type: "boolean", description: "Whether the skeleton shows. When it turns false, the thing itself fades in." },
+      { name: "children", type: "ReactNode", description: "The thing itself. While it loads, give it sample data, such as person ?? SAMPLE." },
+      { name: "label", type: "string", default: '"Loading"', description: "What screen readers hear meanwhile." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the element around it." },
+    ],
+    tags: ["skeleton", "loading", "placeholder", "shimmer"],
+    previewHeight: 520,
+  },
+
   // ─── Layout ───────────────────────────────────────────────────────────────
   {
     name: "marquee",
