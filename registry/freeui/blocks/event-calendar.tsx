@@ -438,7 +438,7 @@ function EventFace({ item, shape }: { item: Item; shape: Shape }) {
             className="block truncate text-xs text-muted-foreground tabular-nums"
           >
             {text.range(item)}
-            {item.label ? ` · ${item.label}` : ""}
+            {item.label ? `, ${item.label}` : ""}
           </span>
           {hidden}
         </span>
