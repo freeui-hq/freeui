@@ -47,6 +47,8 @@ const OPPOSITE: Record<Side, Side> = { top: "bottom", bottom: "top", left: "righ
 const GAP = 8
 /** Closest the panel comes to the edge of the window, in px. */
 const MARGIN = 8
+/** A panel that grows stays on its side while there is this much room there, in px. */
+const ENOUGH = 200
 const TABBABLE = "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex='0']"
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
@@ -60,9 +62,14 @@ function place(panel: HTMLElement, anchor: Element, preferred: Side, align: Alig
   const height = panel.scrollHeight + panel.offsetHeight - panel.clientHeight
   const room = { top: from.top, bottom: vh - from.bottom, left: from.left, right: vw - from.right }
   const isUpright = (side: Side) => side === "top" || side === "bottom"
-  const fits = (side: Side) => room[side] >= (isUpright(side) ? height : width) + GAP + MARGIN
+  const fits = (side: Side, least = Infinity) =>
+    room[side] >= (isUpright(side) ? Math.min(height, least) : width) + GAP + MARGIN
   const roomier: Side = room.bottom >= room.top ? "bottom" : "top"
-  const side = [preferred, OPPOSITE[preferred], roomier].find(fits) ?? roomier
+  const before = panel.dataset.side as Side | undefined
+  const side =
+    before && fits(before, ENOUGH)
+      ? before
+      : ([preferred, OPPOSITE[preferred], roomier].find((each) => fits(each)) ?? roomier)
 
   const upright = isUpright(side)
   // Start and end swap where text runs from right to left.
@@ -70,7 +77,8 @@ function place(panel: HTMLElement, anchor: Element, preferred: Side, align: Alig
   const edge = align === "center" ? 0.5 : (align === "end") !== flip ? 1 : 0
   const along = (start: number, size: number, own: number) => start + (size - own) * edge
 
-  const shown = Math.min(height, upright ? room[side] - GAP - MARGIN : vh - 2 * MARGIN)
+  const most = upright ? room[side] - GAP - MARGIN : vh - 2 * MARGIN
+  const shown = Math.min(height, most)
   const x = upright
     ? clamp(along(from.left, from.width, width), MARGIN, Math.max(MARGIN, vw - width - MARGIN))
     : side === "left"
@@ -88,7 +96,7 @@ function place(panel: HTMLElement, anchor: Element, preferred: Side, align: Alig
     // Above the trigger it is held by its bottom edge, so that it grows upward.
     top: side === "top" ? "auto" : `${Math.round(y)}px`,
     bottom: side === "top" ? `${Math.round(vh - from.top + GAP)}px` : "auto",
-    maxHeight: `${Math.max(0, Math.round(shown))}px`,
+    maxHeight: `${Math.max(0, Math.floor(most))}px`,
     // It grows from the edge that faces the trigger, at its middle.
     transformOrigin: upright
       ? `${Math.round(clamp(from.left + from.width / 2 - x, 0, width))}px ${side === "top" ? "100%" : "0%"}`
@@ -121,6 +129,7 @@ function Panel({ id, label, anchorOf, side, align, onClose, className, children,
     if (!panel || !anchor) return
     // In the top layer, so nothing clips it. A popover has no size until it is shown.
     if (typeof panel.showPopover === "function" && !panel.matches(":popover-open")) panel.showPopover()
+    delete panel.dataset.side
     const update = () => place(panel, anchor, side, align)
     update()
     const observer = new ResizeObserver(update)
