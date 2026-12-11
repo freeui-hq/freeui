@@ -1,0 +1,450 @@
+"use client"
+
+import * as React from "react"
+import { createPortal } from "react-dom"
+import { animate, useMotionValue, useReducedMotion, type MotionValue } from "motion/react"
+
+import { cn } from "@/lib/utils"
+
+/** What goes in a dialog. A function is handed a way to close it. */
+type Slot = React.ReactNode | ((close: () => void) => React.ReactNode)
+
+/** What every dialog takes, however it moves. */
+export interface ModalProps extends Omit<React.ComponentProps<"dialog">, "ref" | "open" | "title" | "children"> {
+  /** The button that opens it: one element. Leave it out to open it through `open`. */
+  trigger?: React.ReactElement
+  title: React.ReactNode
+  /** A quieter line under the title. */
+  description?: React.ReactNode
+  /** It scrolls when there is too much of it. */
+  children?: Slot
+  /** Buttons that stay in view at the bottom. */
+  footer?: Slot
+  /** Controlled: whether it is open. */
+  open?: boolean
+  /** Uncontrolled: whether it starts open. */
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** A request is under way: Escape, the backdrop and Close do nothing until it ends. */
+  locked?: boolean
+}
+
+/** What the parts of a dialog that is in the page need to know. */
+export interface ModalState {
+  id: string
+  /** The id of the button that opens it. */
+  triggerId: string
+  /** False while it goes away. */
+  open: boolean
+  locked: boolean
+  close: () => void
+  /** It has gone. */
+  onGone: () => void
+}
+
+type TriggerProps = {
+  id?: string
+  onClick?: React.MouseEventHandler<HTMLElement>
+  "aria-haspopup"?: "dialog"
+}
+
+export const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const
+const FADE = { duration: 0.15 } as const
+const FIELD = "input:not([type='hidden'], :disabled), select:not(:disabled), textarea:not(:disabled)"
+
+/** Where focus goes in a dialog: to its first field, or else to what scrolls in it, or else to the dialog. */
+function focusOn(dialog: HTMLElement) {
+  const field = Array.from(dialog.querySelectorAll<HTMLElement>(FIELD)).find((element) => element.getClientRects().length)
+  const target = field ?? dialog.querySelector<HTMLElement>("[data-slot='modal-body']") ?? dialog
+  target.focus({ preventScroll: true })
+}
+
+const subscribeNothing = () => () => {}
+
+/** The server has no page to put a dialog in. */
+function InBrowser({ children }: { children: React.ReactNode }) {
+  return React.useSyncExternalStore(subscribeNothing, () => true, () => false) ? children : null
+}
+
+interface ModalRootProps extends Pick<ModalProps, "trigger" | "open" | "defaultOpen" | "onOpenChange" | "locked"> {
+  /** Draws the dialog, called only while there is one to see. */
+  children: (modal: ModalState) => React.ReactNode
+}
+
+/** The button of a dialog, and whether it is open. Closed, it is no more than the button. */
+export function Modal({ trigger, open, defaultOpen = false, onOpenChange, locked = false, children }: ModalRootProps) {
+  const id = React.useId()
+  const [internal, setInternal] = React.useState(defaultOpen)
+  const isOpen = open ?? internal
+  // It stays until it has gone back to where it came from.
+  const [isThere, setIsThere] = React.useState(isOpen)
+  if (isOpen && !isThere) setIsThere(true)
+
+  function change(next: boolean) {
+    setInternal(next)
+    if (next !== isOpen) onOpenChange?.(next)
+  }
+
+  const own = trigger?.props as TriggerProps | undefined
+  const triggerId = own?.id ?? `${id}-trigger`
+
+  return (
+    <>
+      {trigger
+        ? React.cloneElement(trigger as React.ReactElement<TriggerProps>, {
+            id: triggerId,
+            "aria-haspopup": "dialog",
+            onClick: (event) => {
+              own?.onClick?.(event)
+              if (!event.defaultPrevented) change(true)
+            },
+          })
+        : null}
+      {isThere ? (
+        <InBrowser>
+          {children({
+            id,
+            triggerId,
+            open: isOpen,
+            locked,
+            close: () => {
+              if (!locked) change(false)
+            },
+            onGone: () => {
+              change(false)
+              setIsThere(false)
+              document.getElementById(triggerId)?.focus({ preventScroll: true })
+            },
+          })}
+        </InBrowser>
+      ) : null}
+    </>
+  )
+}
+
+/**
+ * React hands events on to whatever the trigger sits in, such as a row that opens when it is
+ * pressed. They are not meant for it. The page itself still hears them.
+ */
+function keepIn(event: React.SyntheticEvent) {
+  event.isPropagationStopped = () => true
+}
+
+/** A hairline under the header and over the footer while there is more to scroll to. At the end, what scrolls covers it. */
+const EDGES = [
+  "linear-gradient(var(--popover) 0 0) top / 100% 3px no-repeat local",
+  "linear-gradient(var(--popover) 0 0) bottom / 100% 3px no-repeat local",
+  "linear-gradient(var(--border) 0 0) top / 100% 1px no-repeat",
+  "linear-gradient(var(--border) 0 0) bottom / 100% 1px no-repeat",
+].join()
+
+export interface ModalDialogProps
+  extends Omit<ModalProps, "trigger" | "open" | "defaultOpen" | "onOpenChange" | "locked"> {
+  modal: ModalState
+  /** Goes from 0 to 1 as it opens, and back as it closes. */
+  shown: MotionValue<number>
+  /** Puts the content in a panel that follows `shown`. */
+  panel: (content: React.ReactNode) => React.ReactNode
+}
+
+/**
+ * The whole screen, with the page dimmed and out of reach behind it, and the content of the dialog:
+ * a header and a footer that stay while the rest scrolls. How the panel in it moves is up to `panel`.
+ */
+export function ModalDialog({
+  modal: { id, open, locked, close, onGone },
+  shown,
+  panel,
+  title,
+  description,
+  children,
+  footer,
+  className,
+  onCancel,
+  onClose,
+  onPointerDown,
+  onClick,
+  onKeyDown,
+  onSubmit,
+  ...props
+}: ModalDialogProps) {
+  const ref = React.useRef<HTMLDialogElement>(null)
+  const pressedOutside = React.useRef(false)
+  const reduce = useReducedMotion()
+
+  React.useLayoutEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    if (!dialog.open) {
+      // The page stops scrolling. A scrollbar that takes up room keeps it, so that nothing shifts.
+      dialog.toggleAttribute("data-gutter", window.innerWidth > document.documentElement.clientWidth)
+      dialog.showModal()
+    }
+    if (open) focusOn(dialog)
+    const dim = (value: number) => {
+      dialog.style.backgroundColor = `rgb(0 0 0 / ${0.4 * Math.min(1, value)})`
+    }
+    dim(shown.get())
+    const unsubscribe = shown.on("change", dim)
+    // It is gone once it is back where it came from, however the spring would go on.
+    const check = () => {
+      if (!open && shown.get() <= 0) dialog.close()
+    }
+    const animation = animate(shown, open ? 1 : 0, {
+      ...(reduce ? FADE : SPRING),
+      onUpdate: check,
+      onComplete: check,
+    })
+    return () => {
+      unsubscribe()
+      animation.stop()
+    }
+  }, [open, reduce, shown])
+
+  // Next.js keeps a page that is left. Left open, this would stop anyone from using the next one.
+  React.useLayoutEffect(() => {
+    const dialog = ref.current
+    return () => dialog?.close()
+  }, [])
+
+  // A phone's keyboard covers the page rather than making it shorter, so stay out from under it.
+  React.useEffect(() => {
+    const dialog = ref.current
+    const view = window.visualViewport
+    if (!dialog || !view) return
+    const update = () => {
+      const covered = dialog.getBoundingClientRect().bottom - view.offsetTop - view.height
+      dialog.style.paddingBottom = view.scale === 1 && covered > 1 ? `${covered}px` : ""
+    }
+    update()
+    view.addEventListener("resize", update)
+    view.addEventListener("scroll", update)
+    return () => {
+      view.removeEventListener("resize", update)
+      view.removeEventListener("scroll", update)
+    }
+  }, [])
+
+  const body = typeof children === "function" ? children(close) : children
+  const buttons = typeof footer === "function" ? footer(close) : footer
+
+  return createPortal(
+    <dialog
+      ref={ref}
+      tabIndex={-1}
+      aria-labelledby={`${id}-title`}
+      aria-describedby={description ? `${id}-description` : undefined}
+      // On its way out, a second press on one of its buttons does not do the same thing twice.
+      inert={!open}
+      // Chrome closes a dialog on the second Escape whatever the page says, unless it is told that none will.
+      closedby={locked ? "none" : undefined}
+      className={cn(
+        "pointer-events-auto fixed inset-0 m-0 size-auto max-h-none max-w-none touch-pinch-zoom overflow-clip border-0 bg-transparent p-0 text-popover-foreground transition-[padding-bottom] duration-200 outline-none backdrop:hidden motion-reduce:transition-none open:flex",
+        "[html:has(&:modal)]:overflow-hidden [html:has(&:modal[data-gutter])]:[scrollbar-gutter:stable]",
+        className
+      )}
+      {...props}
+      // Escape, or the way back on a phone. Events from things inside come by here too.
+      onCancel={(event) => {
+        if (event.target !== event.currentTarget) return
+        onCancel?.(event)
+        if (event.defaultPrevented) return
+        event.preventDefault()
+        close()
+      }}
+      onClose={(event) => {
+        if (event.target !== event.currentTarget || event.currentTarget.open) return
+        onClose?.(event)
+        onGone()
+      }}
+      // A press that starts inside and ends outside, such as selecting text, is not a press outside.
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        keepIn(event)
+        pressedOutside.current = event.target === event.currentTarget
+      }}
+      onClick={(event) => {
+        onClick?.(event)
+        keepIn(event)
+        // The second click of a double-click on the button lands outside the dialog it opened.
+        if (pressedOutside.current && event.target === event.currentTarget && event.detail < 2) close()
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        keepIn(event)
+      }}
+      onSubmit={(event) => {
+        onSubmit?.(event)
+        keepIn(event)
+      }}
+    >
+      {panel(
+        // In a window too low for a part that scrolls, all of it does.
+        <div data-slot="modal-content" className="flex min-h-0 flex-1 flex-col overscroll-contain [@media(height<30rem)]:overflow-y-auto">
+          <div
+            data-slot="modal-header"
+            className="flex shrink-0 items-start gap-4 px-5 pt-5 pb-3 last:pb-5 sm:px-6 sm:pt-6 sm:last:pb-6"
+          >
+            <div className="min-w-0 flex-1">
+              <h2 id={`${id}-title`} className="text-lg leading-6 font-semibold tracking-tight text-balance break-words">
+                {title}
+              </h2>
+              {description ? (
+                <p id={`${id}-description`} className="mt-1.5 text-sm text-pretty text-muted-foreground">
+                  {description}
+                </p>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              aria-label="Close"
+              aria-disabled={locked || undefined}
+              onClick={close}
+              className="relative -me-2 -mt-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-disabled:pointer-events-none aria-disabled:opacity-40 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5"
+            >
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
+                <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+          {body ? (
+            <div
+              data-slot="modal-body"
+              tabIndex={-1}
+              style={{ background: EDGES }}
+              className={cn(
+                "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 text-sm outline-none sm:px-6 [@media(height<30rem)]:flex-none [@media(height<30rem)]:overflow-visible",
+                buttons ? "pb-2" : "pb-6"
+              )}
+            >
+              {body}
+            </div>
+          ) : null}
+          {buttons ? (
+            <div
+              data-slot="modal-footer"
+              className="flex shrink-0 flex-wrap items-center justify-end gap-2 px-5 pt-4 pb-5 sm:px-6 sm:pb-6"
+            >
+              {buttons}
+            </div>
+          ) : null}
+        </div>
+      )}
+    </dialog>,
+    document.body
+  )
+}
+
+export interface MorphDialogProps extends ModalProps {
+  /** Its width: 24, 32 or 42rem, where there is room. */
+  size?: "sm" | "md" | "lg"
+}
+
+const WIDTH = { sm: "w-96", md: "w-lg", lg: "w-2xl" }
+
+/** The trigger, as seen from the dialog's place: how far off, how much smaller, its corners and its colour. */
+type Origin = { x: number; y: number; insetX: number; insetY: number; radius: number; color: string }
+
+/** Where the dialog comes out of, or null when the trigger cannot be seen. */
+function originOf(trigger: HTMLElement, box: HTMLElement): Origin | null {
+  const at = trigger.getBoundingClientRect()
+  const isSeen = at.width > 0 && at.bottom > 0 && at.right > 0 && at.top < innerHeight && at.left < innerWidth
+  if (!isSeen) return null
+  const style = getComputedStyle(trigger)
+  return {
+    x: at.left + at.width / 2 - box.offsetLeft - box.offsetWidth / 2,
+    y: at.top + at.height / 2 - box.offsetTop - box.offsetHeight / 2,
+    insetX: (box.offsetWidth - at.width) / 2,
+    insetY: (box.offsetHeight - at.height) / 2,
+    radius: Math.min(parseFloat(style.borderTopLeftRadius), at.width / 2, at.height / 2),
+    color: style.backgroundColor,
+  }
+}
+
+/** Draws the dialog on its way out of the trigger, or back. `shown` is 0 at the trigger and 1 in its place. */
+function draw(box: HTMLElement, shown: number, from: Origin) {
+  const [frame, panel] = Array.from(box.children) as HTMLElement[]
+  const tint = frame.firstElementChild as HTMLElement
+  const left = 1 - shown
+  // The spring goes a little past its end. The frame stops there.
+  const cut = Math.max(0, left)
+  const [insetX, insetY] = [from.insetX * cut, from.insetY * cut]
+  const radius = from.radius + (parseFloat(getComputedStyle(panel).borderTopLeftRadius) - from.radius) * (1 - cut)
+  box.style.translate = `${from.x * left}px ${from.y * left}px`
+  frame.style.inset = `${insetY}px ${insetX}px`
+  frame.style.borderRadius = `${radius}px`
+  tint.style.backgroundColor = from.color
+  tint.style.opacity = `${1 - shown / 0.4}`
+  // Cut just inside the frame, so that its border shows all the way.
+  panel.style.clipPath = cut ? `inset(${insetY + 1}px ${insetX + 1}px round ${Math.max(0, radius - 1)}px)` : "none"
+  panel.style.opacity = `${(shown - 0.55) / 0.4}`
+}
+
+interface MorphPanelProps extends Omit<ModalDialogProps, "shown" | "panel">, Pick<MorphDialogProps, "size"> {}
+
+function MorphPanel({ size = "md", className, modal, ...props }: MorphPanelProps) {
+  const { triggerId, open } = modal
+  const reduce = useReducedMotion()
+  const ref = React.useRef<HTMLDivElement>(null)
+  const shown = useMotionValue(0)
+
+  React.useLayoutEffect(() => {
+    const box = ref.current
+    if (!box) return
+    const trigger = reduce ? null : document.getElementById(triggerId)
+    const from = trigger && originOf(trigger, box)
+    const hide = (hidden: boolean) => {
+      if (from) trigger.style.visibility = hidden ? "hidden" : ""
+    }
+    const update = (value: number) => {
+      // On the way back, the button shows through at the end.
+      hide(open || value > 0.1)
+      box.style.opacity = `${from ? (open ? 1 : value / 0.1) : value}`
+      if (from) draw(box, value, from)
+      else if (!reduce) box.style.scale = `${0.96 + 0.04 * value}`
+    }
+    update(shown.get())
+    const unsubscribe = shown.on("change", update)
+    return () => {
+      unsubscribe()
+      hide(false)
+    }
+  }, [open, reduce, shown, triggerId])
+
+  return (
+    <ModalDialog
+      data-slot="morph-dialog"
+      {...props}
+      modal={modal}
+      shown={shown}
+      className="items-center justify-center"
+      panel={(content) => (
+        <div ref={ref} className="relative m-4 flex max-h-[calc(100%-2rem)] min-w-0">
+          {/* The outline, which starts at the size of the trigger and in its colour. */}
+          <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl border bg-popover shadow-lg">
+            <span className="absolute -inset-px rounded-[inherit] opacity-0" />
+          </span>
+          <div
+            data-slot="morph-dialog-panel"
+            className={cn("relative flex max-w-full flex-col rounded-2xl border bg-popover", WIDTH[size], className)}
+          >
+            {content}
+          </div>
+        </div>
+      )}
+    />
+  )
+}
+
+/**
+ * A dialog that grows out of the button that opens it and goes back into it, so that people see
+ * where it came from and where it went. Its content is never stretched. With reduced motion, or
+ * when the button is out of sight, it fades.
+ */
+export function MorphDialog({ trigger, open, defaultOpen, onOpenChange, locked, ...props }: MorphDialogProps) {
+  return (
+    <Modal {...{ trigger, open, defaultOpen, onOpenChange, locked }}>
+      {(modal) => <MorphPanel {...props} modal={modal} />}
+    </Modal>
+  )
+}
