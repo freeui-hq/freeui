@@ -66,7 +66,7 @@ function InAndOut({ account }: { account: Account }) {
   const ways =
     account.kind === "credit"
       ? [{ ...OUT, label: "Spent" }, { ...IN, label: "Paid off" }]
-      : [{ ...IN, label: "In" }, { ...OUT, label: "Out" }]
+      : [{ ...IN, label: "Came in" }, { ...OUT, label: "Went out" }]
   return (
     <Figures>
       {ways.map(({ way, label, color }) => (

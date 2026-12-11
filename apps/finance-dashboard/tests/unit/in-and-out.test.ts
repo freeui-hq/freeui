@@ -142,8 +142,8 @@ describe("whatever happened, every page says the same", () => {
     }
 
     const rows = reportCsv(all.transactions, both).split("\r\n")
-    expect(rows).toContain(`In,Total,${totals.income.toFixed(2)}`)
-    expect(rows).toContain(`Out,Total,${totals.spending.toFixed(2)}`)
+    expect(rows).toContain(`Came in,Total,${totals.income.toFixed(2)}`)
+    expect(rows).toContain(`Went out,Total,${totals.spending.toFixed(2)}`)
     expect(answer(["How much did I spend in October and November?"], all).text).toContain(formatMoney(totals.spending))
   })
 })

@@ -8,7 +8,7 @@ import { useAppState } from "@/lib/store"
 import { MonthBars } from "./month-bars"
 import { periodBefore } from "./period"
 
-/** What part of the income was kept, in the period and in each of twelve months. */
+/** How much of what came in was kept, in the period and in each of twelve months. */
 export function Kept({ period }: { period: Period }) {
   const state = useAppState()
   const { transactions } = state
@@ -21,7 +21,7 @@ export function Kept({ period }: { period: Period }) {
   if (months.every(({ value }) => value === null)) return null
 
   return (
-    <Panel title="Kept" description="What part of your income you kept.">
+    <Panel title="Kept" description="How much of what came in you kept.">
       <div>
         <p className="text-3xl font-semibold tracking-tight tabular-nums">
           {rate !== null && rate > 0 ? formatPercent(rate) : "None"}
@@ -50,7 +50,7 @@ export function Kept({ period }: { period: Period }) {
       <MonthBars
         months={months}
         period={period}
-        label="The part of your income you kept, by month"
+        label="How much of what came in you kept, by month"
         format={formatPercent}
         none="Nothing came in"
         colour="var(--positive)"

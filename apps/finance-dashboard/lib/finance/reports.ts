@@ -170,10 +170,10 @@ export function reportCsv(transactions: Transactions, period: Period) {
     flows.filter((flow) => flow.id !== KEPT).map((flow) => [kind, flow.label, flow.amount])
   return [
     ["Kind", "Name", "Amount"],
-    ...listed("In", sources),
-    ["In", "Total", income],
-    ...listed("Out", uses),
-    ["Out", "Total", spending],
+    ...listed("Came in", sources),
+    ["Came in", "Total", income],
+    ...listed("Went out", uses),
+    ["Went out", "Total", spending],
     ["Kept", "Total", kept],
   ]
     .map((row) => row.map(cell).join(","))

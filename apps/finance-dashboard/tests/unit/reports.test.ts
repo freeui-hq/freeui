@@ -211,18 +211,18 @@ describe("the file", () => {
     expect(reportCsv(some, november)).toBe(
       [
         "Kind,Name,Amount",
-        "In,Salary,1000.50",
-        "In,Total,1000.50",
-        "Out,Housing,900.00",
-        "Out,Dining,30.00",
-        "Out,Total,930.00",
+        "Came in,Salary,1000.50",
+        "Came in,Total,1000.50",
+        "Went out,Housing,900.00",
+        "Went out,Dining,30.00",
+        "Went out,Total,930.00",
         "Kept,Total,70.50",
       ].join("\r\n")
     )
   })
   test("says by how much more went out, and does not count that as money in", () => {
     const rows = reportCsv(ledger(["2026-11-01", "Income", 100, "Salary"], ["2026-11-02", "Dining", -150]), november).split("\r\n")
-    expect(rows).toContain("In,Total,100.00")
+    expect(rows).toContain("Came in,Total,100.00")
     expect(rows).toContain("Kept,Total,-50.00")
     expect(rows.join()).not.toContain("had")
   })
@@ -231,13 +231,13 @@ describe("the file", () => {
       ledger(["2026-11-01", "Income", 3, 'Refund, "late"'], ["2026-11-02", "Income", 2, "=1+1"]),
       november
     ).split("\r\n")
-    expect(rows).toContain('In,"Refund, ""late""",3.00')
-    expect(rows).toContain("In,'=1+1,2.00")
+    expect(rows).toContain('Came in,"Refund, ""late""",3.00')
+    expect(rows).toContain("Came in,'=1+1,2.00")
   })
   test("agrees with the page", () => {
     const rows = reportCsv(transactions, lastMonths(sample, 6)).split("\r\n")
-    expect(rows).toContain("In,Total,32246.74")
+    expect(rows).toContain("Came in,Total,32246.74")
     expect(rows).toContain("Kept,Total,7562.68")
-    expect(rows).toContain(`Out,Groceries,${sum(monthsIn(lastMonths(sample, 6)).map((month) => spentIn(transactions, month, "Groceries"))).toFixed(2)}`)
+    expect(rows).toContain(`Went out,Groceries,${sum(monthsIn(lastMonths(sample, 6)).map((month) => spentIn(transactions, month, "Groceries"))).toFixed(2)}`)
   })
 })

@@ -17,7 +17,7 @@ cd my-dashboard
 npm run dev
 ```
 
-Open http://localhost:3000. You are Amara Mensah, and it is December 9, 2026. Add a transaction, move money, pay a bill, set a budget: what you change stays in your browser. Settings can put the sample data back, or clear it all, so that you can begin with your own.
+Open http://localhost:3000. You are Amara Mensah, and it is December 9, 2026. Add a transaction, move money, pay a bill, set a limit: what you change stays in your browser. Settings can put the sample data back, or clear it all, so that you can begin with your own.
 
 ## What is in it
 

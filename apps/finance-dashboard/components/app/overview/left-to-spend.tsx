@@ -65,9 +65,9 @@ export function LeftToSpend({ className }: { className?: string }) {
           </p>
           <p className="mt-1 text-sm text-pretty text-muted-foreground">
             <Link href="/budgets" className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-              Set a budget
+              Set limits
             </Link>
-            , and what is left of it shows here.
+            , and what is left of them shows here.
           </p>
         </div>
       )}

@@ -79,6 +79,7 @@ export function Overview() {
     <CashFlowChart
       months={months}
       description="Every account, by month"
+      labels={{ income: "Came in", spending: "Went out", net: "Kept", share: "of what came in", over: "more than came in" }}
       // Not everyone can tell the green of good news from the sand of what went out, so what came in is blue.
       className="flex-1 *:data-[slot=bar-chart]:[--positive:initial]"
       {...money}
@@ -96,6 +97,7 @@ export function Overview() {
       bills={bills}
       today={state.today}
       actions={<ViewAll href="/bills" what="bills" />}
+      scheduledLabel="Pays itself"
       className="@max-xl/overview:[&_li:nth-child(n+5)]:hidden"
       {...money}
     />

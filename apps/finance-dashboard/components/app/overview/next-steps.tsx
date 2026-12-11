@@ -28,7 +28,7 @@ const STEPS: Record<Step, { icon: LucideIcon; title: string; body: string; to: O
     body: "One at a time, or all at once in a file from your bank.",
     to: "/transactions",
   },
-  budget: { icon: Gauge, title: "Set a budget", body: "What each category may spend in a month.", to: "/budgets" },
+  budget: { icon: Gauge, title: "Set limits", body: "What each category may spend in a month.", to: "/budgets" },
   goal: { icon: PiggyBank, title: "Make a goal", body: "Something to save for.", to: "/goals" },
 }
 

@@ -358,7 +358,7 @@ test("someone can begin with nothing, and every page is about them", async ({ pa
   }
   await expect(main.getByRole("region", { name: "Net worth" })).toContainText("$2,341.30")
 
-  await press(main.getByRole("link", { name: /^Set a budget What/ }))
+  await press(main.getByRole("link", { name: /^Set limits What/ }))
   await press(main.getByRole("button", { name: "Set limits" }))
   await fill({ Groceries: "300" })
   await page.goto("/")
