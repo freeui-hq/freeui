@@ -6,16 +6,18 @@ import { Change } from "@/components/app/change"
 import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
 import { Sparkline } from "@/components/ui/sparkline"
+import { closedOn } from "@/lib/finance/investments"
 import { positions } from "@/lib/finance/portfolio"
 import type { Account } from "@/lib/finance/types"
-import { formatMoney, formatPercent } from "@/lib/format"
+import { atClose, formatMoney, formatPercent } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 /** What an investment account is made of, each a way into its own page. */
 export function Holdings({ account }: { account: Account }) {
   const state = useAppState()
+  const day = closedOn(state)
   return (
-    <Panel title="Holdings" description="At today's close" actions={<ViewAll href="/investments" what="investments" />}>
+    <Panel title="Holdings" description={atClose(day)} actions={<ViewAll href="/investments" what="investments" />}>
       <ul className="-mx-2.5 -mb-2 flex flex-col">
         {positions(state, account.id).map(({ symbol, name, value, weight, dayChange, history }) => (
           <li key={symbol}>
@@ -33,7 +35,7 @@ export function Holdings({ account }: { account: Account }) {
               <span className="w-28 shrink-0 text-end">
                 <span className="block text-sm tabular-nums">{formatMoney(value)}</span>
                 <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground">
-                  <Change value={dayChange} /> today
+                  <Change value={dayChange} /> {day ? "on the day" : "today"}
                 </span>
               </span>
             </Link>

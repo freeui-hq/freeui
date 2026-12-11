@@ -10,7 +10,7 @@ import { Panel } from "@/components/app/panel"
 import { AreaChart } from "@/components/ui/area-chart"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { CURRENCY, LOCALE } from "@/lib/config"
-import { dayChange, priceOf, securityAt } from "@/lib/finance/investments"
+import { closedOn, dayChange, priceOf, securityAt } from "@/lib/finance/investments"
 import { positions, type Position } from "@/lib/finance/portfolio"
 import { closeBefore, dayMove, madeSince, pricesOver, type Range } from "@/lib/finance/prices"
 import type { Security } from "@/lib/finance/types"
@@ -46,6 +46,7 @@ function Prices({ security }: { security: Security }) {
   const { past, ago } = RANGES.find((each) => each.value === range)!
   const prices = pricesOver(state, symbol, range)
   const position = positions(state).find((each) => each.symbol === symbol)
+  const closed = closedOn(state)
   /** "Sep 2" or, in another year, "Dec 9, 2025". */
   const dayName = (date: string) => formatDate(date, date.slice(0, 4) === state.today.slice(0, 4) ? "short" : "full")
 
@@ -79,7 +80,7 @@ function Prices({ security }: { security: Security }) {
               <div>
                 <p className="text-4xl font-semibold tracking-tight tabular-nums">{formatMoney(priceOf(state, symbol))}</p>
                 <p className="mt-1.5 text-sm text-muted-foreground">
-                  <Moved {...dayMove(state, symbol)} /> today
+                  <Moved {...dayMove(state, symbol)} /> {closed ? `on ${dayName(closed)}` : "today"}
                 </p>
               </div>
               <AreaChart
@@ -143,7 +144,7 @@ function Owned({ position, then, ago }: { position: Position; then: number; ago:
         </p>
       </div>
       <dl className="grid gap-x-10 gap-y-3.5 text-sm @md:grid-cols-2">
-        <Row term="Today">{formatSigned(madeSince(shares, closeBefore(state, symbol), price).amount)}</Row>
+        <Row term={closedOn(state) ? "On the day" : "Today"}>{formatSigned(madeSince(shares, closeBefore(state, symbol), price).amount)}</Row>
         <Row term="Shares">{formatNumber(shares)}</Row>
         <Row term="What they cost">{formatMoney(cost)}</Row>
         <Row term="Each, on average">{formatMoney(cost / shares)}</Row>

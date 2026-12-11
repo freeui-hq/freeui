@@ -56,3 +56,19 @@ test("what loadState() returns is said to be wrong, and where", () => {
   expect(() => checked({ ...state, goals: undefined } as unknown as State)).toThrow("goals")
   expect(() => checked(null as unknown as State)).toThrow("state")
 })
+
+test("null is nothing, as an API may have it", () => {
+  const { profile } = state
+  const account = { id: "a", name: "A", kind: "checking", opening: 0, since: null, limit: null }
+  const loaded = { ...state, accounts: [account], profile: { ...profile, image: null }, live: null } as unknown as State
+  const then = checked(loaded)
+  expect(Object.keys(then.accounts[0]!)).toEqual(["id", "name", "kind", "opening"])
+  expect(then).not.toHaveProperty("live")
+  expect(then.profile).toEqual(profile)
+})
+
+test("a transfer says where it goes, or is not one", () => {
+  const save = { id: "s", name: "Save", kind: "transfer", category: "Transfers", account: "a", day: 1, amount: 5, autopay: true }
+  const flaw = (to?: unknown) => flawIn({ recurring: [{ ...save, ...(to === undefined ? {} : { to }) }] })
+  expect([flaw("b"), flaw(3)]).toEqual([undefined, "recurring[0].to"])
+})

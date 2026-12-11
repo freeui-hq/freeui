@@ -1,11 +1,40 @@
 import { describe, expect, test } from "vitest"
 
 import { isSamePlace, parseCsv, readBankAmounts, readDate, readTransactions } from "@/lib/finance/import"
-import { sample } from "@/lib/finance/sample"
+import type { Transaction } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
 
-const read = (text: string, isTurned = false) => readTransactions(text, sample, { isTurned })
+const was = (
+  date: string,
+  description: string,
+  category: Transaction["category"],
+  amount: number,
+  some: Partial<Transaction> = {}
+): Transaction => ({ id: `${date} ${description}`, date, description, category, account: "card", amount, status: "posted", ...some })
+
+/** Someone who has been to a few places, and is paid by one. */
+const someone = aState({
+  accounts: [
+    { id: "checking", name: "Checking", kind: "checking", opening: 0 },
+    { id: "savings", name: "Savings", kind: "savings", opening: 0 },
+    { id: "card", name: "Card", kind: "credit", opening: 0 },
+  ],
+  transactions: [
+    was("2026-12-08", "Lantern Coffee", "Dining", -5.75),
+    was("2026-12-02", "Transfer from checking", "Transfers", 1200, { account: "savings", otherSide: "out" }),
+    was("2026-12-02", "Transfer to savings", "Transfers", -1200, { id: "out", account: "checking" }),
+    was("2026-12-01", "Salary", "Income", 2650, { account: "checking", merchant: "Fernhill" }),
+    was("2026-12-01", "Rent", "Housing", -2150, { account: "checking", merchant: "Cedar Lane Apartments", settles: "rent:2026-12" }),
+    was("2026-11-27", "Harbor Home", "Shopping", -264.5),
+    was("2026-11-25", "Juniper Market", "Groceries", -131.09),
+    was("2026-11-20", "Harbor Pharmacy", "Health", -14.8),
+    was("2026-11-14", "Linden & Co", "Shopping", -60),
+    was("2026-11-13", "Little Fig", "Dining", -41.2),
+  ],
+})
+
+const read = (text: string, isTurned = false) => readTransactions(text, someone, { isTurned })
 
 describe("CSV", () => {
   test("quoted cells hold commas, quotes and line breaks", () => {
@@ -91,7 +120,7 @@ describe("a bank's export", () => {
     expect(read("Date;Description;Amount\n08.12.26;A;-1").rows[0]!.date).toBe("2026-12-08")
   })
   test("ones already here are marked", () => {
-    const [first] = sample.transactions
+    const [first] = someone.transactions
     const { rows } = read(`Date,Description,Amount\n${first!.date},${first!.description},${first!.amount}`)
     expect(rows[0]!.duplicate).toBe(true)
   })
@@ -150,15 +179,15 @@ describe("what a bank calls things", () => {
     expect(one("Littlefigs", -20)).not.toHaveProperty("merchant")
   })
   test("is remembered, with the shop it was", () => {
-    const [first] = sample.transactions
+    const [first] = someone.transactions
     const before = { ...first!, description: "SQ *9942", merchant: "Juniper Market", category: "Groceries" as const }
-    const state = { ...sample, transactions: [before, ...sample.transactions] }
+    const state = { ...someone, transactions: [before, ...someone.transactions] }
     const { rows } = readTransactions("Date,Description,Amount\n2026-12-05,SQ *9942,-8.50", state)
     expect(rows[0]).toMatchObject({ category: "Groceries", merchant: "Juniper Market" })
   })
   test("is remembered by its name, whatever number came with it", () => {
-    const before = { ...sample.transactions[0]!, description: "CARD 11/03 OLD MILL 0042", merchant: "Old Mill", category: "Health" as const }
-    const state = { ...sample, transactions: [before] }
+    const before = { ...someone.transactions[0]!, description: "CARD 11/03 OLD MILL 0042", merchant: "Old Mill", category: "Health" as const }
+    const state = { ...someone, transactions: [before] }
     const [row] = readTransactions("Date,Description,Amount\n2026-12-05,CARD 12/05 OLD MILL 0077,-8.50", state).rows
     expect(row).toMatchObject({ category: "Health", merchant: "Old Mill" })
   })
@@ -199,7 +228,7 @@ describe("what a bank calls things", () => {
   test("amounts can be turned round, and what they are goes by that", () => {
     expect(one("Somewhere new", 30)).toMatchObject({ amount: 30, category: "Income" })
     expect(one("Somewhere new", 30, true)).toMatchObject({ amount: -30, category: "Shopping" })
-    const [first] = sample.transactions
+    const [first] = someone.transactions
     const file = `Date,Description,Amount\n${first!.date},${first!.description},${-first!.amount}`
     expect([read(file), read(file, true)].map(({ rows }) => rows[0]!.duplicate)).toEqual([false, true])
   })
@@ -231,7 +260,7 @@ describe("banks' own ways", () => {
 })
 
 describe("for an account", () => {
-  const into = (account: string, line: string, state = sample) =>
+  const into = (account: string, line: string, state = someone) =>
     readTransactions(`Date,Description,Amount\n${line}`, state, { account }).rows[0]!
 
   test("what comes to a card is never income: it pays the card, or comes back from a shop", () => {
@@ -242,13 +271,13 @@ describe("for an account", () => {
     expect(into("card", "2026-12-05,AUTOPAY 4821,842.10").category).toBe("Transfers")
   })
   test("what paid itself or was moved here is here, whatever the bank calls it", () => {
-    // Amara's rent went out on December 1, and a transfer to savings on the 2nd.
+    // The rent went out on December 1, and a transfer to savings on the 2nd.
     expect(into("checking", "2026-12-03,CEDAR LN LLC 8829,-2150").duplicate).toBe(true)
     expect(into("savings", "2026-12-02,ONLINE TFR FROM 2210,1200").duplicate).toBe(true)
     expect(into("checking", "2026-12-09,CEDAR LN LLC 8829,-2150").duplicate).toBe(false)
     expect(into("card", "2026-12-03,CEDAR LN LLC 8829,-2150").duplicate).toBe(false)
     // Two of something that was bought can be two.
-    const [coffee] = sample.transactions
+    const [coffee] = someone.transactions
     expect(into(coffee!.account, `${coffee!.date},SOMEWHERE ELSE,${coffee!.amount}`).duplicate).toBe(false)
   })
 })

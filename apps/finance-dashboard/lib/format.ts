@@ -88,6 +88,9 @@ export function formatPeriod({ from, to }: { from: string; to: string }) {
   return `${formatDate(from, isThatYear ? "short" : "full")} to ${formatDate(to, "full")}`
 }
 
+/** "At today's close", or at that of the day prices are from. */
+export const atClose = (day: string | null) => (day ? `At the close on ${formatDate(day)}` : "At today's close")
+
 /** "in the past 3 months" or, for someone who has not been here as long as that, "since Dec 1". */
 export function inThePast({ today, since }: Pick<State, "today" | "since">, months: number) {
   if (since === today) return "today"

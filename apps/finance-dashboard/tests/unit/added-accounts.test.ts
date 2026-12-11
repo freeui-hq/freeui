@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest"
 
 import { answer } from "@/lib/assistant/answer"
 import { belongingTo, cardName, investmentGains, standing } from "@/lib/finance/accounts"
-import { accountSummary, balanceHistory, balanceOn, netWorthHistory, netWorthOn, openingFor } from "@/lib/finance/balances"
+import { accountLabels, accountSummary, balanceHistory, balanceOn, netWorthHistory, netWorthOn, openingFor } from "@/lib/finance/balances"
 import { allocation, portfolioHistory, positions } from "@/lib/finance/portfolio"
 import { furthestBack, withTransactions } from "@/lib/finance/since"
 import type { Account, Card, Holding, Recurring, State, Transaction } from "@/lib/finance/types"
@@ -151,6 +151,12 @@ describe("investments of which some are known", () => {
     expect(positions(state, "later")).toMatchObject([{ shares: 2, value: 84, cost: 100, gain: -16 }])
     expect(investmentGains(state, state.accounts[1]!)).toMatchObject({ cost: 100, total: { amount: -16 } })
   })
+})
+
+test("two accounts of one name are numbered, where a name is all there is room for", () => {
+  const named = (id: string, name: string) => account(id, "checking", { name })
+  const state = aState({ accounts: [named("a", "Checking"), named("b", "Savings"), named("c", "Checking")] })
+  expect([...accountLabels(state)]).toEqual([["a", "Checking 1"], ["b", "Savings"], ["c", "Checking 2"]])
 })
 
 describe("what goes with an account", () => {

@@ -20,8 +20,14 @@ export const priceOf = (state: State, symbol: string) => closesOf(state, symbol)
 
 /** The price's change on the day, as a fraction. */
 export function dayChange(state: State, symbol: string) {
-  const [before = 0, last = 0] = closesOf(state, symbol).slice(-2)
+  const [before = 0, last = before] = closesOf(state, symbol).slice(-2)
   return before === 0 ? 0 : Math.round((last / before - 1) * 1e6) / 1e6
+}
+
+/** The day that prices are from, when that is not today, such as on a Sunday. */
+export function closedOn({ prices, today }: State) {
+  const last = prices.days.at(-1)
+  return last && last !== today ? last : null
 }
 
 /** What some holdings were worth at the last close on or before a day or, before the first, at the first. */

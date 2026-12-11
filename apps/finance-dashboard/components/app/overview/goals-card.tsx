@@ -3,6 +3,7 @@
 import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
+import { progressOf } from "@/lib/finance/planning"
 import { formatMoney, formatPercent, formatWhole, outlookIn } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -28,7 +29,7 @@ export function GoalsCard({ className }: { className?: string }) {
     >
       <ul className="grid grid-cols-1 gap-5 @2xl:gap-x-8 @2xl:has-[>:nth-child(2)]:grid-cols-2">
         {goals.slice(0, 4).map((goal) => {
-          const progress = goal.target === 0 ? 1 : Math.min(1, goal.saved / goal.target)
+          const progress = progressOf(goal)
           const { onTrack } = goalOutlook(goal, today)
           return (
             <li key={goal.id}>

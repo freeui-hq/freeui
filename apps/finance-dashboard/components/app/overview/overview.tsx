@@ -10,10 +10,10 @@ import { UpcomingBills } from "@/components/upcoming-bills"
 import { Watchlist } from "@/components/watchlist"
 import { CURRENCY, LOCALE } from "@/lib/config"
 import { upcomingBills } from "@/lib/finance/bills"
-import { watchlist } from "@/lib/finance/investments"
+import { closedOn, watchlist } from "@/lib/finance/investments"
 import { allocation, portfolioHistory } from "@/lib/finance/portfolio"
 import { cashFlow } from "@/lib/finance/spending"
-import { formatDate } from "@/lib/format"
+import { atClose, formatDate } from "@/lib/format"
 import { anchor, billsPath, route } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 
@@ -142,7 +142,7 @@ export function Overview() {
         {watched.length ? (
           <Watchlist
             items={watched}
-            description="At today's close"
+            description={atClose(closedOn(state))}
             onNavigate={(href) => router.push(route(href))}
             {...money}
           />

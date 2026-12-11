@@ -6,16 +6,17 @@ import { Panel } from "@/components/app/panel"
 import { DataTable, type Column } from "@/components/ui/data-table"
 import { Sparkline } from "@/components/ui/sparkline"
 import { LOCALE } from "@/lib/config"
+import { closedOn } from "@/lib/finance/investments"
 import { positions, type Position } from "@/lib/finance/portfolio"
 import { portfolioMoves, ranked, type Move } from "@/lib/finance/prices"
-import { formatMoney, formatNumber, formatPercent, formatSigned } from "@/lib/format"
+import { formatDate, formatMoney, formatNumber, formatPercent, formatSigned } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
 import { Moved } from "./moved"
 
 const pageOf = (position: Position) => `/investments/${position.symbol.toLowerCase()}`
 
-const columns: Column<Position>[] = [
+const columnsFor = (day: string): Column<Position>[] => [
   {
     id: "name",
     header: "Holding",
@@ -48,7 +49,7 @@ const columns: Column<Position>[] = [
   },
   {
     id: "today",
-    header: "Today",
+    header: day,
     align: "end",
     sortValue: (position) => position.dayChange,
     cell: (position) => <Moved percent={position.dayChange} />,
@@ -87,15 +88,17 @@ const columns: Column<Position>[] = [
 export function Holdings() {
   const state = useAppState()
   const { today, allTime } = portfolioMoves(state)
+  const closed = closedOn(state)
+  const day = closed ? formatDate(closed) : "Today"
   return (
     <Panel title="Holdings">
       <dl className="flex flex-col gap-3 text-sm @2xl:gap-2">
-        <Standing term="Today" move={today} by="dayChange" />
+        <Standing term={day} move={today} by="dayChange" />
         <Standing term="All time" move={allTime} by="gainPercent" />
       </dl>
       <DataTable
         caption="Holdings"
-        columns={columns}
+        columns={columnsFor(day)}
         rows={positions(state)}
         getRowId={(position) => position.symbol}
         defaultSort={{ id: "value", direction: "desc" }}

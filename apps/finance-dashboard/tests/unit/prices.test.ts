@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { priceHistory } from "@/lib/finance/investments"
+import { closedOn, dayChange, priceHistory } from "@/lib/finance/investments"
 import { portfolioHistory, positions } from "@/lib/finance/portfolio"
 import { cents, sum } from "@/lib/finance/money"
 import { dayMove, madeSince, portfolioMoves, pricesOver, ranked, type Range } from "@/lib/finance/prices"
@@ -50,4 +50,10 @@ describe("moves", () => {
     const days = ranked(sample, "dayChange").map((position) => position.dayChange)
     expect(days).toEqual([...days].sort((a, b) => b - a))
   })
+})
+
+test("one close is no change, and prices of another day say which", () => {
+  const one = { ...sample, prices: { days: ["2026-12-04"], closes: { KITE: [182.4] } } }
+  expect(dayChange(one, "KITE")).toBe(0)
+  expect([closedOn(sample), closedOn(one), closedOn({ ...sample, prices: { days: [], closes: {} } })]).toEqual([null, "2026-12-04", null])
 })

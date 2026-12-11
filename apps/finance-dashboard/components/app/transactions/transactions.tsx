@@ -13,7 +13,7 @@ import { useAddress } from "@/lib/address"
 import { CURRENCY, LOCALE } from "@/lib/config"
 import { openDialog } from "@/lib/dialogs"
 import { movedBy } from "@/lib/finance/accounts"
-import { accountName, accountOf } from "@/lib/finance/balances"
+import { accountLabels, accountOf } from "@/lib/finance/balances"
 import { inAndOut } from "@/lib/finance/spending"
 import { formatPeriod } from "@/lib/format"
 import { useAppState } from "@/lib/store"
@@ -39,6 +39,7 @@ export function Transactions() {
   const [importing, setImporting] = React.useState(false)
   const { name, days, listed } = narrowed(asked, state)
   const account = accountOf(state, asked.get("account") ?? "")
+  const labels = accountLabels(state)
 
   // Next.js keeps a page you leave, so a dialog left open would be open when you came back.
   React.useLayoutEffect(() => () => setImporting(false), [])
@@ -47,7 +48,7 @@ export function Transactions() {
     query: asked.get("q"),
     range: asked.get("range"),
     category: asked.get("category"),
-    account: account?.name,
+    account: account && labels.get(account.id),
     direction: asked.get("type"),
     status: asked.get("status"),
   } as TransactionFilters
@@ -57,7 +58,7 @@ export function Transactions() {
       q: query,
       range,
       category,
-      account: state.accounts.find((each) => each.name === account)?.id,
+      account: state.accounts.find(({ id }) => labels.get(id) === account)?.id,
       type: direction,
       status,
       // The table counts its range back from today, so it goes in place of other days.
@@ -108,7 +109,7 @@ export function Transactions() {
           title="Activity"
           transactions={listed.map((t) => ({
             ...t,
-            account: accountName(state, t.account),
+            account: labels.get(t.account) ?? t.account,
             transfer: t.category === "Transfers" && !account,
           }))}
           mark={({ category }) => <CategoryMark category={category} className="size-8" />}

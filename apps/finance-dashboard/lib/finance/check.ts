@@ -59,7 +59,7 @@ const named =
   (value, at) =>
     isObject(value) ? Object.keys(value).map((name) => check(value[name], `${at}.${name}`)).find(Boolean) : at
 
-/** An object. It takes a check for every field of its type, so that a new one cannot be forgotten here. */
+/** An object. It takes a check for every field of its type, so that a new one cannot be forgotten here, unless only some of its kinds have it. */
 const object =
   <Type>(fields: Record<keyof Type, Check>): Check =>
   (value, at) =>
@@ -104,7 +104,7 @@ const parts: Record<keyof State, Check> = {
     })
   ),
   recurring: each(
-    object<Recurring>({
+    object<Recurring & { to?: string }>({
       id: text,
       name: text,
       aka: maybe(text),
@@ -118,6 +118,7 @@ const parts: Record<keyof State, Check> = {
       from: maybe(date),
       until: maybe(date),
       kind: oneOf("bill", "subscription", "income", "transfer"),
+      to: (value, at) => (value === undefined ? undefined : text(value, at)),
     })
   ),
   limits: named(number),
@@ -180,9 +181,18 @@ export const flawIn = (some: Partial<Record<keyof State, unknown>>) =>
 /** Where something is not a state, such as "state.goals[2].target", and nothing when it is one. */
 export const flawOf = (value: unknown) => object<State>(parts)(value, "state")
 
-/** Hands on a state that was loaded, unless it is not one. A transaction from before its first day is still counted. */
-export function checked(loaded: State): State {
-  const flaw = flawOf(loaded)
+/** The same without what is null, which is how JSON can say that there is none. */
+function withoutNulls<Value>(value: Value): Value {
+  if (Array.isArray(value)) return value.map(withoutNulls) as Value
+  if (!isObject(value)) return value
+  const fields = Object.entries(value).flatMap(([field, each]) => (each === null ? [] : [[field, withoutNulls(each)]]))
+  return Object.fromEntries(fields) as Value
+}
+
+/** Hands on a state that came from outside, in order, unless it is not one. */
+export function checked(found: State): State {
+  const flaw = flawOf(found)
   if (flaw) throw new Error(`What loadState() returned is not a State. Look at ${flaw}.`)
-  return { ...loaded, ...withTransactions(loaded, loaded.transactions) }
+  const state = withoutNulls(found)
+  return { ...state, ...withTransactions(state, state.transactions) }
 }

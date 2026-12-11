@@ -88,6 +88,31 @@ test("what the browser has kept cannot break the app", async ({ page }) => {
   await expect(page.getByText("508 transactions", { exact: true })).toBeVisible()
 })
 
+test("a form that opens over another of its kind is a new one", async ({ page }) => {
+  await page.goto("/bills")
+  await page.getByRole("button", { name: "Change Harbor Fiber" }).press("Enter")
+  await expect(page.getByRole("dialog").getByLabel("Name")).toHaveValue("Harbor Fiber")
+  // Search opens over it.
+  await page.keyboard.press("ControlOrMeta+k")
+  await page.keyboard.type("add a bill")
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("dialog", { name: "Add a bill" }).getByLabel("Name")).toHaveValue("")
+})
+
+test("money can go into investments", async ({ page }) => {
+  await page.goto("/accounts")
+  await page.getByRole("button", { name: "Move money" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("To").selectOption({ label: "Brokerage" })
+  await dialog.getByLabel("Amount").fill("500")
+  await dialog.getByRole("button", { name: "Move $500.00" }).click()
+  await expect(dialog).toBeHidden()
+  await page.goto("/investments")
+  await expect(page.getByRole("main")).toContainText("$43,869.23")
+  await page.goto("/accounts")
+  await expect(page.getByRole("region", { name: "Net worth" })).toContainText("$77,508.64")
+})
+
 test("a browser that cannot keep what is changed says so", async ({ page }) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => {

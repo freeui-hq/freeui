@@ -103,7 +103,9 @@ Every change people make is a function in the second half of `lib/store.ts`. It 
 
 **Sign-in.** The forms in `app/(auth)` accept anything, and its `layout.tsx` says so. Send them to your provider, and have it set the cookie that `loadState()` looks for. "Sign out", in `components/app/shell.tsx`, only leads to the sign-in page: have it end the session first. Who may see what is for your API to check, on every request.
 
-**A model for Ask Halcyon.** `lib/assistant` answers by matching words. To use a language model, replace its `answer()` with a call that streams text. Give the model the figures from `lib/finance` as tools rather than the transactions, and the numbers stay right.
+**What else is for show.** Changing the password, two-step codes, the devices and a new card for a lost one say that they are done, and nothing is behind them yet. They are in `components/app/settings/security-section.tsx` and `components/app/cards/card-controls.tsx`. The alerts in Settings are kept, and nothing sends them. A bill that pays itself is for your API to pay.
+
+**A model for Ask Halcyon.** `lib/assistant` answers by matching words. To use a language model, have `ask()` in `lib/assistant/chat.ts` call it in place of `answer()`, and write what it says as it arrives. Give the model the figures from `lib/finance` as tools rather than the transactions, and the numbers stay right.
 
 ## Check it
 

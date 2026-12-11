@@ -8,6 +8,16 @@ export type Point = { date: string; value: number }
 export const accountOf = ({ accounts }: State, id: string) => accounts.find((account) => account.id === id)
 export const accountName = (state: State, id: string) => accountOf(state, id)?.name ?? id
 
+/** Every account's name, by its id. Two of one name are numbered, where there is nothing else to tell them apart by. */
+export function accountLabels({ accounts }: State) {
+  return new Map(
+    accounts.map(({ id, name }) => {
+      const twins = accounts.filter((account) => account.name === name)
+      return [id, twins.length > 1 ? `${name} ${twins.findIndex((twin) => twin.id === id) + 1}` : name]
+    })
+  )
+}
+
 /** The accounts of some kinds. */
 export const accountsOf = ({ accounts }: State, ...kinds: Account["kind"][]) =>
   accounts.filter((account) => kinds.includes(account.kind))

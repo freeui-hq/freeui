@@ -57,9 +57,10 @@ export function BillForm({ bill }: { bill: Recurring | Kind }) {
 
   const cash = accountsOf(state, "checking", "savings")
   const cards = accountsOf(state, "credit")
+  const invested = accountsOf(state, "brokerage")
   // Nobody is paid on a card, and it takes two accounts to move money between.
   const kinds = (Object.keys(ASKS) as Kind[]).filter((each) =>
-    each === "income" ? cash.length > 0 : each !== "transfer" || (cash.length > 0 && cash.length + cards.length > 1)
+    each === "income" ? cash.length > 0 : each !== "transfer" || (cash.length > 0 && state.accounts.length > 1)
   )
   const kind = kinds.includes(wanted) ? wanted : "bill"
   const isCost = kind === "bill" || kind === "subscription"
@@ -68,9 +69,10 @@ export function BillForm({ bill }: { bill: Recurring | Kind }) {
 
   /** The account that was chosen, as long as it is one of those there are to choose from. */
   const chosen = (accounts: Account[], id: string) => (accounts.find((each) => each.id === id) ?? accounts[0])?.id ?? ""
-  const sources = isCost ? [...cash, ...cards] : cash
+  // What comes out of investments is only what already does.
+  const sources = isCost ? [...cash, ...cards] : [...cash, ...invested.filter(({ id }) => id === item?.account)]
   const account = chosen(sources, from)
-  const destinations = [...cash, ...cards].filter((each) => each.id !== account)
+  const destinations = [...cash, ...cards, ...invested].filter((each) => each.id !== account)
   const to = chosen(destinations, into)
   // A card is paid all it owes, whatever that comes to.
   const isPayment = isTransfer && accountOf(state, to)?.kind === "credit"

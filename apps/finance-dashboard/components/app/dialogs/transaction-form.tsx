@@ -35,8 +35,10 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
   // The transaction in the other account, when this one is a transfer.
   const other = state.transactions.find(({ id }) => id === transaction?.otherSide)
   const otherAccount = other && accountName(state, other.account)
-  // Investments move with the market, so nothing is bought from the brokerage account by hand.
-  const places = accountsOf(state, "checking", "savings", "credit").filter(({ id }) => id !== other?.account)
+  // Investments move with the market, so nothing new is written down in their account by hand.
+  const places = state.accounts.filter(
+    ({ id, kind }) => id !== other?.account && (kind !== "brokerage" || id === transaction?.account)
+  )
   // Most of what people buy goes on a card.
   const usual = accountsOf(state, "credit")[0] ?? places[0]
   const [from, setFrom] = React.useState(transaction?.account ?? account ?? usual?.id ?? "")

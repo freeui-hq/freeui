@@ -17,9 +17,9 @@ import { TransferForm } from "./transfer-form"
 export function Dialogs() {
   const open = useOpenDialog()
   const popup = React.useRef<HTMLDivElement>(null)
-  // What was open last stays drawn while it closes.
-  const [shown, setShown] = React.useState(open)
-  if (open && open !== shown) setShown(open)
+  // What was open last stays drawn while it closes. One that opens over another begins afresh.
+  const [{ shown, count }, setShown] = React.useState({ shown: open, count: 0 })
+  if (open && open !== shown) setShown({ shown: open, count: count + 1 })
 
   return (
     <Dialog open={open !== null} onOpenChange={(next) => !next && closeDialog()}>
@@ -31,7 +31,7 @@ export function Dialogs() {
         initialFocus={(by) => (by === "touch" ? true : (popup.current?.querySelector<HTMLElement>("[data-start]") ?? true))}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:max-w-md"
       >
-        {shown ? <Form dialog={shown} /> : null}
+        {shown ? <Form key={count} dialog={shown} /> : null}
       </DialogContent>
     </Dialog>
   )
@@ -54,7 +54,7 @@ function Form({ dialog }: { dialog: OpenDialog }) {
       }
       return <TransactionForm transaction={dialog.transaction} account={dialog.account} />
     case "transfer":
-      if (!cash || cash + cards < 2) {
+      if (!cash || state.accounts.length < 2) {
         return (
           <AccountFirst title="Move money" next={dialog}>
             {cash ? "It takes two accounts to move money between, and there is one so far." : "There is no checking or savings account to move it from yet."}

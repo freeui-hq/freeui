@@ -12,8 +12,9 @@ import { Watchlist } from "@/components/watchlist"
 import { CURRENCY, LOCALE } from "@/lib/config"
 import { openDialog } from "@/lib/dialogs"
 import { accountsOf } from "@/lib/finance/balances"
-import { watchlist } from "@/lib/finance/investments"
+import { closedOn, watchlist } from "@/lib/finance/investments"
 import { allocation, portfolioHistory } from "@/lib/finance/portfolio"
+import { atClose } from "@/lib/format"
 import { route } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 
@@ -53,7 +54,7 @@ export function Investments() {
 
   return (
     <div className="@container flex flex-col gap-6">
-      <PageHeader title="Investments" description="At today's close." />
+      <PageHeader title="Investments" description={`${atClose(closedOn(state))}.`} />
       {state.holdings.length ? (
         <PortfolioPerformance history={portfolioHistory(state)} allocation={allocation(state)} {...money} />
       ) : null}

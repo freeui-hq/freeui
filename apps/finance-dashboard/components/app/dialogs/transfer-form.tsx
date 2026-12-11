@@ -15,13 +15,14 @@ import { takenFromGoals } from "@/lib/finance/goals"
 import { formatMoney, parseAmount, writeAmount } from "@/lib/format"
 import { transfer, useAppState } from "@/lib/store"
 
-/** Moves money between checking and savings, or pays the card. */
+/** Moves money between checking and savings, or from them into investments, or pays the card. */
 export function TransferForm(initial: { from?: string | undefined; to?: string | undefined; amount?: number | undefined }) {
   const state = useAppState()
   const cash = accountsOf(state, "checking", "savings")
   const cards = accountsOf(state, "credit")
+  const into = [...cash, ...cards, ...accountsOf(state, "brokerage")]
   const [from, setFrom] = React.useState(initial.from ?? cash.find(({ id }) => id !== initial.to)?.id ?? "")
-  const [to, setTo] = React.useState(initial.to ?? [...cash, ...cards].find(({ id }) => id !== from)?.id ?? "")
+  const [to, setTo] = React.useState(initial.to ?? into.find(({ id }) => id !== from)?.id ?? "")
   const [amount, setAmount] = React.useState(initial.amount ? writeAmount(initial.amount) : "")
   const [note, setNote] = React.useState("")
   const [error, setError] = React.useState<React.ReactNode>()
@@ -33,7 +34,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
   const credit = card ? inCreditOn(state, state.today, [card]) : 0
   const value = parseAmount(amount)
   const fromGoals = takenFromGoals(state, from, to, value ?? 0)
-  const destinations = [...cash, ...cards].filter((account) => account.id !== from)
+  const destinations = into.filter((account) => account.id !== from)
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
