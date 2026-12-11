@@ -225,7 +225,7 @@ export function UpcomingBills({
                   <span suppressHydrationWarning className="text-[10px] font-medium tracking-wide uppercase">
                     {dated ? month.format(row.due * DAY) : ""}
                   </span>
-                  <span suppressHydrationWarning className="mt-1 text-base font-semibold tabular-nums">
+                  <span suppressHydrationWarning className="mt-1 text-base font-semibold">
                     {dated ? dayOfMonth.format(row.due * DAY) : ""}
                   </span>
                 </span>{" "}
