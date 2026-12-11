@@ -97,12 +97,13 @@ export function stop() {
   })
 }
 
-/** Starts over. Returns a function that brings the conversation back. */
+/** Starts over. Returns a function that brings the conversation back, though not for someone else. */
 export function newChat() {
   stop()
-  const { messages } = chat
+  const { messages, person } = chat
   set({ messages: [] })
   return () => {
+    if (chat.person !== person) return
     stop()
     set({ messages })
   }
