@@ -68,9 +68,13 @@ const tiny = (page: Page) =>
 
 for (const { path } of PAGES) {
   test(`${path} can be pressed with a finger, and read`, async ({ page }) => {
-    await page.goto(path)
-    expect(await cramped(page)).toEqual([])
-    expect(await tiny(page)).toEqual([])
+    // On a large phone some panels lay themselves out as they do on a wide screen.
+    for (const width of [360, 440]) {
+      await page.setViewportSize({ width, height: 640 })
+      await page.goto(path)
+      expect(await cramped(page)).toEqual([])
+      expect(await tiny(page)).toEqual([])
+    }
   })
 }
 

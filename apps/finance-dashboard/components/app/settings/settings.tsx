@@ -47,7 +47,7 @@ export function Settings() {
                   aria-current={id === current ? "location" : undefined}
                   onClick={() => choose(id)}
                   className={cn(
-                    "flex h-8 items-center rounded-lg px-2.5 text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    "flex h-8 items-center rounded-lg px-2.5 text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:h-11",
                     id === current ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
