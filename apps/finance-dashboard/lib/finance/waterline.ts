@@ -1,18 +1,28 @@
+import type { Account } from "./types"
+
 /** Where each value sits, from 0 at the bottom of the plot to 1 at the top. */
 export type Plotted = { x: number; y: number }
 
 const round = (n: number) => Math.round(n * 100) / 100
 
 /**
- * Points spread evenly over a box `width` by `height`, the highest value at `top` and the lowest at
- * `bottom`, in pixels from the top of the box.
+ * The least that the height of a line stands for, so that a small change looks small: a tenth of
+ * what there is. What is invested seldom moves by as much, so for that it is a fiftieth.
+ */
+export const leastRange = (values: number[], kind?: Account["kind"]) =>
+  Math.max(0, ...values.map(Math.abs)) / (kind === "brokerage" ? 50 : 10)
+
+/**
+ * Points spread evenly over a box, the highest value at `top` and the lowest at `bottom`, in pixels
+ * from the top of the box. Values that hardly differ are in the middle.
  */
 export function plot(values: number[], width: number, top: number, bottom: number): Plotted[] {
   const low = Math.min(...values)
   const high = Math.max(...values)
-  const range = high - low || 1
+  const range = Math.max(high - low, leastRange(values)) || 1
+  const y = (value: number) => (top + bottom + ((bottom - top) * (low + high - 2 * value)) / range) / 2
   const last = Math.max(1, values.length - 1)
-  return values.map((value, i) => ({ x: round((width * i) / last), y: round(bottom - ((bottom - top) * (value - low)) / range) }))
+  return values.map((value, i) => ({ x: round((width * i) / last), y: round(y(value)) }))
 }
 
 /** Each point's height averaged with its neighbours, `reach` to either side. */

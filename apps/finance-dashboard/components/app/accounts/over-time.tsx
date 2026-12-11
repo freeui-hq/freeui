@@ -8,6 +8,7 @@ import { CURRENCY, LOCALE } from "@/lib/config"
 import { lastMonths } from "@/lib/finance/accounts"
 import { balanceHistory, netWorthHistory } from "@/lib/finance/balances"
 import { cents } from "@/lib/finance/money"
+import { leastRange } from "@/lib/finance/waterline"
 import { formatSigned, inThePast } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 
@@ -56,6 +57,7 @@ export function OverTime() {
       <AreaChart
         series={series}
         variant="line"
+        minRange={leastRange(series.flatMap(({ points }) => points.map(({ value }) => value)))}
         legend={false}
         label={`${series.map(({ label }) => label).join(", ")} ${inThePast(state, months)}`}
         height={asTallAs(state.accounts.length)}

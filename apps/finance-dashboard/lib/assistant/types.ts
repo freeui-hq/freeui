@@ -64,7 +64,7 @@ export type Answer = {
 export type Figure = { title: string } & (
   | { kind: "rows"; heads?: string[]; rows: Row[] }
   | { kind: "months"; months: { month: string; value: number; marked?: boolean }[] }
-  | { kind: "line"; points: Point[] }
+  | { kind: "line"; points: Point[]; /** The least its height stands for. */ minRange?: number }
 )
 
 export type Row = {

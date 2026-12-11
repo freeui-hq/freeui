@@ -7,6 +7,7 @@ import { Sparkline } from "@/components/ui/sparkline"
 import { cardPayment, creditUsed, historyOf } from "@/lib/finance/accounts"
 import { accountSummaries, lastDays, owedOn, type AccountSummary } from "@/lib/finance/balances"
 import type { Account } from "@/lib/finance/types"
+import { leastRange } from "@/lib/finance/waterline"
 import { formatDate, formatMoney, formatPercent, formatRate, formatWhole } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
@@ -46,7 +47,7 @@ function Row({ account, color }: { account: AccountSummary; color: string }) {
   const state = useAppState()
   const owes = account.kind === "credit"
   const { balance } = account
-  const history = lastDays(historyOf(state, account), 90)
+  const history = lastDays(historyOf(state, account), 90).map((point) => point.value)
   return (
     <Link
       href={accountHref(account.id)}
@@ -65,7 +66,12 @@ function Row({ account, color }: { account: AccountSummary; color: string }) {
             ) : null}
           </span>
         </span>
-        <Sparkline values={history.map((point) => point.value)} color={color} className="h-8 w-20 shrink-0 @max-sm:hidden" />
+        <Sparkline
+          values={history}
+          minRange={leastRange(history, account.kind)}
+          color={color}
+          className="h-8 w-20 shrink-0 @max-sm:hidden"
+        />
         <span className="w-30 shrink-0 text-end">
           <span className={cn("block text-sm font-semibold tabular-nums", !owes && balance < 0 && "text-destructive")}>
             {formatMoney(owes ? Math.abs(balance) : balance)}

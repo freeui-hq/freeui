@@ -8,6 +8,7 @@ import { NumberTicker } from "@/components/ui/number-ticker"
 import { CURRENCY, LOCALE } from "@/lib/config"
 import { historyOf, lastMonths } from "@/lib/finance/accounts"
 import type { Account } from "@/lib/finance/types"
+import { leastRange } from "@/lib/finance/waterline"
 import { formatRise, inThePast, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -45,6 +46,7 @@ export function Balance({ account }: { account: Account }) {
         series={[{ id: account.id, label: TITLES[account.kind], points }]}
         // Down to zero shows how much there is. A portfolio hardly moves at that scale, so its line fits the chart instead.
         variant={account.kind === "brokerage" ? "line" : "area"}
+        minRange={leastRange(points.map(({ value }) => value), account.kind)}
         label={`${account.name} ${inThePast(state, months)}`}
         height={260}
         currency={CURRENCY}

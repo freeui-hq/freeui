@@ -31,6 +31,7 @@ export function AnswerFigure({ answer: { figure, link } }: { answer: Answer }) {
         <AreaChart
           series={[{ id: "value", label: figure.title, points: figure.points }]}
           variant="line"
+          minRange={figure.minRange}
           label={figure.title}
           height={180}
           currency={CURRENCY}

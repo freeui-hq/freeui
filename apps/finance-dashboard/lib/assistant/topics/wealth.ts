@@ -17,6 +17,7 @@ import { cents, changeBetween, hasPercent, sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
 import { portfolioOn, positions } from "@/lib/finance/portfolio"
 import type { Account, State } from "@/lib/finance/types"
+import { leastRange } from "@/lib/finance/waterline"
 import { formatChange, formatMoney, formatPercent, inThePast } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
 
@@ -84,7 +85,12 @@ export const worth: Topic = {
           : `Your net worth is ${money(now)}, ${went} ${when?.says ?? inThePast(state, 6)}.`,
         when && partlyInSight(state, when)
       ),
-      figure: { kind: "line", title: "Net worth", points: points.length > 60 ? weekly(points) : points },
+      figure: {
+        kind: "line",
+        title: "Net worth",
+        points: points.length > 60 ? weekly(points) : points,
+        minRange: leastRange(points.map(({ value }) => value)),
+      },
       link: ACCOUNTS,
       next,
     }

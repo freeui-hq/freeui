@@ -9,6 +9,7 @@ import { Sparkline } from "@/components/ui/sparkline"
 import { openDialog } from "@/lib/dialogs"
 import { accountSummaries } from "@/lib/finance/balances"
 import type { Account } from "@/lib/finance/types"
+import { leastRange } from "@/lib/finance/waterline"
 import { tickerMoney } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
@@ -62,6 +63,7 @@ export function AccountTiles({ kinds }: { /** Only those of some kinds. */ kinds
                 <Sparkline
                   // What a card owes is below zero, and more of it should climb.
                   values={account.history.map((point) => (owes ? -point.value : point.value))}
+                  minRange={leastRange(account.history.map((point) => point.value), account.kind)}
                   color={owes ? "var(--muted-foreground)" : "var(--chart-1)"}
                   className="h-9 w-20 shrink-0"
                 />
