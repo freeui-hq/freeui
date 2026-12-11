@@ -132,7 +132,8 @@ function Menu({ label, rows, startOn, onBack }: MenuProps) {
   React.useLayoutEffect(() => {
     if (startOn === undefined) return
     const items = Array.from(ref.current?.querySelectorAll<HTMLElement>("[data-row]") ?? [])
-    const start = items.find((item) => item.dataset.row === startOn) ?? items[0]
+    // With no rows, such as while they are on their way, the button that goes back.
+    const start = items.find((item) => item.dataset.row === startOn) ?? items[0] ?? ref.current?.querySelector("button")
     start?.focus({ preventScroll: true })
     start?.scrollIntoView({ block: "nearest" })
   }, [startOn])
@@ -191,7 +192,8 @@ function Menu({ label, rows, startOn, onBack }: MenuProps) {
           <span className="sr-only">, back to all filters</span>
         </button>
       ) : null}
-      <div role="menu" aria-label={label} className="max-h-80 overflow-y-auto overscroll-contain p-1">
+      {rows.length ? null : <p className="px-3.5 py-2.5 text-muted-foreground">Nothing to choose from</p>}
+      <div role="menu" aria-label={label} className="max-h-80 overflow-y-auto overscroll-contain p-1 empty:hidden">
         {rows.map((row) => (
           <button
             key={row.id}
@@ -521,7 +523,7 @@ export function FilterBar({ filters, value, onValueChange, results, children, cl
   return (
     <div
       data-slot="filter-bar"
-      className={cn("relative flex flex-wrap items-center gap-2 [--bleed:1rem]", className)}
+      className={cn("relative flex flex-wrap items-center gap-2 [--bleed:0px]", className)}
       {...props}
     >
       {children}
@@ -573,6 +575,8 @@ export function FilterBar({ filters, value, onValueChange, results, children, cl
             <motion.button
               key="clear"
               {...slide}
+              // On to another line it would fly across the chips.
+              layout="x"
               type="button"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
