@@ -1164,6 +1164,30 @@ useHotkeys(
     tags: ["checkbox", "todo", "select all", "form"],
     previewHeight: 320,
   },
+  {
+    name: "animated-switch",
+    kind: "component",
+    title: "Animated Switch",
+    description:
+      "A switch whose thumb stretches toward where it is going while it is pressed, then springs there, and shows a ring while the change is saved.",
+    category: "inputs",
+    file: ui("animated-switch"),
+    example: example("animated-switch"),
+    whenToUse:
+      "A setting that takes effect at once, alone or in a list of settings. For a choice that is sent with the rest of a form, use Animated Checkbox. It is a real checkbox with role=\"switch\", so name, defaultChecked, reset, a ref and Space work as on any input, and so does the page before its JavaScript arrives. The label comes first and the switch at the end, as in a list of settings. side=\"start\" turns that round, and dir=\"rtl\" mirrors it. A press anywhere on the row works, and on a touch screen the row is at least 44px tall. While the change is on its way to your server, set pending: a ring turns in the thumb and presses do nothing, so that one change never overtakes another. If it fails, set checked back. With reduced motion the thumb neither stretches nor slides. shadcn/ui's switch comes without a label or a way to wait and brings a package. Named so that it does not overwrite it.",
+    props: [
+      { name: "label", type: "ReactNode", description: "What it turns on and off. Pressing it presses the switch. Required." },
+      { name: "description", type: "ReactNode", description: "A quieter line under the label." },
+      { name: "onCheckedChange", type: "(checked: boolean) => void", description: "Called when it is switched on or off." },
+      { name: "pending", type: "boolean", default: "false", description: "The change is being saved: a ring turns in the thumb, and presses do nothing until it ends." },
+      { name: "side", type: '"end" | "start"', default: '"end"', description: "Where the switch is: after the label, as in a list of settings, or before it." },
+      { name: "size", type: '"sm" | "md"', default: '"md"', description: "20 or 24px tall." },
+      { ...classNameProp, description: "Extra classes for the row, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'input'>", description: "Every other input prop, such as name, checked, defaultChecked, disabled or ref, goes to the input." },
+    ],
+    tags: ["switch", "toggle", "settings", "form"],
+    previewHeight: 320,
+  },
 
   // ─── Charts and data ──────────────────────────────────────────────────────
   {
