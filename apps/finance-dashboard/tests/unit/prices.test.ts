@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest"
 
+import { answer } from "@/lib/assistant/answer"
 import { closedOn, dayChange, priceHistory } from "@/lib/finance/investments"
 import { portfolioHistory, positions } from "@/lib/finance/portfolio"
 import { cents, sum } from "@/lib/finance/money"
@@ -32,6 +33,9 @@ describe("moves", () => {
   test("the day's is since the close before", () => {
     const [before, last] = priceHistory(sample, "TIDE").slice(-2)
     expect(dayMove(sample, "TIDE").amount).toBe(cents(last!.value - before!.value))
+  })
+  test("the assistant says the day's as the pages do, however small it is", () => {
+    expect(answer(["How is the Real Estate Index Fund doing?"], sample).text).toContain("today, down **0.03%**")
   })
   test("what shares made is their number times the change in price", () => {
     expect(madeSince(10, 20, 25)).toEqual({ amount: 50, percent: 0.25 })

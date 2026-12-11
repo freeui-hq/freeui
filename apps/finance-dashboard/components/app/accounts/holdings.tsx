@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 
-import { Change } from "@/components/app/change"
+import { Moved } from "@/components/app/investments/moved"
 import { Panel } from "@/components/app/panel"
 import { ViewAll } from "@/components/app/view-all"
 import { Sparkline } from "@/components/ui/sparkline"
@@ -31,11 +31,11 @@ export function Holdings({ account }: { account: Account }) {
                   {symbol}, <span className="tabular-nums">{formatPercent(weight)}</span> of the account
                 </span>
               </span>
-              <Sparkline values={history} className="h-8 w-24 shrink-0 @max-sm:hidden" />
+              <Sparkline values={history} color="var(--chart-1)" className="h-8 w-24 shrink-0 @max-sm:hidden" />
               <span className="w-28 shrink-0 text-end">
                 <span className="block text-sm tabular-nums">{formatMoney(value)}</span>
                 <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground">
-                  <Change value={dayChange} /> {day ? "on the day" : "today"}
+                  <Moved percent={dayChange} /> {day ? "on the day" : "today"}
                 </span>
               </span>
             </Link>

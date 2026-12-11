@@ -18,12 +18,12 @@ import { leftToSpend } from "@/lib/finance/planning"
 import { portfolioOn, positions } from "@/lib/finance/portfolio"
 import type { Account, State } from "@/lib/finance/types"
 import { leastRange } from "@/lib/finance/waterline"
-import { formatChange, formatMoney, formatPercent, inThePast } from "@/lib/format"
+import { formatChange, formatFineChange, formatMoney, formatPercent, inThePast } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
 
 import { aYear, dayName, monthIn, monthName, within, type Period } from "../period"
 import { ACCOUNT_WORDS } from "../question"
-import { bold, capital, list, lower, money, moneyAnd, sentences, some, upOrDown, whole } from "../say"
+import { bold, capital, list, lower, money, moneyAnd, sentences, some, upOrDown } from "../say"
 import type { Answer, Question, Topic } from "../types"
 import { accountCalled, outOfSight, partlyInSight } from "./parts"
 
@@ -188,7 +188,7 @@ function aboutAccount(account: Account, { words, periods }: Question, state: Sta
     if (over) return `${endOf(state, over)} ${name} ${credit ? `was ${money(credit)} in credit` : `owed ${money(owed)}`}.`
     if (credit) return `${capital(name)} owes nothing, and is ${money(credit)} in credit.`
     return sentences(
-      `${capital(name)} owes ${money(owed)}${account.limit ? `, which leaves ${money(cents(account.limit - owed))} of its ${whole(account.limit)} limit` : ""}.`,
+      `${capital(name)} owes ${money(owed)}${account.limit ? `, which leaves ${money(cents(account.limit - owed))} of its ${money(account.limit)} limit` : ""}.`,
       payment &&
         payment.status !== "paid" &&
         (payment.status === "overdue"
@@ -310,8 +310,8 @@ function oneInvestment(state: State, symbol: string, when: Period | undefined): 
   const price = !history.length
     ? "There are no prices for it yet."
     : when && when.from < state.today
-      ? `A share went ${upOrDown(changeBetween(closeBy(addDays(when.from, -1)), closeBy(when.to)))} ${when.says}, and closed at ${money(priceOf(state, symbol))} today.`
-      : `A share closed at ${money(priceOf(state, symbol))} today, ${upOrDown(dayChange(state, symbol))}.`
+      ? `A share went ${upOrDown(changeBetween(closeBy(addDays(when.from, -1)), closeBy(when.to)), formatFineChange)} ${when.says}, and closed at ${money(priceOf(state, symbol))} today.`
+      : `A share closed at ${money(priceOf(state, symbol))} today, ${upOrDown(dayChange(state, symbol), formatFineChange)}.`
   return {
     text: owned
       ? sentences(

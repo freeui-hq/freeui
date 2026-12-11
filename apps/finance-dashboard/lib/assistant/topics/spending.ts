@@ -21,7 +21,7 @@ import {
   type Period,
 } from "../period"
 import { payee } from "../question"
-import { capital, list, lower, money, moneyAnd, sentences, some, whole } from "../say"
+import { capital, list, lower, money, moneyAnd, sentences, some } from "../say"
 import type { Question, Topic } from "../types"
 import { twoTimes } from "./compare"
 import {
@@ -81,12 +81,12 @@ function thanBudget(state: State, category: Spending | undefined, month: string,
   const limit = category === undefined ? undefined : state.limits[category]
   if (limit === undefined) return null
   const left = cents(limit - cost)
-  const against = `${money(Math.abs(left))} ${left < 0 ? "over" : "under"} its ${whole(limit)} budget`
+  const against = `${money(Math.abs(left))} ${left < 0 ? "over" : "under"} its ${money(limit)} budget`
   return month !== thisMonth(state)
     ? against
     : left < 0
       ? `That is ${against}.`
-      : `That leaves ${money(left)} of its ${whole(limit)} budget.`
+      : `That leaves ${money(left)} of its ${money(limit)} budget.`
 }
 
 /** "How much did I spend on dining in November?" */

@@ -4,10 +4,10 @@ import { cents, sum } from "@/lib/finance/money"
 import { coversGoals, leftToSpend, progressOf } from "@/lib/finance/planning"
 import { budgetsFor, cashFlow, hasLimit, isOver, thisMonth, type Budget } from "@/lib/finance/spending"
 import type { Goal, State } from "@/lib/finance/types"
-import { formatDate, formatMoney, formatPercent, formatWhole, outlookIn } from "@/lib/format"
+import { formatDate, formatMoney, formatPercent, outlookIn } from "@/lib/format"
 
 import { dayName, monthIn, monthName } from "../period"
-import { list, lower, money, sentences, some, whole } from "../say"
+import { list, lower, money, sentences, some } from "../say"
 import type { Answer, Question, Row, Topic } from "../types"
 import { DESK, inChecking, noWholeMonth } from "./parts"
 import { keptAMonth } from "./saving"
@@ -22,7 +22,7 @@ const GOALS = { label: "Goals", href: "/goals" }
 
 const budgetRow = ({ category, spent, limit }: Budget & { limit: number }): Row => ({
   label: category,
-  values: [`of ${formatWhole(limit)}`, formatMoney(spent)],
+  values: [`of ${formatMoney(limit)}`, formatMoney(spent)],
   bar: limit > 0 ? Math.min(1, spent / limit) : 1,
   category,
   alert: spent > limit,
@@ -45,7 +45,7 @@ export const budgets: Topic = {
       const found = all.filter((budget) => q.categories.includes(budget.category))
       const said = found.map(({ category, spent, limit }) => {
         const left = cents(limit - spent)
-        const budget = `your ${whole(limit)} ${lower(category)} budget`
+        const budget = `your ${money(limit)} ${lower(category)} budget`
         return left < 0
           ? `You ${now ? "are" : "went"} ${money(-left)} over ${budget} ${during}.`
           : `You ${now ? "have" : "had"} ${money(left)} of ${budget} left ${during}.`
@@ -82,7 +82,7 @@ export const budgets: Topic = {
           )
         : left < 0
           ? `You are ${money(-left)} over what you planned for the month${aside ? `, with ${aside}` : ""}.`
-          : `You have ${money(left)} left to spend this month, which is ${money(perDay)} a day for ${some(days, "day")}. So far you have spent ${money(spent)} of ${whole(limit)}${aside ? `, with ${aside}` : ""}.`,
+          : `You have ${money(left)} left to spend this month, which is ${money(perDay)} a day for ${some(days, "day")}. So far you have spent ${money(spent)} of ${money(limit)}${aside ? `, with ${aside}` : ""}.`,
       figure: all.length ? { kind: "rows", title: `Spent ${during}`, rows: fullest.map(budgetRow) } : undefined,
       link,
       next,
@@ -141,7 +141,7 @@ export const afford: Topic = {
       if (price > left)
         return `You have the money, but it is ${money(cents(price - Math.max(0, left)))} more than your budgets leave this month. ${afterwards}`
       if (budget && over > 0)
-        return `Yes, but it would take ${lower(budget.category)} ${money(over)} over its ${whole(budget.limit)} budget. ${afterwards}`
+        return `Yes, but it would take ${lower(budget.category)} ${money(over)} over its ${money(budget.limit)} budget. ${afterwards}`
       return `Yes. It fits in the ${money(left)} your budgets leave this month. ${afterwards}`
     }
     return {
@@ -219,15 +219,15 @@ function oneGoal(state: State, goal: Goal, q: Question): Answer {
   const arrives = reachedBy && formatDate(reachedBy, "monthYear")
   const isYesOrNo = /^ (am|is|will|are) /.test(q.words) && goal.by !== undefined
   const says = () => {
-    if (left === 0) return `${goal.name} is there: all ${whole(goal.target)} of it.`
+    if (left === 0) return `${goal.name} is there: all ${money(goal.target)} of it.`
     if (q.amount && (q.cues.has("rate") || / (if|about) /.test(q.words))) {
       const instead = goalOutlook({ ...goal, monthly: q.amount }, today).reachedBy
       const when = instead ? `get there in ${formatDate(instead, "monthYear")}` : "take more than a hundred years"
-      return `${goal.name} would ${when} at ${whole(q.amount)} a month${arrives && instead !== reachedBy ? `, rather than in ${arrives}` : ""}.`
+      return `${goal.name} would ${when} at ${money(q.amount)} a month${arrives && instead !== reachedBy ? `, rather than in ${arrives}` : ""}.`
     }
     return sentences(
       isYesOrNo && (!onTrack ? "No." : coversGoals(state) ? "Yes." : "If you save for it."),
-      `${goal.name} has ${whole(goal.saved)} of ${whole(goal.target)}, with ${whole(left)} to go.`,
+      `${goal.name} has ${money(goal.saved)} of ${money(goal.target)}, with ${money(left)} to go.`,
       arrives
         ? `At ${money(goal.monthly)} a month it gets there in ${arrives}${goal.by && onTrack ? ", in time" : ""}.`
         : isFar

@@ -13,7 +13,7 @@ import { nextPay, upcomingBills } from "@/lib/finance/bills"
 import { sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
 import { spentIn, thisMonth } from "@/lib/finance/spending"
-import { formatDate, formatMoney, formatWhole, tickerMoney } from "@/lib/format"
+import { formatDate, formatMoney, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -56,7 +56,7 @@ export function LeftToSpend({ className }: { className?: string }) {
           </div>
           <p className="mt-2 flex justify-between gap-4 text-xs text-muted-foreground tabular-nums">
             <span>{formatMoney(spent)} spent</span>
-            <span>{formatWhole(limit)} budgeted</span>
+            <span>{formatMoney(limit)} budgeted</span>
           </p>
         </div>
       ) : (

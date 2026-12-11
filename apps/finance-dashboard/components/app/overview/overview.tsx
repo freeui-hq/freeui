@@ -98,6 +98,7 @@ export function Overview() {
       today={state.today}
       actions={<ViewAll href="/bills" what="bills" />}
       scheduledLabel="Pays itself"
+      cents
       className="@max-xl/overview:[&_li:nth-child(n+5)]:hidden"
       {...money}
     />

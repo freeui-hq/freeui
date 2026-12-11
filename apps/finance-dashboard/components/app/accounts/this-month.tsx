@@ -10,7 +10,7 @@ import { accountName } from "@/lib/finance/balances"
 import { firstMonth } from "@/lib/finance/planning"
 import { lastMonth, thisMonth } from "@/lib/finance/spending"
 import type { Account } from "@/lib/finance/types"
-import { formatChange, formatDate, formatMoney, formatPercent, formatRate, formatSigned, formatWhole } from "@/lib/format"
+import { formatChange, formatDate, formatMoney, formatPercent, formatRate, formatSigned } from "@/lib/format"
 import { transactionsPath } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -124,7 +124,7 @@ function Credit({ account }: { account: Account }) {
             <>
               <Bar value={used} color={COLORS.credit} className="my-2" />
               <span className="tabular-nums">{formatPercent(used)}</span> of its{" "}
-              <span className="tabular-nums">{formatWhole(limit)}</span> limit, so{" "}
+              <span className="tabular-nums">{formatMoney(limit)}</span> limit, so{" "}
               <span className="tabular-nums">{formatMoney(left)}</span> is left
             </>
           }

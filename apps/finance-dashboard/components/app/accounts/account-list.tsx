@@ -8,7 +8,7 @@ import { cardPayment, creditUsed, historyOf } from "@/lib/finance/accounts"
 import { accountSummaries, lastDays, owedOn, type AccountSummary } from "@/lib/finance/balances"
 import type { Account } from "@/lib/finance/types"
 import { leastRange } from "@/lib/finance/waterline"
-import { formatDate, formatMoney, formatPercent, formatRate, formatWhole } from "@/lib/format"
+import { formatDate, formatMoney, formatPercent, formatRate } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -101,7 +101,7 @@ function Credit({ account }: { account: AccountSummary }) {
       <span className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
         {limit > 0 ? (
           <span>
-            <span className="tabular-nums">{formatPercent(used)}</span> of <span className="tabular-nums">{formatWhole(limit)}</span> used
+            <span className="tabular-nums">{formatPercent(used)}</span> of <span className="tabular-nums">{formatMoney(limit)}</span> used
           </span>
         ) : null}
         <Payment card={account} />

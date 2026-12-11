@@ -130,7 +130,7 @@ describe("the assistant", () => {
     ["Am I spending more than usual?", NO_MONTH],
     ["Is my spending going up?", NO_MONTH],
     ["Can I afford $30 a month for a class?", NO_MONTH],
-    ["How are my goals doing?", "A boat has $0 of $900, with $900 to go. At $50.00 a month it gets there in June 2028."],
+    ["How are my goals doing?", "A boat has $0.00 of $900.00, with $900.00 to go. At $50.00 a month it gets there in June 2028."],
     ["What bills are coming up?", "You have one payment to make in the next 30 days: Bill, $30.00. It comes out of checking, which holds $888.00: enough, with $858.00 to spare."],
   ])("asked “%s” on the first day, says what is known", (question, text) => {
     const begun = { transactions: [bought("2026-12-09", "Dining", 12)], goals: [boat], recurring: [monthly("bill")] }
