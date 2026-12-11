@@ -194,6 +194,13 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
       formatMoney(spentIn(transactions, OCT) - spentIn(transactions, NOV)),
     ],
     ["compare october and november", spent(NOV), spent(OCT)],
+    ["How did October compare with the month before?", "in October than in September", spent(OCT), spent("2026-09")],
+    [
+      "Did I spend more on dining last week than the week before?",
+      "last week than",
+      cost("2026-11-29", "2026-12-05", on("Dining")),
+      cost("2026-11-22", "2026-11-28", on("Dining")),
+    ],
     ["Compare this month with last month", spent(DEC), cost("2026-11-01", "2026-11-09")],
     [
       "how does dining this month compare to last month?",
@@ -610,7 +617,15 @@ describe("what it does not know, it says", () => {
   })
 
   test("a time before the first transaction, or after the last", () => {
-    for (const question of ["How much did I spend in 2024?", "What did I spend on dining in March 2025?"]) {
+    for (const question of [
+      "How much did I spend in 2024?",
+      "What did I spend on dining in March 2025?",
+      "How much did I earn in 2024?",
+      "How much interest did I earn in 2024?",
+      "How much did I save in 2024?",
+      "What bills did I pay in 2024?",
+      "How did my investments do in 2024?",
+    ]) {
       const { text } = answer([question], sample)
       expect(text).toContain("Dec 1, 2025")
       expect(text).not.toMatch(figures)

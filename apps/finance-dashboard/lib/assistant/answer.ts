@@ -3,6 +3,7 @@ import type { State } from "@/lib/finance/types"
 import { read } from "./question"
 import { list, sentences } from "./say"
 import { SMALL_TALK, TOPICS } from "./topics"
+import { outOfSight } from "./topics/parts"
 import { starters, unknown } from "./topics/talk"
 import type { Answer, Question, Slot, Topic } from "./types"
 
@@ -25,7 +26,10 @@ export function answer(asked: string[], state: State): Answer {
   const topic = question && topicOf(question, state)
   if (!question || !topic) return unknown(state)
   if (question.stranger && topic.among) return notFound(state, question.stranger, topic.among)
-  return topic.answer(question, state)
+  // Nothing is known of a time before the first transaction, whatever it is that is asked about it.
+  const [when] = question.periods
+  const unseen = when && when.to < state.since ? outOfSight(state, when) : null
+  return unseen ?? topic.answer(question, state)
 }
 
 const topicOf = (question: Question, state: State) => TOPICS.find((topic) => topic.hears(question, state))

@@ -233,10 +233,14 @@ function timeBefore(state: State, later: Period, given: Period | undefined): Per
 
 export function twoTimes(q: Question, state: State): Answer {
   const isSince = ({ says }: Period) => says.startsWith("since ")
-  const times = q.periods.map((when) => (isSince(when) ? aMonth(state, monthOf(when.from)) : when))
+  // "The week before" is before the time that is said ahead of it.
+  const isBefore = / before( that| last)? $/.test(q.words)
+  const said = isBefore ? q.periods.slice(0, 1) : q.periods
+  const times = said.map((when) => (isSince(when) ? aMonth(state, monthOf(when.from)) : when))
   // "More than in October" and "since October" hold this month against it.
   const isThan =
-    q.periods.some(isSince) || (q.cues.has("compare") && / (than|to|with|versus|vs|against) /.test(q.words))
+    !isBefore &&
+    (q.periods.some(isSince) || (q.cues.has("compare") && / (than|to|with|versus|vs|against) /.test(q.words)))
   if (times.length === 1 && isThan && monthIn(times[0]) !== thisMonth(state)) times.push(aMonth(state, thisMonth(state)))
   const [first, second] = times.sort((a, b) => a.from.localeCompare(b.from))
   // With no time given, "why" and "what changed" look back on the last whole month.
