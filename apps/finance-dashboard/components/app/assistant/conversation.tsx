@@ -8,7 +8,6 @@ import { APP_NAME } from "@/lib/config"
 import { useStore } from "@/lib/store"
 
 import { AnswerFigure } from "./answer-figure"
-import { UnderMessage } from "./under-message"
 
 /** What has been asked and answered, with a table or a chart under the answers that have one. */
 export function Conversation({ messages, thinking }: Chat) {
@@ -16,23 +15,22 @@ export function Conversation({ messages, thinking }: Chat) {
   const thread = React.useRef<HTMLDivElement>(null)
   useStartInView(thread)
 
-  // Messages from before this opened. What later ones show slides open under them.
-  const [earlier] = React.useState(() => new Set(messages.map(({ id }) => id)))
-
   return (
     <div
       ref={thread}
       // The figures in an answer are its bold words, so those are what Hide amounts blurs.
       className="h-full [mask-image:linear-gradient(transparent,black_1.25rem,black_calc(100%-1rem),transparent)] in-data-private:[&_strong]:blur-[0.4em] in-data-private:[&_strong]:select-none"
     >
-      <ChatThread messages={messages} thinking={thinking} assistantName={APP_NAME} userName={name} userImage={image} />
-      {messages.map(({ id, answer, streaming, stopped }) =>
-        answer && !streaming && !stopped ? (
-          <UnderMessage key={id} id={id} slides={!earlier.has(id)}>
-            <AnswerFigure answer={answer} />
-          </UnderMessage>
-        ) : null
-      )}
+      <ChatThread
+        messages={messages}
+        thinking={thinking}
+        renderUnder={({ answer, stopped }) =>
+          !stopped && (answer?.figure || answer?.link) ? <AnswerFigure answer={answer} /> : null
+        }
+        assistantName={APP_NAME}
+        userName={name}
+        userImage={image}
+      />
     </div>
   )
 }
