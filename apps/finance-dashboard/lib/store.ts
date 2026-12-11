@@ -39,8 +39,8 @@ import { ADDED } from "@/lib/paths"
  *     }
  *   }
  *
- * When loadState() returns what your API has kept, the browser should not keep it as well: leave
- * only the first line of keep(), and take out the tests of what the browser keeps.
+ * When loadState() returns what your API has kept, the browser should not keep it as well: have
+ * keep() do nothing but show(all), and take out the tests of what the browser keeps.
  */
 
 /** Raise it when State or a change looks different, and what browsers have kept is thrown away. */
@@ -64,15 +64,22 @@ let changes: Change[] = []
 let state!: State
 /** Whether there were changes from the start, kept from another visit. */
 let hadKept = false
+/** Whether this browser keeps what is changed. It does not when its storage is turned off, or full. */
+let isKeeping = true
 
 const listeners = new Set<() => void>()
 
 /** The parts of the state that are different after a change. */
 const partsAfter = (change: Change, now: State) => doing.get(change.name)!(now, ...change.given)
+/** A state after some changes to it. */
+const after = (some: Change[], from: State) =>
+  some.reduce((now, change) => ({ ...now, ...partsAfter(change, now) }), from)
 
 function show(next: Change[]) {
+  // What was changed after the rest is changed in what they made. After anything else, all of it is made again.
+  const isMore = changes.every((change, i) => change === next[i])
+  state = isMore ? after(next.slice(changes.length), state) : after(next, loaded!)
   changes = next
-  state = changes.reduce((now, change) => ({ ...now, ...partsAfter(change, now) }), loaded!)
   for (const listener of listeners) listener()
 }
 
@@ -102,6 +109,10 @@ function kept(): Kept {
 /** Those of some changes that make sense. What a browser kept can be from another time, or have been broken since. */
 function sound(all: Change[]) {
   let now = loaded!
+  try {
+    // They nearly always do, and it takes a while to look at each.
+    if (!flawIn(after(all, now))) return all
+  } catch {}
   return all.filter((change) => {
     try {
       const parts = partsAfter(change, now)
@@ -114,18 +125,36 @@ function sound(all: Change[]) {
   })
 }
 
-function keep(next: Change[]) {
-  show(next)
+/** As many changes as are kept apart, so that each can be undone and the app opens in no time. */
+const MOST = 200
+/** As many as are left apart once there are more. */
+const LATEST = 50
+
+/** Makes one change of all but the latest, which is what they came to. */
+function folded(all: Change[]): Change[] {
+  if (all.length <= MOST) return all
+  const then = changed(after(all.slice(0, -LATEST), loaded!), {})
+  return [{ id: newId("change"), name: "putAll", given: [then] }, ...all.slice(-LATEST)]
+}
+
+function keep(all: Change[]) {
+  const next = folded(all)
   try {
-    const all: Kept = { version: VERSION, whose: loaded?.profile.email, changes }
+    const kept: Kept = { version: VERSION, whose: loaded?.profile.email, changes: next }
     // A field is taken away by changing it to undefined, which JSON would leave out.
-    localStorage.setItem(DATA, JSON.stringify(all, (_, value: unknown) => value ?? null))
-  } catch {}
+    localStorage.setItem(DATA, JSON.stringify(kept, (_, value: unknown) => value ?? null))
+    isKeeping = true
+  } catch {
+    isKeeping = false
+  }
+  show(next)
 }
 
 /** Begins with what was loaded, and follows what other tabs change. Returns a function that stops. */
 export function start(from: State) {
   loaded = from
+  changes = []
+  state = from
   const follow = () => {
     const { whose, changes } = kept()
     show(whose === from.profile.email ? sound(changes) : [])
@@ -218,6 +247,14 @@ export function useAppState() {
 /** Reads one part of it. */
 export const useStore = <Key extends keyof State>(key: Key): State[Key] => useAppState()[key]
 
+/** Whether what is changed will be here on the next visit. */
+export const useIsKept = () =>
+  React.useSyncExternalStore(
+    subscribe,
+    () => isKeeping,
+    () => true
+  )
+
 /** Whether what this browser has kept is in. Until it is, there is no saying that something is not there. */
 export const useHasStarted = () =>
   React.useSyncExternalStore(
@@ -267,19 +304,21 @@ export function reset(): Undo {
   return () => keep([...before, ...without(changes, ids)])
 }
 
+/** What there need not be, so that none of it is left when something else takes the place of everything. */
+const AFRESH = { live: undefined, began: undefined, limitsSince: undefined }
+
 /** Clears everything but who you are and how you like things, so that you can begin with your own, today. */
 export const startWithNothing = () => clear(presentDay())
 
 const clear = changing("startWithNothing", (_, today: string) => ({
+  ...AFRESH,
   today,
   live: true,
   since: today,
-  began: undefined,
   accounts: [],
   transactions: [],
   recurring: [],
   limits: {},
-  limitsSince: undefined,
   goals: [],
   cards: [],
   securities: [],
@@ -302,14 +341,9 @@ export function restore(copy: State) {
   return putBack(copy, copy.live && copy.today < today ? today : copy.today)
 }
 
-const putBack = changing("restore", (_, copy: State, today: string) => ({
-  // What a copy has none of is not left as it was.
-  live: undefined,
-  began: undefined,
-  limitsSince: undefined,
-  ...copy,
-  ...on(today, copy),
-}))
+const putBack = changing("restore", (_, copy: State, today: string) => ({ ...AFRESH, ...copy, ...on(today, copy) }))
+
+changing("putAll", (_, all: State) => ({ ...AFRESH, ...all }))
 
 // ─── Accounts ───────────────────────────────────────────────────────────────
 

@@ -244,9 +244,8 @@ function ImportRow({
           <span className="block text-xs text-muted-foreground">
             {[
               formatDate(date, isThisYear ? "short" : "full"),
-              merchant,
+              pays ? `pays ${pays.recurring.name}, due ${formatDate(pays.due)}` : merchant,
               duplicate ? "already here" : "",
-              pays ? `pays ${pays.recurring.name}, due ${formatDate(pays.due)}` : "",
             ]
               .filter(Boolean)
               .join(", ")}

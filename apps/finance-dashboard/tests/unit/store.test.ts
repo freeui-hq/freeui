@@ -226,7 +226,7 @@ describe("every kind of change is undone in any order", () => {
   const plain = (tab: Tab) => JSON.stringify(tab.now(), null, 1).replace(/"(txn|goal|added|card|monthly)-\w+"/g, '"an id"')
 
   test("and this tries them all", async () => {
-    const others = ["start", "close", "now", "reset", "isTwoStep", "exportState", "StoreProvider", "useAppState", "useHadKept", "useHasStarted", "useStore"]
+    const others = ["start", "close", "now", "reset", "isTwoStep", "exportState", "StoreProvider", "useAppState", "useHadKept", "useHasStarted", "useIsKept", "useStore"]
     expect(Object.keys(await aTab()).filter((name) => !others.includes(name)).sort()).toEqual([...NAMES].sort())
   })
 
@@ -599,6 +599,38 @@ describe("the day it is", () => {
     }
     expect(kept()).toEqual([...before, "passTime"])
     expect(list((await aTab()).now())).toHaveLength(4)
+  })
+})
+
+describe("a great many changes", () => {
+  const tea = (i: number) => bought("", "2026-12-09", -i / 4)
+
+  test("come to what they would one by one, on the next visit too", async () => {
+    const { now, addTransactions, close } = await aTab()
+    for (let i = 1; i <= 450; i++) addTransactions([tea(i)])
+    const amounts = (state: State) => state.transactions.map(({ amount }) => amount)
+    expect(amounts(now())).toEqual([...Array.from({ length: 450 }, (_, i) => (i - 450) / 4), ...amounts(loaded)])
+    const { changes } = JSON.parse(localStorage.getItem("halcyon-data")!) as { changes: object[] }
+    expect(changes.length).toBeLessThanOrEqual(200)
+    close()
+    expect((await aTab()).now()).toEqual(now())
+  })
+
+  test("can be undone from the last", async () => {
+    const { now, updateProfile, startWithNothing, addGoal } = await aTab()
+    startWithNothing()
+    const before: State[] = []
+    const undo: (() => void)[] = []
+    for (let i = 0; i < 230; i++) {
+      before.push(now())
+      undo.push(i % 2 ? updateProfile({ name: `Nina the ${i}th`, image: i % 4 === 1 ? undefined : "/nina.webp" }) : addGoal(goal("", i)))
+    }
+    for (let i = 229; i > 199; i--) {
+      undo[i]!()
+      expect(now()).toEqual(before[i])
+    }
+    // Nothing of what there was comes back with them.
+    expect((await aTab()).now()).toMatchObject({ accounts: [], live: true })
   })
 })
 

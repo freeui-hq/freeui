@@ -59,7 +59,7 @@ export function Standing() {
               className={cn(
                 "flex min-w-44 items-baseline justify-between gap-4 text-sm @2xl:block @2xl:first:basis-(--first)",
                 label === "Investments" && "@2xl:flex-1 @2xl:first:flex-none",
-                (label === "Owed" || label === "In credit") && "@2xl:not-first:ms-auto @2xl:not-first:min-w-max @2xl:not-first:shrink-0"
+                (label === "Owed" || label === "In credit") && "@2xl:not-first:ms-auto @2xl:not-first:min-w-max @2xl:not-first:shrink-0 @2xl:not-first:ps-8"
               )}
             >
               <p className="flex items-center gap-2 font-medium">

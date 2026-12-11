@@ -28,6 +28,7 @@ import { Dialogs } from "@/components/app/dialogs/dialogs"
 import { Logo } from "@/components/app/logo"
 import { findable } from "@/components/app/search"
 import { TabBar } from "@/components/app/tab-bar"
+import { toast } from "@/components/app/toast"
 import { DashboardShell, type NavGroup, type ShellNotification } from "@/components/dashboard-shell"
 import { Button } from "@/components/ui/button"
 import type { CommandPaletteItem } from "@/components/ui/command-palette"
@@ -40,7 +41,7 @@ import { late } from "@/lib/finance/bills"
 import { keepFocus } from "@/lib/focus"
 import { ago, formatDate, formatMoney } from "@/lib/format"
 import { accountHref, anchor, route, transactionsPath } from "@/lib/paths"
-import { markRead, useAppState, useHadKept } from "@/lib/store"
+import { markRead, useAppState, useHadKept, useIsKept } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 const icon = (Icon: React.ComponentType<{ strokeWidth?: number }>) => <Icon strokeWidth={1.75} />
@@ -181,11 +182,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const state = useAppState()
   const hadKept = useHadKept()
+  const isKept = useIsKept()
 
   React.useEffect(() => {
     const page = document.getElementById("main-content")
     return page ? keepFocus(page) : undefined
   }, [pathname])
+
+  React.useEffect(() => {
+    if (isKept) return
+    toast("This browser is not keeping your changes", {
+      type: "error",
+      description: "It has no room for them, or its storage is turned off. Download everything in Settings before you go.",
+    })
+  }, [isKept])
 
   const pending = state.transactions.filter((t) => t.status === "pending").length
   const overdue = late(state).length

@@ -13,6 +13,16 @@ export function cardPaidBy(state: State, item: Recurring) {
   return account?.kind === "credit" ? account : undefined
 }
 
+/** What has been paid, and by which transaction: the newest, when there are two. Every bill of every month asks. */
+function paymentsIn({ transactions }: State) {
+  const known = payments.get(transactions)
+  if (known) return known
+  const found = new Map(transactions.toReversed().flatMap((t) => (t.settles ? [[t.settles, t]] : [])))
+  payments.set(transactions, found)
+  return found
+}
+const payments = new WeakMap<Transaction[], Map<string, Transaction>>()
+
 /**
  * What a card's payment in a month comes to: all that was paid to the card or, until then, what it
  * owes. That is asked for once, by the one that is late or, with none late, by the next. Nobody
@@ -20,18 +30,17 @@ export function cardPaidBy(state: State, item: Recurring) {
  */
 function cardAmount(state: State, card: Account, item: Recurring, month: string, paidBy?: Transaction): number {
   const { today, since, transactions } = state
-  const payments = transactions.filter((t) => t.account === card.id && t.category === "Transfers" && t.amount > 0)
-  if (paidBy) return sum(inMonth(payments, month).map(({ amount }) => amount)) || Math.abs(paidBy.amount)
+  const isPayment = (t: Transaction) => t.account === card.id && t.category === "Transfers" && t.amount > 0
+  if (paidBy) return sum(inMonth(transactions, month).filter(isPayment).map(({ amount }) => amount)) || Math.abs(paidBy.amount)
 
   const monthBefore = addMonths(month, -1)
   const [before, due, after] = [monthBefore, month, addMonths(month, 1)].map((each) => dueIn(each, item))
   const owedBy = (day: string) => owedOn(state, day, [card])
   if (due === today) return owedBy(today)
   // It is late until something is paid to the card, or the next is due, which asks for all of it.
-  if (due < today) return after <= today || payments.some(({ date }) => date > before) ? 0 : owedBy(due)
+  if (due < today) return after <= today || transactions.some((t) => t.date > before && isPayment(t)) ? 0 : owedBy(due)
 
-  const isFirst = before < (item.from ?? since) || transactions.some((t) => t.settles === `${item.id}:${monthBefore}`)
-  if (isFirst) return owedBy(today)
+  if (before < (item.from ?? since) || paymentsIn(state).has(`${item.id}:${monthBefore}`)) return owedBy(today)
   return before > today ? 0 : Math.max(0, cents(owedBy(today) - cardAmount(state, card, item, monthBefore)))
 }
 
@@ -59,11 +68,12 @@ export const nextDue = ({ today }: State, item: Pick<Recurring, "kind" | "day">)
 /** Every recurring payment's turn in a month, in order of the day. Nobody knows of any from before the first day. */
 export function occurrences(state: State, month = thisMonth(state)): Occurrence[] {
   const { today, since } = state
+  const payments = paymentsIn(state)
   return state.recurring
     .flatMap((item): Occurrence[] => {
       const id = `${item.id}:${month}`
       const due = dueIn(month, item)
-      const paidBy = state.transactions.find((t) => t.settles === id)
+      const paidBy = payments.get(id)
       // What was paid stays, whenever it began and ended.
       if (!paidBy && (due < (item.from ?? since) || (item.until && due > item.until))) return []
       const card = cardPaidBy(state, item)

@@ -88,6 +88,18 @@ test("what the browser has kept cannot break the app", async ({ page }) => {
   await expect(page.getByText("508 transactions", { exact: true })).toBeVisible()
 })
 
+test("a browser that cannot keep what is changed says so", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("There is no room.", "QuotaExceededError")
+    }
+  })
+  await page.goto("/cards")
+  await page.getByRole("switch", { name: "Freeze this card" }).click()
+  await expect(page.getByRole("switch", { name: "Freeze this card" })).toBeChecked()
+  await expect(page.getByText("This browser is not keeping your changes").first()).toBeVisible()
+})
+
 test("a new name is used everywhere", async ({ page }) => {
   await page.goto("/settings")
   await page.getByLabel("Name", { exact: true }).fill("Nina Petrova")
