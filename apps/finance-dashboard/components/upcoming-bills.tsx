@@ -29,6 +29,8 @@ export interface UpcomingBillsProps extends Omit<React.ComponentProps<"section">
   actions?: React.ReactNode
   /** What marks a bill that a payment is set up for. */
   scheduledLabel?: string
+  /** Writes the cents when no amount has any: "$950.00" rather than "$950". */
+  cents?: boolean
   /** ISO 4217 currency of every amount. */
   currency?: string
   /** Locale of every number and date. */
@@ -105,6 +107,7 @@ export function UpcomingBills({
   description,
   actions,
   scheduledLabel = "Scheduled",
+  cents = false,
   currency = "USD",
   locale = "en-US",
   onNavigate,
@@ -145,7 +148,7 @@ export function UpcomingBills({
   const total = owing.reduce((sum, row) => sum + row.amount, 0)
   const overdue = owing.filter((row) => row.standing === "overdue").reduce((sum, row) => sum + row.amount, 0)
 
-  const whole = rows.every((row) => Number.isInteger(row.amount))
+  const whole = !cents && rows.every((row) => Number.isInteger(row.amount))
   const money: Intl.NumberFormatOptions = {
     style: "currency",
     currency,
