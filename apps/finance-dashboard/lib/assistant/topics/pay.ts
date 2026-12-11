@@ -48,8 +48,9 @@ export const pay: Topic = {
         next,
       }
     }
-    if (/ bonus /.test(q.words)) return cameIn(state, when ?? aYear(state))
-    if (when && when.from <= state.today && !q.cues.has("when")) return cameIn(state, when)
+    const times = q.periods.filter(({ from }) => from <= state.today)
+    if (/ bonus /.test(q.words)) return cameIn(state, times.length ? times : [aYear(state)])
+    if (times.length && !q.cues.has("when")) return cameIn(state, times)
     if (q.cues.has("when") || / (payday|pay day|paycheck|next pay|paid next) /.test(q.words)) {
       return { text: soon ? `You are next paid on ${soon}` : "Nothing is due to come in.", link: BILLS, next }
     }
@@ -78,17 +79,21 @@ function paying(salary: Recurring[]) {
   })
 }
 
-function cameIn(state: State, when: Period): Answer {
-  const { income, sources } = inAndOut(within(state.transactions, when))
+function cameIn(state: State, times: Period[]): Answer {
+  const found = times.map((when) => ({ says: when.says, ...inAndOut(within(state.transactions, when)) }))
+  const [{ says, income, sources }] = found
   return {
-    text: income
-      ? sentences(
-          `${money(income)} came in ${when.says}.`,
-          sources.length > 1 &&
-            `That is ${list(sources.map(({ label, amount }) => `${money(amount)} in ${lower(label)}`))}.`
-        )
-      : `Nothing has come in ${when.says}.`,
-    link: transactions(whenOf(state, when)),
+    text:
+      found.length > 1
+        ? `${list(found.map((each) => `${money(each.income)} came in ${each.says}`))}.`
+        : income
+          ? sentences(
+              `${money(income)} came in ${says}.`,
+              sources.length > 1 &&
+                `That is ${list(sources.map(({ label, amount }) => `${money(amount)} in ${lower(label)}`))}.`
+            )
+          : `Nothing has come in ${says}.`,
+    link: transactions(found.length > 1 ? { category: "Income" } : whenOf(state, times[0])),
     next: ["How much did I save last month?", "When do I get paid?"],
   }
 }

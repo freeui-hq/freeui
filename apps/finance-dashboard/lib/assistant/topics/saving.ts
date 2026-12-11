@@ -1,12 +1,14 @@
 import { isInterest } from "@/lib/finance/accounts"
 import { accountsOf } from "@/lib/finance/balances"
+import { firstDay, lastDay } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
 import { usualMonths } from "@/lib/finance/planning"
-import { cashFlow, earnedIn, spentIn, thisMonth } from "@/lib/finance/spending"
+import { totalsIn } from "@/lib/finance/reports"
+import { cashFlow, thisMonth } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
 import { accountHref } from "@/lib/paths"
 
-import { aYear, monthIn, monthName, monthsIn, within } from "../period"
+import { aYear, monthIn, monthName, within } from "../period"
 import { bold, list, money, moneyAnd, sentences, some } from "../say"
 import type { Question, Topic } from "../types"
 import { amongAccounts, amongTransactions, isAbout, REPORTS } from "./parts"
@@ -16,7 +18,7 @@ import { starters } from "./talk"
 
 /** What every whole month left, oldest first. */
 const keptByMonth = (state: State) =>
-  cashFlow(state).map(({ month, income, spending }) => ({ month, income, left: cents(income - spending) }))
+  cashFlow(state).map(({ month, income, spending }) => ({ month, left: cents(income - spending) }))
 
 /** What a month usually leaves. */
 export function keptAMonth(state: State) {
@@ -85,26 +87,30 @@ function howMuch(q: Question, state: State): { text: string; about?: string[] } 
     }
   }
 
+  if (when && when.from > state.today) return { text: "I cannot see ahead." }
+
   if (when && monthIn(when) === thisMonth(state)) {
-    const [came, went] = [earnedIn(state.transactions, thisMonth(state)), spentIn(state.transactions, thisMonth(state))]
-    return { text: `So far this month ${money(came)} has come in and ${money(went)} has gone out.` }
+    const { income, spending } = totalsIn(state.transactions, when)
+    return { text: `So far this month ${money(income)} has come in and ${money(spending)} has gone out.` }
   }
 
+  // A time that is given is gone by to the day. Otherwise it is by whole months.
   const isRate = q.cues.has("usual") || q.cues.has("rate") || q.cues.has("compare") || / rate /.test(q.words)
-  const months = when ? all.filter(({ month }) => monthsIn(when).includes(month)) : all.slice(isRate ? -6 : -1)
-  if (!months.length) return { text: "There is no whole month to go by." }
-  const came = sum(months.map(({ income }) => income))
-  const left = sum(months.map((month) => month.left))
+  const recent = all.slice(isRate ? -6 : -1).map(({ month }) => month)
+  if (!when && !recent.length) return { text: "There is no whole month to go by." }
+  const { from, to } = when ?? { from: firstDay(recent[0]), to: lastDay(recent[recent.length - 1]) }
   const during =
-    when?.says ?? (months.length === 1 ? `in ${monthName(state, months[0].month)}` : `in the last ${months.length} months`)
+    when?.says ?? (recent.length === 1 ? `in ${monthName(state, recent[0])}` : `in the last ${recent.length} months`)
+  const { income, spending, kept } = totalsIn(state.transactions, { from, to })
+  if (!income && !spending) return { text: `Nothing came in or went out ${during}.` }
   return {
     text: sentences(
-      q.cues.has("spend") && (left < 0 ? "Yes." : "No."),
-      left < 0
-        ? `You spent ${money(-left)} more than you earned ${during}.`
-        : `You kept ${moneyAnd(left, came ? left / came : 0)} of the ${money(came)} you earned ${during}.`
+      q.cues.has("spend") && (kept < 0 ? "Yes." : "No."),
+      kept < 0
+        ? `You spent ${money(-kept)} more than you earned ${during}.`
+        : `You kept ${moneyAnd(kept, income ? kept / income : 0)} of the ${money(income)} you earned ${during}.`
     ),
-    about: months.map(({ month }) => month),
+    about: all.map(({ month }) => month).filter((month) => firstDay(month) >= from && lastDay(month) <= to),
   }
 }
 

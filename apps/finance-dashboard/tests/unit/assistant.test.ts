@@ -10,6 +10,7 @@ import { daysBetween, sameDay } from "@/lib/finance/dates"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { investedOn } from "@/lib/finance/investments"
 import { positions } from "@/lib/finance/portfolio"
+import { totalsIn } from "@/lib/finance/reports"
 import { cents, sum } from "@/lib/finance/money"
 import { billTotals, leftToSpend, monthlyAsked, usualSpending } from "@/lib/finance/planning"
 import { sample } from "@/lib/finance/sample"
@@ -69,6 +70,7 @@ const reached = (id: string) => formatDate(goalOutlook(goal(id), sample.today).r
 const gained = sum(positions(sample).map((position) => position.gain))
 const kept = (months: { income: number; spending: number }[]) =>
   sum(months.map((month) => month.income - month.spending))
+const keptIn = (from: string, to: string) => totalsIn(transactions, { from, to }).kept
 const lastMonth = cashFlow(sample).slice(-1)
 const halfYear = cashFlow(sample).slice(-6)
 /** As the overview's headline has it. */
@@ -494,6 +496,7 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     ["how much will I earn next month", "$5,300.00"],
     ["What's my take home pay?", "$5,300.00"],
     ["How much did I bring in last month?", formatMoney(earnedIn(transactions, NOV))],
+    ["Did I earn more in October or November?", formatMoney(earnedIn(transactions, OCT)), formatMoney(earnedIn(transactions, NOV))],
   ],
 
   "what is kept": [
@@ -504,6 +507,10 @@ const QUESTIONS: Record<string, [question: string, ...says: string[]][]> = {
     ],
     ["What's my savings rate?", formatMoney(kept(halfYear)), "23%"],
     ["Do I spend more than I earn?", "No"],
+    // To the day, as in Reports, and not by whole months.
+    ["How much did I save last week?", "last week", formatMoney(keptIn("2026-11-29", "2026-12-05"))],
+    ["How much did I save this year?", "this year", formatMoney(keptIn("2026-01-01", sample.today))],
+    ["What did I save since October?", "since October", formatMoney(keptIn("2026-10-01", sample.today))],
     [
       "did I save more in november than october",
       formatMoney(kept(cashFlow(sample).slice(-2, -1))),
@@ -852,7 +859,12 @@ describe("it says what the pages do", () => {
   })
 
   test("about a goal that is late, which takes a date to be late for and something set aside", () => {
-    const about = (...goals: Goal[]) => says("How are my goals doing?", aState({ accounts, goals: [...goals, goal("Boat", {})] }))
+    const saving: Recurring = { ...monthly("Saving", 2, 500), kind: "transfer", category: "Transfers", to: "Pot" }
+    const about = (...goals: Goal[]) =>
+      says(
+        "How are my goals doing?",
+        aState({ accounts: [...accounts, account("Pot", "savings")], recurring: [saving], goals: [...goals, goal("Boat", {})] })
+      )
     expect(about(goal("Bike", { monthly: 10, by: "2027-01" }))).toContain("Bike is running late.")
     for (const some of [{ monthly: 0 }, { monthly: 0, by: "2027-01" }]) {
       expect(about(goal("Bike", some))).toContain("Nothing is set aside each month for Bike.")
