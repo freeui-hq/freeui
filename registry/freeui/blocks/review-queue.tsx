@@ -86,12 +86,8 @@ function Arrow({ d }: { d: string }) {
 }
 
 /** A key drawn on a button, where there is a keyboard to press it on. */
-function Hint({ keys, className }: { keys: string; className?: string }) {
-  return (
-    <span aria-hidden className="pointer-coarse:hidden">
-      <Kbd keys={keys} className={className} />
-    </span>
-  )
+function Hint({ keys }: { keys: string }) {
+  return <Kbd keys={keys} aria-hidden className="pointer-coarse:hidden" />
 }
 
 interface RowProps {
@@ -289,7 +285,7 @@ export function ReviewQueue({
     >
       {item ? (
         <SplitView
-          className="min-h-0 flex-1"
+          className="min-h-0 flex-1 bg-card"
           open={isOpen}
           onOpenChange={setIsOpen}
           listLabel={title}
@@ -466,9 +462,7 @@ export function ReviewQueue({
                   )}
                 >
                   Approve
-                  {hotkeys ? (
-                    <Hint keys="a" className="border-primary-foreground/25 bg-primary-foreground/15 text-primary-foreground" />
-                  ) : null}
+                  {hotkeys ? <Hint keys="a" /> : null}
                 </button>
                 <p id={`${id}-issues`} className="sr-only">
                   {issues ? toFix : ""}

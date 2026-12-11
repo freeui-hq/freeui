@@ -290,7 +290,7 @@ const Sentence = React.memo(function Sentence({ id, text, issue, marks, editable
           editable && !editing && "hover:bg-muted",
           // An empty line would have no height for the caret.
           editing && "empty:inline-block empty:min-w-2",
-          issue && "underline decoration-(--flag) decoration-wavy decoration-1 underline-offset-[0.3em]",
+          issue && "underline decoration-wavy decoration-1 underline-offset-[0.3em] [text-decoration-color:var(--flag)]",
           FLAG
         )}
       >

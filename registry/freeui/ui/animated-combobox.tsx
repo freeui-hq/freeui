@@ -422,12 +422,16 @@ export function AnimatedCombobox({
     else onValueChange?.(next[0] ?? null)
   }
 
-  function searchFor(next: string) {
+  // What was searched for last. While an input method is at work, that is not what is typed.
+  const sought = React.useRef("")
+  function searchFor(next: string, isWhole = true) {
     // The options may be about to change under what is chosen.
     if (remote) setKnown(picked)
     setQuery(next)
     setBatches(1)
-    if (next !== (query ?? "")) onSearch?.(next)
+    if (!isWhole || next === sought.current) return
+    sought.current = next
+    onSearch?.(next)
   }
 
   function endSearch() {
@@ -651,6 +655,7 @@ export function AnimatedCombobox({
   const labelId = `${id}-label`
   const chipKeys = chosen.join("\n")
   const found = listed.length === 1 ? "1 option" : `${listed.length} options`
+  const nothing = remote && !query ? "Type to search" : emptyText
 
   return (
     <div
@@ -745,7 +750,7 @@ export function AnimatedCombobox({
                 }}
                 onChange={(event) => {
                   const next = event.target.value
-                  searchFor(next)
+                  searchFor(next, !(event.nativeEvent as InputEvent).isComposing)
                   setActive(null)
                   setOpen(true)
                   // Emptying a field for one is choosing none.
@@ -754,6 +759,7 @@ export function AnimatedCombobox({
                     setSaid(`${picked[0]!.label} removed`)
                   }
                 }}
+                onCompositionEnd={(event) => searchFor(event.currentTarget.value)}
                 onKeyDown={handleKeyDown}
                 className="h-7 w-full bg-transparent px-2.25 outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed pointer-coarse:h-9 pointer-coarse:px-2.5 pointer-coarse:text-base"
               />
@@ -892,7 +898,7 @@ export function AnimatedCombobox({
                 ))}
               </div>
             ) : (
-              <p className="px-3 py-5 text-center text-muted-foreground">{loading ? "Searching…" : emptyText}</p>
+              <p className="px-3 py-5 text-center text-muted-foreground">{loading ? "Searching…" : nothing}</p>
             )}
           </motion.div>
         ) : null}
@@ -902,7 +908,7 @@ export function AnimatedCombobox({
         {said}
       </p>
       <p role="status" className="sr-only">
-        {!open ? "" : loading ? "Searching" : listed.length ? found : emptyText}
+        {!open ? "" : loading ? "Searching" : listed.length ? found : nothing}
       </p>
       {name && !disabled
         ? chosen.map((each) => <input key={each} type="hidden" name={name} value={each} />)

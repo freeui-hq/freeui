@@ -492,9 +492,10 @@ export function MixSlider({
                       handles.current[index]?.focus()
                     }}
                     className={cn(
-                      "invisible absolute bottom-full z-20 mb-1 h-6 w-17 rounded-full border bg-popover text-xs font-medium text-popover-foreground opacity-0 shadow-sm outline-none transition-[opacity,visibility] hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                      // Reaches down to the bar, so the pointer gets from the edge to the button.
-                      "after:absolute after:inset-x-0 after:top-full after:h-1.5 pointer-coarse:after:-top-4 pointer-coarse:after:-bottom-1.5 pointer-coarse:after:h-auto",
+                      // Under the bar, where there is always the legend, and nothing around it cuts it off.
+                      "invisible absolute top-full z-20 mt-1 h-6 w-17 rounded-full border bg-popover text-xs font-medium text-popover-foreground opacity-0 shadow-sm outline-none transition-[opacity,visibility] hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                      // Reaches up to the bar, so the pointer gets from the edge to the button.
+                      "after:absolute after:inset-x-0 after:bottom-full after:h-1.5 pointer-coarse:after:-top-1.5 pointer-coarse:after:-bottom-4 pointer-coarse:after:h-auto",
                       "group-hover/edge:visible group-hover/edge:opacity-100 group-has-focus-visible/edge:visible group-has-focus-visible/edge:opacity-100",
                       "pointer-coarse:group-focus-within/edge:visible pointer-coarse:group-focus-within/edge:opacity-100"
                     )}
@@ -513,7 +514,7 @@ export function MixSlider({
               data-part={index}
               onPointerEnter={enter([index, index])}
               className={cn(
-                "rounded-[4px] bg-[color-mix(in_oklab,var(--part)_22%,var(--card))] text-[color-mix(in_oklab,var(--part)_50%,var(--foreground))] forced-colors:border forced-colors:border-[CanvasText]",
+                "rounded-[4px] bg-[color-mix(in_oklab,var(--part)_22%,var(--card))] text-[color-mix(in_oklab,var(--part)_35%,var(--foreground))] inset-ring inset-ring-foreground/10 forced-colors:border forced-colors:border-[CanvasText]",
                 index === 0 && "rounded-s-lg",
                 index === last - 1 && "rounded-e-lg",
                 dimming,
@@ -569,7 +570,11 @@ export function MixSlider({
               isDim(index) && "opacity-50"
             )}
           >
-            <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: item.color }} />
+            <span
+              aria-hidden
+              className="size-2.5 shrink-0 rounded-full inset-ring inset-ring-foreground/15"
+              style={{ background: item.color }}
+            />
             <span className="min-w-0 flex-1 break-words">{item.label}</span>
             {item.off ? (
               <span suppressHydrationWarning className="text-xs text-muted-foreground tabular-nums">
