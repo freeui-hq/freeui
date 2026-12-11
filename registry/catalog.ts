@@ -1507,6 +1507,58 @@ useHotkeys(
     tags: ["faq", "disclosure", "collapsible"],
     previewHeight: 380,
   },
+  {
+    name: "split-view",
+    kind: "component",
+    title: "Split View",
+    description:
+      "A list beside what is open in it, as in a mail app, with an edge to drag. On a phone one of the two shows at a time, and it slides between them.",
+    category: "layout",
+    file: ui("split-view"),
+    example: example("split-view"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Choosing from a list and reading what is chosen: an inbox, a queue to review, support tickets, settings. Keep which one is open in your own state, and set open once something is chosen: on a phone it says that the detail is the one to show. shadcn/ui's Resizable divides a screen into any number of panes, with a package that does that, and leaves them side by side on a phone; this is for two, and becomes one. For something that opens over the page and is closed again, use a dialog or a sheet.\n\nIt goes by the width of its own box rather than the window's, and by CSS alone, so it is right in the static HTML and nothing moves as the page loads. From 42rem the two are side by side. The edge between them can be dragged, or moved with the left and right arrow keys, Home and End, and a double click puts it back where it began. Under 42rem, as on a phone, one shows at a time. Opening slides to the detail and takes focus there. Back, or a swipe from the edge, slides to the list, scrolled as it was, with focus on what was used last in it. The side that is away is out of reach of the keyboard and of screen readers.\n\nIt fills its parent, so give that a height, and each side scrolls by itself. Give what you pass as detail a key, such as the id of what is open, and each starts at its top. Each side is a CSS container, so what is in it can go by the side's own width.",
+    props: [
+      { name: "list", type: "ReactNode", description: "What there is to open, such as the messages in an inbox." },
+      {
+        name: "detail",
+        type: "ReactNode",
+        description: "What is open. Give it a key, and each starts at its top.",
+      },
+      {
+        name: "open",
+        type: "boolean",
+        description: "On a phone, whether the detail is the one showing. Side by side, both show whatever it is.",
+      },
+      {
+        name: "onOpenChange",
+        type: "(open: boolean) => void",
+        description: "Called with false when someone goes back to the list, with the button or a swipe.",
+      },
+      { name: "backLabel", type: "string", default: '"Back"', description: "On a phone, the button that goes back to the list." },
+      { name: "listLabel", type: "string", default: '"List"', description: "Names the list for screen readers." },
+      { name: "detailLabel", type: "string", default: '"Details"', description: "Names the detail for screen readers." },
+      {
+        name: "defaultSize",
+        type: "number",
+        default: "360",
+        description: "Width of the list side by side, in px, until someone drags its edge.",
+      },
+      { name: "minSize", type: "number", default: "260", description: "The narrowest the list can be dragged, in px." },
+      {
+        name: "maxSize",
+        type: "number",
+        default: "560",
+        description: "The widest the list can be dragged, in px. The detail always keeps 288.",
+      },
+      { name: "resizable", type: "boolean", default: "true", description: "Whether the edge between the two can be dragged." },
+      { ...classNameProp, description: "Extra classes for the box, such as a background, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any other div attribute." },
+    ],
+    tags: ["split", "master-detail", "resizable", "panes", "layout", "inbox"],
+    previewHeight: 560,
+  },
 
   // ─── AI ───────────────────────────────────────────────────────────────────
   {
