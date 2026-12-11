@@ -1141,6 +1141,30 @@ useHotkeys(
     previewHeight: 440,
   },
 
+  {
+    name: "animated-checkbox",
+    kind: "component",
+    title: "Animated Checkbox",
+    description:
+      "A checkbox whose tick draws itself, with a dash for partly checked and a line that draws through a finished task.",
+    category: "inputs",
+    file: ui("animated-checkbox"),
+    example: example("animated-checkbox"),
+    whenToUse:
+      "Choices sent with a form, lists of things to do, and picking rows. For a setting that takes effect at once, use Animated Switch. It is a real checkbox, so name, value, defaultChecked, required, reset and a ref work as on any input, and so does the page before its JavaScript arrives. Space checks it, and so does a press anywhere on its row, which is at least 44px tall on a touch screen. In a list of things to do, strike draws a line through the label, over as many lines as it takes. For one that selects all, pass indeterminate while only some are checked: it shows a dash, and a press checks them all. When something is wrong, set aria-invalid and say what in the description, which turns red with the box. A required one that was left out does that by itself. With reduced motion nothing is drawn, it is just there. shadcn/ui's checkbox comes without a label, strike or dash and brings a package. Named so that it does not overwrite it.",
+    props: [
+      { name: "label", type: "ReactNode", description: "What it is about. Pressing it presses the box. Required." },
+      { name: "description", type: "ReactNode", description: "A quieter line under the label. It turns the colour of an error when the box is invalid." },
+      { name: "indeterminate", type: "boolean", default: "false", description: "Neither checked nor not, such as all of a list that is only checked in part. Shows a dash." },
+      { name: "strike", type: "boolean", default: "false", description: "Draws a line through the label once it is checked." },
+      { name: "onCheckedChange", type: "(checked: boolean) => void", description: "Called when it is checked or cleared." },
+      { ...classNameProp, description: "Extra classes for the row, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'input'>", description: "Every other input prop, such as name, value, checked, defaultChecked, required, disabled, aria-invalid or ref, goes to the input." },
+    ],
+    tags: ["checkbox", "todo", "select all", "form"],
+    previewHeight: 320,
+  },
+
   // ─── Charts and data ──────────────────────────────────────────────────────
   {
     name: "bar-chart",
