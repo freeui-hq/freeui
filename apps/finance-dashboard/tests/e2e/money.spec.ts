@@ -6,9 +6,9 @@ const card = (page: Page, name: RegExp) => page.getByRole("region", { name })
 /** The newest toast is on top. */
 const undo = (page: Page) => page.getByRole("button", { name: "Undo" }).first().click()
 
-/** Adds $100 of shopping on the card, from the overview. */
-async function spend(page: Page) {
-  await page.getByRole("button", { name: "Transaction", exact: true }).click()
+/** Adds $100 of shopping on the card, from the overview or from another page that has a way to. */
+async function spend(page: Page, button = "Transaction") {
+  await page.getByRole("button", { name: button, exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Add a transaction" })
   await dialog.getByLabel("Amount").fill("100")
   await dialog.getByLabel("Description").fill("A test of the till")
@@ -30,6 +30,17 @@ test("a transaction counts on every page, and stays after a reload", async ({ pa
   await page.goto("/transactions")
   await page.getByRole("searchbox", { name: "Search transactions" }).fill("test of the till")
   await expect(page.getByRole("status").first()).toHaveText("1 of 509 transactions")
+})
+
+test("a page that people come back to has what was changed since they left it", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("link", { name: "View all transactions" }).click()
+  await expect(page).toHaveURL("/transactions")
+  await spend(page, "Add transaction")
+  await expect(page.getByRole("button", { name: /^A test of the till/ })).toBeVisible()
+  await page.goBack()
+  await expect(card(page, /^Net worth/)).toContainText("$77,408.64")
+  await expect(card(page, /^Left to spend/)).toContainText("$1,716.95")
 })
 
 test("what was changed is in the first figures that show", async ({ page }) => {
@@ -197,11 +208,26 @@ test("a bank's file is read, looked over and added", async ({ page }) => {
 test("a bank's file that has what was spent as money in can be turned round", async ({ page }) => {
   const dialog = await importFile(page, ["2026-12-08,Somewhere new,41.17"])
   const category = dialog.getByLabel("Category of Somewhere new")
+  // On a card it would be a refund.
+  await expect(category).toHaveValue("Shopping")
+  await dialog.getByLabel("Add them to").selectOption({ label: "Everyday checking" })
   await expect(category).toHaveValue("Income")
   await dialog.getByRole("switch", { name: "Swap money in and out" }).click()
   await expect(category).toHaveValue("Shopping")
   await dialog.getByRole("button", { name: "Add 1 transaction" }).click()
   await expect(page.getByRole("row").filter({ hasText: "Somewhere new" })).toContainText("−$41.17")
+})
+
+test("a bill that a bank's file says is paid is paid", async ({ page }) => {
+  const dialog = await importFile(page, ["2026-12-08,KESTREL FITNESS 0042,-39.00"])
+  await expect(dialog.getByRole("listitem")).not.toContainText("pays")
+  await dialog.getByLabel("Add them to").selectOption({ label: "Everyday checking" })
+  await expect(dialog.getByRole("listitem")).toContainText("pays Kestrel Fitness, due Dec 7")
+  await dialog.getByRole("button", { name: "Add 1 transaction" }).click()
+  await page.goto("/")
+  await expect(page.getByRole("main")).not.toContainText("Kestrel Fitness could not take its payment")
+  // It was set aside already.
+  await expect(card(page, /^Left to spend/)).toContainText("$1,816.95")
 })
 
 test("what one row of a bank's file is said to be, others from the same place are too", async ({ page }) => {

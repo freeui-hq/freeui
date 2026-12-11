@@ -2,7 +2,9 @@ import { categories, CATEGORIES, SPENDING, type Category } from "@/lib/categorie
 import { LOCALE } from "@/lib/config"
 import { formatDate, readAmounts } from "@/lib/format"
 
-import { isDay } from "./dates"
+import { accountOf } from "./balances"
+import { daysBetween, isDay } from "./dates"
+import { placeIn, wordsOf } from "./names"
 import { furthestBack } from "./since"
 import { isSpending, nameOf } from "./spending"
 import type { State, Transaction } from "./types"
@@ -71,22 +73,48 @@ export function parseCsv(file: string, between = ","): Line[] {
   return lines
 }
 
-/** The names banks give their columns. */
+/** The names banks give their columns, the best first. `way` says which way the money went, where the amount does not. */
 const COLUMNS = {
-  date: ["date", "transaction date", "trans. date", "posted date", "post date", "posting date", "date posted", "booking date"],
-  description: ["description", "payee", "merchant", "name", "details", "narrative", "memo"],
+  date: [
+    "date",
+    "transaction date",
+    "trans date",
+    "posted date",
+    "post date",
+    "posting date",
+    "date posted",
+    "booking date",
+    "started date",
+    "completed date",
+  ],
+  description: [
+    "description",
+    "transaction description",
+    "name description",
+    "payee",
+    "merchant",
+    "name",
+    "partner name",
+    "counter party",
+    "counterparty",
+    "details",
+    "narrative",
+    "memo",
+    "reference",
+  ],
   amount: ["amount", "transaction amount", "value"],
   out: ["debit", "withdrawal", "withdrawals", "money out", "paid out", "debit amount"],
   in: ["credit", "deposit", "deposits", "money in", "paid in", "credit amount"],
+  way: ["debit credit", "credit debit", "dr cr", "cr dr", "transaction type", "type", "transaction"],
   category: ["category"],
   note: ["note", "notes"],
 }
 
 type Columns = Record<keyof typeof COLUMNS, number>
 
-/** Where each column is in a line that names them, and -1 for one it does not name. */
+/** Where each column is in a line that names them, and -1 for one it does not name. "Amount (USD)" is an amount. */
 function columnsIn({ cells }: Line) {
-  const names = cells.map((cell) => cell.trim().toLowerCase())
+  const names = cells.map((cell) => wordsOf(cell.replace(/\(.*\)/, "")).trim())
   const placeOf = (called: string[]) => called.map((name) => names.indexOf(name)).find((place) => place !== -1) ?? -1
   return Object.fromEntries(Object.entries(COLUMNS).map(([column, called]) => [column, placeOf(called)])) as Columns
 }
@@ -110,16 +138,31 @@ function isDayFirst(dates: string[]) {
   return !isDayIn(1) && here?.type === "day"
 }
 
-/** An ISO date from "2026-12-09", "12/9/2026" or "12/9/26". Null when it is not a day. */
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+/** The parts of a date, when it is one: the year, the month and the day. */
+function partsOf(text: string, dayFirst: boolean) {
+  const named = (name: string) => String(MONTHS.indexOf(name.slice(0, 3).toLowerCase()) + 1)
+  // "2026-12-09"
+  const long = /^(\d{4})([-/.]?)(\d{1,2})\2(\d{1,2})(?!\d)/.exec(text)
+  if (long) return [long[1], long[3], long[4]]
+  // "12/9/26"
+  const short = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{4}|\d{2})(?!\d)/.exec(text)
+  if (short) return [short[4], short[dayFirst ? 3 : 1], short[dayFirst ? 1 : 3]]
+  // "9 Dec 2026"
+  const dayNamed = /^(\d{1,2})[ -]([a-z]{3,})\.?[ -](\d{4}|\d{2})(?!\d)/i.exec(text)
+  if (dayNamed) return [dayNamed[3], named(dayNamed[2]), dayNamed[1]]
+  // "December 9, 2026"
+  const monthNamed = /^([a-z]{3,})\.? (\d{1,2}),? (\d{4}|\d{2})(?!\d)/i.exec(text)
+  if (monthNamed) return [monthNamed[3], named(monthNamed[1]), monthNamed[2]]
+  return null
+}
+
+/** An ISO date from one that is written in another way. Null when it is not a day. */
 export function readDate(text: string, dayFirst = false) {
-  const long = /^(\d{4})([-/.]?)(\d{1,2})\2(\d{1,2})(?!\d)/.exec(text.trim())
-  const short = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{4}|\d{2})(?!\d)/.exec(text.trim())
-  const [year, month, day] = long
-    ? [long[1], long[3], long[4]]
-    : short
-      ? [short[4], short[dayFirst ? 3 : 1], short[dayFirst ? 1 : 3]]
-      : []
-  if (!year || !month || !day) return null
+  const parts = partsOf(text.trim(), dayFirst)
+  if (!parts) return null
+  const [year, month, day] = parts
   const date = `${year.padStart(4, "20")}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`
   return isDay(date) ? date : null
 }
@@ -139,18 +182,7 @@ export function readBankAmounts(text: string, mark?: string) {
 
 // ─── What it says ───────────────────────────────────────────────────────────
 
-/** Text as bare words with a space on either side, such as " refund from linden co ". */
-const wordsOf = (text: string) =>
-  ` ${text.normalize("NFKD").replace(/[\p{M}'’]/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(" ") ?? ""} `
-
 const same = (a: string, b: string) => wordsOf(a) === wordsOf(b)
-
-/** The same without the numbers that banks put in, such as the day or the branch, unless there is nothing else. */
-function placeIn(text: string) {
-  const words = wordsOf(text)
-  const named = words.split(" ").filter((word) => !/\d/.test(word)).join(" ")
-  return named.trim() ? named : words
-}
 
 /** Whether two rows are from one place, as far as their names say. */
 export const isSamePlace = (a: ImportedRow, b: ImportedRow) =>
@@ -172,6 +204,11 @@ function remembering(known: Transaction[]) {
   }
 }
 
+/** What a bank calls money that goes out, in a column of its own. */
+const OUT = /^(debit|deb|dr|withdrawal|purchase)\b/i
+/** What it calls a payment to a card. */
+const PAYS = /\b(payment|autopay|thank you)\b/i
+
 /** What a description says it is, by words that banks use: "HARBOR PHARMACY 042" is Health. */
 function guess(description: string) {
   const words = wordsOf(description)
@@ -181,16 +218,18 @@ function guess(description: string) {
 }
 
 /**
- * Reads a bank's CSV export. Its columns are found by their names, and a description that has been
- * seen before, or has a shop's name in it, gets the category that had. So money back from a shop is
- * a refund, not income. Any other is a guess. `isTurned` is for a bank that writes what people spend
- * as above zero.
+ * Reads a bank's CSV export, for an account. Its columns are found by their names, and a
+ * description that has been seen before, or has a shop's name in it, gets the category that had. So
+ * money back from a shop is a refund, not income. Any other is a guess. `isTurned` is for a bank
+ * that writes what people spend as above zero.
  */
 export function readTransactions(
   file: string,
-  { transactions: known, today }: State,
-  isTurned = false
+  state: State,
+  { account, isTurned = false }: { account?: string; isTurned?: boolean } = {}
 ): ImportResult {
+  const { transactions: known, today } = state
+  const isCard = account !== undefined && accountOf(state, account)?.kind === "credit"
   // Where a comma comes before the cents, something else goes between the cells. And some banks put a
   // few words of their own before the line that names the columns.
   const isHeader = (line: Line) => !missingFrom(columnsIn(line)).length
@@ -211,11 +250,15 @@ export function readTransactions(
   const mark = markIn(lines.flatMap((line) => [cell(line, "amount"), cell(line, "out"), cell(line, "in")]))
   const recall = remembering(known)
 
+  const says = (line: Line, words: RegExp) => words.test(cell(line, "way"))
+  const isSigned = lines.some((line) => readBankAmounts(cell(line, "amount"), mark).some((amount) => amount < 0))
+  const isSaid = !isSigned && lines.some((line) => says(line, OUT))
+
   /** What a line's amount could be. Banks write money out in a column of its own with or without the minus. */
   function amountsOf(line: Line) {
     const [amounts, out, into] = (["amount", "out", "in"] as const).map((column) => readBankAmounts(cell(line, column), mark))
     const found = amounts.length
-      ? amounts
+      ? amounts.map((amount) => (isSaid && says(line, OUT) ? -amount : amount))
       : [...out.map((amount) => -Math.abs(amount)), ...into.map((amount) => Math.abs(amount))].filter(Boolean)
     return isTurned ? found.map((amount) => -amount) : found
   }
@@ -238,19 +281,24 @@ export function readTransactions(
     const like = recall(description)
     const shop = like && isSpending(like) ? nameOf(like) : description
     const named = CATEGORIES.find((category) => same(category, cell(line, "category")))
-    const category = named ?? like?.category ?? guess(description) ?? "Income"
+    const guessed = named ?? like?.category ?? guess(description) ?? "Income"
+    // Nothing that goes out is income, and nor is what comes to a card: it pays the card, or is a refund.
+    const isIncome = amount > 0 && !isCard
+    const category = guessed !== "Income" || isIncome ? guessed : isCard && PAYS.test(description) ? "Transfers" : "Shopping"
     const note = cell(line, "note")
     return {
       date,
       description,
       ...(shop === description ? {} : { merchant: shop }),
-      // Nothing that goes out is income.
-      category: amount < 0 && category === "Income" ? "Shopping" : category,
+      category,
       amount,
       ...(note ? { note } : {}),
-      duplicate: known.some(
-        (t) => t.date === date && t.amount === amount && (nameOf(t) === shop || same(t.description, description))
-      ),
+      duplicate: known.some((t) => {
+        if (t.amount !== amount) return false
+        // What paid itself, or was moved, goes by a name and a day that the bank may not have for it.
+        if ((t.settles || t.otherSide) && t.account === account && Math.abs(daysBetween(t.date, date)) < 5) return true
+        return t.date === date && (nameOf(t) === shop || same(t.description, description))
+      }),
     }
   }
 

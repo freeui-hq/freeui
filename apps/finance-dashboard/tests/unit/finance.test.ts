@@ -6,7 +6,8 @@ import { nextPay, occurrences, upcomingBills } from "@/lib/finance/bills"
 import { readCopy } from "@/lib/finance/copy"
 import { addMonths, dayIn, daysInMonth, sameDay } from "@/lib/finance/dates"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
-import { allocation, investedOn, portfolioHistory, positions } from "@/lib/finance/investments"
+import { investedOn } from "@/lib/finance/investments"
+import { allocation, portfolioHistory, portfolioOn, positions } from "@/lib/finance/portfolio"
 import { sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
 import { sample } from "@/lib/finance/sample"
@@ -149,6 +150,7 @@ describe("investments", () => {
     expect(sum(positions(sample).map((position) => position.value))).toBe(43369.23)
     expect(sum(allocation(sample).map((part) => part.value))).toBe(43369.23)
     expect(positions(sample).reduce((total, position) => total + position.weight, 0)).toBeCloseTo(1, 6)
+    expect(portfolioOn(sample)).toBe(43369.23)
   })
 })
 

@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { Panel } from "@/components/app/panel"
+import { amountOf } from "@/components/app/bills/standing"
 import { ViewAll } from "@/components/app/view-all"
 import { cardPayment, creditUsed, interestThisYear, investmentGains, moved } from "@/lib/finance/accounts"
 import { accountName } from "@/lib/finance/balances"
@@ -30,7 +31,7 @@ export function ThisMonth({ account }: { account: Account }) {
         )
       }
     >
-      {account.kind === "brokerage" ? <Gains /> : <InAndOut account={account} />}
+      {account.kind === "brokerage" ? <Gains account={account} /> : <InAndOut account={account} />}
       {account.rate && interestThisYear(state, account) > 0 ? <Interest account={account} rate={account.rate} /> : null}
       {account.kind === "credit" ? <Credit account={account} /> : null}
     </Panel>
@@ -141,11 +142,11 @@ function Credit({ account }: { account: Account }) {
           label={payment.paidBy ? `Paid on ${formatDate(payment.paidBy.date)}` : `Due on ${formatDate(payment.due)}`}
           note={
             payment.paidBy
-              ? `The next payment is on ${formatDate(payment.next)}.`
-              : `It pays itself from ${accountName(state, payment.recurring.account)}.`
+              ? payment.next && `The next payment is on ${formatDate(payment.next)}.`
+              : `${payment.recurring.autopay ? "It pays itself" : "You pay it"} from ${accountName(state, payment.recurring.account)}.`
           }
         >
-          {formatMoney(payment.amount)}
+          {amountOf(payment)}
         </Figure>
       ) : null}
     </Figures>
@@ -153,9 +154,9 @@ function Credit({ account }: { account: Account }) {
 }
 
 /** What the market has done. */
-function Gains() {
+function Gains({ account }: { account: Account }) {
   const state = useAppState()
-  const { month, total, cost } = investmentGains(state)
+  const { month, total, cost } = investmentGains(state, account)
   return (
     <Figures>
       <Figure

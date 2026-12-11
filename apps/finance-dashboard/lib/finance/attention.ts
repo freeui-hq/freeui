@@ -74,6 +74,7 @@ export function notices(state: State): Notice[] {
   const month = lastMonth(state)
   const over = budgetsFor(state, month)
     .filter(isOver)
+    .filter(({ category }) => (state.limitsSince?.[category] ?? month) <= month)
     .map(
       (budget): Notice => ({
         id: `over:${budget.category}:${month}`,

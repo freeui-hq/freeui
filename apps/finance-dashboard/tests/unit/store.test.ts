@@ -315,6 +315,49 @@ describe("an account of your own", () => {
     expect(now().cards[0]!.name).toBe("The blue one")
   })
 
+  test("gives its new name to what is moved to it every month, unless that has one of its own", async () => {
+    const { now, addAccount, updateAccount, addRecurring, updateRecurring } = await aTab()
+    addAccount(daily)
+    addAccount({ name: "Rainy", kind: "savings", opening: 50 })
+    addAccount({ name: "Blue", kind: "credit", opening: 0 })
+    const [account, rainy, blue] = ids(now().accounts) as [string, string, string]
+    const monthly = { kind: "transfer", category: "Transfers", account, day: 5, amount: 9, autopay: true } as const
+    addRecurring({ ...monthly, name: "Transfer to Rainy", to: rainy })
+    addRecurring({ ...monthly, name: "Blue payment", to: blue })
+    const names = () => now().recurring.map(({ name }) => name)
+    const undo = updateAccount(rainy, { name: "House fund" })
+    updateAccount(blue, { name: "Green" })
+    updateAccount(account, { name: "Everyday" })
+    expect(names()).toEqual(["Transfer to House fund", "Green payment"])
+    undo()
+    expect(names()).toEqual(["Transfer to Rainy", "Green payment"])
+    updateRecurring(now().recurring[0]!.id, { name: "For a house" })
+    updateAccount(rainy, { name: "House fund" })
+    expect(names()).toEqual(["For a house", "Green payment"])
+  })
+
+  test("holds what it did when a transaction is found to be from another day", async () => {
+    const { now, addAccount, addTransactions, updateTransaction } = await aTab()
+    addAccount(daily)
+    const account = now().accounts[0]!.id
+    addTransactions([{ ...bought("", "2026-12-09", -27.8), account }])
+    const { id } = now().transactions[0]!
+    const holds = () => netWorthOn({ ...now(), accounts: now().accounts.slice(0, 1) })
+    expect(holds()).toBe(472.2)
+    // From before the account was added, and back again.
+    const undo = updateTransaction(id, { date: "2026-12-05" })
+    expect(holds()).toBe(472.2)
+    updateTransaction(id, { date: "2026-09-05" })
+    expect(holds()).toBe(472.2)
+    updateTransaction(id, { date: "2026-12-09" })
+    expect(holds()).toBe(472.2)
+    // Its amount is another matter.
+    updateTransaction(id, { amount: -20 })
+    expect(holds()).toBe(480)
+    undo()
+    expect(holds()).toBe(480)
+  })
+
   test("is removed with all that belongs to it, and brought back with it", async () => {
     const { now, addAccount, addTransactions, transfer, removeAccount } = await aTab()
     addAccount(daily)
@@ -408,6 +451,25 @@ describe("a transaction from before the first day", () => {
     expect(now().since).toBe("2026-10-03")
     undoMoving()
     expect(now()).toEqual(since)
+  })
+
+  test("that was not from then after all, or goes, leaves the first day as it was", async () => {
+    const { now, addTransactions, updateTransaction, removeTransactions, addAccount, removeAccount } = await aTab(since)
+    addTransactions([bought("", "2025-12-08", -20)])
+    const { id } = now().transactions.at(-1)!
+    expect(now().since).toBe("2025-12-08")
+    updateTransaction(id, { date: "2026-12-08" })
+    expect(now().since).toBe("2026-12-01")
+    updateTransaction(id, { date: "2026-11-08" })
+    expect(now().since).toBe("2026-11-08")
+    removeTransactions([id])
+    expect(now().since).toBe("2026-12-01")
+    addAccount({ name: "Old", kind: "savings", opening: 0, since: "2026-12-09" })
+    const account = now().accounts[0]!.id
+    addTransactions([{ ...bought("", "2026-10-10", -20), account }])
+    expect(now().since).toBe("2026-10-10")
+    removeAccount(account)
+    expect(now().since).toBe("2026-12-01")
   })
 })
 
@@ -568,6 +630,23 @@ describe("a copy that is brought back", () => {
     makeIt("2027-05-06")
     expect((await aTab()).now().today).toBe("2027-05-06")
   })
+
+  test("stays in its day for someone whose days go by", async () => {
+    const { now, restore, startWithNothing } = await aTab()
+    const { live, ...still } = copy
+    expect(live).toBe(true)
+    startWithNothing()
+    restore(still)
+    makeIt("2027-05-06")
+    window.dispatchEvent(new Event("focus"))
+    expect(now()).toEqual(still)
+  })
+
+  test("goes back as far as what is in it", async () => {
+    const { now, restore } = await aTab()
+    restore({ ...copy, since: "2026-12-01", today: "2026-12-09", transactions: [...copy.transactions, bought("old", "2026-11-11", -5)] })
+    expect(now().since).toBe("2026-11-11")
+  })
 })
 
 describe("a transfer has two sides", () => {
@@ -613,6 +692,19 @@ describe("a transfer has two sides", () => {
     expect(worth()).toBe(netWorthOn({ ...loaded, accounts }))
     undo()
     expect(now().transactions).toEqual(before)
+  })
+
+  test("each is called after the account that the other is in", async () => {
+    const tab = await aTab({ ...loaded, accounts: [...accounts, { id: "spare", name: "Spare", kind: "checking", opening: 0 }] })
+    tab.transfer({ from: "checking", to: "savings", amount: 200 })
+    const side = (account: string) => tab.now().transactions.find((t) => t.account === account && t.category === "Transfers")!
+    tab.updateTransaction(side("checking").id, { account: "spare" })
+    expect(side("savings").description).toBe("Transfer from Spare")
+    tab.updateTransaction(side("savings").id, { account: "checking" })
+    expect(side("spare").description).toBe("Transfer to Checking")
+    tab.updateTransaction(side("spare").id, { description: "Pocket money" })
+    tab.updateTransaction(side("checking").id, { account: "savings" })
+    expect(side("spare").description).toBe("Pocket money")
   })
 
   test("changing something else of one leaves the other as it was", async () => {

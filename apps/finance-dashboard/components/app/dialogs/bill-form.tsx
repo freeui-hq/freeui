@@ -12,8 +12,9 @@ import { SegmentedControl } from "@/components/ui/segmented-control"
 import { Switch } from "@/components/ui/switch"
 import { SPENDING, type Category, type Spending } from "@/lib/categories"
 import { closeDialog } from "@/lib/dialogs"
-import { accountName, accountOf, accountsOf } from "@/lib/finance/balances"
+import { accountOf, accountsOf } from "@/lib/finance/balances"
 import { nextDue, nextUnpaid } from "@/lib/finance/bills"
+import { transferNames } from "@/lib/finance/payments"
 import type { Account, Recurring } from "@/lib/finance/types"
 import { formatDate, parseAmount, writeAmount } from "@/lib/format"
 import { addRecurring, stopRecurring, updateRecurring, useAppState } from "@/lib/store"
@@ -96,9 +97,7 @@ export function BillForm({ bill }: { bill: Recurring | Kind }) {
       ? name.trim()
       : item && item.kind === "transfer" && item.to === to
         ? item.name
-        : isPayment
-          ? `${accountName(state, to)} payment`
-          : `Transfer to ${accountName(state, to)}`
+        : transferNames(state, account, to)[0]
     const fields = { name: called, category, account, day, amount: value, autopay: kind === "income" || autopay }
     closeDialog()
     if (item) {

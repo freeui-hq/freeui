@@ -28,6 +28,16 @@ const USES = [
 /** What a frozen card does. Bills paid in the app go out of its account, without it. */
 const FROZEN = "Shops and subscriptions cannot charge it. Bills you pay here still go through."
 
+/** When a credit card is paid off, and who sees to it. */
+function paymentOf({ status, due, paidBy, next, recurring }: NonNullable<ReturnType<typeof cardPayment>>) {
+  if (status === "overdue") return `Its payment was due on ${formatDate(due, "long")}.`
+  const day = paidBy ? next : due
+  if (!day) return "Its last payment is made."
+  return recurring.autopay
+    ? `Paid off in full on ${formatDate(day, "long")}.`
+    : `Yours to pay off on ${formatDate(day, "long")}.`
+}
+
 /** Everything that can be done with a card. */
 export function CardControls({ card }: { card: Card }) {
   const state = useAppState()
@@ -47,13 +57,13 @@ export function CardControls({ card }: { card: Card }) {
     <Panel
       title={card.name}
       description={
-        payment
-          ? `Paid off in full on ${formatDate(payment.paidBy ? payment.next : payment.due, "long")}.`
-          : account?.kind === "credit"
-            ? owedOn(state, state.today, [account]) === 0
+        account?.kind === "credit"
+          ? payment
+            ? paymentOf(payment)
+            : owedOn(state, state.today, [account]) === 0
               ? "It owes nothing."
               : "Nothing pays it off by itself yet."
-            : `Spends from ${accountName(state, card.account)}.`
+          : `Spends from ${accountName(state, card.account)}.`
       }
     >
       <Toggle
@@ -106,13 +116,25 @@ export function CardControls({ card }: { card: Card }) {
 function ReportLost({ lost, onReport, onDone }: { lost: boolean; onReport: () => void; onDone: () => void }) {
   // The button stays until it is let go, or the key that holds it would press whatever came next.
   const [held, setHeld] = React.useState(false)
+  const isHeld = React.useRef(false)
+  function hold(next: boolean) {
+    isHeld.current = next
+    setHeld(next)
+  }
   function letGo() {
-    if (!held) return
-    setHeld(false)
+    if (!isHeld.current) return
+    hold(false)
     onDone()
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t pt-5" onPointerUp={letGo} onKeyUp={letGo} onBlur={letGo}>
+    <div
+      className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t pt-5"
+      onPointerUp={letGo}
+      onKeyUp={letGo}
+      onBlur={letGo}
+      // A screen reader holds nothing.
+      onClick={letGo}
+    >
       <PackageSearch aria-hidden className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
       <div className="min-w-0 flex-1 basis-56 text-sm">
         <p className="font-medium">{lost ? "A new card is on its way" : "Lost or stolen?"}</p>
@@ -124,9 +146,10 @@ function ReportLost({ lost, onReport, onDone }: { lost: boolean; onReport: () =>
         <HoldButton
           variant="destructive"
           className="h-9 rounded-lg px-3 @max-md:w-full"
+          againLabel="Press again to report it lost"
           confirmedLabel="Reported"
           onConfirm={() => {
-            setHeld(true)
+            hold(true)
             onReport()
           }}
         >

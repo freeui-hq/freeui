@@ -1,4 +1,4 @@
-import { cardPayment, standing } from "@/lib/finance/accounts"
+import { cardPayment } from "@/lib/finance/accounts"
 import { attention } from "@/lib/finance/attention"
 import {
   accountsOf,
@@ -12,9 +12,10 @@ import {
   weekly,
 } from "@/lib/finance/balances"
 import { addDays, daysBetween, sameDay } from "@/lib/finance/dates"
-import { dayChange, investedOn, positions, priceHistory, priceOf, securityOf } from "@/lib/finance/investments"
+import { dayChange, investedOn, priceHistory, priceOf, securityOf } from "@/lib/finance/investments"
 import { cents, changeBetween, hasPercent, sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
+import { portfolioOn, positions } from "@/lib/finance/portfolio"
 import type { Account, State } from "@/lib/finance/types"
 import { formatChange, formatMoney, formatPercent, inThePast } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
@@ -184,7 +185,11 @@ function aboutAccount(account: Account, { words, periods }: Question, state: Sta
       `${capital(name)} owes ${money(owed)}${account.limit ? `, which leaves ${money(cents(account.limit - owed))} of its ${whole(account.limit)} limit` : ""}.`,
       payment &&
         payment.status !== "paid" &&
-        `It is paid in full from ${accountCalled(state, payment.recurring.account)} on ${dayName(state, payment.due)}.`
+        (payment.status === "overdue"
+          ? `Its payment was due on ${dayName(state, payment.due)}.`
+          : payment.recurring.autopay
+            ? `It is paid in full from ${accountCalled(state, payment.recurring.account)} on ${dayName(state, payment.due)}.`
+            : `Its payment is due on ${dayName(state, payment.due)}, and you pay that one yourself.`)
     )
   }
 
@@ -257,7 +262,7 @@ export const investments: Topic = {
     const [best, worst] = [ranked[0], ranked[ranked.length - 1]]
     if (!best) {
       const text = accountsOf(state, "brokerage").length
-        ? `Your investments are worth ${money(standing(state).investments.amount)}. I do not know what they are, so that is all I can say.`
+        ? `Your investments are worth ${money(portfolioOn(state))}. I do not know what they are, so that is all I can say.`
         : "You do not own any investments yet."
       return { text, link: INVESTMENTS, next: ["What's my net worth?"] }
     }
@@ -265,9 +270,13 @@ export const investments: Topic = {
     const cost = sum(ranked.map((position) => position.cost))
     const when = q.periods.find(({ from }) => from <= state.today)
     const change = when && cents(investedOn(state, when.to) - investedOn(state, addDays(when.from, -1)))
+    const [all, owned] = [portfolioOn(state), investedOn(state)]
+    const gained = `${moneyAnd(Math.abs(gain), Math.abs(gain) / cost)} ${gain < 0 ? "less" : "more"} than`
     return {
       text: sentences(
-        `Your investments are worth ${money(investedOn(state))}, ${moneyAnd(Math.abs(gain), Math.abs(gain) / cost)} ${gain < 0 ? "less" : "more"} than they cost.`,
+        all === owned
+          ? `Your investments are worth ${money(all)}, ${gained} they cost.`
+          : `Your investments are worth ${money(all)}. Of that, ${money(owned)} is in what you own here, ${gained} it cost.`,
         change !== undefined &&
           `They ${when && when.to < state.today ? "went" : "are"} ${change < 0 ? "down" : "up"} ${money(Math.abs(change))} ${when?.says}.`,
         `${best.name} has done best, ${upOrDown(best.gainPercent)}, and ${worst.name} worst, ${upOrDown(worst.gainPercent)}.`

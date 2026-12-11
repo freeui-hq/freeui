@@ -1,12 +1,19 @@
 import { frozenCard } from "./attention"
 import { accountName, accountOf } from "./balances"
-import { occurrences } from "./bills"
-import { addDays } from "./dates"
+import { cardPaidBy, dueBetween, occurrences } from "./bills"
+import { addDays, daysBetween } from "./dates"
 import { cents } from "./money"
+import { placeIn } from "./names"
 import type { Occurrence, State, Transaction } from "./types"
 
 /** The ids of what is made, of which only a transfer needs two. */
 type Ids = [id: string, otherId: string]
+
+/** What moving money is called in the account it leaves, and in the one it comes to. */
+export const transferNames = (state: State, from: string, to: string): [string, string] =>
+  accountOf(state, to)?.kind === "credit"
+    ? [`${accountName(state, to)} payment`, "Payment received"]
+    : [`Transfer to ${accountName(state, to)}`, `Transfer from ${accountName(state, from)}`]
 
 /** Moves money between two accounts today: out of one and into the other. */
 export function transferOf(
@@ -14,14 +21,14 @@ export function transferOf(
   { from, to, amount, note, settles }: { from: string; to: string; amount: number; note?: string | undefined; settles?: string | undefined },
   [out, into]: Ids
 ): Transaction[] {
-  const isCard = accountOf(state, to)?.kind === "credit"
+  const [leaves, comes] = transferNames(state, from, to)
   const both = { date: state.today, category: "Transfers", status: "posted" } as const
   return [
     {
       ...both,
       id: out,
       otherSide: into,
-      description: isCard ? `${accountName(state, to)} payment` : `Transfer to ${accountName(state, to)}`,
+      description: leaves,
       account: from,
       amount: -cents(amount),
       ...(note ? { note } : {}),
@@ -31,7 +38,7 @@ export function transferOf(
       ...both,
       id: into,
       otherSide: out,
-      description: isCard ? "Payment received" : `Transfer from ${accountName(state, from)}`,
+      description: comes,
       account: to,
       amount: cents(amount),
     },
@@ -69,4 +76,39 @@ export function paidSince(state: State, first: string) {
     }
   }
   return paid
+}
+
+/** How many days there can be between the day a bill is due and the day it is paid. */
+const NEAR = 10
+
+/** Whether a transaction would pay something, by its account, its name and its amount. */
+function wouldPay(state: State, t: Omit<Transaction, "id">, { recurring: item, amount }: Occurrence) {
+  const isClose = Math.abs(Math.abs(t.amount) - amount) <= amount / 2
+  // Whatever it is called, what a card is paid is its payment.
+  if (t.category === "Transfers" && t.amount > 0 && cardPaidBy(state, item)?.id === t.account) return isClose
+  if (item.account !== t.account || (item.kind === "income") !== t.amount > 0) return false
+  const says = placeIn(`${t.description} ${t.merchant ?? ""}`)
+  return [item.name, item.merchant ?? item.name].some((name) => {
+    const place = placeIn(name)
+    // A name of one word, such as "Gas", is in many others.
+    const isItsOwn = place.trim().includes(" ")
+    return says.includes(place) && (isItsOwn ? isClose : Math.abs(t.amount) === amount)
+  })
+}
+
+/** What each of some transactions pays, when that is something that is still to pay and is due about then. */
+export function billsPaidBy(state: State, payments: Omit<Transaction, "id">[]): (Occurrence | undefined)[] {
+  const dates = payments.map(({ date }) => date).sort()
+  if (!dates.length) return []
+  const far = (bill: Occurrence, t: { date: string }) => Math.abs(daysBetween(bill.due, t.date))
+  let unpaid = dueBetween(state, addDays(dates[0], -NEAR), addDays(dates[dates.length - 1], NEAR)).filter(
+    ({ status }) => status !== "paid"
+  )
+  return payments.map((t) => {
+    const [bill] = unpaid
+      .filter((each) => far(each, t) <= NEAR && wouldPay(state, t, each))
+      .sort((a, b) => far(a, t) - far(b, t))
+    unpaid = unpaid.filter((each) => each !== bill)
+    return bill
+  })
 }

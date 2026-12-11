@@ -1,6 +1,7 @@
 import { addDays, sameDay } from "./dates"
-import { portfolioHistory, positions, priceHistory, priceOf, type Position } from "./investments"
+import { investedOn, priceHistory, priceOf } from "./investments"
 import { cents, changeBetween, sum } from "./money"
+import { positions, type Position } from "./portfolio"
 import type { State } from "./types"
 
 /** How far back a price is looked at. */
@@ -44,13 +45,13 @@ export const dayMove = (state: State, symbol: string) => move(closeBefore(state,
 /** What shares would have made by now, bought at a price. */
 export const madeSince = (shares: number, then: number, now: number) => move(cents(shares * then), cents(shares * now))
 
-/** The portfolio's move since the close before, and since everything in it was bought. */
+/** The move of all that is owned since the close before, and since it was bought. */
 export function portfolioMoves(state: State) {
-  const closes = portfolioHistory(state).map(({ value }) => value)
-  const last = closes.at(-1) ?? 0
+  const last = investedOn(state)
+  const dayBefore = state.prices.days.at(-2)
   return {
-    today: move(closes.at(-2) ?? last, last),
-    allTime: move(sum(positions(state).map((position) => position.cost)), last),
+    today: move(dayBefore ? investedOn(state, dayBefore) : last, last),
+    allTime: move(sum(state.holdings.map(({ cost }) => cost)), last),
   }
 }
 

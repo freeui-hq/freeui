@@ -13,8 +13,10 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, Di
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { CATEGORIES, type Category } from "@/lib/categories"
 import { openDialog } from "@/lib/dialogs"
-import { accountName, accountsOf } from "@/lib/finance/balances"
+import { accountName, accountOf, accountsOf } from "@/lib/finance/balances"
 import { isSamePlace, readTransactions, type ImportedRow, type ImportResult, type Problem } from "@/lib/finance/import"
+import { billsPaidBy } from "@/lib/finance/payments"
+import type { Occurrence } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatSigned } from "@/lib/format"
 import { addTransactions, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -60,22 +62,35 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 type Row = ImportedRow & { isWanted: boolean }
 
 /** A file that has been read, and what was changed about it since. */
-type Reading = Omit<ImportResult, "rows"> & { name: string; text: string; isTurned: boolean; rows: Row[] }
+type Reading = Omit<ImportResult, "rows"> & { name: string; text: string; isTurned: boolean; account: string; rows: Row[] }
+
+/** What a row is as a transaction. */
+const draftOf = ({ date, description, merchant, category, amount, note }: Row, account: string) => ({
+  date,
+  description,
+  ...(merchant ? { merchant } : {}),
+  category,
+  account,
+  amount,
+  status: "posted" as const,
+  ...(note ? { note } : {}),
+})
 
 function Import({ onDone }: { onDone: () => void }) {
   const state = useAppState()
   const [file, setFile] = React.useState<Reading | null>(null)
   const accounts = accountsOf(state, "checking", "savings", "credit")
-  const [account, setAccount] = React.useState((accountsOf(state, "credit")[0] ?? accounts[0])?.id ?? "")
 
-  function read(name: string, text: string, isTurned = false) {
-    const { rows, ...rest } = readTransactions(text, state, isTurned)
+  function read(given: Pick<Reading, "name" | "text" | "isTurned" | "account">) {
+    const { rows, ...rest } = readTransactions(given.text, state, given)
     // What looks like it is already here is left out until someone says otherwise.
-    setFile({ ...rest, name, text, isTurned, rows: rows.map((row) => ({ ...row, isWanted: !row.duplicate })) })
+    setFile({ ...given, ...rest, rows: rows.map((row) => ({ ...row, isWanted: !row.duplicate })) })
   }
 
   async function choose(chosen: File | undefined) {
-    if (chosen) read(chosen.name, await chosen.text())
+    if (!chosen) return
+    const account = file?.account ?? (accountsOf(state, "credit")[0] ?? accounts[0])?.id ?? ""
+    read({ name: chosen.name, text: await chosen.text(), isTurned: false, account })
   }
 
   if (!accounts.length) {
@@ -97,8 +112,12 @@ function Import({ onDone }: { onDone: () => void }) {
 
   if (!file?.rows.length) return <FilePicker onChoose={choose} failed={file} />
 
-  const { name, text, isTurned, rows, problems } = file
+  const { name, isTurned, account, rows, problems } = file
+  const isCard = accountOf(state, account)?.kind === "credit"
   const wanted = rows.filter((row) => row.isWanted)
+  const drafts = wanted.map((row) => draftOf(row, account))
+  const bills = billsPaidBy(state, drafts)
+  const paidBy = new Map(wanted.map((row, i) => [row, bills[i]]))
   const duplicates = rows.filter((row) => row.duplicate).length
   const isMostlyIn = rows.filter((row) => row.amount > 0).length > rows.length / 2
 
@@ -109,18 +128,7 @@ function Import({ onDone }: { onDone: () => void }) {
   }
 
   function add() {
-    const undo = addTransactions(
-      wanted.map(({ date, description, merchant, category, amount, note }) => ({
-        date,
-        description,
-        ...(merchant ? { merchant } : {}),
-        category,
-        account,
-        amount,
-        status: "posted",
-        ...(note ? { note } : {}),
-      }))
-    )
+    const undo = addTransactions(drafts)
     onDone()
     toast(`Added ${transactionsWord(wanted.length)}`, {
       description: `To ${accountName(state, account)}.`,
@@ -148,7 +156,12 @@ function Import({ onDone }: { onDone: () => void }) {
         <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
           <Field label="Add them to">
             {(control) => (
-              <NativeSelect {...control} className="w-full" value={account} onChange={(event) => setAccount(event.target.value)}>
+              <NativeSelect
+                {...control}
+                className="w-full"
+                value={account}
+                onChange={(event) => read({ ...file, account: event.target.value })}
+              >
                 {accounts.map((each) => (
                   <NativeSelectOption key={each.id} value={each.id}>
                     {each.name}
@@ -167,14 +180,21 @@ function Import({ onDone }: { onDone: () => void }) {
                   : "For a bank that writes what you spend as money in."
               }
               checked={isTurned}
-              onCheckedChange={(on) => read(name, text, on)}
+              onCheckedChange={(on) => read({ ...file, isTurned: on })}
             />
           </div>
         </div>
 
         <ul className="rounded-xl border">
           {rows.map((row, i) => (
-            <ImportRow key={i} row={row} today={state.today} onChange={(to) => change(row, to)} />
+            <ImportRow
+              key={i}
+              row={row}
+              pays={paidBy.get(row)}
+              isCard={isCard}
+              today={state.today}
+              onChange={(to) => change(row, to)}
+            />
           ))}
         </ul>
 
@@ -188,7 +208,7 @@ function Import({ onDone }: { onDone: () => void }) {
 
       <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
         <DialogClose render={<Button type="button" variant="outline" size="lg" />}>Cancel</DialogClose>
-        <Button type="button" size="lg" disabled={!wanted.length || !account} onClick={add}>
+        <Button type="button" size="lg" disabled={!wanted.length} onClick={add}>
           {wanted.length ? `Add ${transactionsWord(wanted.length)}` : "Nothing chosen"}
         </Button>
       </div>
@@ -197,7 +217,21 @@ function Import({ onDone }: { onDone: () => void }) {
 }
 
 /** A transaction to add or to leave out, and what it counts as. */
-function ImportRow({ row, today, onChange }: { row: Row; today: string; onChange: (to: Partial<Row>) => void }) {
+function ImportRow({
+  row,
+  pays,
+  isCard,
+  today,
+  onChange,
+}: {
+  row: Row
+  /** The bill that it pays. */
+  pays: Occurrence | undefined
+  /** Whether it is to go on a credit card. */
+  isCard: boolean
+  today: string
+  onChange: (to: Partial<Row>) => void
+}) {
   const { date, description, merchant, category, amount, duplicate, isWanted } = row
   const isThisYear = date.slice(0, 4) === today.slice(0, 4)
   return (
@@ -208,7 +242,12 @@ function ImportRow({ row, today, onChange }: { row: Row; today: string; onChange
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-sm font-medium [overflow-wrap:anywhere]">{description}</span>
           <span className="block text-xs text-muted-foreground">
-            {[formatDate(date, isThisYear ? "short" : "full"), merchant, duplicate ? "already here" : ""]
+            {[
+              formatDate(date, isThisYear ? "short" : "full"),
+              merchant,
+              duplicate ? "already here" : "",
+              pays ? `pays ${pays.recurring.name}, due ${formatDate(pays.due)}` : "",
+            ]
               .filter(Boolean)
               .join(", ")}
           </span>
@@ -225,8 +264,8 @@ function ImportRow({ row, today, onChange }: { row: Row; today: string; onChange
         disabled={!isWanted}
         onChange={(event) => onChange({ category: event.target.value as Category })}
       >
-        {/* Nothing that goes out is income. */}
-        {CATEGORIES.filter((each) => each !== "Income" || amount > 0).map((each) => (
+        {/* Nothing that goes out is income, and nor is what comes to a card. */}
+        {CATEGORIES.filter((each) => each !== "Income" || (amount > 0 && !isCard)).map((each) => (
           <NativeSelectOption key={each}>{each}</NativeSelectOption>
         ))}
       </NativeSelect>

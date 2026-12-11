@@ -1,6 +1,7 @@
+import { isInterest } from "@/lib/finance/accounts"
 import { accountsOf } from "@/lib/finance/balances"
 import { cents, sum } from "@/lib/finance/money"
-import { cashFlow, earnedIn, isIncome, spentIn, thisMonth } from "@/lib/finance/spending"
+import { cashFlow, earnedIn, spentIn, thisMonth } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
 import { accountHref } from "@/lib/paths"
 
@@ -110,11 +111,12 @@ export const interest: Topic = {
   takes: ["periods"],
   answer(q, state) {
     const when = q.periods[0] ?? aYear(state)
-    const [savings] = accountsOf(state, "savings")
+    const all = accountsOf(state, "savings")
+    const [savings] = all
     if (!savings) return { text: "You have no savings account to earn it.", next: starters(state).slice(1, 3) }
-    const found = within(state.transactions, when).filter((t) => isIncome(t) && t.account === savings.id)
+    const found = within(state.transactions, when).filter((t) => isInterest(t) && all.some(({ id }) => id === t.account))
     const earned = `Your savings ${when.to >= state.today ? "have earned" : "earned"} ${money(sum(found.map((t) => t.amount)))} in interest ${when.says}.`
-    const pays = savings.rate ? `pay ${bold(`${cents(savings.rate * 100)}%`)} a year.` : null
+    const pays = savings.rate && all.length === 1 ? `pay ${bold(`${cents(savings.rate * 100)}%`)} a year.` : null
     return {
       text:
         when.from > state.today

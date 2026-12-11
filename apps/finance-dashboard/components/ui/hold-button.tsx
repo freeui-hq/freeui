@@ -25,6 +25,8 @@ export interface HoldButtonProps extends NativeButtonProps {
   duration?: number
   /** Label once confirmed. */
   confirmedLabel?: React.ReactNode
+  /** Label once a screen reader or voice control has pressed it, which cannot hold. Their next press confirms. */
+  againLabel?: React.ReactNode
   /** Milliseconds before the confirmed state resets. null keeps it. */
   resetAfter?: number | null
   variant?: "default" | "destructive"
@@ -43,12 +45,13 @@ function Check() {
 /**
  * A button that has to be held, for actions that are hard to undo. The colour fills left to
  * right and the label inverts as it passes; let go early and it springs back. Space and Enter
- * work the same way.
+ * work the same way. Screen readers and voice control, which cannot hold, press it twice.
  */
 export function HoldButton({
   onConfirm,
   duration = 1200,
   confirmedLabel = "Done",
+  againLabel = "Press again to confirm",
   resetAfter = 1600,
   variant = "default",
   disabled,
@@ -66,8 +69,11 @@ export function HoldButton({
   const progress = useMotionValue(0)
   const clipPath = useTransform(progress, (value) => `inset(0 ${100 - value * 100}% 0 0)`)
   const [confirmed, setConfirmed] = React.useState(false)
+  const [asking, setAsking] = React.useState(false)
   const controls = React.useRef<AnimationPlaybackControls | null>(null)
   const holding = React.useRef(false)
+  // Whether the pointer that is down is one that a screen reader made up.
+  const virtual = React.useRef(false)
   const reduce = useReducedMotion()
 
   React.useEffect(() => () => controls.current?.stop(), [])
@@ -81,6 +87,13 @@ export function HoldButton({
     return () => window.clearTimeout(timer)
   }, [confirmed, resetAfter, progress])
 
+  function confirm() {
+    holding.current = false
+    setAsking(false)
+    setConfirmed(true)
+    onConfirm?.()
+  }
+
   function start() {
     if (confirmed || disabled || holding.current) return
     holding.current = true
@@ -88,11 +101,7 @@ export function HoldButton({
     controls.current = animate(progress, 1, {
       duration: ((1 - progress.get()) * duration) / 1000,
       ease: "linear",
-      onComplete: () => {
-        holding.current = false
-        setConfirmed(true)
-        onConfirm?.()
-      },
+      onComplete: confirm,
     })
   }
 
@@ -104,13 +113,24 @@ export function HoldButton({
     else controls.current = animate(progress, 0, SPRING)
   }
 
+  // A press with no pointer and no key behind it is from a screen reader or voice control.
+  function press(event: React.MouseEvent) {
+    const isVirtual = event.detail === 0 || event.buttons === 1 || virtual.current
+    if (!isVirtual || confirmed || disabled) return
+    if (!asking) return setAsking(true)
+    controls.current?.stop()
+    progress.set(1)
+    confirm()
+  }
+
+  const words = asking ? againLabel : children
   const label = confirmed ? (
     <>
       <Check />
       {confirmedLabel}
     </>
   ) : (
-    children
+    words
   )
 
   return (
@@ -119,8 +139,10 @@ export function HoldButton({
       data-slot="hold-button"
       data-state={confirmed ? "confirmed" : "idle"}
       disabled={disabled}
+      onClick={press}
       onPointerDown={(event) => {
         onPointerDown?.(event)
+        virtual.current = event.width === 0 && event.height === 0
         if (event.button === 0) start()
       }}
       onPointerUp={(event) => {
@@ -150,6 +172,7 @@ export function HoldButton({
       onBlur={(event) => {
         onBlur?.(event)
         cancel()
+        setAsking(false)
       }}
       // A long press on touch screens would otherwise open the context menu.
       onContextMenu={(event) => event.preventDefault()}
@@ -163,7 +186,7 @@ export function HoldButton({
     >
       {/* What assistive technology reads; the two visual layers below are hidden from it. */}
       <span className="sr-only" aria-live="polite">
-        {confirmed ? confirmedLabel : children}
+        {confirmed ? confirmedLabel : words}
       </span>
       <span aria-hidden className="inline-flex items-center gap-2">
         {label}

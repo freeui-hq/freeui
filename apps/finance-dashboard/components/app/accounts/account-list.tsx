@@ -109,9 +109,10 @@ function Payment({ card }: { card: Account }) {
   const state = useAppState()
   const payment = cardPayment(state, card)
   if (!payment) return owedOn(state, state.today, [card]) > 0 ? null : <span>Nothing to pay</span>
-  const { status, due, amount, paidBy, next } = payment
+  const { status, due, amount, paidBy, next, recurring } = payment
   const sum = <span className="tabular-nums">{formatMoney(amount)}</span>
-  if (paidBy) return <span>Paid on {formatDate(paidBy.date)}, next on {formatDate(next)}</span>
+  if (paidBy) return <span>Paid on {formatDate(paidBy.date)}{next ? `, next on ${formatDate(next)}` : ""}</span>
+  if (!amount) return <span>Nothing to pay</span>
   if (status === "overdue") return <span className="font-medium text-destructive">{sum} was due on {formatDate(due)}</span>
-  return <span>{sum} goes out on {formatDate(due)}</span>
+  return <span>{sum} {recurring.autopay ? "goes out" : "is due"} on {formatDate(due)}</span>
 }

@@ -76,7 +76,7 @@ export function AccountPage({ id }: { id: string }) {
           {isWorth ? null : <ThisMonth account={account} />}
           <Details account={account} />
         </div>
-        {isWorth ? null : kind === "brokerage" ? <Holdings /> : <AccountTransactions account={account} />}
+        {isWorth ? null : kind === "brokerage" ? <Holdings account={account} /> : <AccountTransactions account={account} />}
       </div>
     </div>
   )

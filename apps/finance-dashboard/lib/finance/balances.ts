@@ -1,7 +1,7 @@
 import { addDays, dateOf, dayNumber, sameDay, weekdayOf } from "./dates"
 import { worthOn } from "./investments"
 import { cents, changeBetween, hasPercent, sum } from "./money"
-import type { Account, State } from "./types"
+import type { Account, State, Transaction } from "./types"
 
 export type Point = { date: string; value: number }
 
@@ -40,6 +40,19 @@ export function openingFor(state: State, id: string, holds: number): Pick<Accoun
   const moved = sum(transactions.filter((t) => t.account === id && t.date === today).map((t) => t.amount))
   return { opening: cents(holds - moved - worthOn(state, heldIn(state, [id]), today)), since: today }
 }
+
+/**
+ * Some accounts, where the one that a transaction went through holds what it did before the
+ * transaction was found to be from another day. An account's balance is for one day, so it has in
+ * it what is from before that, and what is from after comes on top.
+ */
+export const keepBalance = (accounts: Account[], was: Transaction, is: Transaction) =>
+  accounts.map((account) => {
+    const { id, opening, since = "" } = account
+    const isOnTop = (t: Transaction) => t.date >= since
+    if (id !== was.account || id !== is.account || isOnTop(was) === isOnTop(is)) return account
+    return { ...account, opening: cents(opening + (isOnTop(was) ? was.amount : -is.amount)) }
+  })
 
 /** What some accounts held together at the end of a day. */
 const together = (state: State, accounts: Account[], date: string) =>

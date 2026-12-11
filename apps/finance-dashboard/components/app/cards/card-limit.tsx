@@ -12,8 +12,9 @@ import { formatDate, formatMoney, formatWhole, moneyOptions } from "@/lib/format
 import { updateCard, useAppState, type Undo } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-/** As far as the slider goes on a card whose account has no limit of its own. */
+/** As far as the slider goes on a card whose account has no limit of its own, and how far it goes at a time. */
 const MOST = 5000
+const STEP = 100
 
 /** The slider counts its thumbs, so one value comes back in a list of one. */
 const only = (value: number | readonly number[]) => (typeof value === "number" ? value : (value[0] ?? 0))
@@ -24,23 +25,30 @@ export function CardLimit({ card, spent }: { card: Card; spent: number }) {
   const id = React.useId()
   // Where the thumb is while it is dragged. It is saved when it is let go.
   const [held, setHeld] = React.useState<number>()
-  const limit = held ?? card.monthlyLimit
-  const most = Math.max(accountOf(state, card.account)?.limit ?? MOST, card.monthlyLimit ?? 0)
+  // As far as it goes is without a limit.
+  const most = Math.max(accountOf(state, card.account)?.limit ?? MOST, (card.monthlyLimit ?? 0) + STEP)
+  const wanted = held ?? card.monthlyLimit ?? most
+  const limit = wanted < most ? wanted : undefined
   const over = limit !== undefined && spent > limit
 
   // Arrow keys save at every step, so the steps taken in one visit share a toast that undoes them all.
   const steps = React.useRef<Undo[]>([])
   const last = React.useRef(0)
-  function save(next: number) {
+  function save(to: number) {
+    const next = to < most ? to : undefined
     setHeld(undefined)
     if (next === card.monthlyLimit) return
     const taken = steps.current
     taken.push(updateCard(card.id, { monthlyLimit: next }))
     toast.dismiss(last.current)
     last.current = toast(
-      <>
-        {card.name} can spend <span className="tabular-nums">{formatWhole(next)}</span> a month
-      </>,
+      next === undefined ? (
+        `${card.name} has no monthly limit`
+      ) : (
+        <>
+          {card.name} can spend <span className="tabular-nums">{formatWhole(next)}</span> a month
+        </>
+      ),
       { action: { label: "Undo", onClick: () => taken.forEach((undo) => undo()) } }
     )
   }
@@ -58,12 +66,11 @@ export function CardLimit({ card, spent }: { card: Card; spent: number }) {
           aria-labelledby={id}
           min={0}
           max={most}
-          step={100}
+          step={STEP}
           largeStep={500}
           locale={LOCALE}
           format={{ ...moneyOptions, maximumFractionDigits: 0 }}
-          // Without a limit it is as far as it goes.
-          value={[limit ?? most]}
+          value={[wanted]}
           onValueChange={(value) => setHeld(only(value))}
           onValueCommitted={(value) => save(only(value))}
           className="**:data-[slot=slider-range]:bg-primary/25 **:data-[slot=slider-thumb]:z-10 **:data-[slot=slider-thumb]:size-4 **:data-[slot=slider-track]:h-2!"

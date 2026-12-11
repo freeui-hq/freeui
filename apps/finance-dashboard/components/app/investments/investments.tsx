@@ -12,7 +12,8 @@ import { Watchlist } from "@/components/watchlist"
 import { CURRENCY, LOCALE } from "@/lib/config"
 import { openDialog } from "@/lib/dialogs"
 import { accountsOf } from "@/lib/finance/balances"
-import { allocation, portfolioHistory, watchlist } from "@/lib/finance/investments"
+import { watchlist } from "@/lib/finance/investments"
+import { allocation, portfolioHistory } from "@/lib/finance/portfolio"
 import { route } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
 
@@ -25,12 +26,13 @@ export function Investments() {
   const state = useAppState()
   const router = useRouter()
   const watched = watchlist(state)
+  const accounts = accountsOf(state, "brokerage")
 
   if (!state.holdings.length && !watched.length) {
     return (
       <div className="@container flex flex-col gap-6">
         <PageHeader title="Investments" description="What you own, and what it is worth." />
-        {accountsOf(state, "brokerage").length ? (
+        {accounts.length ? (
           <AccountTiles kinds={["brokerage"]} />
         ) : (
           <Empty
@@ -55,6 +57,8 @@ export function Investments() {
       {state.holdings.length ? (
         <PortfolioPerformance history={portfolioHistory(state)} allocation={allocation(state)} {...money} />
       ) : null}
+      {/* One account with all of it needs no saying. */}
+      {accounts.length > (state.holdings.length ? 1 : 0) ? <AccountTiles kinds={["brokerage"]} /> : null}
       <div className="grid items-start gap-4 @4xl:has-[>:nth-child(2)]:grid-cols-[minmax(0,1fr)_20rem] @5xl:has-[>:nth-child(2)]:grid-cols-[minmax(0,1fr)_22rem]">
         {state.holdings.length ? <Holdings /> : null}
         {watched.length ? <Watchlist items={watched} onNavigate={(href) => router.push(route(href))} {...money} /> : null}

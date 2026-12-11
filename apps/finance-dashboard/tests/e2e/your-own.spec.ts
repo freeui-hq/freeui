@@ -29,6 +29,17 @@ test("starting with nothing leaves who you are, and can be undone", async ({ pag
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Amara")
 })
 
+test("someone who cannot hold a button can start with nothing too", async ({ page }) => {
+  await page.goto("/settings")
+  // A screen reader and a voice send a click, with no pointer or key behind it.
+  const click = (name: string) => page.getByRole("button", { name }).evaluate((button) => (button as HTMLElement).click())
+  await click("Hold to clear it all")
+  await expect(page).toHaveURL("/settings")
+  await click("Press again to clear it all")
+  await expect(page).toHaveURL("/")
+  await expect(page.getByRole("heading", { level: 2, name: /^Calm water/ })).toBeVisible()
+})
+
 test("what was downloaded can be brought back, and nothing else can", async ({ page }) => {
   await page.goto("/settings")
   const downloading = page.waitForEvent("download")
@@ -56,6 +67,9 @@ test("an account of your own can be added, opened, changed and removed", async (
   await dialog.getByRole("button", { name: "Add account" }).click()
   await expect(dialog.getByLabel("Name")).toBeFocused()
   await expect(dialog.getByLabel("Name")).toHaveAccessibleDescription("Give it a name.")
+  await dialog.getByLabel("Name").fill("rainy day savings")
+  await dialog.getByRole("button", { name: "Add account" }).click()
+  await expect(dialog.getByLabel("Name")).toHaveAccessibleDescription("You have an account with that name.")
   await dialog.getByLabel("Name").fill("Holiday pot")
   await dialog.getByLabel("What is in it now").fill("1200")
   await dialog.getByLabel("Interest a year").fill("3.5")
@@ -170,6 +184,41 @@ test("a bill can be added, changed, paid and stopped, and pay can arrive", async
   await press(page.getByRole("button", { name: "This month" }))
   await press(page.getByRole("button", { name: "Previous month, November 2026" }))
   await expect(page.getByRole("region", { name: "All of November" })).toContainText("Kestrel Fitness")
+})
+
+test("a card that is paid by the month is on Bills every month, and waits where it was told to", async ({ page }) => {
+  await startWithNothing(page)
+  const dialog = page.getByRole("dialog")
+  const add = async (kind: string, name: string, label: string, amount: string) => {
+    await page.goto("/accounts")
+    await page.getByRole("button", { name: "Add an account" }).click()
+    await dialog.getByText(kind, { exact: true }).click()
+    await dialog.getByLabel("Name").fill(name)
+    await dialog.getByLabel(label).fill(amount)
+    await dialog.getByRole("button", { name: "Add account" }).click()
+    await expect(dialog).toBeHidden()
+  }
+  await add("Checking", "Everyday", "What is in it now", "3000")
+  await add("Credit card", "Blue card", "What you owe on it now", "420.75")
+  await page.goto("/bills")
+  await page.getByRole("button", { name: "Add a bill" }).first().click()
+  await dialog.getByRole("radio", { name: "Transfer", exact: true }).click()
+  await dialog.getByLabel("To").selectOption({ label: "Blue card" })
+  await dialog.getByLabel("Day of the month").selectOption("5")
+  await dialog.getByRole("button", { name: "Add transfer" }).click()
+  await expect(dialog).toBeHidden()
+
+  for (const [month, amount] of [["January", "$420.75"], ["February", "All it owes"]] as const) {
+    await press(page.getByRole("button", { name: `Next month, ${month} 2027` }))
+    const payment = page.getByRole("region", { name: `All of ${month}` }).getByRole("listitem")
+    await expect(payment).toContainText("Blue card payment")
+    await expect(payment).toContainText(amount)
+  }
+  await page.goto("/accounts")
+  await expect(page.getByRole("link", { name: /Blue card/ })).toContainText("$420.75 is due on Jan 5")
+  await page.goto("/cards")
+  await page.getByRole("radio", { name: /Blue card/ }).press("Space")
+  await expect(page.getByRole("region", { name: "Blue card" })).toContainText("Yours to pay off on Tuesday, January 5.")
 })
 
 test("a goal says what it is for, which can be changed and taken away", async ({ page }) => {

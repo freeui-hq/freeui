@@ -53,12 +53,12 @@ describe("two savings accounts and two cards", () => {
   ]
   const state = aState({
     accounts,
-    transactions: [entry("sunny", 3, "Income"), entry("blue", -20), entry("green", -45)],
+    transactions: [{ ...entry("sunny", 3, "Income"), description: "Interest" }, entry("blue", -20), entry("green", -45)],
     recurring: [
       transfer("to rainy", "daily", "rainy", 1, 50),
       transfer("to sunny", "daily", "sunny", 1, 25),
-      transfer("pay blue", "daily", "blue", 20),
-      transfer("pay green", "daily", "green", 22),
+      { ...transfer("pay blue", "daily", "blue", 20), from: "2026-12-01" },
+      { ...transfer("pay green", "daily", "green", 22), from: "2026-12-01" },
     ],
   })
   const [blue, green] = accountsOf(state, "credit") as [Account, Account]

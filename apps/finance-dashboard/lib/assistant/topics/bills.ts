@@ -20,8 +20,9 @@ export const BILLS = { label: "Bills", href: "/bills" }
 const during = (when?: Period) => (when ? { ...BILLS, href: `${BILLS.href}?month=${monthOf(when.from)}` } : BILLS)
 const on = (bill?: Occurrence) => (bill ? { ...BILLS, href: billsPath(bill.due) } : BILLS)
 
-/** "Harbor Fiber, $65.00," */
-const named = ({ recurring: item, amount }: Occurrence) => `${capital(billName(item))}, ${money(amount)},`
+/** "Harbor Fiber, $65.00," but a card's payment is only its name until there is something to pay. */
+const named = ({ recurring: item, amount }: Occurrence) =>
+  amount ? `${capital(billName(item))}, ${money(amount)},` : capital(billName(item))
 
 const overdue = ({ today }: State, bill: Occurrence) =>
   `${named(bill)} is ${some(daysBetween(bill.due, today), "day")} overdue.`
@@ -44,7 +45,7 @@ const row = ({ recurring: item, due, amount, status, paidBy }: Occurrence): Row 
     scheduled: `${formatDate(due)}, pays itself`,
     due: formatDate(due),
   }[status],
-  values: [formatMoney(amount)],
+  values: [amount ? formatMoney(amount) : "All it owes"],
   category: item.category,
   alert: status === "overdue",
 })
@@ -97,7 +98,7 @@ export const bills: Topic = {
     return {
       text: sentences(
         found.length === 1
-          ? `You have one payment to make ${by}: ${capital(billName(found[0].recurring))}, ${money(found[0].amount)}.`
+          ? `You have one payment to make ${by}: ${named(found[0]).replace(/,$/, "")}.`
           : `You have ${found.length} payments to make ${by}, ${money(total(found))} in all.`,
         ...found.filter((bill) => bill.status === "overdue").map((bill) => overdue(state, bill)),
         found.length > 1 &&
@@ -213,7 +214,7 @@ export const oneBill: Topic = {
           return sentences(
             `${named(after)} is next due on ${dayName(state, after.due)}.`,
             paysItself(state, after),
-            enough(after.amount),
+            after.amount > 0 && enough(after.amount),
             `${monthName(state, thisMonth(state))}'s is paid.`
           )
         case "overdue":
@@ -227,7 +228,7 @@ export const oneBill: Topic = {
             isYesOrNo && "Not yet.",
             `${named(bill)} is due on ${dayName(state, bill.due)}, ${until(bill.due, state.today)}.`,
             paysItself(state, bill),
-            enough(bill.amount)
+            bill.amount > 0 && enough(bill.amount)
           )
       }
     }

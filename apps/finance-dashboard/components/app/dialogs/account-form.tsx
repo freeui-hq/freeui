@@ -75,7 +75,9 @@ export function AccountForm({
     const percent = kind === "savings" ? typedPercent(rate) : undefined
 
     const found: Errors = {}
+    const isTaken = state.accounts.some((each) => each.id !== account?.id && each.name.toLowerCase() === name.trim().toLowerCase())
     if (!name.trim()) found.name = "Give it a name."
+    else if (isTaken) found.name = "You have an account with that name."
     if (balance === null) found.amount = `Enter an amount, such as ${writeAmount(1200)}.`
     if (most === null) found.limit = `Enter an amount, such as ${writeAmount(5000)}.`
     if (percent === null) found.rate = "Enter a percentage, such as 4.2."

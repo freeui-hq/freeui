@@ -75,9 +75,9 @@ export const lastBillMonth = (state: State) => addMonths(thisMonth(state), 3)
 const isBill = ({ recurring: item }: Occurrence) => item.kind === "bill" || item.kind === "subscription"
 
 /** Whether it waits for you: this month's bills that do not pay themselves, and anything that is late. */
-export const canPay = (state: State, item: Occurrence) =>
-  item.status === "overdue" ||
-  (item.status === "due" && item.recurring.kind !== "income" && monthOf(item.due) <= thisMonth(state))
+export const canPay = (state: State, { status, recurring, due, amount }: Occurrence) =>
+  status === "overdue" ||
+  (status === "due" && recurring.kind !== "income" && monthOf(due) <= thisMonth(state) && amount > 0)
 
 /** Whether it is pay that may have come by now, for which there is no transaction yet. */
 export const canArrive = ({ recurring, status }: Occurrence) =>

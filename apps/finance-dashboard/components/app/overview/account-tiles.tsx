@@ -26,7 +26,7 @@ export function AccountTiles({ kinds }: { /** Only those of some kinds. */ kinds
   return (
     <ul
       aria-label="Accounts"
-      className="grid gap-4 @xl:grid-cols-2 @5xl:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]"
+      className="grid grid-cols-1 gap-4 @xl:grid-cols-2 @5xl:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]"
     >
       {accounts.map((account) => {
         const owes = account.kind === "credit"

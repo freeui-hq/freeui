@@ -23,6 +23,20 @@ test("a frozen card stays frozen", async ({ page }) => {
   await expect(freeze).toBeChecked()
 })
 
+test("a card's monthly limit can be set, and taken off again", async ({ page }) => {
+  await page.goto("/cards")
+  const limit = page.getByRole("slider", { name: "Monthly limit" })
+  const card = page.getByRole("region", { name: "Halcyon Credit" })
+  await expect(card).toContainText("$3,000")
+  await limit.focus()
+  await limit.press("ArrowLeft")
+  await expect(card).toContainText("$2,900")
+  await limit.press("End")
+  await expect(card).toContainText("None")
+  await page.reload()
+  await expect(card).toContainText("None")
+})
+
 test("a bill is paid from its page", async ({ page }) => {
   await page.goto("/bills")
   await page.getByRole("button", { name: /^Pay now/ }).first().click()

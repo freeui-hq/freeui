@@ -80,10 +80,10 @@ describe("a card that is in credit", () => {
     const { cash, owed, credit, netWorth } = standing(state)
     expect([cash.amount, owed.amount, credit.amount, netWorth]).toEqual([1000, 0, 156, 1156])
   })
-  test("has no payment to come", () => {
-    expect(occurrences(state)).toEqual([])
+  test("has nothing to pay yet", () => {
+    expect(occurrences(state)).toMatchObject([{ due: "2026-12-20", amount: 0 }])
     expect(upcomingBills(state)).toEqual([])
-    expect(cardPayment(state, blue)).toBeNull()
+    expect(cardPayment(state, blue)).toMatchObject({ due: "2026-12-20", amount: 0 })
     expect(billTotals(state).toPay).toMatchObject({ bills: [], amount: 0 })
     expect(leftToSpend(state)).toMatchObject({ setAside: 0, left: 400 })
   })

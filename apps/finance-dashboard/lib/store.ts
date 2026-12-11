@@ -2,15 +2,16 @@
 
 import * as React from "react"
 
+import type { Spending } from "@/lib/categories"
 import { DATA } from "@/lib/display-script"
 import { belongingTo, cardName } from "@/lib/finance/accounts"
-import { accountName, accountOf, owedOn } from "@/lib/finance/balances"
+import { accountName, accountOf, keepBalance, owedOn } from "@/lib/finance/balances"
 import { cardPaidBy, late, running } from "@/lib/finance/bills"
 import { flawIn } from "@/lib/finance/check"
 import { addDays, monthOf } from "@/lib/finance/dates"
 import { cents } from "@/lib/finance/money"
-import { paidSince, paymentOf, transferOf } from "@/lib/finance/payments"
-import { reachBack } from "@/lib/finance/since"
+import { billsPaidBy, paidSince, paymentOf, transferNames, transferOf } from "@/lib/finance/payments"
+import { withTransactions } from "@/lib/finance/since"
 import type { Account, Card, Goal, Occurrence, Preferences, Profile, Recurring, State, Transaction } from "@/lib/finance/types"
 import { ADDED } from "@/lib/paths"
 
@@ -168,27 +169,31 @@ export function isTwoStep() {
 
 // ─── Reading it ─────────────────────────────────────────────────────────────
 
-const Now = React.createContext<State | null>(null)
+const Loaded = React.createContext<State | null>(null)
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => void listeners.delete(listener)
 }
 
-/** Hands the pages inside it what was loaded for them, with what has been changed since. */
-export function StoreProvider({ state: from, children }: { state: State; children: React.ReactNode }) {
-  const now = React.useSyncExternalStore(
+/** What was loaded, with what has been changed since. */
+const useLatest = (from: State) =>
+  React.useSyncExternalStore(
     subscribe,
     // Until the browser has started, as on the server, it is what was loaded.
     () => (loaded === from ? state : from),
     () => from
   )
+
+/** Hands the pages inside it what was loaded for them. */
+export function StoreProvider({ state: from, children }: { state: State; children: React.ReactNode }) {
+  const now = useLatest(from)
   React.useEffect(() => start(from), [from])
   // The script in the head holds a page back while its figures are without what was kept.
   React.useEffect(() => {
     if (now === state) delete document.documentElement.dataset.held
   }, [now])
-  return React.createElement(Now, { value: now }, children)
+  return React.createElement(Loaded, { value: from }, children)
 }
 
 /** Whether what shows has changes in it that this browser kept from another visit. */
@@ -199,11 +204,15 @@ export const useHadKept = () =>
     () => false
   )
 
-/** Reads everything, for what is worked out from several parts of it. */
+/**
+ * Reads everything, for what is worked out from several parts of it. Each reader hears of changes
+ * for itself: Next.js keeps the pages people leave, hidden, and React does not tell all of a
+ * hidden page when a context changes.
+ */
 export function useAppState() {
-  const now = React.useContext(Now)
-  if (!now) throw new Error("The store is read inside StoreProvider, which app/(app)/layout.tsx puts around its pages.")
-  return now
+  const from = React.useContext(Loaded)
+  if (!from) throw new Error("The store is read inside StoreProvider, which app/(app)/layout.tsx puts around its pages.")
+  return useLatest(from)
 }
 
 /** Reads one part of it. */
@@ -265,10 +274,12 @@ const clear = changing("startWithNothing", (_, today: string) => ({
   today,
   live: true,
   since: today,
+  began: undefined,
   accounts: [],
   transactions: [],
   recurring: [],
   limits: {},
+  limitsSince: undefined,
   goals: [],
   cards: [],
   securities: [],
@@ -279,8 +290,8 @@ const clear = changing("startWithNothing", (_, today: string) => ({
 
 /** A state on a later day, with what has paid itself by then. */
 const on = (today: string, then: State) => ({
+  ...withTransactions(then, newestFirst([...paidSince({ ...then, today }, then.today), ...then.transactions])),
   today,
-  transactions: newestFirst([...paidSince({ ...then, today }, then.today), ...then.transactions]),
 })
 
 changing("passTime", (now, today: string) => on(today, now))
@@ -291,7 +302,14 @@ export function restore(copy: State) {
   return putBack(copy, copy.live && copy.today < today ? today : copy.today)
 }
 
-const putBack = changing("restore", (_, copy: State, today: string) => ({ ...copy, ...on(today, copy) }))
+const putBack = changing("restore", (_, copy: State, today: string) => ({
+  // What a copy has none of is not left as it was.
+  live: undefined,
+  began: undefined,
+  limitsSince: undefined,
+  ...copy,
+  ...on(today, copy),
+}))
 
 // ─── Accounts ───────────────────────────────────────────────────────────────
 
@@ -318,15 +336,22 @@ const putAccount = changing("addAccount", ({ accounts, cards }, account: Account
   cards: [...cards, ...withCards],
 }))
 
-/** Changes an account. A card that is called after it still is. */
+/** Changes an account. What is called after it still is: its card, and what is moved to it every month. */
 export const updateAccount = changing(
   "updateAccount",
   (now, id: string, fields: Partial<Omit<Account, "id">>) => {
-    const before = cardName(accountName(now, id))
+    const then = { ...now, accounts: changedIn(now.accounts, id, fields) }
     return {
-      accounts: changedIn(now.accounts, id, fields),
+      accounts: then.accounts,
       cards: now.cards.map((card) =>
-        fields.name && card.account === id && card.name === before ? { ...card, name: cardName(fields.name) } : card
+        card.account === id && card.name === cardName(accountName(now, id))
+          ? { ...card, name: cardName(accountName(then, id)) }
+          : card
+      ),
+      recurring: now.recurring.map((item) =>
+        item.kind === "transfer" && item.name === transferNames(now, item.account, item.to)[0]
+          ? { ...item, name: transferNames(then, item.account, item.to)[0] }
+          : item
       ),
     }
   }
@@ -336,13 +361,13 @@ export const updateAccount = changing(
 export const removeAccount = changing("removeAccount", (now, id: string) => {
   const gone = belongingTo(now, id)
   const rest = <Thing>(all: Thing[], gone: Thing[]) => all.filter((each) => !gone.includes(each))
-  return {
+  const left = {
     accounts: without(now.accounts, [id]),
-    transactions: rest(now.transactions, gone.transactions),
     recurring: rest(now.recurring, gone.recurring),
     cards: rest(now.cards, gone.cards),
     holdings: rest(now.holdings, gone.holdings),
   }
+  return { ...left, ...withTransactions({ ...now, ...left }, rest(now.transactions, gone.transactions)) }
 })
 
 // ─── Transactions ───────────────────────────────────────────────────────────
@@ -351,31 +376,47 @@ export const removeAccount = changing("removeAccount", (now, id: string) => {
 const newestFirst = (transactions: Transaction[]) =>
   [...transactions].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
 
-export const addTransactions = (drafts: Omit<Transaction, "id">[]) =>
-  putTransactions(drafts.map((draft) => ({ ...draft, id: newId("txn") })))
+/** Adds transactions. One that pays a bill settles it. */
+export function addTransactions(drafts: Omit<Transaction, "id">[]) {
+  const bills = billsPaidBy(state, drafts)
+  return putTransactions(
+    drafts.map((draft, i) => ({ ...draft, id: newId("txn"), ...(bills[i] ? { settles: bills[i].id } : {}) }))
+  )
+}
 
-const putTransactions = changing("addTransactions", (now, added: Transaction[]) => ({
-  ...reachBack(now, added.map(({ date }) => date)),
-  transactions: newestFirst([...added, ...now.transactions]),
-}))
+const putTransactions = changing("addTransactions", (now, added: Transaction[]) =>
+  withTransactions(now, newestFirst([...added, ...now.transactions]))
+)
 
-/** Changes a transaction. The other side of a transfer takes its date and its amount. */
+/** Changes a transaction. The other side of a transfer takes its date and its amount. A date alone changes nothing about what an account holds. */
 export const updateTransaction = changing(
   "updateTransaction",
-  (now, id: string, fields: Partial<Omit<Transaction, "id">>) => ({
-    ...reachBack(now, fields.date ? [fields.date] : []),
-    transactions: newestFirst(
-      changedIn(now.transactions, id, fields).map((t) =>
-        t.otherSide === id ? { ...t, date: fields.date ?? t.date, amount: -(fields.amount ?? -t.amount) } : t
-      )
-    ),
-  })
+  (now, id: string, fields: Partial<Omit<Transaction, "id">>) => {
+    const one = now.transactions.find((t) => t.id === id)
+    if (!one) return {}
+    const { date, amount, account } = changed(one, fields)
+    /** What the other side of a transfer is called, when this side is in an account. */
+    const named = (other: Transaction, account: string) =>
+      other.amount < 0 ? transferNames(now, other.account, account)[0] : transferNames(now, account, other.account)[1]
+    const transactions = changedIn(now.transactions, id, fields).map((t) => {
+      if (t.otherSide !== id) return t
+      const description = t.description === named(t, one.account) ? named(t, account) : t.description
+      return { ...t, date, amount: -amount, description }
+    })
+    const { accounts = now.accounts, ...parts } = withTransactions(now, newestFirst(transactions))
+    const keep = (all: Account[], t: Transaction, i: number) =>
+      t === now.transactions[i] ? all : keepBalance(all, now.transactions[i], t)
+    return { ...parts, accounts: transactions.reduce(keep, accounts) }
+  }
 )
 
 /** Removes transactions, and the other sides of those that are transfers. */
-export const removeTransactions = changing("removeTransactions", ({ transactions }, ids: string[]) => ({
-  transactions: without(transactions, ids).filter(({ otherSide }) => !otherSide || !ids.includes(otherSide)),
-}))
+export const removeTransactions = changing("removeTransactions", (now, ids: string[]) =>
+  withTransactions(
+    now,
+    without(now.transactions, ids).filter(({ otherSide }) => !otherSide || !ids.includes(otherSide))
+  )
+)
 
 /** Moves money between two of your accounts: out of one and into the other. */
 export function transfer({ from, to, amount, note }: { from: string; to: string; amount: number; note?: string }) {
@@ -418,9 +459,11 @@ export function stopRecurring(id: string) {
 // ─── Budgets and goals ──────────────────────────────────────────────────────
 
 /** Sets what some categories may spend in a month. Undefined is no limit. */
-export const setLimits = changing("setLimits", ({ limits }, to: State["limits"]) => ({
-  limits: changed(limits, to),
-}))
+export const setLimits = changing("setLimits", ({ limits, limitsSince = {}, today }, to: State["limits"]) => {
+  const isNew = (category: string) => !(category in limits)
+  const since = Object.keys(to).map((category) => [category, isNew(category) ? monthOf(today) : limitsSince[category as Spending]])
+  return { limits: changed(limits, to), limitsSince: changed(limitsSince, Object.fromEntries(since)) }
+})
 
 export const addGoal = (goal: Omit<Goal, "id">) => putGoal({ ...goal, id: newId("goal") })
 

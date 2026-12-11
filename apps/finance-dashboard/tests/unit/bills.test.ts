@@ -141,6 +141,65 @@ describe("what is late", () => {
   })
 })
 
+describe("a card's payment", () => {
+  const blue: Account = { id: "blue", name: "Blue", kind: "credit", opening: -420.75 }
+  const payment = (day: number): Recurring => ({
+    ...recurring("Pay", day, 0),
+    kind: "transfer",
+    category: "Transfers",
+    to: "blue",
+    from: "2026-12-09",
+  })
+  const move = (date: string, amount: number, settles?: string): Transaction => ({
+    ...paid(settles ?? "", date, amount),
+    id: date,
+    category: "Transfers",
+    account: "blue",
+  })
+  const buy = (date: string, amount: number): Transaction => ({ ...paid("", date, -amount), id: date, account: "blue" })
+  const card = (day: number, transactions: Transaction[] = [], more: Partial<State> = {}) =>
+    state([payment(day)], transactions, { since: "2026-12-09", accounts: [checking, blue], ...more })
+  const inMonths = (found: State) =>
+    ["2026-12", "2027-01", "2027-02"].flatMap((month) => occurrences(found, month).map(({ due, amount }) => [due, amount]))
+
+  test("comes every month. The next one is for what the card owes, and nobody knows of the others", () => {
+    expect(inMonths(card(5))).toEqual([["2027-01-05", 420.75], ["2027-02-05", 0]])
+    expect(inMonths(card(22))).toEqual([["2026-12-22", 420.75], ["2027-01-22", 0], ["2027-02-22", 0]])
+  })
+  test("comes when the card owes nothing, too, and there is nothing to pay until it does", () => {
+    const clear = card(22, [], { accounts: [checking, { ...blue, opening: 0 }] })
+    expect(inMonths(clear).map(([, amount]) => amount)).toEqual([0, 0, 0])
+    expect(upcomingBills(clear)).toEqual([])
+    const waits = { ...clear, recurring: [{ ...payment(22), autopay: false }] }
+    expect(occurrences(waits).map((bill) => canPay(waits, bill))).toEqual([false])
+    expect(inMonths({ ...clear, today: "2026-12-23" })).toEqual([["2027-01-22", 0], ["2027-02-22", 0]])
+  })
+  test("that was made early leaves what is owed since to the next", () => {
+    const early = card(22, [buy("2026-12-09", 30), move("2026-12-09", 420.75, "Pay:2026-12")])
+    expect(inMonths(early)).toEqual([["2026-12-22", 420.75], ["2027-01-22", 30], ["2027-02-22", 0]])
+  })
+  test("is late until something is paid to the card, or the next one is due", () => {
+    const missed = card(22, [buy("2026-12-28", 9)], { today: "2027-01-03" })
+    expect(late(missed)).toMatchObject([{ id: "Pay:2026-12", amount: 420.75 }])
+    expect(occurrences(missed, "2027-01")).toMatchObject([{ amount: 9 }])
+    expect(late({ ...missed, transactions: [move("2027-01-02", 400), ...missed.transactions] })).toEqual([])
+    const again = { ...missed, today: "2027-01-23" }
+    expect(late(again)).toMatchObject([{ id: "Pay:2027-01", amount: 429.75 }])
+  })
+})
+
+describe("pay", () => {
+  const days = (day: number, ...months: string[]) =>
+    months.flatMap((month) => occurrences(state([recurring("Pay", day, 2650, { kind: "income" })]), month).map(({ due }) => due))
+
+  test("that would come on a weekend comes on the Monday", () => {
+    expect(days(15, "2027-05", "2027-06")).toEqual(["2027-05-17", "2027-06-15"])
+  })
+  test("comes on the Friday when the Monday is in another month", () => {
+    expect(days(31, "2027-01", "2027-02", "2027-03", "2027-07")).toEqual(["2027-01-29", "2027-02-26", "2027-03-31", "2027-07-30"])
+  })
+})
+
 describe("what is to pay in the next thirty days", () => {
   const due = (found: State) => upcomingBills(found).map((bill) => bill.due)
 

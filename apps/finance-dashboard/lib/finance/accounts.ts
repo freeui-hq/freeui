@@ -1,7 +1,5 @@
 import {
-  accountsOf,
   balanceHistory,
-  balanceOn,
   cashOn,
   inCreditOn,
   lastDays,
@@ -10,17 +8,19 @@ import {
   weekly,
   type Point,
 } from "./balances"
-import { cardPaidBy, occurrences, running } from "./bills"
-import { addMonths, dayIn, daysBetween, lastDay, monthOf, sameDay } from "./dates"
-import { investedOn, positions } from "./investments"
+import { cardPaidBy, dueBetween, late, running } from "./bills"
+import { addDays, daysBetween, firstDay, lastDay, sameDay } from "./dates"
+import { worthOn } from "./investments"
 import { cents, changeBetween, sum } from "./money"
+import { wordsOf } from "./names"
+import { portfolioOn } from "./portfolio"
 import { inAndOut, inMonth, isIncome, isSpending, lastMonth, thisMonth } from "./spending"
 import type { Account, Card, State, Transaction } from "./types"
 
 /** Net worth, and the parts that make it up. Every share is of what you have, so that what you owe can be weighed against it. */
 export function standing(state: State) {
   const cash = cashOn(state)
-  const investments = sum(accountsOf(state, "brokerage").map(({ id }) => balanceOn(state, id)))
+  const investments = portfolioOn(state)
   const owed = owedOn(state)
   const credit = inCreditOn(state)
   const have = cents(Math.max(0, cash) + investments + credit)
@@ -61,11 +61,14 @@ export function movedBy(own: Transaction[]) {
   return { in: sum([income, ...transfers(1)]), out: sum([spending, ...transfers(-1)]) }
 }
 
+/** Whether something that came in is interest, as far as it says. */
+export const isInterest = (t: Transaction) => isIncome(t) && wordsOf(t.description).includes(" interest ")
+
 /** What a savings account has earned since the year began. */
 export const interestThisYear = ({ transactions, today }: State, { id }: Account) =>
   sum(
     transactions
-      .filter((t) => t.account === id && isIncome(t) && t.date.slice(0, 4) === today.slice(0, 4))
+      .filter((t) => t.account === id && isInterest(t) && t.date.slice(0, 4) === today.slice(0, 4))
       .map((t) => t.amount)
   )
 
@@ -77,18 +80,22 @@ export function creditUsed(state: State, card: Account) {
   return { owed, credit, limit, left: cents(limit - owed), used: limit > 0 ? owed / limit : 0 }
 }
 
-/** This month's payment of a credit card, and the day of the one after it. Null when nothing pays it off by the month, or there is nothing to pay. */
+/**
+ * A credit card's payment, and the day of the one after it: one that is late, this month's or the
+ * next. Null when nothing pays it off by the month.
+ */
 export function cardPayment(state: State, card: Account) {
   const item = running(state).find((each) => cardPaidBy(state, each)?.id === card.id)
-  const payment = occurrences(state).find(({ recurring }) => recurring === item)
-  return payment ? { ...payment, next: dayIn(addMonths(monthOf(payment.due), 1), payment.recurring.day) } : null
+  const coming = dueBetween(state, firstDay(thisMonth(state)), addDays(state.today, 62))
+  const [payment, ...others] = [...late(state), ...coming].filter(({ recurring }) => recurring === item)
+  return payment ? { ...payment, next: others.find(({ due }) => due > payment.due)?.due } : null
 }
 
-/** What investments gained or lost since this month began, and since they were bought. */
-export function investmentGains(state: State) {
-  const now = investedOn(state)
-  const then = investedOn(state, lastDay(lastMonth(state)))
-  const cost = sum(positions(state).map((position) => position.cost))
+/** What is owned in an account gained or lost since this month began, and since it was bought. */
+export function investmentGains(state: State, { id }: Account) {
+  const held = state.holdings.filter((holding) => holding.account === id)
+  const [now, then] = [state.today, lastDay(lastMonth(state))].map((date) => worthOn(state, held, date))
+  const cost = sum(held.map((holding) => holding.cost))
   return {
     cost,
     month: { amount: cents(now - then), change: changeBetween(then, now) },

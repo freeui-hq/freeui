@@ -52,6 +52,7 @@ describe("what is not a copy is not used", () => {
     ["a list", JSON.stringify(state.transactions)],
     ["a number", "12"],
     ["nothing at all", "null"],
+    ["something another app wrote", JSON.stringify({ name: "my-dashboard", version: "1.0.0", accounts: [] })],
   ])("%s", (_, text) => {
     expect(readCopy(text)).toEqual({ problem: "That is not a file you downloaded here." })
   })
@@ -70,6 +71,8 @@ describe("what is not a copy is not used", () => {
     ["a day there is none of", spoilt("transactions", { date: "2026-02-30" }), "transactions"],
     ["a month that is not one", spoilt("goals", { by: "soon" }), "goals"],
     ["a bill of no kind", spoilt("recurring", { kind: undefined }), "bills"],
+    ["a bill on no day", spoilt("recurring", { day: 0 }), "bills"],
+    ["a bill on a day and a half", spoilt("recurring", { day: 1.5 }), "bills"],
     ["a limit that is not an amount", { ...state, limits: { Dining: "lots" } }, "budgets"],
     ["a switch that is neither on nor off", spoilt("cards", { frozen: "a little" }), "cards"],
     ["settings without one of the switches", { ...state, preferences: { alerts: {}, twoStep: false } }, "settings"],
@@ -85,7 +88,8 @@ describe("what is not a copy is not used", () => {
     ["prices for more days than there are", { ...state, prices: { days: ["2026-12-08"], closes: { KITE: [41, 42.5] } } }],
     ["two of the same", { ...state, goals: state.goals, accounts: [...state.accounts, state.accounts[0]] }],
     ["a first day after its last", { ...state, since: "2027-01-01" }],
+    ["a first day longer ago than anyone remembers", { ...state, since: "1066-10-14" }],
   ])("%s", (_, copy) => {
-    expect(read(copy)).toEqual({ problem: "Some of it is missing, so none of it was used." })
+    expect(read(copy)).toEqual({ problem: "Its parts do not go together, so none of it was used." })
   })
 })

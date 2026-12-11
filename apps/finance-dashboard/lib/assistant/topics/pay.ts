@@ -5,7 +5,7 @@ import type { State } from "@/lib/finance/types"
 import { until } from "@/lib/format"
 
 import { aYear, dayName, within, type Period } from "../period"
-import { list, lower, money, sentences, some } from "../say"
+import { list, lower, money, sentences } from "../say"
 import type { Answer, Topic } from "../types"
 import { BILLS } from "./bills"
 import { transactions, whenOf } from "./parts"
@@ -56,7 +56,9 @@ export const pay: Topic = {
     if (!first) return { text: "No pay is down to come every month.", link: BILLS, next }
     return {
       text: sentences(
-        `${first.merchant ?? first.name} pays you ${money(first.amount)} ${salary.length === 2 ? "twice" : some(salary.length, "time")} a month, ${money(sum(salary.map((item) => item.amount)))} in all.`,
+        salary.length === 1
+          ? `${first.merchant ?? first.name} pays you ${money(first.amount)} a month.`
+          : `${first.merchant ?? first.name} pays you ${money(first.amount)} ${salary.length === 2 ? "twice" : `${salary.length} times`} a month, ${money(sum(salary.map((item) => item.amount)))} in all.`,
         soon && `Next is ${soon}`
       ),
       link: BILLS,

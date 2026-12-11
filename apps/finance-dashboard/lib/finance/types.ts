@@ -78,7 +78,7 @@ export type Occurrence = {
   id: string
   recurring: Recurring
   due: string
-  /** What was paid or, before it has been, what it is expected to come to. */
+  /** What was paid or, before it has been, what it is expected to come to. Zero is all that a card owes by then. */
   amount: number
   /** "scheduled" pays itself on the day; "due" waits for you; "overdue" has passed its day, and so has pay that is "expected". */
   status: "paid" | "scheduled" | "due" | "overdue" | "expected"
@@ -173,12 +173,16 @@ export type State = {
   live?: boolean
   /** The first day there is anything to look back on. */
   since: string
+  /** The day someone began, when they have put in something from before it since. */
+  began?: string
   accounts: Account[]
   /** Newest first. */
   transactions: Transaction[]
   recurring: Recurring[]
   /** What each category may spend in a month. One that is not here has no limit yet. */
   limits: Partial<Record<Spending, number>>
+  /** The month each of those was set in, if it was set since. There was none before then. */
+  limitsSince?: Partial<Record<Spending, string>>
   goals: Goal[]
   cards: Card[]
   securities: Security[]

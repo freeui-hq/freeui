@@ -5,7 +5,7 @@ import { sample } from "@/lib/finance/sample"
 
 import { aState } from "./a-state"
 
-const read = (text: string, isTurned = false) => readTransactions(text, sample, isTurned)
+const read = (text: string, isTurned = false) => readTransactions(text, sample, { isTurned })
 
 describe("CSV", () => {
   test("quoted cells hold commas, quotes and line breaks", () => {
@@ -60,6 +60,13 @@ describe("amounts and dates", () => {
     ["13/1/2026", false, null],
     ["12/9/6", false, null],
     ["soon", false, null],
+    ["09 Dec 2026", false, "2026-12-09"],
+    ["9 december 26", false, "2026-12-09"],
+    ["09-Dec-2026", false, "2026-12-09"],
+    ["Dec 9, 2026", true, "2026-12-09"],
+    ["December 9 2026", false, "2026-12-09"],
+    ["9 Dez 2026", false, null],
+    ["31 Feb 2026", false, null],
   ])("%s is %s", (text, dayFirst, date) => expect(readDate(text, dayFirst)).toBe(date))
 })
 
@@ -201,5 +208,47 @@ describe("what a bank calls things", () => {
     const start = performance.now()
     expect(read(["Date,Description,Amount", ...lines].join("\n")).rows).toHaveLength(1000)
     expect(performance.now() - start).toBeLessThan(1000)
+  })
+})
+
+describe("banks' own ways", () => {
+  const first = (file: string) => read(file).rows.map(({ date, description, amount }) => [date, description, amount])[0]
+
+  test.each([
+    ["a currency with the amount", "Booking Date,Value Date,Partner Name,Type,Amount (EUR)\n2026-12-06,2026-12-06,Blue Door,Presentment,-5.25"],
+    ["when it began and ended", "Type,Product,Started Date,Completed Date,Description,Amount,Fee\nCARD_PAYMENT,Current,2026-12-06 10:11:12,2026-12-07 08:00:00,Blue Door,-5.25,0.00"],
+    ["a column each way, and more words", "Transaction Date,Transaction Type,Sort Code,Transaction Description,Debit Amount,Credit Amount\n06 Dec 2026,DEB,30-00-00,Blue Door,5.25,"],
+    ["a slash in a name", "Date,Name / Description,Debit/credit,Amount (EUR)\n20261206,Blue Door,Debit,5.25"],
+  ])("%s", (_, file) => expect(first(file)).toEqual(["2026-12-06", "Blue Door", -5.25]))
+
+  test("a word for which way, where no amount has a sign", () => {
+    const file = (amount: string) => `Date,Description,Amount,Transaction Type\n12/06/2026,Blue Door,${amount},debit\n12/01/2026,Payroll,2650.00,credit`
+    expect(read(file("5.25")).rows.map(({ amount }) => amount)).toEqual([-5.25, 2650])
+    expect(read(file("-5.25")).rows.map(({ amount }) => amount)).toEqual([-5.25, 2650])
+    // Money back, in a file that has signs, is what it says.
+    expect(read(`${file("5.25")}\n12/02/2026,Blue Door,-1.00,debit`).rows[0]!.amount).toBe(5.25)
+  })
+})
+
+describe("for an account", () => {
+  const into = (account: string, line: string, state = sample) =>
+    readTransactions(`Date,Description,Amount\n${line}`, state, { account }).rows[0]!
+
+  test("what comes to a card is never income: it pays the card, or comes back from a shop", () => {
+    const cheque = "2026-12-05,A cheque from Gran,50"
+    expect(into("checking", cheque).category).toBe("Income")
+    expect(into("card", cheque).category).toBe("Shopping")
+    expect(into("card", "2026-12-05,MOBILE PAYMENT - THANK YOU,842.10").category).toBe("Transfers")
+    expect(into("card", "2026-12-05,AUTOPAY 4821,842.10").category).toBe("Transfers")
+  })
+  test("what paid itself or was moved here is here, whatever the bank calls it", () => {
+    // Amara's rent went out on December 1, and a transfer to savings on the 2nd.
+    expect(into("checking", "2026-12-03,CEDAR LN LLC 8829,-2150").duplicate).toBe(true)
+    expect(into("savings", "2026-12-02,ONLINE TFR FROM 2210,1200").duplicate).toBe(true)
+    expect(into("checking", "2026-12-09,CEDAR LN LLC 8829,-2150").duplicate).toBe(false)
+    expect(into("card", "2026-12-03,CEDAR LN LLC 8829,-2150").duplicate).toBe(false)
+    // Two of something that was bought can be two.
+    const [coffee] = sample.transactions
+    expect(into(coffee!.account, `${coffee!.date},SOMEWHERE ELSE,${coffee!.amount}`).duplicate).toBe(false)
   })
 })

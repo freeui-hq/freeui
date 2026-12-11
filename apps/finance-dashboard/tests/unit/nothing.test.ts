@@ -10,6 +10,7 @@ import { goalTotals } from "@/lib/finance/goals"
 import * as investments from "@/lib/finance/investments"
 import { paidSince } from "@/lib/finance/payments"
 import * as planning from "@/lib/finance/planning"
+import * as portfolio from "@/lib/finance/portfolio"
 import { portfolioMoves, pricesOver, ranked } from "@/lib/finance/prices"
 import * as reports from "@/lib/finance/reports"
 import { budgetsFor, cashFlow, spendingByCategory } from "@/lib/finance/spending"
@@ -60,7 +61,7 @@ const everything = (state: State) => {
       accounts.cardPayment(state, account),
       accounts.interestThisYear(state, account),
     ]),
-    standing: [accounts.standing(state), accounts.investmentGains(state)],
+    standing: [accounts.standing(state), state.accounts.map((account) => accounts.investmentGains(state, account))],
     attention: [attention(state), notices(state)],
     bills: [occurrences(state), upcomingBills(state), late(state), nextPay(state), yearlyCost(state, "bill"), planning.billTotals(state)],
     budgets: [
@@ -74,10 +75,10 @@ const everything = (state: State) => {
     ],
     goals: [goalTotals(state), planning.monthlyAsked(state.goals)],
     investments: [
-      investments.positions(state),
-      investments.allocation(state),
+      portfolio.positions(state),
+      portfolio.allocation(state),
       investments.watchlist(state),
-      investments.portfolioHistory(state),
+      portfolio.portfolioHistory(state),
       portfolioMoves(state),
       ranked(state, "dayChange"),
       state.securities.map(({ symbol }) => pricesOver(state, symbol, "1Y")),

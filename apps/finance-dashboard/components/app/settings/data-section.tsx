@@ -7,11 +7,12 @@ import { Download, Upload } from "lucide-react"
 import { toast } from "@/components/app/toast"
 import { Button } from "@/components/ui/button"
 import { HoldButton } from "@/components/ui/hold-button"
+import { newChat } from "@/lib/assistant/chat"
 import { APP_NAME, LOCALE } from "@/lib/config"
 import { readCopy } from "@/lib/finance/copy"
 import type { State } from "@/lib/finance/types"
 import { formatDate } from "@/lib/format"
-import { exportState, reset, restore, startWithNothing, useAppState } from "@/lib/store"
+import { exportState, reset, restore, startWithNothing, useAppState, type Undo } from "@/lib/store"
 
 import { Setting } from "./setting"
 
@@ -29,6 +30,16 @@ function contents({ accounts, transactions, recurring, limits, goals }: State) {
   return list.format(parts.map(({ count, one }) => `${count} ${one}${count === 1 ? "" : "s"}`)) || "no accounts yet"
 }
 
+/** Puts something else in the place of everything, and with it goes what was said about that. */
+function replace(all: () => Undo): Undo {
+  const undo = all()
+  const undoChat = newChat()
+  return () => {
+    undo()
+    undoChat()
+  }
+}
+
 /** Taking what the app holds away, bringing it back, and beginning again, with nothing or with the sample. */
 export function DataSection() {
   const state = useAppState()
@@ -43,7 +54,7 @@ export function DataSection() {
   }
 
   function putBack() {
-    const undo = reset()
+    const undo = replace(reset)
     toast("The sample data is back", {
       description: "What you changed is gone.",
       action: { label: "Undo", onClick: undo },
@@ -63,6 +74,7 @@ export function DataSection() {
         <HoldButton
           variant="destructive"
           onConfirm={putBack}
+          againLabel="Press again to put it back"
           confirmedLabel="It is back"
           className="h-9 rounded-lg px-3"
         >
@@ -125,7 +137,7 @@ function CopySetting() {
               <Button
                 size="lg"
                 onClick={() => {
-                  const undo = restore(copy)
+                  const undo = replace(() => restore(copy))
                   close()
                   toast("Your copy is back", { type: "success", action: { label: "Undo", onClick: undo } })
                 }}
@@ -149,14 +161,15 @@ function NothingSetting() {
   const router = useRouter()
 
   function clear() {
-    const undo = startWithNothing()
+    const undo = replace(startWithNothing)
     toast("Everything is cleared", {
       description: "Your profile and settings are as they were.",
       action: { label: "Undo", onClick: undo },
     })
-    // Not before the button is let go, or the key that holds it would press whatever came next.
+    // Not before the button is let go, or the key that holds it would press whatever came next. A
+    // screen reader holds nothing, and presses it with a click.
     const listening = new AbortController()
-    for (const release of ["pointerup", "pointercancel", "keyup"]) {
+    for (const release of ["pointerup", "pointercancel", "keyup", "click"]) {
       window.addEventListener(
         release,
         () => {
@@ -176,6 +189,7 @@ function NothingSetting() {
       <HoldButton
         variant="destructive"
         onConfirm={clear}
+        againLabel="Press again to clear it all"
         confirmedLabel="Cleared"
         className="h-9 rounded-lg px-3"
       >

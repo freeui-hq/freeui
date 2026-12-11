@@ -35,11 +35,12 @@ export function standingOf({ recurring: { kind }, status, due, paidBy }: Occurre
 
 /** What has gone wrong with one that is late. */
 export const missed = ({ recurring: { name, kind, autopay } }: Occurrence) =>
-  kind === "transfer" ? `${name} did not go out` : autopay ? `${name} could not take its payment` : `${name} is overdue`
+  !autopay ? `${name} is overdue` : kind === "transfer" ? `${name} did not go out` : `${name} could not take its payment`
 
-/** What it comes to: "$65.00", "+$2,650.00" for pay, and "about $105.00" when the bill has not come yet. */
+/** What it comes to: "$65.00", "+$2,650.00" for pay, "about $105.00" when the bill has not come yet, and "All it owes" for a card. */
 export function amountOf(item: Occurrence) {
   if (item.recurring.kind === "income") return formatSigned(item.amount)
+  if (!item.amount) return "All it owes"
   return `${isEstimate(item) ? "about " : ""}${formatMoney(item.amount)}`
 }
 

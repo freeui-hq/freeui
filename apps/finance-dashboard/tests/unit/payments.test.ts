@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest"
 
 import { balanceOn } from "@/lib/finance/balances"
 import { late, occurrences } from "@/lib/finance/bills"
-import { paidSince } from "@/lib/finance/payments"
+import { billsPaidBy, paidSince } from "@/lib/finance/payments"
 import type { Account, Recurring, State, Transaction } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
@@ -82,5 +82,53 @@ describe("what does not", () => {
   test("is anything that a frozen card was to pay", () => {
     const card = { id: "c", name: "Daily card", kind: "debit", account: "daily", frozen: true, online: true, contactless: true, abroad: true } as const
     expect(paid({ recurring: [monthly("Gym")], cards: [card] })).toEqual([])
+  })
+})
+
+describe("a transaction that pays a bill", () => {
+  const recurring = [
+    monthly("Kestrel Fitness", { day: 7, amount: 39, autopay: false }),
+    monthly("Gas", { day: 8, amount: 60 }),
+    monthly("Wages", { day: 1, amount: 900, kind: "income", category: "Income", merchant: "Fernhill" }),
+    monthly("Wages again", { day: 15, amount: 900, kind: "income", category: "Income", merchant: "Fernhill" }),
+    monthly("Blue card payment", { day: 20, amount: 0, kind: "transfer", to: "blue", category: "Transfers" }),
+  ]
+  const then = state({ since: "2027-03-01", today: "2027-03-09", recurring })
+  const t = (description: string, amount: number, some: Partial<Transaction> = {}) =>
+    ({ date: "2027-03-08", description, amount, category: "Shopping", account: "daily", status: "posted", ...some }) as const
+  const pays = (...all: ReturnType<typeof t>[]) => billsPaidBy(then, all).map((bill) => bill?.id)
+
+  test("says its name, whatever the bank put with it", () => {
+    expect(pays(t("KESTREL FITNESS 0042", -39))).toEqual(["Kestrel Fitness:2027-03"])
+    expect(pays(t("POS 8829", -39, { merchant: "Kestrel Fitness" }))).toEqual(["Kestrel Fitness:2027-03"])
+    expect(pays(t("Kestrel Coffee", -39))).toEqual([undefined])
+  })
+  test("is for about as much, or exactly as much where the name could be of many things", () => {
+    expect(pays(t("Kestrel Fitness", -44.5))).toEqual(["Kestrel Fitness:2027-03"])
+    expect(pays(t("Kestrel Fitness", -4.5))).toEqual([undefined])
+    expect(pays(t("Corner gas station", -52))).toEqual([undefined])
+    expect(pays(t("Gas", -60))).toEqual(["Gas:2027-03"])
+  })
+  test("goes the same way, through the same account, about when it is due", () => {
+    expect(pays(t("Kestrel Fitness", 39))).toEqual([undefined])
+    expect(pays(t("Kestrel Fitness", -39, { account: "rainy" }))).toEqual([undefined])
+    expect(pays(t("Kestrel Fitness", -39, { date: "2027-02-20" }))).toEqual([undefined])
+  })
+  test("pays one, and each of two its own, the nearest first", () => {
+    expect(pays(t("Kestrel Fitness", -39), t("Kestrel Fitness", -39))).toEqual(["Kestrel Fitness:2027-03", undefined])
+    expect(pays(t("FERNHILL PAYROLL", 900, { date: "2027-03-09" }), t("FERNHILL PAYROLL", 900, { date: "2027-03-02" }))).toEqual([
+      "Wages again:2027-03",
+      "Wages:2027-03",
+    ])
+  })
+  test("to a card is its payment, whatever it is called", () => {
+    const thanks = t("Thank you", 118, { account: "blue", category: "Transfers", date: "2027-03-18" })
+    expect(pays(thanks)).toEqual(["Blue card payment:2027-03"])
+    expect(pays({ ...thanks, category: "Shopping" })).toEqual([undefined])
+    expect(pays({ ...thanks, amount: 5 })).toEqual([undefined])
+  })
+  test("pays nothing that has been paid", () => {
+    const paid = { ...then, transactions: [{ ...t("Kestrel Fitness", -39), id: "a", settles: "Kestrel Fitness:2027-03" }] }
+    expect(billsPaidBy(paid, [t("Kestrel Fitness", -39)])).toEqual([undefined])
   })
 })

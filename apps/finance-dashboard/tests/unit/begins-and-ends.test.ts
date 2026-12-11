@@ -13,7 +13,7 @@ import {
   yearlyCost,
 } from "@/lib/finance/bills"
 import { canArrive, canPay, leftToSpend, monthlyPay, monthlySaving } from "@/lib/finance/planning"
-import { reachBack } from "@/lib/finance/since"
+import { withTransactions } from "@/lib/finance/since"
 import type { Account, Recurring, State, Transaction } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
@@ -132,7 +132,8 @@ describe("pay", () => {
 test("a transaction from before the first day makes no bill late", () => {
   const began = state([monthly("Water", 8), monthly("Gym", 7, { from: "2026-12-09" })], { since: "2026-12-01" })
   expect(late(began).map(({ id }) => id)).toEqual(["Water:2026-12"])
-  const after = { ...began, ...reachBack(began, ["2026-03-04"]) }
+  const tea: Transaction = { id: "tea", date: "2026-03-04", description: "Tea", category: "Dining", account: "daily", amount: -3, status: "posted" }
+  const after = { ...began, ...withTransactions(began, [tea]) }
   expect(after.since).toBe("2026-03-04")
   expect(late(after).map(({ id }) => id)).toEqual(["Water:2026-12"])
 })

@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vitest"
 
 import { answer } from "@/lib/assistant/answer"
-import { belongingTo, cardName, standing } from "@/lib/finance/accounts"
+import { belongingTo, cardName, investmentGains, standing } from "@/lib/finance/accounts"
 import { accountSummary, balanceHistory, balanceOn, netWorthHistory, netWorthOn, openingFor } from "@/lib/finance/balances"
-import { furthestBack, reachBack } from "@/lib/finance/since"
+import { allocation, portfolioHistory, positions } from "@/lib/finance/portfolio"
+import { furthestBack, withTransactions } from "@/lib/finance/since"
 import type { Account, Card, Holding, Recurring, State, Transaction } from "@/lib/finance/types"
 import { formatMoney } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
@@ -82,13 +83,22 @@ describe("saying what an account holds", () => {
 describe("something from before the first day", () => {
   const state = aState({ since: "2026-10-01", accounts: [account("old", "checking", { opening: 10 }), account("new", "savings", { since: TODAY })] })
 
+  const from = (...dates: string[]) => dates.map((date) => entry("old", date, -75))
+
   test("makes its day the first", () => {
-    expect(reachBack(state, ["2026-11-01", "2026-10-01"])).toEqual({})
-    expect(reachBack(state, ["2026-11-01", "2026-09-30", "2026-08-02"])).toMatchObject({ since: "2026-08-02" })
+    const within = from("2026-11-01", "2026-10-01")
+    expect(withTransactions(state, within)).toEqual({ transactions: within })
+    const before = from("2026-11-01", "2026-09-30", "2026-08-02")
+    expect(withTransactions(state, before)).toMatchObject({ transactions: before, since: "2026-08-02" })
+  })
+  test("makes it so until it goes, or is found to be from a later day", () => {
+    const after = { ...state, ...withTransactions(state, from("2026-11-01", "2025-08-02")) }
+    expect({ ...after, ...withTransactions(after, from("2026-11-01", "2026-09-02")) }.since).toBe("2026-09-02")
+    expect({ ...after, ...withTransactions(after, from("2026-11-01")) }.since).toBe("2026-10-01")
+    expect({ ...after, ...withTransactions(after, []) }.since).toBe("2026-10-01")
   })
   test("leaves what the accounts hold as it was", () => {
-    const transactions = [entry("old", "2026-08-02", -75)]
-    const after = { ...state, transactions, ...reachBack(state, ["2026-08-02"]) }
+    const after = { ...state, ...withTransactions(state, from("2026-08-02")) }
     expect(after.accounts.map(({ since }) => since)).toEqual(["2026-10-01", TODAY])
     expect(balanceOn(after, "old")).toBe(10)
     expect(balanceOn(after, "old", "2026-08-01")).toBe(85)
@@ -111,6 +121,35 @@ describe("investments of which only the worth is known", () => {
     const { text } = answer(["How are my investments doing?"], state)
     expect(text).toContain(formatMoney(5000))
     expect(text).not.toContain("do not own any")
+  })
+})
+
+describe("investments of which some are known", () => {
+  const prices = { days: ["2026-12-07", "2026-12-08"], closes: { KITE: [40, 42] } }
+  const kite = { symbol: "KITE", name: "Kite Labs", assetClass: "stocks", about: "Kites.", watched: false } as const
+  const state = aState({
+    accounts: [account("shares", "brokerage", { opening: 60 }), account("later", "brokerage", { opening: 5000 })],
+    securities: [kite],
+    holdings: [
+      { symbol: "KITE", account: "shares", shares: 10, cost: 300 },
+      { symbol: "KITE", account: "later", shares: 2, cost: 100 },
+    ],
+    prices,
+  })
+
+  test("come to one figure, with all of them in it", () => {
+    expect(standing(state).investments.amount).toBe(5564)
+    expect(portfolioHistory(state)).toEqual([
+      { date: "2026-12-07", value: 5540 },
+      { date: "2026-12-08", value: 5564 },
+    ])
+    expect(allocation(state).map(({ label, value }) => [label, value])).toEqual([["Stocks", 504], ["Bonds", 0], ["Real estate", 0], ["Other", 5060]])
+    expect(answer(["How are my investments doing?"], state).text).toContain(formatMoney(5564))
+  })
+  test("are one position however many accounts they are in, and each account has its own", () => {
+    expect(positions(state)).toMatchObject([{ shares: 12, value: 504, cost: 400, gain: 104 }])
+    expect(positions(state, "later")).toMatchObject([{ shares: 2, value: 84, cost: 100, gain: -16 }])
+    expect(investmentGains(state, state.accounts[1]!)).toMatchObject({ cost: 100, total: { amount: -16 } })
   })
 })
 

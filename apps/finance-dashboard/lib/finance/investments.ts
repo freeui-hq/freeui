@@ -1,7 +1,7 @@
 import { anchor } from "@/lib/paths"
 
-import { cents, changeBetween, sum } from "./money"
-import type { Holding, Security, State } from "./types"
+import { cents, sum } from "./money"
+import type { Holding, State } from "./types"
 
 export const securityOf = ({ securities }: State, symbol: string) =>
   securities.find((security) => security.symbol === symbol)
@@ -35,59 +35,6 @@ export function worthOn(state: State, holdings: Holding[], date: string) {
 
 /** What all that is owned was worth at the last close on or before a day. */
 export const investedOn = (state: State, date = state.today) => worthOn(state, state.holdings, date)
-
-/** The same, at every close. */
-export const portfolioHistory = (state: State) =>
-  state.prices.days.map((date) => ({ date, value: investedOn(state, date) }))
-
-export type Position = Holding &
-  Security & {
-    price: number
-    dayChange: number
-    value: number
-    gain: number
-    gainPercent: number
-    /** Its share of the portfolio, as a fraction. */
-    weight: number
-    /** The last thirty closes. */
-    history: number[]
-  }
-
-/** What is owned, the largest first. */
-export function positions(state: State): Position[] {
-  const total = investedOn(state)
-  return state.holdings
-    .map((holding): Position => {
-      const security = securityOf(state, holding.symbol)!
-      const price = priceOf(state, holding.symbol)
-      const value = cents(holding.shares * price)
-      return {
-        ...security,
-        ...holding,
-        price,
-        dayChange: dayChange(state, holding.symbol),
-        value,
-        gain: cents(value - holding.cost),
-        gainPercent: changeBetween(holding.cost, value),
-        weight: total === 0 ? 0 : value / total,
-        history: closesOf(state, holding.symbol).slice(-30),
-      }
-    })
-    .sort((a, b) => b.value - a.value)
-}
-
-const ASSET_CLASSES = [
-  { id: "stocks", label: "Stocks" },
-  { id: "bonds", label: "Bonds" },
-  { id: "real-estate", label: "Real estate" },
-] as const
-
-export const allocation = (state: State) =>
-  ASSET_CLASSES.map(({ id, label }) => ({
-    id,
-    label,
-    value: sum(positions(state).filter((position) => position.assetClass === id).map((position) => position.value)),
-  }))
 
 export const watchlist = (state: State) =>
   state.securities

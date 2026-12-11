@@ -34,6 +34,7 @@ const number = is(Number.isFinite)
 const flag = is((value) => typeof value === "boolean")
 const date = is((value) => typeof value === "string" && isDay(value))
 const month = is((value) => typeof value === "string" && isMonth(value))
+const dayOfMonth = is((value) => Number.isInteger(value) && Number(value) >= 1 && Number(value) <= 31)
 const oneOf = (...choices: readonly unknown[]) => is((value) => choices.includes(value))
 
 /** Something that can be left out. */
@@ -71,6 +72,7 @@ const parts: Record<keyof State, Check> = {
   today: date,
   live: maybe(flag),
   since: date,
+  began: maybe(date),
   accounts: each(
     object<Account>({
       id: text,
@@ -108,7 +110,7 @@ const parts: Record<keyof State, Check> = {
       merchant: maybe(text),
       category: oneOf(...CATEGORIES),
       account: text,
-      day: number,
+      day: dayOfMonth,
       amount: number,
       amounts: maybe(named(number)),
       autopay: flag,
@@ -118,6 +120,7 @@ const parts: Record<keyof State, Check> = {
     })
   ),
   limits: named(number),
+  limitsSince: maybe(named(month)),
   goals: each(
     object<Goal>({
       id: text,

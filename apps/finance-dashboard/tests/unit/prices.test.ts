@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 
-import { portfolioHistory, positions, priceHistory } from "@/lib/finance/investments"
+import { priceHistory } from "@/lib/finance/investments"
+import { portfolioHistory, positions } from "@/lib/finance/portfolio"
 import { cents, sum } from "@/lib/finance/money"
 import { dayMove, madeSince, portfolioMoves, pricesOver, ranked, type Range } from "@/lib/finance/prices"
 import { sample } from "@/lib/finance/sample"
