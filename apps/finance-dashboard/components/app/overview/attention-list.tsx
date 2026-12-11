@@ -111,12 +111,12 @@ function wording(state: State, item: Attention): { title: React.ReactNode; body:
 }
 
 /** What needs doing, each with the way to do it. Nothing to do shows nothing. */
-export function AttentionList() {
+export function AttentionList({ className }: { className?: string }) {
   const state = useAppState()
   const items = attention(state)
   if (!items.length) return null
   return (
-    <section aria-label="Needs your attention">
+    <section aria-label="Needs your attention" className={className}>
       <ul className="divide-y rounded-2xl border bg-card shadow-xs">
         {items.map((item) => {
           const Icon = ICONS[item.kind]

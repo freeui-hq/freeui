@@ -87,12 +87,18 @@ export function Overview() {
   const recent = state.transactions.length ? (
     <RecentTransactions
       count={asTallAs(bills.length)}
-      // Where nothing is beside them, eight will do.
-      className="@max-5xl/overview:[&_li:nth-child(n+9)]:hidden"
+      // Where nothing is beside them, eight will do, and on a phone five.
+      className="@max-5xl/overview:[&_li:nth-child(n+9)]:hidden @max-xl/overview:[&_li:nth-child(n+6)]:hidden"
     />
   ) : null
   const due = bills.length ? (
-    <UpcomingBills bills={bills} today={state.today} actions={<ViewAll href="/bills" what="bills" />} {...money} />
+    <UpcomingBills
+      bills={bills}
+      today={state.today}
+      actions={<ViewAll href="/bills" what="bills" />}
+      className="@max-xl/overview:[&_li:nth-child(n+5)]:hidden"
+      {...money}
+    />
   ) : null
 
   return (
@@ -103,12 +109,14 @@ export function Overview() {
         description={`Here is your money on ${formatDate(state.today, "long")}.`}
       />
 
+      {/* First on a phone. It is here twice, so that the keyboard goes down the page as the eye does. */}
+      <AttentionList className="@xl/overview:hidden" />
       <Pair>
         <NetWorth />
         <LeftToSpend />
       </Pair>
 
-      <AttentionList />
+      <AttentionList className="@max-xl/overview:hidden" />
       <NextSteps />
       <AccountTiles />
 
@@ -136,6 +144,8 @@ export function Overview() {
             allocation={allocation(state)}
             title="Investments"
             actions={<ViewAll href="/investments" what="investments" />}
+            // What it is made up of is left, on a phone, to its own page.
+            className="@max-xl/overview:[&_div:has(>[data-slot=donut-chart])]:hidden"
             {...money}
           />
         ) : null}

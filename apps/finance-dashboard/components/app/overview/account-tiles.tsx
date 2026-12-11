@@ -20,36 +20,40 @@ const KINDS = { checking: "Checking", savings: "Savings", credit: "Credit card",
 /** As many accounts as there is a row for. With fewer, it ends in a place for another. */
 const ROOM = 4
 
-/** Every account, each the way into its own page. */
+/** A tile or, on a phone, a line of the list. */
+const TILE =
+  "flex size-full transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 @max-xl:items-center @max-xl:px-5 @max-xl:py-3 @max-xl:hover:bg-muted/60 @max-xl:focus-visible:ring-inset @xl:rounded-2xl @xl:border @xl:p-5 @xl:hover:border-ring/60"
+
+/** Every account, each the way into its own page: tiles or, on a phone, one list. */
 export function AccountTiles({ kinds }: { /** Only those of some kinds. */ kinds?: Account["kind"][] }) {
   const state = useAppState()
   const accounts = accountSummaries(state).filter(({ kind }) => !kinds || kinds.includes(kind))
   return (
     <ul
       aria-label="Accounts"
-      className="grid grid-cols-1 gap-4 @xl:grid-cols-2 @5xl:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]"
+      className="grid grid-cols-1 @max-xl:divide-y @max-xl:overflow-hidden @max-xl:rounded-2xl @max-xl:border @max-xl:bg-card @max-xl:shadow-xs @xl:grid-cols-2 @xl:gap-4 @5xl:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]"
     >
       {accounts.map((account) => {
         const owes = account.kind === "credit"
         const { balance } = account
         return (
           <li key={account.id}>
-            <Link
-              href={accountHref(account.id)}
-              className="flex h-full flex-col gap-4 rounded-2xl border bg-card p-5 shadow-xs transition-colors outline-none hover:border-ring/60 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <span className="flex items-baseline justify-between gap-3 text-sm">
+            <Link href={accountHref(account.id)} className={cn(TILE, "justify-between gap-4 @xl:flex-col @xl:bg-card @xl:shadow-xs")}>
+              <span className="flex justify-between text-sm @max-xl:min-w-0 @max-xl:flex-col @xl:items-baseline @xl:gap-3">
                 <span className="truncate font-medium">{account.name}</span>
                 <span className="shrink-0 text-xs text-muted-foreground">{KINDS[account.kind]}</span>
               </span>
-              <span className="flex items-end justify-between gap-4">
+              <span className="flex items-end justify-between gap-4 @max-xl:shrink-0 @max-xl:text-end">
                 <span className="min-w-0">
                   <span
-                    className={cn("block text-2xl font-semibold tracking-tight", !owes && balance < 0 && "text-destructive")}
+                    className={cn(
+                      "block font-semibold tracking-tight @xl:text-2xl",
+                      !owes && balance < 0 && "text-destructive"
+                    )}
                   >
                     <NumberTicker value={owes ? Math.abs(balance) : balance} {...tickerMoney} />
                   </span>
-                  <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground @max-xl:justify-end @xl:mt-1">
                     {owes && balance > 0 ? (
                       "In credit"
                     ) : account.change === null ? null : (
@@ -65,7 +69,7 @@ export function AccountTiles({ kinds }: { /** Only those of some kinds. */ kinds
                   values={account.history.map((point) => (owes ? -point.value : point.value))}
                   minRange={leastRange(account.history.map((point) => point.value), account.kind)}
                   color={owes ? "var(--muted-foreground)" : "var(--chart-1)"}
-                  className="h-9 w-20 shrink-0"
+                  className="h-9 w-20 shrink-0 @max-xl:hidden"
                 />
               </span>
             </Link>
@@ -78,7 +82,10 @@ export function AccountTiles({ kinds }: { /** Only those of some kinds. */ kinds
             type="button"
             aria-haspopup="dialog"
             onClick={() => openDialog({ kind: "account", account: kinds?.[0] })}
-            className="flex size-full min-h-16 items-center justify-center gap-2 rounded-2xl border border-dashed p-5 text-sm font-medium text-muted-foreground transition-colors outline-none hover:border-ring/60 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className={cn(
+              TILE,
+              "min-h-12 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground @xl:min-h-16 @xl:justify-center @xl:border-dashed"
+            )}
           >
             <Plus aria-hidden className="size-4" /> Add an account
           </button>

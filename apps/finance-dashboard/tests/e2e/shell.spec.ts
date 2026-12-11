@@ -62,7 +62,7 @@ test("the theme follows the system until one is chosen", async ({ page, isMobile
 test("notifications are new until the list has been looked at", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("button", { name: /^Notifications, \d unread/ }).click()
-  await expect(page.getByText("Kestrel Fitness could not take its payment").last()).toBeVisible()
+  await expect(page.getByRole("list", { name: "Notifications" })).toContainText("Kestrel Fitness could not take its payment")
   await page.keyboard.press("Escape")
   await expect(page.getByRole("button", { name: "Notifications", exact: true })).toBeVisible()
 })
