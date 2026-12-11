@@ -9,7 +9,7 @@ vi.stubGlobal("matchMedia", () => ({ matches: true }))
 const said = () => chat().messages.map(({ content }) => content)
 
 test("a conversation comes back for the one who had it, and for nobody else", async () => {
-  await ask("How much is in my savings?", () => ({ text: "Plenty." }))
+  await ask("How much is in my savings?", () => ({ text: "Plenty.", next: [] }))
   const undo = newChat()
   expect(said()).toEqual([])
   undo()
