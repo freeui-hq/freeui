@@ -11,6 +11,10 @@ export type App = {
   description: string
   /** When to start from it, for people and for AI agents choosing. */
   whenToUse: string
+  /** The folder that the command starts it in. */
+  folder: string
+  /** What else people search for when they want it. */
+  tags: string[]
 }
 
 export const apps: App[] = [
@@ -21,6 +25,8 @@ export const apps: App[] = [
       "A complete personal finance app: accounts, cards, transactions, budgets, bills, goals, investments and reports, with an assistant that answers questions about the money, over a year of sample data that adds up.",
     whenToUse:
       "A signed-in product with many pages, such as a finance, banking, budgeting or analytics dashboard. It is a whole Next.js project with its own theme, data layer, tests and sign-in screens, so start a new app from it. To add single dashboard sections to a project you already have, install the Dashboards blocks instead.",
+    folder: "my-dashboard",
+    tags: ["dashboard", "finance", "bank", "banking", "budgeting", "investing", "money", "admin", "template", "starter", "nextjs"],
   },
 ]
 
@@ -28,4 +34,4 @@ const REPOSITORY = "https://github.com/freeui-hq/freeui"
 
 export const appSource = (app: App) => `${REPOSITORY}/tree/main/apps/${app.name}`
 export const appDemo = (app: App) => `/demo/${app.name}`
-export const appCommand = (app: App) => `npx create-next-app@latest my-${app.name} --example ${appSource(app)}`
+export const appCommand = (app: App) => `npx create-next-app@latest ${app.folder} --example ${appSource(app)}`

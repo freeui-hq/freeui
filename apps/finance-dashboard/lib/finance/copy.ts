@@ -1,3 +1,5 @@
+import { parseRenamed } from "@/lib/categories"
+
 import { flawOf } from "./check"
 import { furthestBack } from "./since"
 import type { State } from "./types"
@@ -32,7 +34,7 @@ function holdsTogether({ today, since, accounts, transactions, recurring, goals,
 export function readCopy(text: string): { copy: State; problem?: never } | { problem: string; copy?: never } {
   let found: unknown
   try {
-    found = JSON.parse(text)
+    found = parseRenamed(text)
   } catch {}
   const flaw = flawOf(found)
   // Whatever else is wrong with one from here, it has most of these.

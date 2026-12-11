@@ -1,3 +1,5 @@
+import { WEEK_START } from "@/lib/config"
+
 /**
  * Day arithmetic on ISO dates such as "2026-12-09" and months such as "2026-12". A date is that day
  * in UTC, so the server and every browser count the same days.
@@ -14,6 +16,8 @@ export const daysBetween = (from: string, to: string) => dayNumber(to) - dayNumb
 /** 0 is Sunday. */
 export const weekdayOf = (date: string) => new Date(Date.parse(date)).getUTCDay()
 export const isWeekend = (date: string) => [0, 6].includes(weekdayOf(date))
+/** How many days there have been in the week before a day. */
+export const daysIntoWeek = (date: string) => (weekdayOf(date) - WEEK_START + 7) % 7
 
 export const monthOf = (date: string) => date.slice(0, 7)
 export const dayOfMonth = (date: string) => Number(date.slice(8, 10))

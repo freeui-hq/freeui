@@ -1,6 +1,7 @@
 import { CATEGORIES } from "@/lib/categories"
 
 import { isDay, isMonth } from "./dates"
+import { withTransactions } from "./since"
 import type {
   Account,
   Card,
@@ -179,9 +180,9 @@ export const flawIn = (some: Partial<Record<keyof State, unknown>>) =>
 /** Where something is not a state, such as "state.goals[2].target", and nothing when it is one. */
 export const flawOf = (value: unknown) => object<State>(parts)(value, "state")
 
-/** Hands on a state that was loaded, unless it is not one. */
-export function checked(loaded: State) {
+/** Hands on a state that was loaded, unless it is not one. A transaction from before its first day is still counted. */
+export function checked(loaded: State): State {
   const flaw = flawOf(loaded)
   if (flaw) throw new Error(`What loadState() returned is not a State. Look at ${flaw}.`)
-  return loaded
+  return { ...loaded, ...withTransactions(loaded, loaded.transactions) }
 }

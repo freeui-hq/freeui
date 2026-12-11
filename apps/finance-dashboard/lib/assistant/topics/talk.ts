@@ -1,18 +1,30 @@
+import { SPENDING } from "@/lib/categories"
 import { APP_NAME } from "@/lib/config"
 import { accountsOf } from "@/lib/finance/balances"
-import { monthBehind } from "@/lib/finance/spending"
+import { inMonth, isSpending, monthBehind } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
 
 import { monthName } from "../period"
 import { lower, money } from "../say"
 import type { Answer, Topic } from "../types"
+import { plain } from "../words"
 import { DESK } from "./parts"
 
 /* What is said to the assistant, or asked of it. */
 
+/** What the assistant is called, as a question would put it. */
+const NAME = plain(APP_NAME).trim()
+
+/** What a month's money went on the most often, which is what people wonder about. */
+function oftenest(state: State, month: string) {
+  const times = new Map<string, number>()
+  for (const t of inMonth(state.transactions, month)) if (isSpending(t)) times.set(t.category, (times.get(t.category) ?? 0) + 1)
+  return [...times].sort(([, a], [, b]) => b - a)[0]?.[0] ?? SPENDING[0]!
+}
+
 /** Questions to begin with. */
 export const starters = (state: State) => [
-  `How much was dining in ${monthName(state, monthBehind(state))}?`,
+  `How much was ${oftenest(state, monthBehind(state)).toLowerCase()} in ${monthName(state, monthBehind(state))}?`,
   "How much is left this month?",
   "What bills are coming up?",
   DESK,
@@ -25,18 +37,21 @@ export const unknown = (state: State): Answer => ({
   next: starters(state).slice(0, 4),
 })
 
+const THANKS = new RegExp(
+  `^ (ok |okay |oh |ah )*(thanks|thank you|cheers|great|perfect|nice|cool|awesome|ok|okay|got it)( (so much|very much|a lot|thanks|thank you|one|${NAME}))* $`
+)
+
 /** "Thanks!" */
 export const thanks: Topic = {
-  hears: (q) =>
-    /^ (ok |okay |oh |ah )*(thanks|thank you|cheers|great|perfect|nice|cool|awesome|ok|okay|got it)( (so much|very much|a lot|thanks|thank you|one|halcyon))* $/.test(
-      q.words
-    ),
+  hears: (q) => THANKS.test(q.words),
   answer: (_, state) => ({ text: "Any time. What else would you like to know?", next: starters(state).slice(1, 4) }),
 }
 
+const HELLO = new RegExp(`^ (hi|hello|hey|good (morning|afternoon|evening))( (there|${NAME}))? $`)
+
 /** "Hi" */
 export const hello: Topic = {
-  hears: (q) => /^ (hi|hello|hey|good (morning|afternoon|evening))( (there|halcyon))? $/.test(q.words),
+  hears: (q) => HELLO.test(q.words),
   answer: (_, state) => ({
     text: `Hello, ${state.profile.name.split(" ")[0]}. What would you like to know?`,
     next: starters(state).slice(0, 3),

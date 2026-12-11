@@ -6,11 +6,11 @@ import {
   dayOfMonth,
   daysBetween,
   daysInMonth,
+  daysIntoWeek,
   firstDay,
   lastDay,
   monthOf,
   sameDay,
-  weekdayOf,
 } from "./dates"
 import { cents, sum } from "./money"
 import { budgetsFor, hasLimit, limitOf, spentIn, thisMonth } from "./spending"
@@ -97,9 +97,9 @@ export function billTotals(state: State) {
   return { count: toPay.length + paid.length, toPay: part(toPay), overdue: part(overdue), paid: part(paid) }
 }
 
-/** A month as a calendar draws it: weeks of seven days from Sunday, with null where a day belongs to another month. */
+/** A month as a calendar draws it: weeks of seven days, with null where a day belongs to another month. */
 export function weeksOf(month: string) {
-  const before = weekdayOf(firstDay(month))
+  const before = daysIntoWeek(firstDay(month))
   const days = daysInMonth(month)
   return Array.from({ length: Math.ceil((before + days) / 7) }, (_, week) =>
     Array.from({ length: 7 }, (_, weekday) => {
@@ -119,8 +119,8 @@ export function dayAfterKey(state: State, date: string, key: string): string | n
     ArrowUp: addDays(date, -7),
     ArrowDown: addDays(date, 7),
     // The ends of the week, as far as they are in this month.
-    Home: within(addDays(date, -weekdayOf(date)), firstDay(month), date),
-    End: within(addDays(date, 6 - weekdayOf(date)), date, lastDay(month)),
+    Home: within(addDays(date, -daysIntoWeek(date)), firstDay(month), date),
+    End: within(addDays(date, 6 - daysIntoWeek(date)), date, lastDay(month)),
     PageUp: sameDay(date, -1),
     PageDown: sameDay(date, 1),
   }[key]

@@ -1,3 +1,5 @@
+import { APP_NAME, LOCALE } from "@/lib/config"
+
 /** What a question wants to know, and the words that give it away. To teach it another way of asking, add one. */
 const CUES = {
   // What it is about.
@@ -62,25 +64,47 @@ export const cuesIn = (words: string) =>
 
 /** Words that name nothing. What is left of a question without them is a name: of a shop, a goal, a fund. */
 const COMMON = new Set(
-  "a about actually after again all almost already also always am amount an and another any anyone anything are around as ask at away bad be because been before being best better between big both but buy by call called came can card check come comes coming could credit current currently date day days debit did do does doing dollar dollars done down each either else end enough ever every everyone everything exactly far few figure figures for from fund get gets getting give go goes going gone good got had half halcyon has have having her here him his honestly how i if in into is it its just kind know last lately later let like likely little long look looking lot lots many may me mean might mine money month months much must my myself name need needed needs never new next no not nothing now number numbers of off old on once one only or other our out over overall own owned per percent percentage performing please possible pretty put quite rather ready really recently right roughly said same say second see seem seems set she should since so some someone something somewhere soon sort still stuff such sure take taken tell that the their them then there these they thing things think this those though through time times to today together tonight too total took try two up us use used using very want wanted was way we week weeks well were what whatever whether which while whole whose will wish with within without wondering worst would year years yes yet you your"
+  "a about actually after again all almost already also always am amount an and another any anyone anything are around as ask at away bad be because been before being best better between big both but buy by call called came can card check come comes coming could credit current currently date day days debit did do does doing dollar dollars done down each either else end enough ever every everyone everything exactly far few figure figures for from fund get gets getting give go goes going gone good got had half has have having her here him his honestly how i if in into is it its just kind know last lately later let like likely little long look looking lot lots many may me mean might mine money month months much must my myself name need needed needs never new next no not nothing now number numbers of off old on once one only or other our out over overall own owned per percent percentage performing please possible pretty put quite rather ready really recently right roughly said same say second see seem seems set she should since so some someone something somewhere soon sort still stuff such sure take taken tell that the their them then there these they thing things think this those though through time times to today together tonight too total took try two up us use used using very want wanted was way we week weeks well were what whatever whether which while whole whose will wish with within without wondering worst would year years yes yet you your"
     .split(" ")
     .concat(PHRASES.flatMap(([, phrases]) => phrases.join(" ").split(" ")))
+    // What people call the assistant.
+    .concat(APP_NAME.toLowerCase().split(" "))
 )
 
 export const isCommon = (word: string) => COMMON.has(word) || /[\d_]/.test(word)
+
+/** How a locale writes numbers: what goes between the thousands, and before the cents. People type any space and any apostrophe. */
+function waysOf(locale: string) {
+  const parts = new Intl.NumberFormat(locale).formatToParts(1234567.8)
+  const [group, decimal] = ["group", "decimal"].map((type) => {
+    const mark = parts.find((part) => part.type === type)?.value
+    return !mark ? "(?!)" : /\s/.test(mark) ? "\\s" : /['’]/.test(mark) ? "['’]" : `\\${mark}`
+  })
+  return {
+    // Only where there are thousands on both sides of it: 2025 300 is a year and a number.
+    thousands: new RegExp(`(?<=(?<!\\d)\\d{1,3}(?:${group}\\d{2,3})*)${group}(?=(?:\\d{2}${group})*\\d{3}(?!\\d))`, "g"),
+    cents: new RegExp(`(?<=\\d)${decimal}(?=\\d)`, "g"),
+  }
+}
+const here = waysOf(LOCALE)
+
+/** Text with its numbers written plainly: "1.250,50", which is German, as 1250.50. */
+export function plainNumbers(text: string, locale = LOCALE) {
+  const { thousands, cents } = locale === LOCALE ? here : waysOf(locale)
+  return text.replace(thousands, "").replace(cents, ".")
+}
 
 /**
  * A question with everything but its words taken away: lower case, no accents or punctuation, short
  * forms written out, and a space at each end, so that a word can be looked for as " word ".
  */
 export function plain(text: string) {
-  const words = text
+  const words = plainNumbers(text)
     .toLowerCase()
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[‘’]/g, "'")
     .replace(/&/g, " and ")
-    .replace(/(\d),(?=\d{3})/g, "$1")
     // Any currency's sign counts as a dollar's, and goes before its amount.
     .replace(/(\d[\d.]*)\s*\p{Sc}(?!\s*\d)/gu, "$$$1")
     .replace(/\p{Sc}/gu, "$$")

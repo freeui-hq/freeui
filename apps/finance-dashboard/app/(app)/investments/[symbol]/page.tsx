@@ -19,7 +19,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { symbol } = await params
-  return { title: securityAt(await loadState(), symbol)?.name ?? "Not found" }
+  const state = await loadState().catch(() => null)
+  return { title: state ? (securityAt(state, symbol)?.name ?? "Not found") : "Investments" }
 }
 
 export default function Page({ params }: Props) {

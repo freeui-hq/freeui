@@ -19,12 +19,16 @@ type Entry = {
   aka?: string
   /** What is in the names that banks have for it, so that an import can guess. */
   banks?: string
+  /** What it was called before, so that what browsers have kept under that name is still about it. */
+  was?: string
 }
 
 /*
  * What money is spent on. This is the only list: add a category, rename one or move it here, and
  * the forms, the budgets, the reports and the assistant follow. The type checker finds whatever
- * else names one, such as the sample data.
+ * else names one, such as the sample data. When people have used one that you rename, say so:
+ *
+ *   "Eating out": { icon: Utensils, was: "Dining" },
  */
 const spending = {
   Housing: { icon: House, aka: "house, apartment, flat, mortgage", banks: "rent, mortgage, apartments, lettings, landlord" },
@@ -81,3 +85,14 @@ export const categories: Record<Category, Entry> = { ...spending, ...other }
 export const SPENDING = Object.keys(spending) as Spending[]
 /** Every category a transaction can have. */
 export const CATEGORIES = Object.keys(categories) as Category[]
+
+const RENAMED = new Map(CATEGORIES.flatMap((name) => (categories[name].was ? [[categories[name].was, name]] : [])))
+
+/** Reads JSON with categories in it, whatever they were called when it was written. */
+export const parseRenamed = (json: string): unknown =>
+  JSON.parse(json, (key, value: unknown) => {
+    if (key === "category" && typeof value === "string") return RENAMED.get(value) ?? value
+    if (!RENAMED.size || typeof value !== "object" || value === null || Array.isArray(value)) return value
+    // What each may spend goes by their names.
+    return Object.fromEntries(Object.entries(value).map(([name, each]) => [RENAMED.get(name) ?? name, each]))
+  })

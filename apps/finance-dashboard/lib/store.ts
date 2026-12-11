@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import type { Spending } from "@/lib/categories"
+import { parseRenamed, type Spending } from "@/lib/categories"
 import { DATA } from "@/lib/display-script"
 import { belongingTo, cardName } from "@/lib/finance/accounts"
 import { accountName, accountOf, keepBalance, owedOn } from "@/lib/finance/balances"
@@ -22,26 +22,31 @@ import { ADDED } from "@/lib/paths"
  * change and no other. This browser keeps the list of changes, and makes them again on the next
  * visit.
  *
- * To keep them with your API instead, have each function send its change there, and undo it if that
- * fails. This would be updateCard, once the one below is called showCard:
+ * To keep them with your API instead, set KEEPS to false, take out the tests of what the browser
+ * keeps, and have each function send what it changed. This would be updateCard, once the one below
+ * is called showCard:
  *
  *   export function updateCard(id: string, fields: Partial<Omit<Card, "id">>): Undo {
  *     const undo = showCard(id, fields)
- *     // After a change or its undo, `state` has the card as it should be from now on.
- *     const save = () => put(`/cards/${id}`, state.cards.find((card) => card.id === id))
- *     save().catch(() => {
- *       undo()
- *       toast("The card could not be changed", { type: "error" })
- *     })
+ *     const save = () => send(() => put(`/cards/${id}`, state.cards.find((card) => card.id === id)))
+ *     save()
  *     return () => {
  *       undo()
  *       save()
  *     }
  *   }
  *
- * When loadState() returns what your API has kept, the browser should not keep it as well: have
- * keep() do nothing but show(all), and take out the tests of what the browser keeps.
+ *   // One at a time, so that your API ends with what the page does. When one fails, none is sent
+ *   // after it, and the app opens again with what your API has.
+ *   let sending: Promise<unknown> = Promise.resolve()
+ *   function send(request: () => Promise<unknown>) {
+ *     sending = sending.then(request)
+ *     sending.catch(() => location.reload())
+ *   }
  */
+
+/** Whether this browser keeps what people change. Not once your API does, or it would be made twice. */
+const KEEPS: boolean = true
 
 /** Raise it when State or a change looks different, and what browsers have kept is thrown away. */
 const VERSION = 2
@@ -95,8 +100,9 @@ const isChange = (value: unknown): value is Change => {
 /** What this browser has kept, and whose money it was made to. */
 function kept(): Kept {
   const none = { version: VERSION, whose: loaded?.profile.email, changes: [] }
+  if (!KEEPS) return none
   try {
-    const found = JSON.parse(localStorage.getItem(DATA) ?? "null") as Kept | null
+    const found = parseRenamed(localStorage.getItem(DATA) ?? "null") as Kept | null
     return found?.version === VERSION && Array.isArray(found.changes)
       ? { ...found, changes: found.changes.filter(isChange) }
       : none
@@ -142,7 +148,7 @@ function keep(all: Change[]) {
   try {
     const kept: Kept = { version: VERSION, whose: loaded?.profile.email, changes: next }
     // A field is taken away by changing it to undefined, which JSON would leave out.
-    localStorage.setItem(DATA, JSON.stringify(kept, (_, value: unknown) => value ?? null))
+    if (KEEPS) localStorage.setItem(DATA, JSON.stringify(kept, (_, value: unknown) => value ?? null))
     isKeeping = true
   } catch {
     isKeeping = false
@@ -329,7 +335,7 @@ const clear = changing("startWithNothing", (_, today: string) => ({
 
 /** A state on a later day, with what has paid itself by then. */
 const on = (today: string, then: State) => ({
-  ...withTransactions(then, newestFirst([...paidSince({ ...then, today }, then.today), ...then.transactions])),
+  ...withTransactions(then, [...paidSince({ ...then, today }, then.today), ...then.transactions]),
   today,
 })
 
@@ -406,10 +412,6 @@ export const removeAccount = changing("removeAccount", (now, id: string) => {
 
 // ─── Transactions ───────────────────────────────────────────────────────────
 
-/** Transactions of the same day keep the order they arrived in. */
-const newestFirst = (transactions: Transaction[]) =>
-  [...transactions].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
-
 /** Adds transactions. One that pays a bill settles it. */
 export function addTransactions(drafts: Omit<Transaction, "id">[]) {
   const bills = billsPaidBy(state, drafts)
@@ -419,7 +421,7 @@ export function addTransactions(drafts: Omit<Transaction, "id">[]) {
 }
 
 const putTransactions = changing("addTransactions", (now, added: Transaction[]) =>
-  withTransactions(now, newestFirst([...added, ...now.transactions]))
+  withTransactions(now, [...added, ...now.transactions])
 )
 
 /** Changes a transaction. The other side of a transfer takes its date and its amount. A date alone changes nothing about what an account holds. */
@@ -437,7 +439,7 @@ export const updateTransaction = changing(
       const description = t.description === named(t, one.account) ? named(t, account) : t.description
       return { ...t, date, amount: -amount, description }
     })
-    const { accounts = now.accounts, ...parts } = withTransactions(now, newestFirst(transactions))
+    const { accounts = now.accounts, ...parts } = withTransactions(now, transactions)
     const keep = (all: Account[], t: Transaction, i: number) =>
       t === now.transactions[i] ? all : keepBalance(all, now.transactions[i], t)
     return { ...parts, accounts: transactions.reduce(keep, accounts) }

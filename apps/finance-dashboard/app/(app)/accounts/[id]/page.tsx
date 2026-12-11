@@ -19,7 +19,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  return { title: accountOf(await loadState(), id)?.name ?? "Account" }
+  const state = await loadState().catch(() => null)
+  return { title: (state && accountOf(state, id)?.name) ?? "Account" }
 }
 
 export default function Page({ params }: Props) {

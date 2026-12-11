@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { Panel } from "@/components/app/panel"
+import { WEEK_START } from "@/lib/config"
 import { addDays, dateOf, dayOfMonth, sameDay } from "@/lib/finance/dates"
 import { quietDays, shades, yearOfDays, type Period } from "@/lib/finance/reports"
 import { isSpending } from "@/lib/finance/spending"
@@ -17,7 +18,7 @@ const TINTS = [24, 42, 60, 80, 100]
 const tint = (shade: number) => `color-mix(in oklab, var(--chart-1) ${TINTS[shade]}%, var(--card))`
 
 /** S, M, T and so on. January 4, 1970 was a Sunday. */
-const WEEKDAYS = Array.from({ length: 7 }, (_, i) => formatDate(dateOf(3 + i), "weekday").charAt(0))
+const WEEKDAYS = Array.from({ length: 7 }, (_, i) => formatDate(dateOf(3 + WEEK_START + i), "weekday").charAt(0))
 
 /** "Wed, Dec 9, 2026": there are two Decembers in a year and a bit. */
 const dayName = (date: string) => `${formatDate(date, "weekday")}, ${formatDate(date, "full")}`

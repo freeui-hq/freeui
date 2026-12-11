@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest"
 
+import { plainNumbers } from "@/lib/assistant/words"
 import { parseAmount, readAmounts, writeAmount } from "@/lib/format"
 
 const LOCALES = ["en-US", "en-IN", "de-DE", "de-CH", "de-AT", "fr-FR", "es-ES", "pl-PL", "pt-BR", "sv-SE", "ja-JP", "hi-IN", "ar-EG", "fa-IR"]
@@ -63,4 +64,17 @@ describe("an amount that could mean two things", () => {
     expect(readAmounts("1.250", { mark: "," })).toEqual([1250])
     expect(readAmounts("45.1000", { mark: "." })).toEqual([45.1])
   })
+})
+
+describe("a number in a question is read as it is written there", () => {
+  test.each([
+    ["en-US", "$1,250.50 on 12/9/2026", "$1250.50 on 12/9/2026"],
+    ["en-US", "1,250,000 in 2026", "1250000 in 2026"],
+    ["de-DE", "12.500 € am 9.12.2026", "12500 € am 9.12.2026"],
+    ["de-DE", "1.250,50 €", "1250.50 €"],
+    ["fr-FR", "1 200,50 € en 2025", "1200.50 € en 2025"],
+    ["fr-FR", "en 2025 300 €", "en 2025 300 €"],
+    ["de-CH", "1'250.50", "1250.50"],
+    ["en-IN", "1,25,000.50", "125000.50"],
+  ])("%s: %s", (locale, text, plain) => expect(plainNumbers(text, locale)).toBe(plain))
 })

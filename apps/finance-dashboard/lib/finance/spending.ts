@@ -107,7 +107,7 @@ export const isOver = (budget: Budget): budget is Budget & { limit: number } =>
   hasLimit(budget) && budget.spent > budget.limit
 
 /** What every category may spend in a month, together. */
-export const limitOf = ({ limits }: State) => sum(Object.values(limits).map((limit) => limit ?? 0))
+export const limitOf = ({ limits }: State) => sum(SPENDING.map((category) => limits[category] ?? 0))
 
 /** Who the money went to, the largest first. */
 export function merchants(transactions: Transactions) {

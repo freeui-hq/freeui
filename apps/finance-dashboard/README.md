@@ -40,15 +40,19 @@ Also: search over everything (<kbd>⌘K</kbd>), an eye in the top bar that hides
 
 ## Make it yours
 
-**Name and look.** The name, currency and locale are in `lib/config.ts`, the mark in `components/app/logo.tsx`, and every colour in `app/globals.css`, as [shadcn/ui tokens](https://ui.shadcn.com/docs/theming). FreeUI's [theme builder](https://freeui.dev/themes) writes a set for you.
+**Name and look.** The name, currency and locale are in `lib/config.ts`, the mark in `components/app/logo.tsx`, and every colour in `app/globals.css`, as [shadcn/ui tokens](https://ui.shadcn.com/docs/theming). FreeUI's [theme builder](https://freeui.dev/themes) writes a set for you. The icons of its tab are `app/icon.svg` and `app/apple-icon.png`, the colour around it is in `app/layout.tsx`, and what the sign-in pages say beside the form is in `app/(auth)/layout.tsx`.
+
+**Categories.** What money is spent on is one list, in `lib/categories.ts`.
 
 **Pages.** A page is a folder in `app/(app)` and a line in the `nav` list of `components/app/shell.tsx`. Its parts are in the folder of the same name in `components/app`.
 
-**Blocks.** The charts, tables and cards come from FreeUI and are in `components/`, yours to change. To add one, such as the [waitlist](https://freeui.dev/blocks/waitlist-signup):
+**Blocks.** The charts, tables and cards come from FreeUI and are in `components/`, yours to change. To add one, such as [questions and answers](https://freeui.dev/blocks/faq-accordion):
 
 ```bash
-npx shadcn@latest add https://freeui.dev/r/waitlist-signup.json
+npx shadcn@latest add https://freeui.dev/r/faq-accordion.json
 ```
+
+Keep your own copy when it asks to overwrite a component the app has already.
 
 ## Connect your own data
 
@@ -72,16 +76,18 @@ export const loadState = cache(async (): Promise<State> => {
   const response = await fetch(`${process.env.API_URL}/state`, {
     headers: { Authorization: `Bearer ${session.value}` },
   })
+  // The session is over.
+  if (response.status === 401) redirect("/sign-in")
   if (!response.ok) throw new Error(`The API answered with ${response.status}.`)
   return response.json()
 })
 ```
 
-The app shows its outline until that returns, and a way to try again if it throws. If what comes back is not a `State`, the error in your server's log says which part of it is wrong. `today` is the date where the person is, and `since` is the first day you know anything about. Any list may be empty, and its page then says what will be there. The currency and the locale are in `lib/config.ts`.
+The app shows its outline until that returns, and a way to try again if it throws. If what comes back is not a `State`, the error in your server's log says which part of it is wrong. `today` is the date where the person is, and `since` is the first day you know anything about. A transaction that paid a bill says which in `settles`, such as `rent:2026-12`, or the bill shows as overdue. Any list may be empty, and its page then says what will be there.
 
 ### 2. Take out the sample
 
-Delete the folder `lib/finance/sample`, the browser tests in `tests/e2e`, which are all about Amara, and the unit tests that count on her figures. This lists those:
+Delete the folder `lib/finance/sample`, the browser tests in `tests/e2e`, which are all about Amara and her dollars, and the unit tests that count on her figures. This lists those:
 
 ```bash
 grep -l finance/sample tests/unit/*
@@ -93,9 +99,9 @@ Now `pnpm lint && pnpm typecheck && pnpm test && pnpm build` should pass, and ev
 
 ### 3. Send the changes
 
-Every change people make is a function in the second half of `lib/store.ts`. It shows the change at once and returns a function that undoes it, so send the change to your API as well, and undo it if your API says no. The top of the file has an example to copy. When your API keeps all of them, stop the browser from keeping them too, as it says there.
+Every change people make is a function in the second half of `lib/store.ts`. It shows the change at once and returns a function that undoes it. Have each send what it changed to your API too. The top of the file has an example to copy, and `KEEPS`, which stops the browser from keeping the changes as well.
 
-**Sign-in.** The forms in `app/(auth)` accept anything. Send them to your provider, and have it set the cookie that `loadState()` looks for. Who may see what is for your API to check, on every request.
+**Sign-in.** The forms in `app/(auth)` accept anything, and its `layout.tsx` says so. Send them to your provider, and have it set the cookie that `loadState()` looks for. "Sign out", in `components/app/shell.tsx`, only leads to the sign-in page: have it end the session first. Who may see what is for your API to check, on every request.
 
 **A model for Ask Halcyon.** `lib/assistant` answers by matching words. To use a language model, replace its `answer()` with a call that streams text. Give the model the figures from `lib/finance` as tools rather than the transactions, and the numbers stay right.
 

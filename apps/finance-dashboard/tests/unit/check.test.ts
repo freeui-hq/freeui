@@ -1,5 +1,6 @@
 import { expect, test } from "vitest"
 
+import { balanceHistory, balanceOn } from "@/lib/finance/balances"
 import { checked, flawIn } from "@/lib/finance/check"
 import type { State, Transaction } from "@/lib/finance/types"
 
@@ -18,7 +19,18 @@ const state = aState({ transactions: [tea], limits: { Dining: 300 } })
 
 test("a state is what it should be", () => {
   expect(flawIn(state)).toBeUndefined()
-  expect(checked(state)).toBe(state)
+  expect(checked(state)).toEqual(state)
+})
+
+test("what was loaded is put in order: the newest first, and from the day of the oldest", () => {
+  const account = { id: "a", name: "A", kind: "checking", opening: 50 } as const
+  const on = (date: string) => ({ ...tea, id: date, date, account: "a" })
+  const loaded = aState({ accounts: [account], transactions: ["2026-09-01", "2026-12-01", "2026-11-01"].map(on) })
+  const then = checked(loaded)
+  expect(then.transactions.map(({ date }) => date)).toEqual(["2026-12-01", "2026-11-01", "2026-09-01"])
+  expect(then).toMatchObject({ since: "2026-09-01", began: "2026-10-01" })
+  // What the account held on October 1 had the older one in it.
+  expect([balanceOn(then, "a"), balanceHistory(then, ["a"]).at(-1)?.value]).toEqual([44, 44])
 })
 
 test("what can be left out can be, and may have been kept as null", () => {

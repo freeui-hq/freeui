@@ -42,6 +42,6 @@ export const searchEntries: SearchEntry[] = [
     title: app.title,
     description: app.description,
     group: kinds.template.label,
-    keywords: `${app.name} app project dashboard starter demo`,
+    keywords: [app.name, "app project demo", ...app.tags].join(" "),
   })),
 ]

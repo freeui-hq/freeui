@@ -1,4 +1,4 @@
-import { addDays, addMonths, firstDay, lastDay, monthOf, monthsFrom, sameDay, weekdayOf } from "./dates"
+import { addDays, addMonths, daysIntoWeek, firstDay, lastDay, monthOf, monthsFrom, sameDay } from "./dates"
 import { cents } from "./money"
 import {
   costs,
@@ -108,17 +108,17 @@ export const keptByMonth = (transactions: Transactions, period: Period) =>
 
 // ─── Day by day ─────────────────────────────────────────────────────────────
 
-/** The year's days in weeks that start on Sunday, with what was spent on each. Null is outside it. */
+/** The year's days in weeks, with what was spent on each. Null is outside it. */
 export function yearOfDays(state: State) {
   const { since, today } = state
   const spent = spendingByDay(state.transactions)
   const yearAgo = firstDay(addMonths(thisMonth(state), -12))
   const first = yearAgo > since ? yearAgo : since
   const weeks: ({ date: string; amount: number } | null)[][] = []
-  for (let sunday = addDays(first, -weekdayOf(first)); sunday <= today; sunday = addDays(sunday, 7)) {
+  for (let start = addDays(first, -daysIntoWeek(first)); start <= today; start = addDays(start, 7)) {
     weeks.push(
       Array.from({ length: 7 }, (_, i) => {
-        const date = addDays(sunday, i)
+        const date = addDays(start, i)
         return date < first || date > today ? null : { date, amount: spent.get(date) ?? 0 }
       })
     )

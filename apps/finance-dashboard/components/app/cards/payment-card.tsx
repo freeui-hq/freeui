@@ -15,7 +15,7 @@ import { Water } from "./water"
 type Colors = Record<"--deep" | "--shore" | "--line" | "--shade" | "--sun" | "--sun-low" | "--chip" | "--ink", string>
 
 // A card takes its hues from the theme's sea and its sun, so a new theme brings new cards. How light
-// each colour is stays put: a card is the same card in the dark.
+// each colour is stays put: a card is the same card in the dark. A grey sea has grey cards.
 const WARM = {
   "--sun": "oklch(from var(--warm) 0.81 0.145 calc(h + 14))",
   "--sun-low": "oklch(from var(--warm) 0.7 0.17 calc(h - 2))",
@@ -24,18 +24,18 @@ const WARM = {
 const SEA: Record<Card["kind"], Colors> = {
   credit: {
     ...WARM,
-    "--deep": "oklch(from var(--sea) 0.225 0.062 calc(h + 9))",
-    "--shore": "oklch(from var(--sea) 0.48 0.1 calc(h - 13))",
-    "--line": "oklch(from var(--sea) 0.82 0.1 calc(h - 32))",
-    "--shade": "oklch(from var(--sea) 0.13 0.05 calc(h + 13))",
+    "--deep": "oklch(from var(--sea) 0.225 min(0.062, c * 3) calc(h + 9))",
+    "--shore": "oklch(from var(--sea) 0.48 min(0.1, c * 3) calc(h - 13))",
+    "--line": "oklch(from var(--sea) 0.82 min(0.1, c * 3) calc(h - 32))",
+    "--shade": "oklch(from var(--sea) 0.13 min(0.05, c * 3) calc(h + 13))",
     "--ink": "var(--sea-foreground)",
   },
   debit: {
     ...WARM,
-    "--deep": "oklch(from var(--sea) 0.4 0.094 h)",
-    "--shore": "oklch(from var(--sea) 0.65 0.105 calc(h - 25))",
-    "--line": "oklch(from var(--sea) 0.95 0.05 calc(h - 32))",
-    "--shade": "oklch(from var(--sea) 0.22 0.07 calc(h + 8))",
+    "--deep": "oklch(from var(--sea) 0.4 min(0.094, c * 3) h)",
+    "--shore": "oklch(from var(--sea) 0.65 min(0.105, c * 3) calc(h - 25))",
+    "--line": "oklch(from var(--sea) 0.95 min(0.05, c * 3) calc(h - 32))",
+    "--shade": "oklch(from var(--sea) 0.22 min(0.07, c * 3) calc(h + 8))",
     "--ink": "var(--sea-foreground)",
   },
 }
@@ -43,11 +43,11 @@ const ICE: Colors = {
   "--sun": "oklch(from var(--warm) 0.94 0.055 calc(h + 28))",
   "--sun-low": "oklch(from var(--warm) 0.88 0.075 calc(h + 14))",
   "--chip": "oklch(from var(--warm) 0.87 0.016 calc(h + 32))",
-  "--deep": "oklch(from var(--sea) 0.8 0.042 h)",
-  "--shore": "oklch(from var(--sea) 0.965 0.012 calc(h - 22))",
+  "--deep": "oklch(from var(--sea) 0.8 min(0.042, c * 3) h)",
+  "--shore": "oklch(from var(--sea) 0.965 min(0.012, c * 3) calc(h - 22))",
   "--line": "white",
-  "--shade": "oklch(from var(--sea) 0.6 0.055 h)",
-  "--ink": "oklch(from var(--sea) 0.3 0.06 h)",
+  "--shade": "oklch(from var(--sea) 0.6 min(0.055, c * 3) h)",
+  "--ink": "oklch(from var(--sea) 0.3 min(0.06, c * 3) h)",
 }
 
 /** Nothing but the contours, in the colours of the page. */
