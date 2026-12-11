@@ -299,7 +299,8 @@ const Sentence = React.memo(function Sentence({
         enterKeyHint="done"
         className={cn(
           "-mx-[0.12em] scroll-my-20 rounded-[0.2em] box-decoration-clone px-[0.12em] py-[0.08em] outline-none",
-          editing ? "bg-accent caret-primary" : "focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          // An outline goes around all of its lines at once. A ring would go around each.
+          editing ? "bg-accent caret-primary" : "focus-visible:outline-[3px] focus-visible:outline-ring/50 focus-visible:outline-solid",
           editable && "cursor-text transition-colors",
           editable && !editing && "hover:bg-muted",
           // An empty line would have no height for the caret.

@@ -847,7 +847,9 @@ export function TextDiff({
               event.preventDefault()
               event.stopPropagation()
             },
-            className: cn("rounded-[0.2em] box-decoration-clone", focusRing),
+            // An outline goes around all of its lines at once. A ring would go around each.
+            className:
+              "rounded-[0.2em] outline-none focus-visible:outline-[3px] focus-visible:outline-ring/50 focus-visible:outline-solid",
           }
         : {}
     const press: React.ComponentProps<"span"> = canDecide

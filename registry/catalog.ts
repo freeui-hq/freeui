@@ -968,7 +968,7 @@ useHotkeys(
       {
         name: "current",
         type: "string",
-        description: "The id of the step someone is on. When it is none of theirs, all of them are done.",
+        description: "The id of the step someone is on. When it is none of theirs, all of them are done. Required.",
       },
       {
         name: "completed",
@@ -1101,7 +1101,7 @@ useHotkeys(
     props: [
       { name: "filters", type: "{ id: string; label: string; options: { value: string; label: string; count?: number }[]; multiple?: boolean; icon?: ReactNode }[]", description: "What to narrow by. A label is one or two words, such as Status: the sentence in its chip starts with it. Several options of a filter can be on, unless multiple is false. count shows at the end of an option's row, and icon before the label in the list of filters." },
       { name: "value", type: "Record<string, string[]>", description: "The options that are on, by the id of their filter. A filter that is missing or empty is off. Required." },
-      { name: "onValueChange", type: "(value: Record<string, string[]>) => void", description: "Called with the filters that are on whenever one changes. Those that are off are left out." },
+      { name: "onValueChange", type: "(value: Record<string, string[]>) => void", description: "Called with the filters that are on whenever one changes. Those that are off are left out. Required." },
       { name: "results", type: "number", description: "How many are left. Said at the end of the bar, as \"24 results\", and read out when it changes." },
       { name: "locale", type: "string", default: '"en-US"', description: "Locale of that number." },
       { name: "children", type: "ReactNode", description: "Goes before the filters, such as a search field." },
@@ -1686,12 +1686,12 @@ useHotkeys(
       {
         name: "open",
         type: "boolean",
-        description: "On a phone, whether the detail is the one showing. Side by side, both show whatever it is.",
+        description: "On a phone, whether the detail is the one showing. Side by side, both show whatever it is. Required.",
       },
       {
         name: "onOpenChange",
         type: "(open: boolean) => void",
-        description: "Called with false when someone goes back to the list, with the button or a swipe.",
+        description: "Called with false when someone goes back to the list, with the button or a swipe. Required.",
       },
       { name: "backLabel", type: "string", default: '"Back"', description: "On a phone, the button that goes back to the list." },
       { name: "listLabel", type: "string", default: '"List"', description: "Names the list for screen readers." },
@@ -3146,12 +3146,12 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
       {
         name: "onApprove",
         type: "(id: string) => void | Promise<unknown>",
-        description: "Called when a draft is approved. A promise that rejects brings it back.",
+        description: "Called when a draft is approved. A promise that rejects brings it back. Required.",
       },
       {
         name: "onReturn",
         type: "(id: string, reason: string) => void | Promise<unknown>",
-        description: "Called when a draft is sent back, with the reason someone typed. A promise that rejects brings it back.",
+        description: "Called when a draft is sent back, with the reason someone typed. A promise that rejects brings it back. Required.",
       },
       {
         name: "onSentencesChange",
