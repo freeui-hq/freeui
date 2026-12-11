@@ -190,14 +190,15 @@ function Panel({
       const node = target as Node | null
       return panel.contains(node) || Boolean(latest.current.anchorOf()?.contains(node))
     }
-    // A press or focus anywhere else closes it and leaves focus where it went.
+    // A press or focus anywhere else closes it and leaves focus where it went. Not while a dialog
+    // is in front, such as one that was opened in it: it waits behind that, out of sight.
     const onOutside = (event: Event) => {
-      if (!isInside(event.target)) latest.current.onClose(false)
+      if (!isInside(event.target) && !panel.closest("[inert]")) latest.current.onClose(false)
     }
     // Escape closes the one that focus is in, or else the last, and nothing else. The window sees a
     // key first, while it is capturing, ahead of a dialog that the panel sits in.
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing) return
+      if (event.key !== "Escape" || event.isComposing || panel.closest("[inert]")) return
       const open = Array.from(document.querySelectorAll("[data-slot='animated-popover']:popover-open"))
       const focused = open.filter((each) => each.contains(document.activeElement))
       if ((focused.at(-1) ?? open.at(-1)) !== panel) return
@@ -240,7 +241,7 @@ function Panel({
       transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 400, damping: 32 }}
       // Its own text styles, or it would inherit them from wherever the trigger sits.
       className={cn(
-        "fixed inset-auto z-50 m-0 w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-2xl border bg-popover p-4 text-start text-sm font-normal tracking-normal whitespace-normal text-popover-foreground normal-case shadow-lg outline-none",
+        "fixed inset-auto z-50 m-0 in-[[inert]]:opacity-0! w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-2xl border bg-popover p-4 text-start text-sm font-normal tracking-normal whitespace-normal text-popover-foreground normal-case shadow-lg outline-none",
         className
       )}
       {...props}

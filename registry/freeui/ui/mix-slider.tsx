@@ -11,15 +11,15 @@ export type MixPart<Id extends string = string> = { id: Id; label: string; color
 /** How much each part has, by its id. */
 export type Mix<Id extends string = string> = Record<Id, number>
 
-export interface MixSliderProps<Id extends string = string> extends Omit<React.ComponentProps<"div">, "children" | "defaultValue" | "ref" | "role"> {
+export interface MixSliderProps<Id extends string = string> extends Omit<React.ComponentProps<"div">, "children" | "defaultValue" | "role"> {
   /** What the whole is split between, in order. Two to eight of them. */
   parts: readonly MixPart<Id>[]
   /** Names the slider for screen readers. */
   label: string
   /** Controlled: how much each part has. */
-  value?: Mix<NoInfer<Id>>
+  value?: Partial<Mix<NoInfer<Id>>>
   /** Uncontrolled: how much each part has at first. Without it they share the whole evenly. */
-  defaultValue?: Mix<NoInfer<Id>>
+  defaultValue?: Partial<Mix<NoInfer<Id>>>
   /** Called with the whole mix whenever it changes, also during a drag. */
   onValueChange?: (value: Mix<NoInfer<Id>>) => void
   /** What the parts add up to, always. */
@@ -31,7 +31,7 @@ export interface MixSliderProps<Id extends string = string> extends Omit<React.C
   /** Formats an amount. Defaults to a percentage when the total is 100. */
   formatValue?: (value: number) => string
   /** The mix that was meant: a thin second bar, and how far off each part is in the legend. */
-  target?: Mix<NoInfer<Id>>
+  target?: Partial<Mix<NoInfer<Id>>>
   /** Shows the mix without the edges to drag. */
   readOnly?: boolean
   /** The same, but dimmed, and a form leaves it out. */
@@ -98,7 +98,7 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
  */
 
 /** A mix as edges. One that does not add up to the total is scaled until it does, by the largest remainder. */
-function toEdges(parts: readonly MixPart[], mix: Mix | undefined, steps: number, least: number, unit: number) {
+function toEdges(parts: readonly MixPart[], mix: Partial<Mix> | undefined, steps: number, least: number, unit: number) {
   const spare = steps - least * parts.length
   const wanted = parts.map(({ id }) => {
     const over = (mix?.[id] ?? 0) / unit - least
@@ -174,6 +174,7 @@ export function MixSlider<const Id extends string>({
   disabled = false,
   name,
   className,
+  ref,
   ...props
 }: MixSliderProps<Id>) {
   const reduce = useReducedMotion()
@@ -185,6 +186,7 @@ export function MixSlider<const Id extends string>({
   const [pinned, setPinned] = React.useState<number | null>(null)
   const [stop, setStop] = React.useState(0)
   const rootRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!)
   const barRef = React.useRef<HTMLDivElement>(null)
   const handles = React.useRef<(HTMLElement | null)[]>([])
   const drag = React.useRef<Drag | null>(null)

@@ -40,6 +40,9 @@ export interface ModalState {
   close: () => void
   /** It has gone. */
   onGone: () => void
+  /** What it was opened from has gone, so that it goes straight in the page. */
+  isAlone: boolean
+  onAlone: () => void
 }
 
 type TriggerProps = {
@@ -56,6 +59,8 @@ const FIELD =
 
 /** Where focus goes in a dialog: to its first field, or else to what scrolls in it, or else to the dialog. */
 function focusOn(dialog: HTMLElement) {
+  // Something in it may have taken it already.
+  if (dialog.contains(document.activeElement)) return
   const field = Array.from(dialog.querySelectorAll<HTMLElement>(FIELD)).find((element) => element.getClientRects().length)
   const target = field ?? dialog.querySelector<HTMLElement>("[data-slot='modal-body']") ?? dialog
   target.focus({ preventScroll: true })
@@ -81,6 +86,7 @@ export function Modal({ trigger, open, defaultOpen = false, onOpenChange, locked
   // It stays until it has gone back to where it came from.
   const [isThere, setIsThere] = React.useState(isOpen)
   if (isOpen && !isThere) setIsThere(true)
+  const [isAlone, setIsAlone] = React.useState(false)
 
   function change(next: boolean) {
     setInternal(next)
@@ -105,18 +111,21 @@ export function Modal({ trigger, open, defaultOpen = false, onOpenChange, locked
           })
         : null}
       {isThere ? (
-        <InBrowser>
+        <InBrowser key={String(isAlone)}>
           {children({
             id,
             triggerId,
             open: isOpen,
             locked,
+            isAlone,
+            onAlone: () => setIsAlone(true),
             close: () => {
               if (!locked) change(false)
             },
             onGone: () => {
               change(false)
               setIsThere(false)
+              setIsAlone(false)
             },
           })}
         </InBrowser>
@@ -125,26 +134,18 @@ export function Modal({ trigger, open, defaultOpen = false, onOpenChange, locked
   )
 }
 
-/** What toasts show in: FreeUI's own, sonner's, Radix's and Base UI's all go by this name. */
-const TOASTS = ":is(section, [role='region'])[aria-label^='Notifications']"
-
-/** The dialogs that are open, the one in front last. */
-const dialogs: HTMLElement[] = []
-/** What is out of reach behind it. */
-let behind: Element[] = []
-let unlockPage: (() => void) | undefined
+/** What toasts show in: FreeUI's own, sonner's, and any that go by the usual name. */
+const TOASTS =
+  "[data-slot='toast-stack'], section[aria-live][aria-relevant], :is(section, [role='region'])[aria-label^='Notifications']"
 
 /**
- * Puts all there is out of reach, apart from the dialog in front and toasts. What comes later is
- * within reach: shadcn/ui puts the list of a select in the dialog at the end of the page, for one.
- * That is why this is no native modal dialog, which would be in front of that as well.
+ * Puts all there is out of reach, apart from the dialog and toasts, and says what that was. What
+ * comes later is within reach: shadcn/ui puts the list of a select in the dialog at the end of the
+ * page, for one. That is why this is no native modal dialog, which would be in front of that as well.
  */
-function keepBehind() {
-  for (const element of behind) element.removeAttribute("inert")
-  behind = []
-  const front = dialogs.at(-1)
-  if (!front) return
-  const kept = [front, ...document.querySelectorAll(TOASTS)]
+function putBehind(dialog: HTMLElement) {
+  const kept = [dialog, ...document.querySelectorAll(TOASTS)]
+  const behind: Element[] = []
   function sweep(parent: Element) {
     for (const element of parent.children) {
       if (kept.includes(element) || element.hasAttribute("inert")) continue
@@ -156,6 +157,7 @@ function keepBehind() {
     }
   }
   sweep(document.body)
+  return behind
 }
 
 /** Stops the page from scrolling. A scrollbar that takes up room leaves as much of it, so that nothing shifts. */
@@ -172,18 +174,53 @@ function lockPage() {
   }
 }
 
+/** The dialogs that are open, the one in front last, and what each has put out of reach. */
+const layers: { dialog: HTMLElement; behind: Element[] }[] = []
+let unlockPage: (() => void) | undefined
+
+const isOpenNow = (dialog: HTMLElement) => layers.some((layer) => layer.dialog === dialog)
+
 function arrive(dialog: HTMLElement) {
-  if (dialogs.includes(dialog)) return
-  if (!dialogs.length) unlockPage = lockPage()
-  dialogs.push(dialog)
-  keepBehind()
+  if (isOpenNow(dialog)) return
+  if (!layers.length) unlockPage = lockPage()
+  // One that came at the same time may have put this one out of reach.
+  for (const { behind } of layers) {
+    for (const element of behind) if (element.contains(dialog)) element.removeAttribute("inert")
+  }
+  layers.push({ dialog, behind: putBehind(dialog) })
 }
 
 function leave(dialog: HTMLElement) {
-  if (!dialogs.includes(dialog)) return
-  dialogs.splice(dialogs.indexOf(dialog), 1)
-  keepBehind()
-  if (!dialogs.length) unlockPage?.()
+  const at = layers.findIndex((layer) => layer.dialog === dialog)
+  const [layer] = at === -1 ? [] : layers.splice(at, 1)
+  if (!layer) return
+  // One that is in front of it still keeps all that out of reach.
+  const above = layers[at]
+  if (above) above.behind.push(...layer.behind)
+  else for (const element of layer.behind) element.removeAttribute("inert")
+  if (!layers.length) unlockPage?.()
+}
+
+/** What gets focus back: what has it now, or the button of the menu that is in. That is gone by then. */
+function focusedNow() {
+  let focused = document.activeElement
+  let menu: Element | null | undefined
+  while ((menu = focused?.closest("[role='menu'][aria-labelledby]"))) {
+    focused = document.getElementById(menu.getAttribute("aria-labelledby")!)
+  }
+  return focused
+}
+
+/**
+ * What a dialog goes in: the page, unless it is opened from something that is in front of that, such
+ * as a native dialog. Out of one of Base UI's it goes where those put what is opened in them.
+ */
+function homeOf(triggerId: string) {
+  const trigger = document.getElementById(triggerId)
+  const from = trigger ?? document.activeElement?.closest("dialog, [role='dialog'], [role='alertdialog']")
+  return (
+    from?.closest("dialog[open], [popover]:not([data-slot='animated-popover']), [data-base-ui-portal]") ?? document.body
+  )
 }
 
 /** Whether a field or a button in a dialog has a list or a panel open in front of it. */
@@ -231,7 +268,7 @@ export interface ModalDialogProps
  * a header and a footer that stay while the rest scrolls. How the panel in it moves is up to `panel`.
  */
 export function ModalDialog({
-  modal: { id, triggerId, open, locked, close, onGone },
+  modal: { id, triggerId, open, locked, close, onGone, isAlone, onAlone },
   shown,
   panel,
   title,
@@ -249,25 +286,17 @@ export function ModalDialog({
   const pressedOutside = React.useRef(false)
   // Whether a press began while a list or a panel of something in it was open.
   const busy = React.useRef(false)
-  // What had focus before, and gets it back.
-  const before = React.useRef<Element | null>(null)
+  const [before] = React.useState(focusedNow)
+  const [home] = React.useState(() => (isAlone ? document.body : homeOf(triggerId)))
   const reduce = useReducedMotion()
-  // At the end of the page, unless the button is in something in front of that already, such as a
-  // popover. Then it goes in there, and in front in the same way.
-  const [home] = React.useState(() => {
-    const button = document.getElementById(triggerId)
-    return (button ? button.closest("[popover], dialog[open]") : document.activeElement?.closest("dialog[open]")) ?? document.body
-  })
-  const latest = React.useRef({ close, onGone })
+  const latest = React.useRef({ close, onGone, onAlone })
   React.useLayoutEffect(() => {
-    latest.current = { close, onGone }
+    latest.current = { close, onGone, onAlone }
   })
 
   React.useLayoutEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    const focused = document.activeElement
-    if (focused !== document.body && !dialog.contains(focused)) before.current = focused
     dialog.style.display = ""
     if (dialog.popover && !dialog.matches(":popover-open")) dialog.showPopover()
     arrive(dialog)
@@ -283,6 +312,18 @@ export function ModalDialog({
     }
   }, [])
 
+  // What it is in may close, as an app's own dialog may do once it has opened this one. Then nothing
+  // of it would be there to see, with the page out of reach.
+  React.useEffect(() => {
+    const dialog = ref.current
+    if (!dialog || home === document.body) return
+    const observer = new IntersectionObserver(() => {
+      if (!dialog.getClientRects().length) latest.current.onAlone()
+    })
+    observer.observe(dialog)
+    return () => observer.disconnect()
+  }, [home])
+
   React.useLayoutEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -297,10 +338,16 @@ export function ModalDialog({
     const unsubscribe = shown.on("change", dim)
     // It is gone once it is back where it came from, however the spring would go on.
     const check = () => {
-      if (open || shown.get() > 0 || !dialogs.includes(dialog)) return
+      if (open || shown.get() > 0 || !isOpenNow(dialog)) return
       leave(dialog)
-      const back = document.getElementById(triggerId) ?? before.current
-      if (back instanceof HTMLElement) back.focus({ preventScroll: true })
+      const back = document.getElementById(triggerId) ?? before
+      const focused = document.activeElement
+      // Unless it went somewhere of its own accord.
+      const isLost = !focused || focused === document.body || dialog.contains(focused)
+      if (isLost && back instanceof HTMLElement) back.focus({ preventScroll: true })
+      // That may be out of reach itself, behind another one.
+      const below = layers.at(-1)?.dialog
+      if (isLost && below) focusOn(below)
       latest.current.onGone()
     }
     const animation = animate(shown, open ? 1 : 0, {
@@ -312,7 +359,7 @@ export function ModalDialog({
       unsubscribe()
       animation.stop()
     }
-  }, [open, reduce, shown, triggerId])
+  }, [open, reduce, shown, triggerId, before])
 
   React.useLayoutEffect(() => {
     const dialog = ref.current
@@ -321,11 +368,15 @@ export function ModalDialog({
     const { signal } = listening
     const page = document.documentElement
     const isIn = ({ target }: Event) => dialog.contains(target as Node)
-    const isEscape = (event: KeyboardEvent) =>
-      event.key === "Escape" &&
-      !event.isComposing &&
-      dialogs.at(-1) === dialog &&
-      (isIn(event) || event.target === document.body) &&
+    // With focus in it, or nowhere, and not in a dialog or a list that was opened in it. An input
+    // method uses the key too, and Safari says so with keyCode 229.
+    const isEscape = ({ key, isComposing, keyCode, target }: KeyboardEvent) =>
+      key === "Escape" &&
+      !isComposing &&
+      keyCode !== 229 &&
+      layers.at(-1)?.dialog === dialog &&
+      (target === document.body ||
+        (target as Element).closest?.("dialog, [role='dialog'], [role='alertdialog']") === dialog) &&
       !isBusy(dialog)
     let held: Event | undefined
 
@@ -363,8 +414,33 @@ export function ModalDialog({
       },
       { signal, capture: true }
     )
+    // To a dialog of Radix that this was opened beside, a press in it is one outside.
+    dialog.addEventListener(
+      "dismissableLayer.pointerDownOutside",
+      (event) => {
+        if (!busy.current) event.preventDefault()
+      },
+      { signal, capture: true }
+    )
     return () => listening.abort()
   }, [])
+
+  // Android's way back closes it, rather than the page.
+  React.useEffect(() => {
+    const { CloseWatcher: Watcher } = window as { CloseWatcher?: new () => EventTarget & { destroy: () => void } }
+    if (!open || !Watcher || !/Android/.test(navigator.userAgent)) return
+    function watch(Watcher: new () => EventTarget & { destroy: () => void }) {
+      const next = new Watcher()
+      next.addEventListener("close", () => {
+        latest.current.close()
+        // It is good for one press, and the dialog may be kept from closing.
+        watcher = watch(Watcher)
+      })
+      return next
+    }
+    let watcher = watch(Watcher)
+    return () => watcher.destroy()
+  }, [open])
 
   // A phone's keyboard covers the page rather than making it shorter, so stay out from under it.
   React.useEffect(() => {
@@ -391,15 +467,17 @@ export function ModalDialog({
     <div
       ref={ref}
       role="dialog"
-      aria-modal="true"
+      // Not aria-modal, as a screen reader may then leave out the list of a select in it, which
+      // shadcn/ui puts outside. All that is behind it is inert as it is.
+      data-freeui-modal=""
       tabIndex={-1}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-description` : undefined}
-      popover={home === document.body ? undefined : "manual"}
+      popover={home.matches("dialog, [popover]") ? "manual" : undefined}
       // On its way out, a second press on one of its buttons does not do the same thing twice.
       inert={!open}
       className={cn(
-        "pointer-events-auto visible fixed inset-0 z-50 m-0 flex size-auto max-h-none max-w-none touch-pinch-zoom overflow-clip border-0 bg-transparent p-0 text-start text-base font-normal tracking-normal whitespace-normal text-popover-foreground normal-case transition-[padding-bottom] duration-200 outline-none motion-reduce:transition-none",
+        "pointer-events-auto fixed inset-0 z-50 m-0 flex size-auto max-h-none max-w-none touch-pinch-zoom overflow-clip border-0 bg-transparent p-0 text-start text-base font-normal tracking-normal whitespace-normal text-popover-foreground normal-case transition-[padding-bottom] duration-200 outline-none motion-reduce:transition-none",
         className
       )}
       {...props}

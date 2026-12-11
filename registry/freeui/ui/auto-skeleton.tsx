@@ -134,7 +134,7 @@ const STYLES = `
 /* High contrast gives letters a colour whatever they say. */
 @media (forced-colors: active) {
   [data-auto-skeleton="loading"] {
-    visibility: hidden;
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -181,7 +181,7 @@ export function AutoSkeleton({ loading, label = "Loading", className, children, 
       ref={root}
       data-slot="auto-skeleton"
       // As wide and as tall as it is made, what is in it fills it.
-      className={cn("relative grid grid-cols-[minmax(0,1fr)]", className)}
+      className={cn("relative grid grid-cols-[100%]", className)}
       {...props}
     >
       <style href="fui-auto-skeleton" precedence="default">

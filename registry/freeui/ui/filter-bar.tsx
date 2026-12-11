@@ -27,7 +27,7 @@ export type Filter = {
 /** The options that are on, by the id of their filter. */
 export type FilterValue = Record<string, string[]>
 
-export interface FilterBarProps extends Omit<React.ComponentProps<"div">, "ref"> {
+export interface FilterBarProps extends React.ComponentProps<"div"> {
   filters: Filter[]
   /** The options that are on, by the id of their filter. A filter that is missing or empty is off. */
   value: FilterValue

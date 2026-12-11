@@ -217,7 +217,7 @@ export function CommandPalette({
       // A handler that ran first, such as an editor's own ⌘K, keeps the key.
       if (!dialog || event.defaultPrevented || event.repeat || event.isComposing) return
       // While another modal dialog is open, such as a second palette, the key is not ours.
-      const modal = document.querySelector("dialog:modal")
+      const modal = document.querySelector("dialog:modal, [data-freeui-modal]")
       if (modal && modal !== dialog) return
       // Layouts without Latin letters report another character, so fall back to the key's position.
       const k =
