@@ -4,7 +4,7 @@ import { APP_NAME, LOCALE } from "@/lib/config"
 const CUES = {
   // What it is about.
   spend:
-    "spend, spent, spending, cost, costs, expense, expenses, expensive, pay for, paid for, how much have i paid, how much did i pay, charged, put on, went on, go on, goes out, blow, blew, waste, wasted, damage",
+    "spend, spent, spending, cost, costs, expense, expenses, expensive, pay for, paid for, how much have i paid, how much did i pay, charged, put on, went on, go on, goes out, blow, blew, blown, burn, burned, burnt, splurge, splurged, splurging, squander, squandered, waste, wasted, wasting, outgoings, expenditure, damage",
   bill: "bill, bills, due, upcoming, coming up, coming out, comes out, come out, going out, payment, payments, to pay, who do i pay, fixed costs, direct debits, run out of money, make it to payday",
   overdue: "overdue, late, behind on, missed",
   subscription: "subscription, subscriptions, subscribed, subs",
@@ -19,7 +19,7 @@ const CUES = {
   owe: "owe, owes, owing, debt",
   worth: "net worth, worth, rich, richer, wealth, wealthy",
   invest:
-    "invest, invested, investing, investment, investments, which fund, best fund, portfolio, stock, stocks, share, shares, holding, holdings, funds, market, trading, gains, returns, dividends, allocation, diversified, made on, make on, money on, lose, lost, losing",
+    "invest, invested, investing, investment, investments, which fund, best fund, portfolio, stock, stocks, share, shares, holding, holdings, funds, market, trading, gains, returns, dividends, profit, allocation, diversified, made on, make on, money on, lose, lost, losing",
   card: "frozen, freeze, unfreeze, expire, expires, lost my card, stolen",
 
   // What it wants to know about it.
@@ -71,7 +71,53 @@ const COMMON = new Set(
     .concat(APP_NAME.toLowerCase().split(" "))
 )
 
-export const isCommon = (word: string) => COMMON.has(word) || /[\d_]/.test(word)
+export const isCommon = (word: string) => COMMON.has(word) || /[\d_$]/.test(word)
+
+/**
+ * More words that a question can do without, such as those that say how, how roughly or please. They are apart from the
+ * common ones because something can be called by one, as a shop is Guess. Any other word is what a question is about and,
+ * when it is nowhere in the data, the answer says that. A word it should not have minded goes here.
+ */
+const FILLER = new Set(
+  `
+  above accurate across activity actual add added addiction adding adds ah ahead along alright altogether amid among
+  amounts anybody anyhow anymore anyway apart approx approximate approximately asap asked asking automatic
+  automatically available ballpark barely basically become begin begun believe below besides beyond bigger bit bits
+  boss briefly bring brings bro brought btw buck bucks buddy bunch burning ca calculate calendar careful certain
+  certainly cheap cheers chunk circa clearly close closest combine combined comfortably commonly completely compute
+  confirm consider constantly control count counted counting couple crazy cumulatively curiosity curious d damn decide
+  definitely describe despite detail details different directly display dough drop dropped dude during earth easily
+  easy employer ended ending entire entirely entirety especially essentially estimate estimated euro euros even
+  eventually everybody everywhere exact except excluding expect expected expenditures explain extra fact fairly fancy
+  fast feel fetch finally finance financial financially finish finished fix flowed follow forget forgot fork forked
+  fortune frankly frequent frequently fritter frittered full fully further furthest fyi geez general generally
+  genuinely gimme gives giving god gonna gotta gotten grand great guess guesstimate habit habits haha hand happen
+  happening happens happy hard hardly haul heap heaps hear heavy heck hell hello hey hi high history hit hmm honest
+  hope hopefully hoping however huge huh idea immediately include included includes including individually info
+  information insane inside instead interested interesting item items itself jeez job jobs kinda kindly kinds knew
+  known knows laid large largely larger lay leave leaves leaving lemme lets literally living ll load loads lol looked
+  looks low main mainly major makes making man manage managed massive mate maximum maybe meant measure measures
+  mention mere merely mind minimum minor minute moment moolah mostly near nearest nearly neither nice nobody nope nor
+  nowadays obsession obviously occasionally odd offer oh ok okay omg order orders otherwise ought ours ourselves
+  outgoing outlay outstanding overly overpriced overview pair pairs part particular partly perform performance
+  performed perhaps period person personal personally piece plenty pls plus plz point portion possibly pound pounds
+  precise precisely previous price prices pricey primarily probably progress progressed progressing proper pull purely
+  question questions quick quickly quid racked rare rarely re reach reached realistic realistically reason reasonably
+  recap reckon recurring regarding regardless regular regularly relatively remember remind report rest review
+  ridiculous rough rundown running runs sad safely saw scheduled seeing seen seldom sense seriously shall shape
+  shaping sheer shelled shortly shown silly simply single sir sit sits sitting size slightly small smaller snapshot
+  solely somebody somehow sometime sometimes somewhat sorry sorta sorts special specific specifically spendings spends
+  splash splashed split spree stack stand starting statement stay steadily stick strange strictly stupid suddenly
+  summarise summarize suppose supposed supposedly tab taking talk talking tallied tally tasty technically telling
+  tells terrible thank thanks theirs themselves thinks thought threw throughout thrown till tiny ton tons totaled
+  totalled totals toward towards tracking trending tried true truly trying turn turned turns type types u uh
+  ultimately um under understand unfortunately unless unpaid upon ur usd value ve via view visit visits wait walk
+  wanna wants wat ways weird whenever wherever whichever whoever whom whopping wild wise wo wonder worked working
+  works worry worse wow write wtf yeah yep yo yours yourself
+  `.match(/\S+/g)
+)
+
+export const isFiller = (word: string) => isCommon(word) || FILLER.has(word)
 
 /** How a locale writes numbers: what goes between the thousands, and before the cents. People type any space and any apostrophe. */
 function waysOf(locale: string) {

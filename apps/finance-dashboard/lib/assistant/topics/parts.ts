@@ -13,10 +13,17 @@ import type { Answer, Figure, Question, Row, Topic } from "../types"
 
 /* What the answers about spending have in common. */
 
+/** Where the names in a question are looked up. There are too many of some to say which there are. */
+export const amongTransactions: Topic["among"] = { what: "transactions", names: () => [] }
+export const amongAccounts: Topic["among"] = {
+  what: "accounts",
+  names: ({ accounts }) => accounts.map(({ name }) => name),
+}
+
 /** Every topic about spending takes these, so that each can follow on from any other. */
 export const aboutSpending: Pick<Topic, "takes" | "among"> = {
   takes: ["categories", "merchants", "bill", "mention", "accounts", "periods", "stranger"],
-  among: { what: "transactions", names: () => [] },
+  among: amongTransactions,
 }
 
 /** A question to try, in whatever the money is in. */

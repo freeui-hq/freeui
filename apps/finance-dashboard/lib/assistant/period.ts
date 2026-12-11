@@ -237,6 +237,9 @@ const RULES = [
   rule("(?<which>last|previous|this|current|next) (?<unit>week|weekend|month|quarter|year)", ({ which, unit }, state) =>
     around(state, which, unit)
   ),
+  rule("(?:(?<which>last|this|next) )?(?:all|whole|entire|full|calendar) (?<unit>week|year)", ({ which = "this", unit }, state) =>
+    around(state, which, unit)
+  ),
   rule("weekend", (_, state) => around(state, "last", "weekend")),
   rule("(?<which>first|second|third|fourth) quarter", ({ which }, state) =>
     threeMonths(state, QUARTERS[which as keyof typeof QUARTERS])

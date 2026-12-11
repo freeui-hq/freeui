@@ -58,6 +58,11 @@ const billsIn = (when: Period, state: State) =>
     .flatMap((month) => occurrences(state, month))
     .filter(({ recurring: item, due }) => isOwed(state, item) && due >= when.from && due <= when.to)
 
+const amongRecurring = (kind: "bill" | "subscription"): Topic["among"] => ({
+  what: `${kind}s`,
+  names: (state) => running(state).filter((item) => item.kind === kind).map((item) => item.name),
+})
+
 /** "What bills are coming up?", "Is anything overdue?" and "How much are my bills a month?" */
 export const bills: Topic = {
   hears: (q) =>
@@ -66,7 +71,7 @@ export const bills: Topic = {
       (!q.cues.has("spend") || q.cues.has("biggest") || / fixed costs /.test(q.words)) &&
       q.categories.every((category) => /^bills?$/i.test(category))),
   takes: ["periods", "stranger"],
-  among: { what: "bills", names: (state) => running(state).filter((item) => item.kind === "bill").map((item) => item.name) },
+  among: amongRecurring("bill"),
   answer(q, state) {
     if (q.cues.has("overdue")) return whatIsLate(state)
     if ((q.cues.has("rate") || q.cues.has("biggest") || / fixed costs /.test(q.words)) && !q.periods.length)
@@ -183,7 +188,8 @@ export const oneBill: Topic = {
   hears: (q) =>
     (q.bill !== null && (!q.cues.has("spend") || / do (i|we) pay /.test(q.words)) && !q.cues.has("invest")) ||
     (isAbout(q, "credit") && (q.cues.has("bill") || / paid /.test(q.words))),
-  takes: ["bill", "periods"],
+  takes: ["bill", "periods", "stranger"],
+  among: amongRecurring("bill"),
   answer(q, state) {
     const card = q.accounts.find(({ kind }) => kind === "credit") ?? accountsOf(state, "credit")[0]
     const item = q.bill ?? running(state).find((each) => card && cardPaidBy(state, each) === card)
@@ -239,6 +245,7 @@ export const oneBill: Topic = {
 /** "What subscriptions do I have?" */
 export const subscriptions: Topic = {
   hears: (q) => q.cues.has("subscription") && q.bill === null && !q.periods.length,
+  among: amongRecurring("subscription"),
   answer(_, state) {
     const found = running(state).filter((item) => item.kind === "subscription")
     const year = yearlyCost(state, "subscription")

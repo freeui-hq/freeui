@@ -63,7 +63,8 @@ function follow(before: Question | null, question: Question, state: State): Ques
   const length = question.words.trim().split(" ").length
   const leans = /^ (and|but|or|if|what if|what about|how about) /.test(question.words)
   // A name that is nowhere in the data only follows on when there is little else: "What about pets?"
-  const given = topic.takes.filter((slot) => has(question, slot) && (slot !== "stranger" || leans || length <= 3))
+  if (question.stranger !== null && !leans && length > 3) return question
+  const given = topic.takes.filter((slot) => has(question, slot))
   if (
     given.length &&
     (question.cues.size === 0 || (leans && (topicOf(question, state) === topic || given.includes("amount"))))

@@ -8,7 +8,7 @@ import { accountHref } from "@/lib/paths"
 import { aYear, monthIn, monthName, monthsIn, within } from "../period"
 import { bold, list, money, moneyAnd, sentences, some } from "../say"
 import type { Question, Topic } from "../types"
-import { isAbout, REPORTS } from "./parts"
+import { amongAccounts, amongTransactions, isAbout, REPORTS } from "./parts"
 import { starters } from "./talk"
 
 /* What is kept of what comes in, and what it earns. */
@@ -31,7 +31,8 @@ export const kept: Topic = {
       (!isAbout(q, "savings") || / rate /.test(q.words)) &&
       (!/ will /.test(q.words) || q.amount !== null)) ||
     (q.cues.has("pay") && q.cues.has("spend") && q.cues.has("compare")),
-  takes: ["periods"],
+  takes: ["periods", "stranger"],
+  among: amongTransactions,
   answer(q, state) {
     const all = keptByMonth(state)
     const { text, about = [] } = howMuch(q, state)
@@ -108,7 +109,8 @@ function howMuch(q: Question, state: State): { text: string; about?: string[] } 
 /** "How much interest have I earned this year?" */
 export const interest: Topic = {
   hears: (q) => q.cues.has("interest") && !isAbout(q, "credit"),
-  takes: ["periods"],
+  takes: ["periods", "stranger"],
+  among: amongAccounts,
   answer(q, state) {
     const when = q.periods[0] ?? aYear(state)
     const all = accountsOf(state, "savings")

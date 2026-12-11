@@ -524,9 +524,53 @@ describe("what it does not know, it says", () => {
     ["What's left in my pets budget?", "pets"],
     ["How much is in my pension?", "pension"],
     ["how much on uber this month", "uber"],
+    // A shop or a thing, wherever it is put.
+    ["How much did I pay Netflix in November?", "netflix"],
+    ["How much was parking in November?", "parking"],
+    ["How much did parking cost last month?", "parking"],
+    ["how much did i spend parking in november", "parking"],
+    ["what did haircuts cost me in november", "haircuts"],
+    ["how much were haircuts this month", "haircuts"],
+    ["How much was childcare last month?", "childcare"],
+    ["How much does Spotify cost a month?", "spotify"],
+    ["How much was my Uber to the airport last month?", "uber"],
+    ["how much did the plumber charge me last month", "plumber"],
+    ["How much petrol do I buy a month?", "petrol"],
+    ["how much did i donate this year", "donate"],
+    ["How much did I give to charity this year?", "charity"],
+    ["What percentage of my income goes to charity?", "charity"],
+    ["How often do I go to Starbucks?", "starbucks"],
+    ["What was my biggest Amazon purchase?", "amazon"],
+    ["Is my Uber spending going up?", "uber"],
+    ["How much did I spend on my bike?", "bike"],
+    ["haircuts", "haircuts"],
+    ["netflix last month", "netflix"],
+    // One called by words that mean something else.
+    ["How much did I spend at Best Buy?", "best"],
+    ["How much did I spend on stocks?", "stocks"],
+    ["how much did I spend in cash last month", "cash"],
+    // Beside something that is there.
+    ["How much did I spend on groceries at Costco in November?", "costco"],
+    ["How much did I spend on Starbucks coffee?", "starbucks coffee"],
+    ["How much was my Netflix subscription in November?", "netflix"],
+    ["How much did I spend at Home Depot?", "home depot"],
+    ["Did I spend more on dining or Uber?", "uber"],
+    ["haircuts vs groceries", "haircuts"],
+    ["how much did I put on my card at costco", "costco"],
+    // In questions about something else.
+    ["Have I paid Netflix?", "netflix"],
+    ["Did Etsy pay me last month?", "etsy"],
+    ["How much did I earn from Uber this year?", "uber"],
+    ["When is Netflix due?", "netflix"],
+    ["Do I have a Netflix subscription?", "netflix"],
+    ["How much do I owe Dave?", "dave"],
+    ["What's my car worth?", "car"],
+    ["What's Apple trading at?", "apple"],
+    ["Is my Chase card frozen?", "chase"],
+    ["How much did I save at Costco last month?", "costco"],
   ])("%s", (question, name) => {
     const { text } = answer([question], sample)
-    expect(text.toLowerCase()).toContain(`“${name}”`)
+    expect(text.toLowerCase()).toContain(`could not find “${name}”`)
     expect(text).not.toMatch(figures)
   })
 
@@ -539,6 +583,7 @@ describe("what it does not know, it says", () => {
     "weekends vs weekdays",
     "what's my account number",
     "when was the last time I went skiing",
+    "How much is my house worth?",
   ])("%s", (question) => {
     const { text, next } = answer([question], sample)
     expect(text).not.toMatch(figures)
@@ -588,6 +633,59 @@ describe("what it does not know, it says", () => {
     }
     expect(answer(["How are my goals doing?"], empty).text).toContain("no goals")
   })
+})
+
+describe("a word that it can do without, it does without", () => {
+  const SAME = {
+    "How much did I spend in November?": [
+      "How much did I splurge in November?",
+      "Roughly how much did I spend in November?",
+      "how much did I spend altogether in november, approximately?",
+      "hey, how much did i spend in november pls",
+      "Just out of curiosity, how much did I actually end up spending in November?",
+      "Honestly how much did I blow in November lol",
+      "How much $$$ did I burn through in November?",
+      "What were my outgoings in November?",
+      "Give me a quick rundown of November",
+      "How much would you say I spent in the entire month of November?",
+      "Could you possibly work out what I spent in November for me?",
+    ],
+    "How much did I spend on dining in November?": [
+      "how much did I splurge on fancy dining in november",
+      "Any idea how much I spent on dining in November?",
+      "What's the exact amount I spent on dining in November?",
+      "How much has all that overpriced dining set me back in November?",
+      "Calculate my dining for November",
+    ],
+    "How much have I spent this year?": ["How much did I spend the whole year?", "So how much did I spend this calendar year?"],
+    "Where does my money go?": ["Where on earth does all my money go?", "Can you split my spending by category?"],
+    "How much is left this month?": ["How much money is left for the rest of the month?"],
+    "How much did I spend at Lantern Coffee?": ["How much does my coffee habit cost me?"],
+    "How are my goals doing?": ["How are my goals progressing?"],
+  }
+  test.each(Object.entries(SAME).flatMap(([question, others]) => others.map((other) => [other, question] as const)))(
+    "%s",
+    (other, question) => expect(answer([other], sample).text).toBe(answer([question], sample).text)
+  )
+
+  test("unless that is what a shop is called", () => {
+    const guess = { ...transactions[0]!, id: "new", description: "Guess", category: "Shopping" as const, amount: -81 }
+    const more: State = { ...sample, transactions: [guess, ...transactions] }
+    expect(answer(["How much did I spend at Guess?"], more).text).toContain("$81.00")
+  })
+})
+
+test("part of a name is enough to find something by", () => {
+  const own: State = {
+    ...sample,
+    accounts: [{ id: "daily", name: "Chase checking", kind: "checking", opening: 640 }],
+    cards: [{ ...sample.cards[0]!, name: "Sapphire card", account: "daily", frozen: true }],
+    recurring: [{ ...sample.recurring.find(({ id }) => id === "gym")!, name: "City Gym", aka: undefined, account: "daily" }],
+    transactions: [],
+  }
+  expect(answer(["How much is in my Chase account?"], own).text).toContain("$640.00")
+  expect(answer(["Is my Sapphire frozen?"], own).text).toContain("Sapphire card")
+  expect(answer(["When is the gym due?"], own).text).toContain("City Gym")
 })
 
 describe("what it cannot do, it points to", () => {
@@ -661,6 +759,9 @@ describe("a question that follows on", () => {
   test("does not know what it does not know", () => {
     expect(ask("How much did I spend on dining in November?", "what about pets?")).toContain("“pets”")
     expect(ask("How much did I spend on dining in November?", "what's the weather like?")).toContain("do not know")
+    expect(ask("How much did I spend on dining in November?", "and at Starbucks?")).toContain("“Starbucks”")
+    expect(ask("How much did I spend on dining in November?", "was the parking in october high?")).toContain("do not know")
+    expect(ask("How much did I earn last month?", "and from Uber?")).toContain("“Uber”")
   })
   test("starts afresh when it is about something else", () => {
     expect(ask("What's my net worth?", "what about groceries?")).toContain(spent(DEC, "Groceries"))

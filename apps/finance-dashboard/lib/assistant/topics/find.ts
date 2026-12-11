@@ -9,6 +9,7 @@ import { list, money, sentences, some } from "../say"
 import type { Topic } from "../types"
 import {
   aboutSpending,
+  amongTransactions,
   isBought,
   isNarrow,
   isOut,
@@ -99,6 +100,7 @@ export const listed: Topic = {
 /** "What is still pending?" */
 export const pending: Topic = {
   hears: (q) => q.cues.has("pending"),
+  among: amongTransactions,
   answer(_, state) {
     const found = state.transactions.filter((t) => t.status === "pending")
     return {

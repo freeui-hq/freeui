@@ -196,7 +196,7 @@ const goalRow = (goal: Goal, state: State): Row => {
 
 /** "When will I reach my Lisbon goal?", "How are my goals doing?" and "What if I saved $500 a month for the bike?" */
 export const goals: Topic = {
-  hears: (q) => q.cues.has("goal") || (q.goal !== null && !q.cues.has("spend")),
+  hears: (q) => q.cues.has("goal") || q.goal !== null,
   takes: ["goal", "amount", "stranger"],
   among: { what: "goals", names: (state) => state.goals.map((goal) => goal.name) },
   answer(q, state) {

@@ -8,7 +8,7 @@ import { aYear, dayName, within, type Period } from "../period"
 import { list, lower, money, sentences } from "../say"
 import type { Answer, Topic } from "../types"
 import { BILLS } from "./bills"
-import { transactions, whenOf } from "./parts"
+import { amongTransactions, transactions, whenOf } from "./parts"
 
 /* What comes in. */
 
@@ -19,7 +19,8 @@ export const pay: Topic = {
     !(["spend", "list", "where"] as const).some((cue) => q.cues.has(cue)) &&
     // "How many times have I paid for that?" is not about being paid.
     (!q.cues.has("often") || q.cues.has("when") || / (get|got|been) paid /.test(q.words)),
-  takes: ["periods"],
+  takes: ["periods", "stranger"],
+  among: amongTransactions,
   answer(q, state) {
     const income = state.transactions.filter(isIncome)
     const salary = running(state).filter((item) => item.kind === "income")

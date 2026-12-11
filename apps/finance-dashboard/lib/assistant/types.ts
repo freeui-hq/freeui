@@ -32,7 +32,7 @@ export type Question = {
   bill: Recurring | null
   goal: Goal | null
   security: Security | null
-  /** A name that is nowhere in the data: "my Paris goal". */
+  /** A name or a thing that is nowhere in the data: "my Paris goal", "haircuts". */
   stranger: string | null
 }
 

@@ -25,7 +25,8 @@ import { aYear, dayName, monthIn, monthName, within, type Period } from "../peri
 import { ACCOUNT_WORDS } from "../question"
 import { bold, capital, list, lower, money, moneyAnd, sentences, some, upOrDown } from "../say"
 import type { Answer, Question, Topic } from "../types"
-import { accountCalled, outOfSight, partlyInSight } from "./parts"
+import { accountCalled, amongAccounts, isNarrow, outOfSight, partlyInSight } from "./parts"
+import { unknown } from "./talk"
 
 /* What there is: accounts, cards, investments, and what it all comes to. */
 
@@ -52,8 +53,11 @@ const halfYear = (state: State) =>
 /** "What's my net worth?" and "How has it changed this year?" */
 export const worth: Topic = {
   hears: (q) => q.cues.has("worth") && !q.accounts.length,
-  takes: ["periods"],
+  takes: ["periods", "stranger"],
+  among: amongAccounts,
   answer(q, state) {
+    // Nobody has said what any one thing is worth: "How much is my house worth?"
+    if (isNarrow(q)) return unknown(state)
     const when = q.periods.find(({ from }) => from <= state.today)
     const now = netWorthOn(state)
     const ahead = q.periods.length > 0 && !when && "I cannot see ahead."
@@ -122,7 +126,7 @@ export const balances: Topic = {
     (q.accounts.length > 0 ||
       ((q.cues.has("account") || q.cues.has("owe")) && !q.categories.length && !q.merchants.length)),
   takes: ["accounts", "periods", "stranger"],
-  among: { what: "accounts", names: ({ accounts }) => accounts.map((account) => account.name) },
+  among: amongAccounts,
   answer(q, state) {
     const over = past(state, q.periods[0])
     const unseen = over && outOfSight(state, over)
@@ -215,6 +219,7 @@ function aboutAccount(account: Account, { words, periods }: Question, state: Sta
 /** "Is my debit card frozen?" and "When does my card expire?" */
 export const cards: Topic = {
   hears: (q) => q.cues.has("card"),
+  among: { what: "cards", names: ({ cards }) => cards.map(({ name }) => name) },
   answer(q, state) {
     const kind = ["debit", "credit"].find((each) => q.words.includes(` ${each} `))
     const found = state.cards.filter((card) => !kind || card.kind === kind)

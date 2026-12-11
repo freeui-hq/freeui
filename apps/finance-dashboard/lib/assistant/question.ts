@@ -4,7 +4,7 @@ import type { Account, Recurring, State, Transaction } from "@/lib/finance/types
 
 import { blanked, findPeriods, numberOf } from "./period"
 import type { Question } from "./types"
-import { alike, cuesIn, isCommon, plain, spelled } from "./words"
+import { alike, cuesIn, isCommon, isFiller, plain, spelled } from "./words"
 
 /** What people call the accounts of a kind. */
 export const ACCOUNT_WORDS: Record<Account["kind"], string> = {
@@ -23,8 +23,16 @@ const COUNT = new RegExp(
   ` (?:top|biggest|latest|last) (${NUMBER}) | (${NUMBER}) (?:biggest|largest|most expensive|latest|last) `
 )
 
-/** Words that a name comes after: "on pets", "my pension". */
-const BEFORE_NAMES = new Set("about on at for from in with of my the a an our any some called".split(" "))
+/** Words that a name comes after: "on pets", "my pension", "did Netflix", "coffee or cabs". */
+const BEFORE_NAMES = new Set(
+  "about on at to for from in with by of my the a an our any some called and or vs versus than compare did does is are was were pay paid paying owe".split(" ")
+)
+/** Words after "at" that are not a place. Any other is, as in "at Best Buy". */
+const NO_PLACES = new Set(
+  "the a an my our any all each every this that these those least most first last once end work home night shops stores places".split(" ")
+)
+/** What money can be spent at, on or in, though a question with one of these in it is mostly about something else. */
+const BOUGHT = / (?:at|on|in) (?:the |my )?(market|stocks?|shares?|investments?|debt|cash) /
 
 const tokens = (words: string) => words.split(" ").filter(Boolean)
 /** Each phrase for something, with what it stands for. */
@@ -87,7 +95,9 @@ export function read(text: string, state: State): Question {
       .replace(/^(a|the|my) /, "")
     return pairs(each, name, each.aka)
   })
-  const goalInFull = find(goalNames.filter(isName))[0]
+  // What has been spent on a bike is not what has been saved for one.
+  const isSpent = / (spend|spent|spending) /.test(rest) && !/ goals? /.test(rest)
+  const goalInFull = isSpent ? undefined : find(goalNames.filter(isName))[0]
   const cues = cuesIn(rest)
   const amount = AMOUNT.exec(rest)
   if (amount) blank(amount.index + 1, amount[0].length - 1)
@@ -97,7 +107,6 @@ export function read(text: string, state: State): Question {
   if (count) blank(count.index + 1, count[0].length - 2)
   const inCategories = find(called)
   const ofKind = find(state.accounts.flatMap((each) => pairs(each, "", ACCOUNT_WORDS[each.kind])))
-  const accounts = accountsInFull.length ? accountsInFull : ofKind
   // "A new phone" is not the phone bill.
   const bills = state.recurring.filter(({ kind }) => kind === "bill" || kind === "subscription")
   const billInFull = / (a|new) (phone|tv) /.test(rest)
@@ -105,13 +114,15 @@ export function read(text: string, state: State): Question {
     : find(bills.flatMap((each) => pairs(each, plain(each.name).trim(), each.aka)))[0]
   const loose = / (\d{2,}(?:\.\d+)?) /.exec(rest)?.[1]
 
-  // What is left that is not a common word is a name, or part of one.
+  // What is left that is not a common word is a name, or part of one, and so is the market in "I spent at the market".
   const left = tokens(rest)
-  const spare = left.filter((word) => !isCommon(word))
+  const bought = cues.has("spend") ? BOUGHT.exec(rest)?.[1] : undefined
+  const isPlain = (word: string) => isCommon(word) && word !== bought
+  const spare = left.filter((word) => !isPlain(word))
   /** Those whose names have the most of the words that are left. */
   function best<T>(all: T[], name: (one: T) => string, same: (a: string, b: string) => boolean) {
     const scores = all.map((one) => {
-      const own = tokens(plain(name(one))).filter((word) => !isCommon(word))
+      const own = tokens(plain(name(one))).filter((word) => !isPlain(word))
       return spare.filter((word) => own.some((each) => same(word, each))).length
     })
     const top = Math.max(1, ...scores)
@@ -119,7 +130,12 @@ export function read(text: string, state: State): Question {
   }
   const exactly = (a: string, b: string) => a === b || a === `${b}s` || `${a}s` === b
 
-  const goal = goalInFull ?? best(state.goals, ({ name }) => name, exactly)[0]
+  const accounts = accountsInFull.length
+    ? accountsInFull
+    : ofKind.length || cues.has("spend")
+      ? ofKind
+      : best(state.accounts, ({ name }) => name, exactly)
+  const goal = goalInFull ?? (isSpent ? undefined : best(state.goals, ({ name }) => name, exactly)[0])
   // "At Northpeak" is the shop. Anywhere else it is the company.
   const isPlace = left.some((word, i) => /^(at|from)$/.test(word) && spare.includes(left[i + 1]))
   const security = isPlace ? undefined : best(state.securities, ({ name, symbol }) => `${name} ${symbol}`, exactly)[0]
@@ -130,16 +146,26 @@ export function read(text: string, state: State): Question {
     (each) => !inCategories.length || isList || isIn(each)
   )
   const bill =
-    billInFull ?? bills.find((item) => merchants.length === 1 && payeeOf(item) === merchants[0] && !security)
+    billInFull ??
+    (merchants.length
+      ? bills.find((item) => merchants.length === 1 && payeeOf(item) === merchants[0] && !security)
+      : best(bills, ({ name }) => name, exactly)[0])
   const named = merchants.length || inCategories.length || bill || goal || security
   const paid = bill && !merchants.length ? [payeeOf(bill)] : merchants
   // A bill says more than its category: "my travel insurance" is not about travel.
   const about = bill && !isList ? [] : inCategories
 
-  // Words that name nothing may be in what a transaction says, or in the note on it.
-  const mention = [spare.join(" "), ...[...spare].reverse()].find(
-    (some) => some !== "" && state.transactions.some((t) => mentions(t, some))
-  )
+  // Words that name nothing, and that it cannot do without, may be in what a transaction says, or in the note on it.
+  const isPlaceName = (i: number) => left[i - 1] === "at" && !NO_PLACES.has(left[i]) && !left[i].includes("_")
+  const needed = left.filter((word, i) => !isFiller(word) || word === bought || isPlaceName(i))
+  const isMentioned = (some: string) => state.transactions.some((t) => mentions(t, some))
+  const mention = [needed.join(" "), ...[...needed].reverse()].find((some) => some !== "" && isMentioned(some))
+
+  // Or they are nowhere.
+  const ours = [...state.accounts, ...state.cards, state.profile].flatMap(({ name }) => tokens(plain(name)))
+  const isBeside = merchants.length > 0 || inCategories.length > 0 || accounts.length > 0
+  const strange = needed.filter((word) => !ours.includes(word) && !(isBeside && isMentioned(word)))
+  const stranger = bill || goal || security ? null : strangerIn(left, needed, strange, isBeside)
 
   return {
     words,
@@ -165,20 +191,26 @@ export function read(text: string, state: State): Question {
     bill: bill ?? null,
     goal: goal ?? null,
     security: security ?? null,
-    stranger: named ? null : strangerIn(left, text),
+    stranger: stranger && asWritten(stranger, text),
   }
 }
 
-/** A name in what is left of a question: the words after "on" or "my" that are not common ones. */
-function strangerIn(left: string[], text: string) {
-  const first = left.findIndex((word, i) => !isCommon(word) && BEFORE_NAMES.has(left[i - 1]))
-  if (first === -1) return null
-  const after = left.findIndex((word, i) => i > first && isCommon(word))
-  return asWritten(left.slice(first, after === -1 ? undefined : after).join(" "), text)
+/**
+ * A name that is nowhere in the data: strange words in what is left of a question, with the other ones around them that it
+ * needs. Beside a name that is there they have to be where a name would, as in "coffee at Starbucks", or be next to part
+ * of that one, as "Home Depot" is no Harbor Home.
+ */
+function strangerIn(left: string[], needed: string[], strange: string[], isBeside: boolean) {
+  const all = [...left.keys()].filter((i) => strange.includes(left[i]))
+  const first =
+    all.find((i) => BEFORE_NAMES.has(left[i - 1])) ?? all.find((i) => !isBeside || i === 0 || needed.includes(left[i - 1]))
+  if (first === undefined) return null
+  let [from, to] = [first, first + 1]
+  while (needed.includes(left[from - 1])) from--
+  while (needed.includes(left[to])) to++
+  return left.slice(from, to).join(" ")
 }
 
-/** Some words with the capitals the question gave them. */
-function asWritten(words: string, text: string) {
-  const at = text.toLowerCase().indexOf(words)
-  return at === -1 ? words : text.slice(at, at + words.length)
-}
+/** Some words with the capitals the question gave them, and whatever it has between them. */
+const asWritten = (words: string, text: string) =>
+  new RegExp(words.replace(/[$./]/g, "\\$&").replaceAll(" ", "\\W+"), "i").exec(text)?.[0] ?? words

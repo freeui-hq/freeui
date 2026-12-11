@@ -97,7 +97,8 @@ export const spent: Topic = {
     q.categories.length > 0 ||
     q.merchants.length > 0 ||
     (q.periods.length > 0 && q.stranger === null && (q.cues.size === 0 || q.cues.has("status"))) ||
-    (q.stranger !== null && / how much /.test(q.words)),
+    // A name that is nowhere, such as "Netflix", on its own or with a time.
+    (q.stranger !== null && (/ how much /.test(q.words) || q.words.trim().split(" ").length <= 1 + 2 * q.periods.length)),
   answer(q, state) {
     const all = spendingOn(q, state)
     const when = whenIn(state, q, all)
