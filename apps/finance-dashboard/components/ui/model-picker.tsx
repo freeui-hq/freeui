@@ -64,11 +64,11 @@ function place(list: HTMLElement, trigger: HTMLElement) {
  * names that begin with it.
  */
 function findMatch(models: ModelOption[], text: string, active: number) {
-  const prefix = Array.from(text).every((char) => char === text[0]) ? text[0] : text
+  const prefix = Array.from(text).every((char) => char === text[0]) ? text.charAt(0) : text
   const start = prefix.length === 1 ? active + 1 : active
   for (let step = 0; step < models.length; step++) {
     const index = (start + step) % models.length
-    if (models[index].name.toLowerCase().startsWith(prefix)) return index
+    if (models[index]!.name.toLowerCase().startsWith(prefix)) return index
   }
   return -1
 }
