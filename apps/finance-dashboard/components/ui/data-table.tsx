@@ -175,6 +175,7 @@ export function DataTable<Row>({
   const emptyId = React.useId()
   const scrollerRef = React.useRef<HTMLDivElement>(null)
   const tableRef = React.useRef<HTMLTableElement>(null)
+  const barRef = React.useRef<HTMLDivElement>(null)
   const [uncontrolledSort, setUncontrolledSort] = React.useState(defaultSort)
   const sort = controlledSort === undefined ? uncontrolledSort : controlledSort
   const sortColumn = columns.find((column) => column.id === sort?.id && column.sortValue)
@@ -207,11 +208,11 @@ export function DataTable<Row>({
   const size = Math.max(1, Math.floor(pageSize))
   const pageCount = Math.max(1, Math.ceil(sorted.length / size))
 
-  // A row that becomes the current one brings its page with it.
+  // A row that becomes the current one brings its page with it, once it is there.
   const [followed, setFollowed] = React.useState<string>()
   if (followed !== activeRowId) {
-    setFollowed(activeRowId)
     const place = sorted.findIndex((row) => getRowId(row) === activeRowId)
+    if (place !== -1 || activeRowId === undefined) setFollowed(activeRowId)
     if (place !== -1) setView((was) => ({ ...was, page: Math.floor(place / size) }))
   }
 
@@ -234,7 +235,7 @@ export function DataTable<Row>({
     : sorted.slice(offset, offset + size)
   const sortsText = sortValue && rows.some((row) => typeof sortValue(row) === "string")
 
-  const isSelectable = onSelectedChange !== undefined && !loading
+  const isSelectable = onSelectedChange !== undefined
   const checked = new Set(selected)
   const pageIds = shown.map(getRowId)
   const checkedHere = pageIds.filter((id) => checked.has(id)).length
@@ -259,8 +260,18 @@ export function DataTable<Row>({
     lastChecked.current = id
   }
 
+  // As the bar over the header goes, what had focus in it hands that to the box that checks all.
+  const hasBar = selected.length > 0 && !loading
+  React.useLayoutEffect(() => {
+    if (hasBar || !barRef.current?.contains(document.activeElement)) return
+    tableRef.current?.tHead?.querySelector<HTMLElement>("input")?.focus({ preventScroll: true })
+  }, [hasBar])
+
+  // The current row comes into view when it changes, and not as the page loads.
+  const wasActive = React.useRef(activeRowId)
   React.useEffect(() => {
-    if (activeRowId === undefined) return
+    if (wasActive.current === activeRowId) return
+    wasActive.current = activeRowId
     tableRef.current?.querySelector('tr[aria-current="true"]')?.scrollIntoView({ block: "nearest" })
   }, [activeRowId])
 
@@ -386,7 +397,10 @@ export function DataTable<Row>({
           {columns.map((column, index) => (
             <td key={column.id} className={bodyCellClass(column, index)}>
               {/* A bar in a line of text's height, so a placeholder row is as tall as a row of text. */}
-              <span className="flex h-5 items-center">
+              <span className="flex h-5 items-center gap-4">
+                {isSelectable && index === 0 ? (
+                  <span className="size-4 shrink-0 rounded-[5px] bg-muted-foreground/15" />
+                ) : null}
                 <span
                   className={cn(
                     "h-3 rounded-full bg-muted-foreground/15",
@@ -487,8 +501,9 @@ export function DataTable<Row>({
           them. The box that checks them all is left in view. */}
       {isSelectable ? (
         <div
-          data-open={selected.length > 0 || undefined}
-          inert={selected.length === 0}
+          ref={barRef}
+          data-open={hasBar || undefined}
+          inert={!hasBar}
           className="absolute inset-x-0 top-0 z-30 ms-11 flex h-[calc(2.5rem-1px)] items-center gap-2 bg-card pe-1.5 transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] not-data-open:-translate-y-1.5 not-data-open:opacity-0 motion-reduce:transition-none sm:ms-12 pointer-coarse:h-11"
         >
           <p className="shrink-0 font-medium tabular-nums">
@@ -576,9 +591,12 @@ export function DataTable<Row>({
                       <span className="flex items-center gap-4">
                         <Checkbox
                           aria-label={pageCount > 1 ? "Select all on this page" : "Select all"}
-                          checked={checkedHere > 0 && checkedHere === pageIds.length}
-                          indeterminate={checkedHere > 0 && checkedHere < pageIds.length}
-                          onChange={() => check(pageIds, checkedHere < pageIds.length)}
+                          aria-disabled={loading || undefined}
+                          checked={!loading && checkedHere > 0 && checkedHere === pageIds.length}
+                          indeterminate={!loading && checkedHere > 0 && checkedHere < pageIds.length}
+                          onChange={() => {
+                            if (!loading) check(pageIds, checkedHere < pageIds.length)
+                          }}
                         />
                         {header}
                       </span>
