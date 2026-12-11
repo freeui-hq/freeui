@@ -150,7 +150,6 @@ export function AccountForm({
             name="name"
             autoComplete="off"
             placeholder={ASKS[kind].example}
-            className="h-9"
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
@@ -195,7 +194,7 @@ export function AccountForm({
                 inputMode="decimal"
                 autoComplete="off"
                 placeholder="None"
-                className="h-9 pe-8 tabular-nums"
+                className="pe-8 tabular-nums"
                 value={rate}
                 onChange={(event) => setRate(event.target.value)}
               />

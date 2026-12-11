@@ -176,7 +176,6 @@ export function BillForm({ bill }: { bill: Recurring | Kind }) {
               name="name"
               autoComplete="off"
               placeholder={asks.example}
-              className="h-9"
               value={name}
               onChange={(event) => setName(event.target.value)}
             />

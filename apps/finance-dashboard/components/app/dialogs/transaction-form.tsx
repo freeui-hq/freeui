@@ -173,7 +173,6 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
             name="description"
             autoComplete="off"
             placeholder="Lantern Coffee"
-            className="h-9"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
           />
@@ -222,7 +221,6 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
             type="date"
             min={furthestBack(state)}
             max={state.today}
-            className="h-9"
             value={date}
             onChange={(event) => setDate(event.target.value)}
           />

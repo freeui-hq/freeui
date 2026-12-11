@@ -97,7 +97,6 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
             name="name"
             autoComplete="off"
             placeholder="A week in the hills"
-            className="h-9"
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
@@ -110,7 +109,6 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
             name="note"
             autoComplete="off"
             placeholder="A cabin, with a stove"
-            className="h-9"
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
@@ -132,7 +130,7 @@ export function GoalForm({ goal, onDone }: { goal?: Goal | undefined; onDone: ()
           {(control) => (
             <NativeSelect
               {...control}
-              className="w-full *:data-[slot=native-select]:h-9"
+              className="w-full"
               value={by}
               onChange={(event) => setBy(event.target.value)}
             >

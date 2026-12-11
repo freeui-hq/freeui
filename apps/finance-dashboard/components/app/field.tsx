@@ -68,13 +68,14 @@ export function AmountInput({
         {symbol}
       </span>
       <input
+        data-slot="input"
         inputMode="decimal"
         autoComplete="off"
         placeholder={writeAmount(0)}
         style={{ paddingInlineStart: isSymbolLast ? edge : room, paddingInlineEnd: isSymbolLast ? room : edge }}
         className={cn(
-          "w-full min-w-0 border border-input bg-transparent tabular-nums outline-none placeholder:text-muted-foreground/60",
-          compact ? "h-9 rounded-lg text-base md:text-sm" : "h-13 rounded-xl text-2xl font-semibold tracking-tight",
+          "w-full min-w-0 border border-input bg-transparent tabular-nums outline-none placeholder:text-muted-foreground",
+          compact ? "rounded-lg text-base md:text-sm" : "h-13 rounded-xl text-2xl font-semibold tracking-tight",
           "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30",
           className
         )}

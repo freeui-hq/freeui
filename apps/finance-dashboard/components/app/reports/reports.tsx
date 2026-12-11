@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Download, Printer } from "lucide-react"
+import { ArrowDownToLine, Printer } from "lucide-react"
 
 import { PageHeader } from "@/components/app/page-header"
 import { toast } from "@/components/app/toast"
@@ -112,7 +112,7 @@ export function Reports() {
               <Printer data-icon="inline-start" /> Print
             </Button>
             <Button variant="outline" size="lg" className="max-sm:flex-1 print:hidden" onClick={exportCsv}>
-              <Download data-icon="inline-start" /> Export CSV
+              <ArrowDownToLine data-icon="inline-start" /> Export CSV
             </Button>
           </>
         }

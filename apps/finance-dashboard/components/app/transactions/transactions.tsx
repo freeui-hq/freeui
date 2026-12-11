@@ -27,8 +27,9 @@ const LOOK = cn(
   // A card like the others, with the rows out to its edges. A phone has no room for a card in a card.
   "sm:rounded-2xl sm:border sm:bg-card sm:p-4 sm:shadow-xs sm:[&>[data-slot=data-table]]:-mx-4 sm:[&>[data-slot=data-table]]:-mb-4",
   "sm:[&>[data-slot=data-table]]:rounded-t-none sm:[&>[data-slot=data-table]]:rounded-b-2xl sm:[&>[data-slot=data-table]]:border-x-0 sm:[&>[data-slot=data-table]]:border-b-0",
-  // A title like theirs.
-  "[&>div>h2]:text-sm [&>div>h2]:font-medium [&>div>h2]:tracking-normal"
+  // A title like theirs, and a button like the others.
+  "[&>div>h2]:text-sm [&>div>h2]:font-medium [&>div>h2]:tracking-normal",
+  "[&>:first-child>button]:rounded-lg [&>:first-child>button]:px-2.5 [&>:first-child>button]:shadow-none dark:[&>:first-child>button]:border-input dark:[&>:first-child>button]:bg-input/30"
 )
 
 /** Every transaction, to find, look at, change, add and bring in. */

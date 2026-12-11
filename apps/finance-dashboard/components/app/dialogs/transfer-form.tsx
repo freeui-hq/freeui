@@ -165,7 +165,7 @@ export function TransferForm(initial: { from?: string | undefined; to?: string |
 
       <Field label="Note">
         {(control) => (
-          <Input {...control} autoComplete="off" className="h-9" value={note} onChange={(event) => setNote(event.target.value)} />
+          <Input {...control} autoComplete="off" value={note} onChange={(event) => setNote(event.target.value)} />
         )}
       </Field>
 

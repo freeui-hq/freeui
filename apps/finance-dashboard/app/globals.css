@@ -113,6 +113,8 @@
   --warm: oklch(0.57 0.14 50);
   --sea: oklch(from var(--primary) 0.3 min(c * 0.61, 0.1) calc(h + 5));
   --sea-foreground: oklch(from var(--sea) 0.97 min(c * 0.2, 0.012) calc(h - 22));
+  /* Around what slides, so that it can be made out on a card. */
+  --track: color-mix(in oklab, var(--muted-foreground) 75%, var(--card));
 }
 .dark {
   --positive: oklch(0.76 0.13 163);
@@ -147,6 +149,34 @@
   :is(h1, h2, h3):focus-visible {
     @apply rounded-sm outline-3 outline-offset-2;
   }
+  /* A field and a menu are as tall as a button. */
+  :is([data-slot="input"], [data-slot="native-select"]) {
+    min-height: 2.25rem;
+  }
+}
+
+/*
+ * What shadcn/ui's parts need to go with FreeUI's, and with each other. Behind a dialog it is as dark
+ * whichever of them it is, its Close is level with its title, and a slider's track and a switch that
+ * is off are outlined.
+ */
+:is([data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
+  background: rgb(0 0 0 / 0.4);
+  backdrop-filter: none;
+}
+[data-slot="dialog-content"] > [data-slot="dialog-close"] {
+  top: 0.875rem;
+  right: 0.875rem;
+}
+[data-slot="sheet-content"] > [data-slot="sheet-close"] {
+  top: 1.125rem;
+  right: 0.875rem;
+}
+[data-slot="slider-track"] {
+  box-shadow: inset 0 0 0 1px var(--track);
+}
+[data-slot="switch"][data-unchecked]:not(:focus-visible) {
+  border-color: var(--track);
 }
 
 /*
