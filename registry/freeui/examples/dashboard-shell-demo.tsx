@@ -130,13 +130,11 @@ const NOTIFICATIONS: ShellNotification[] = [
 function Logo() {
   return (
     <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-      {/* A sun on calm water. */}
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-5">
-        <path d="M4.25 9.25a3.75 3.75 0 0 1 7.5 0Z" fill="currentColor" />
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4.5">
         <path
-          d="M2 12.25c1.5 0 1.5-1.25 3-1.25s1.5 1.25 3 1.25 1.5-1.25 3-1.25 1.5 1.25 3 1.25"
+          d="M4 2.5v11M12 2.5v11M4 10l8-4"
           stroke="currentColor"
-          strokeWidth={1.5}
+          strokeWidth={2.25}
           strokeLinecap="round"
           strokeLinejoin="round"
         />

@@ -132,6 +132,8 @@ const EMPTY = (
 export default function DataTableDemo() {
   const [state, setState] = React.useState("data")
   const [opened, setOpened] = React.useState<Transaction | null>(null)
+  const [selected, setSelected] = React.useState<string[]>([])
+  const [reviewed, setReviewed] = React.useState<string[]>([])
 
   return (
     // Held at the top of the preview, so the switch stays under the pointer as the table changes height.
@@ -167,6 +169,22 @@ export default function DataTableDemo() {
         loading={state === "loading"}
         empty={EMPTY}
         onRowClick={setOpened}
+        activeRowId={opened?.id}
+        rowClassName={(t) => (reviewed.includes(t.id) ? "text-muted-foreground" : undefined)}
+        selected={selected}
+        onSelectedChange={setSelected}
+        selectedActions={
+          <button
+            type="button"
+            onClick={() => {
+              setReviewed([...reviewed, ...selected])
+              setSelected([])
+            }}
+            className="h-7 shrink-0 rounded-md bg-primary px-2.5 font-medium text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            Mark as reviewed
+          </button>
+        }
       />
 
       <p aria-live="polite" className="text-sm text-muted-foreground">

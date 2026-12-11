@@ -30,6 +30,8 @@ export interface HoldButtonProps extends NativeButtonProps {
   /** Milliseconds before the confirmed state resets. null keeps it. */
   resetAfter?: number | null
   variant?: "default" | "destructive"
+  /** sm is 32px tall, to stand in a row of other small buttons. */
+  size?: "sm" | "md"
 }
 
 const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const
@@ -54,6 +56,7 @@ export function HoldButton({
   againLabel = "Press again to confirm",
   resetAfter = 1600,
   variant = "default",
+  size = "md",
   disabled,
   className,
   children,
@@ -177,7 +180,8 @@ export function HoldButton({
       // A long press on touch screens would otherwise open the context menu.
       onContextMenu={(event) => event.preventDefault()}
       className={cn(
-        "relative inline-flex h-10 shrink-0 touch-none items-center justify-center overflow-hidden rounded-full border px-5 text-sm font-medium select-none",
+        "relative inline-flex shrink-0 touch-none items-center justify-center overflow-hidden rounded-full border text-sm font-medium select-none",
+        size === "sm" ? "h-8 px-3.5 pointer-coarse:h-11" : "h-10 px-5",
         "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
         variant === "destructive" ? "border-destructive/30 bg-background text-destructive" : "bg-background text-foreground",
         className

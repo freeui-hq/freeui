@@ -44,6 +44,16 @@ export interface DataTableProps<Row> extends Omit<React.ComponentProps<"div">, "
   loading?: boolean
   /** Opens a row. A click anywhere on the row calls it, and so does Enter on the button its first cell becomes. */
   onRowClick?: (row: Row) => void
+  /** The ids of the rows that are checked. */
+  selected?: string[]
+  /** Puts a checkbox in each row, and is called with the ids of all that are checked when one changes. */
+  onSelectedChange?: (ids: string[]) => void
+  /** What to do with the rows that are checked, such as a button. It shows over the header while there are any. */
+  selectedActions?: React.ReactNode
+  /** The id of the current row, such as the one open beside the table. It is highlighted, and kept in view when it changes. */
+  activeRowId?: string
+  /** Classes for a row, such as one that no longer counts. */
+  rowClassName?: (row: Row) => string | undefined
   /** Keeps the first column in view while the table scrolls sideways. */
   pinFirstColumn?: boolean
   /** Past this height the rows scroll inside the table, under a header that stays put. */
@@ -62,13 +72,16 @@ const PATHS = {
   none: "M5.5 6 8 3.5 10.5 6M5.5 10 8 12.5 10.5 10",
   previous: "M10 4 6 8l4 4",
   next: "m6 4 4 4-4 4",
+  clear: "m4 4 8 8M12 4l-8 8",
 }
 
 const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 // Rows read this colour, so the pinned cell, which must be opaque, changes with its row.
-const rowSurface =
-  "[--row-bg:var(--card)] bg-(--row-bg) hover:[--row-bg:color-mix(in_srgb,var(--muted)_70%,var(--card))] has-[:focus-visible]:[--row-bg:color-mix(in_srgb,var(--muted)_70%,var(--card))]"
+const rowSurface = cn(
+  "[--row-bg:var(--card)] bg-(--row-bg) hover:[--row-bg:color-mix(in_srgb,var(--muted)_70%,var(--card))] has-[:focus-visible]:[--row-bg:color-mix(in_srgb,var(--muted)_70%,var(--card))]",
+  "data-checked:[--row-bg:color-mix(in_srgb,var(--primary)_5%,var(--card))] aria-[current=true]:[--row-bg:color-mix(in_srgb,var(--primary)_8%,var(--card))]"
+)
 
 function Icon({ d, className }: { d: string; className?: string }) {
   return (
@@ -81,6 +94,30 @@ function Icon({ d, className }: { d: string; className?: string }) {
         strokeLinejoin="round"
       />
     </svg>
+  )
+}
+
+/** A real checkbox, drawn in the theme. The space around it can be pressed too. */
+function Checkbox({ indeterminate = false, ...props }: React.ComponentProps<"input"> & { indeterminate?: boolean }) {
+  return (
+    <span className="relative grid size-4 shrink-0 place-items-center">
+      <input
+        type="checkbox"
+        ref={(input) => {
+          if (input) input.indeterminate = indeterminate
+        }}
+        className="peer absolute -inset-2 z-[1] size-8 cursor-pointer opacity-0 pointer-coarse:-inset-3.5 pointer-coarse:size-11"
+        {...props}
+      />
+      <span
+        aria-hidden
+        className="size-4 rounded-[5px] border border-muted-foreground/60 bg-background transition-colors peer-checked:border-primary peer-checked:bg-primary peer-indeterminate:border-primary peer-indeterminate:bg-primary peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50"
+      />
+      <Icon
+        d={indeterminate ? "M4 8h8" : "m3.75 8.25 2.75 2.75 5.75-6"}
+        className="absolute text-primary-foreground opacity-0 peer-checked:opacity-100 peer-indeterminate:opacity-100"
+      />
+    </span>
   )
 }
 
@@ -107,8 +144,9 @@ function servedOrder(captionId: string) {
 }
 
 /**
- * A data table: sortable columns, pages, loading and empty states, and rows that open. On narrow
- * screens it scrolls sideways inside its own frame, with the header and the first column in view.
+ * A data table: sortable columns, pages, loading and empty states, and rows that open and can be
+ * checked. On narrow screens it scrolls sideways inside its own frame, with the header and the first
+ * column in view.
  */
 export function DataTable<Row>({
   columns,
@@ -122,6 +160,11 @@ export function DataTable<Row>({
   empty = "No results.",
   loading = false,
   onRowClick,
+  selected = [],
+  onSelectedChange,
+  selectedActions,
+  activeRowId,
+  rowClassName,
   pinFirstColumn = false,
   maxHeight,
   locale = "en-US",
@@ -163,6 +206,15 @@ export function DataTable<Row>({
 
   const size = Math.max(1, Math.floor(pageSize))
   const pageCount = Math.max(1, Math.ceil(sorted.length / size))
+
+  // A row that becomes the current one brings its page with it.
+  const [followed, setFollowed] = React.useState<string>()
+  if (followed !== activeRowId) {
+    setFollowed(activeRowId)
+    const place = sorted.findIndex((row) => getRowId(row) === activeRowId)
+    if (place !== -1) setView((was) => ({ ...was, page: Math.floor(place / size) }))
+  }
+
   const page = Math.min(view.page, pageCount - 1)
   // The page is always 0 when size is Infinity, and 0 * Infinity is NaN.
   const offset = page === 0 ? 0 : page * size
@@ -181,6 +233,36 @@ export function DataTable<Row>({
         .filter((row) => row !== undefined)
     : sorted.slice(offset, offset + size)
   const sortsText = sortValue && rows.some((row) => typeof sortValue(row) === "string")
+
+  const isSelectable = onSelectedChange !== undefined && !loading
+  const checked = new Set(selected)
+  const pageIds = shown.map(getRowId)
+  const checkedHere = pageIds.filter((id) => checked.has(id)).length
+  // How many the bar over the header says there are, also while it goes once there are none.
+  const [tally, setTally] = React.useState(selected.length)
+  if (selected.length && tally !== selected.length) setTally(selected.length)
+
+  /** Checks rows, or clears them. */
+  function check(ids: string[], isOn: boolean) {
+    const next = isOn ? [...new Set([...selected, ...ids])] : selected.filter((id) => !ids.includes(id))
+    onSelectedChange?.(next)
+    setView((was) => ({ ...was, message: `${count.format(next.length)} selected` }))
+  }
+
+  // Shift and a click check every row from the one before.
+  const lastChecked = React.useRef<string | null>(null)
+  function checkRow(event: React.ChangeEvent<HTMLInputElement>, id: string) {
+    const from = lastChecked.current === null ? -1 : pageIds.indexOf(lastChecked.current)
+    const to = pageIds.indexOf(id)
+    const isRange = (event.nativeEvent as MouseEvent).shiftKey && from !== -1
+    check(isRange ? pageIds.slice(Math.min(from, to), Math.max(from, to) + 1) : [id], event.target.checked)
+    lastChecked.current = id
+  }
+
+  React.useEffect(() => {
+    if (activeRowId === undefined) return
+    tableRef.current?.querySelector('tr[aria-current="true"]')?.scrollIntoView({ block: "nearest" })
+  }, [activeRowId])
 
   // Whether there is more table than fits, so keyboards need to reach the scroller.
   const [scrollable, setScrollable] = React.useState(false)
@@ -317,49 +399,76 @@ export function DataTable<Row>({
           ))}
         </tr>
       ))
-    : shown.map((row) => (
-        <tr
-          key={getRowId(row)}
-          onClick={onRowClick ? (event) => openRow(event, row) : undefined}
-          className={cn(rowSurface, onRowClick && "cursor-pointer")}
-        >
-          {columns.map((column, index) => {
-            const content = column.cell(row)
-            if (index > 0)
-              return (
-                <td key={column.id} suppressHydrationWarning className={bodyCellClass(column, index)}>
-                  {content}
-                </td>
-              )
-            // The first cell names the row. When rows open, it holds the row's button: one native
-            // control per row that keyboards and screen readers reach, inside a real row header.
-            return (
-              <th
-                key={column.id}
-                scope="row"
-                suppressHydrationWarning
-                className={cn(bodyCellClass(column, index), "font-normal")}
-              >
-                {onRowClick ? (
-                  <button
-                    type="button"
-                    suppressHydrationWarning
-                    onClick={() => onRowClick(row)}
-                    className={cn(
-                      "-mx-2 -my-1 cursor-pointer rounded-md px-2 py-1 text-start",
-                      focusRing
-                    )}
-                  >
+    : shown.map((row, place) => {
+        const id = getRowId(row)
+        // Its place rather than its id, which may have spaces in it.
+        const domId = `${captionId}-${place}`
+        const isActive = id === activeRowId
+        return (
+          <tr
+            key={id}
+            aria-current={isActive || undefined}
+            data-checked={(isSelectable && checked.has(id)) || undefined}
+            onClick={onRowClick ? (event) => openRow(event, row) : undefined}
+            // Clear of the sticky header when it is brought into view.
+            className={cn(rowSurface, "scroll-mt-12 scroll-mb-2", onRowClick && "cursor-pointer", rowClassName?.(row))}
+          >
+            {columns.map((column, index) => {
+              const content = column.cell(row)
+              if (index > 0)
+                return (
+                  <td key={column.id} suppressHydrationWarning className={bodyCellClass(column, index)}>
                     {content}
-                  </button>
-                ) : (
-                  content
-                )}
-              </th>
-            )
-          })}
-        </tr>
-      ))
+                  </td>
+                )
+              // The first cell names the row. When rows open, it holds the row's button: one native
+              // control per row that keyboards and screen readers reach, inside a real row header.
+              const name = onRowClick ? (
+                <button
+                  type="button"
+                  suppressHydrationWarning
+                  onClick={() => onRowClick(row)}
+                  className={cn("-mx-2 -my-1 cursor-pointer rounded-md px-2 py-1 text-start", focusRing)}
+                >
+                  {content}
+                </button>
+              ) : (
+                content
+              )
+              return (
+                <th
+                  key={column.id}
+                  scope="row"
+                  suppressHydrationWarning
+                  className={cn(
+                    bodyCellClass(column, index),
+                    "font-normal",
+                    isActive &&
+                      "before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-primary not-[.sticky]:relative"
+                  )}
+                >
+                  {isSelectable ? (
+                    <span className="flex items-center gap-4">
+                      <Checkbox
+                        id={`${domId}-check`}
+                        aria-label="Select"
+                        aria-labelledby={`${domId}-check ${domId}-name`}
+                        checked={checked.has(id)}
+                        onChange={(event) => checkRow(event, id)}
+                      />
+                      <span id={`${domId}-name`} className="min-w-0">
+                        {name}
+                      </span>
+                    </span>
+                  ) : (
+                    name
+                  )}
+                </th>
+              )
+            })}
+          </tr>
+        )
+      })
   const isEmpty = !loading && shown.length === 0
 
   return (
@@ -368,12 +477,39 @@ export function DataTable<Row>({
       className={cn(
         // One column of minmax(0, 1fr) keeps the table's width out of the frame's minimum width, so
         // a card or grid cell around the frame never widens to fit the table. It scrolls inside.
-        "grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border bg-card text-sm text-card-foreground",
+        "relative grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border bg-card text-sm text-card-foreground",
         "has-[>[data-scroller]:focus-visible]:ring-[3px] has-[>[data-scroller]:focus-visible]:ring-ring/50",
         className
       )}
       {...props}
     >
+      {/* Over the header rather than above it, so that the rows stay under the pointer that checks
+          them. The box that checks them all is left in view. */}
+      {isSelectable ? (
+        <div
+          data-open={selected.length > 0 || undefined}
+          inert={selected.length === 0}
+          className="absolute inset-x-0 top-0 z-30 ms-11 flex h-[calc(2.5rem-1px)] items-center gap-2 bg-card pe-1.5 transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] not-data-open:-translate-y-1.5 not-data-open:opacity-0 motion-reduce:transition-none sm:ms-12 pointer-coarse:h-11"
+        >
+          <p className="shrink-0 font-medium tabular-nums">
+            <span suppressHydrationWarning>{count.format(tally)}</span> selected
+          </p>
+          <div className="ms-auto flex min-w-0 items-center gap-1 overflow-x-auto">{selectedActions}</div>
+          <button
+            type="button"
+            onClick={() => check(selected, false)}
+            className={cn(
+              "grid h-7 shrink-0 place-items-center rounded-md px-2 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:h-11",
+              focusRing
+            )}
+          >
+            {/* A cross alone on phones. The word stays for screen readers. */}
+            <span className="max-sm:sr-only">Clear</span>
+            <Icon d={PATHS.clear} className="sm:hidden" />
+          </button>
+        </div>
+      ) : null}
+
       <div
         ref={scrollerRef}
         data-scroller=""
@@ -403,6 +539,26 @@ export function DataTable<Row>({
             <tr>
               {columns.map((column, index) => {
                 const direction = sortColumn?.id === column.id ? sort?.direction : undefined
+                const header = column.sortValue ? (
+                  <button
+                    type="button"
+                    onClick={() => sortBy(column)}
+                    className={cn(
+                      "group/sort -mx-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 font-medium transition-colors hover:bg-muted hover:text-foreground pointer-coarse:h-11",
+                      column.align === "end" && "flex-row-reverse",
+                      direction && "text-foreground",
+                      focusRing
+                    )}
+                  >
+                    {column.header}
+                    <Icon
+                      d={PATHS[direction ?? "none"]}
+                      className={direction ? undefined : "opacity-50 group-hover/sort:opacity-100"}
+                    />
+                  </button>
+                ) : (
+                  column.header
+                )
                 return (
                   <th
                     key={column.id}
@@ -416,27 +572,18 @@ export function DataTable<Row>({
                       pinned(index) ? "z-20" : "z-10"
                     )}
                   >
-                    {column.sortValue ? (
-                      <button
-                        type="button"
-                        onClick={() => sortBy(column)}
-                        className={cn(
-                          "group/sort -mx-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 font-medium transition-colors hover:bg-muted hover:text-foreground pointer-coarse:h-11",
-                          column.align === "end" && "flex-row-reverse",
-                          direction && "text-foreground",
-                          focusRing
-                        )}
-                      >
-                        {column.header}
-                        <Icon
-                          d={PATHS[direction ?? "none"]}
-                          className={
-                            direction ? undefined : "opacity-50 group-hover/sort:opacity-100"
-                          }
+                    {isSelectable && index === 0 ? (
+                      <span className="flex items-center gap-4">
+                        <Checkbox
+                          aria-label={pageCount > 1 ? "Select all on this page" : "Select all"}
+                          checked={checkedHere > 0 && checkedHere === pageIds.length}
+                          indeterminate={checkedHere > 0 && checkedHere < pageIds.length}
+                          onChange={() => check(pageIds, checkedHere < pageIds.length)}
                         />
-                      </button>
+                        {header}
+                      </span>
                     ) : (
-                      column.header
+                      header
                     )}
                   </th>
                 )
