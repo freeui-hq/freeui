@@ -12,7 +12,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control"
 import { Switch } from "@/components/ui/switch"
 import { SPENDING, type Category, type Spending } from "@/lib/categories"
 import { closeDialog } from "@/lib/dialogs"
-import { accountOf, accountsOf } from "@/lib/finance/balances"
+import { accountOf, accountsOf, canMove } from "@/lib/finance/balances"
 import { nextDue, nextUnpaid } from "@/lib/finance/bills"
 import { transferNames } from "@/lib/finance/payments"
 import type { Account, Recurring } from "@/lib/finance/types"
@@ -60,7 +60,7 @@ export function BillForm({ bill }: { bill: Recurring | Kind }) {
   const invested = accountsOf(state, "brokerage")
   // Nobody is paid on a card, and it takes two accounts to move money between.
   const kinds = (Object.keys(ASKS) as Kind[]).filter((each) =>
-    each === "income" ? cash.length > 0 : each !== "transfer" || (cash.length > 0 && state.accounts.length > 1)
+    each === "income" ? cash.length > 0 : each !== "transfer" || canMove(state)
   )
   const kind = kinds.includes(wanted) ? wanted : "bill"
   const isCost = kind === "bill" || kind === "subscription"

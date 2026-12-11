@@ -22,6 +22,9 @@ export function accountLabels({ accounts }: State) {
 export const accountsOf = ({ accounts }: State, ...kinds: Account["kind"][]) =>
   accounts.filter((account) => kinds.includes(account.kind))
 
+/** Whether there are two accounts to move money between. It comes from checking or savings, and goes to any. */
+export const canMove = (state: State) => accountsOf(state, "checking", "savings").length > 0 && state.accounts.length > 1
+
 /**
  * What an account held the night before the first day. When its opening balance is from a later one,
  * what went through it until then is in that balance, and comes out of it again.

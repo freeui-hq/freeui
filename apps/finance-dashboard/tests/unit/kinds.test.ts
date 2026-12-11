@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest"
 import { answer } from "@/lib/assistant/answer"
 import type { Category } from "@/lib/categories"
 import { cardPayment, creditUsed, interestThisYear, standing } from "@/lib/finance/accounts"
-import { accountsOf, cashOn, netWorthOn, owedOn } from "@/lib/finance/balances"
+import { accountsOf, canMove, cashOn, netWorthOn, owedOn } from "@/lib/finance/balances"
 import { occurrences, upcomingBills } from "@/lib/finance/bills"
 import { goalTotals } from "@/lib/finance/goals"
 import { monthlySaving } from "@/lib/finance/planning"
@@ -86,6 +86,12 @@ describe("two savings accounts and two cards", () => {
     expect(ask("What do I owe on my cards?")).toContain(formatMoney(120))
     expect(ask("What do I owe on my cards?")).toContain(formatMoney(45))
   })
+})
+
+test("money moves between two accounts, from one that holds some", () => {
+  const moves = (...kinds: Account["kind"][]) => canMove(aState({ accounts: kinds.map((kind, i) => account(String(i), kind, 100)) }))
+  expect([moves("checking", "savings"), moves("credit", "savings"), moves("checking", "checking")]).toEqual([true, true, true])
+  expect([moves(), moves("checking"), moves("checking", "brokerage"), moves("credit", "credit")]).toEqual([false, false, false, false])
 })
 
 describe("no credit card, no savings and no investments", () => {

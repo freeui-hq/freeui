@@ -11,7 +11,7 @@ import { PagePlaceholder } from "@/components/app/page-placeholder"
 import { Button } from "@/components/ui/button"
 import { APP_NAME } from "@/lib/config"
 import { openDialog } from "@/lib/dialogs"
-import { accountOf, owedOn } from "@/lib/finance/balances"
+import { accountOf, canMove, owedOn } from "@/lib/finance/balances"
 import type { Account } from "@/lib/finance/types"
 import { useAppState, useHasStarted } from "@/lib/store"
 
@@ -86,7 +86,9 @@ export function AccountPage({ id }: { id: string }) {
 }
 
 function Actions({ account }: { account: Account }) {
-  const owed = owedOn(useAppState(), undefined, [account])
+  const state = useAppState()
+  const owed = owedOn(state, undefined, [account])
+  const isMovable = canMove(state)
   // Investments move with the market, and nothing is bought here by hand.
   if (account.kind === "brokerage")
     return (
@@ -96,10 +98,14 @@ function Actions({ account }: { account: Account }) {
     )
   return (
     <>
-      <Button size="lg" variant="outline" onClick={() => openDialog({ kind: "transaction", account: account.id })}>
+      <Button
+        size="lg"
+        variant={isMovable ? "outline" : "default"}
+        onClick={() => openDialog({ kind: "transaction", account: account.id })}
+      >
         <Plus data-icon="inline-start" /> Add transaction
       </Button>
-      {account.kind === "credit" ? (
+      {!isMovable ? null : account.kind === "credit" ? (
         <Button size="lg" disabled={owed <= 0} onClick={() => openDialog({ kind: "transfer", to: account.id, amount: owed })}>
           {owed > 0 ? "Pay the card" : "Paid off"}
         </Button>

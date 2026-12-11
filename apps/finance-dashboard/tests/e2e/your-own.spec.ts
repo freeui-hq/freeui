@@ -153,6 +153,28 @@ test("a transaction asks for an account first, and then for itself", async ({ pa
   await expect(page.getByRole("radio", { name: /Daily card/ })).toBeChecked()
 })
 
+test("there is a way to move money once there are two accounts", async ({ page }) => {
+  await startWithNothing(page)
+  const dialog = page.getByRole("dialog")
+  const add = async (kind: string, name: string) => {
+    await press(page.getByRole("main").getByRole("button", { name: "Add an account" }).first())
+    await dialog.getByText(kind, { exact: true }).click()
+    await dialog.getByLabel("Name").fill(name)
+    await dialog.getByRole("button", { name: "Add account" }).click()
+    await expect(dialog).toBeHidden()
+  }
+  const move = page.getByRole("main").getByRole("button", { name: "Move money" })
+  await add("Checking", "Daily")
+  for (const path of ["/", "/accounts"]) {
+    await page.goto(path)
+    await expect(page.getByRole("main")).toContainText("Daily")
+    await expect(move).toBeHidden()
+  }
+  await add("Savings", "Rainy day")
+  await move.click()
+  await expect(dialog.getByRole("heading", { name: "Move money" })).toBeVisible()
+})
+
 test("a bill can be added, changed, paid and stopped, and pay can arrive", async ({ page }) => {
   await page.goto("/bills")
   const dialog = page.getByRole("dialog")

@@ -5,7 +5,7 @@ import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { closeDialog, openDialog, useOpenDialog, type OpenDialog } from "@/lib/dialogs"
-import { accountsOf } from "@/lib/finance/balances"
+import { accountsOf, canMove } from "@/lib/finance/balances"
 import { useAppState } from "@/lib/store"
 
 import { AccountForm } from "./account-form"
@@ -54,7 +54,7 @@ function Form({ dialog }: { dialog: OpenDialog }) {
       }
       return <TransactionForm transaction={dialog.transaction} account={dialog.account} />
     case "transfer":
-      if (!cash || state.accounts.length < 2) {
+      if (!canMove(state)) {
         return (
           <AccountFirst title="Move money" next={dialog}>
             {cash ? "It takes two accounts to move money between, and there is one so far." : "There is no checking or savings account to move it from yet."}

@@ -8,6 +8,7 @@ import { NumberTicker } from "@/components/ui/number-ticker"
 import { LeftADay } from "@/components/app/budgets/left-a-day"
 import { Panel } from "@/components/app/panel"
 import { openDialog } from "@/lib/dialogs"
+import { canMove } from "@/lib/finance/balances"
 import { nextPay, upcomingBills } from "@/lib/finance/bills"
 import { sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
@@ -89,13 +90,15 @@ export function LeftToSpend({ className }: { className?: string }) {
         ) : null}
       </dl>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid auto-cols-fr grid-flow-col gap-2">
         <Button size="lg" onClick={() => openDialog({ kind: "transaction" })}>
           <Plus data-icon="inline-start" /> Transaction
         </Button>
-        <Button size="lg" variant="outline" onClick={() => openDialog({ kind: "transfer" })}>
-          <ArrowLeftRight data-icon="inline-start" /> Move money
-        </Button>
+        {canMove(state) ? (
+          <Button size="lg" variant="outline" onClick={() => openDialog({ kind: "transfer" })}>
+            <ArrowLeftRight data-icon="inline-start" /> Move money
+          </Button>
+        ) : null}
       </div>
     </Panel>
   )
