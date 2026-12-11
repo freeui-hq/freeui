@@ -27,7 +27,7 @@ export type ReviewItem = {
   before?: string
 }
 
-export interface ReviewQueueProps extends Omit<React.ComponentProps<"section">, "ref" | "children" | "title"> {
+export interface ReviewQueueProps extends Omit<React.ComponentProps<"section">, "children" | "title"> {
   /** The heading over the list. */
   title?: string
   /** What is waiting, first things first. Take one out once it is approved or sent back. */
@@ -197,11 +197,13 @@ export function ReviewQueue({
   hotkeys = true,
   empty,
   className,
+  ref,
   ...props
 }: ReviewQueueProps) {
   const id = React.useId()
   const reduce = useReducedMotion()
   const sectionRef = React.useRef<HTMLElement>(null)
+  React.useImperativeHandle(ref, () => sectionRef.current!)
   const emptyRef = React.useRef<HTMLDivElement>(null)
 
   // What has been decided goes at once, and comes back if the app could not save it. It is
@@ -306,7 +308,7 @@ export function ReviewQueue({
           detailLabel="Draft"
           list={
             <div className="flex h-full min-h-0 flex-col">
-              <div className="flex h-17 shrink-0 items-center gap-2 border-b px-5">
+              <div className="flex h-17 shrink-0 items-center gap-2 px-5 @max-2xl/split:border-b @4xl/split:border-b">
                 <h2 id={`${id}-title`} className="text-sm font-medium">
                   {title}
                 </h2>

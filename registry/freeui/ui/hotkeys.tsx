@@ -50,8 +50,8 @@ function matches(press: string[], event: KeyboardEvent) {
   const [mod, apple] = [press.includes("mod"), isApple()]
   // AltGr, which types marks on many keyboards, comes as Ctrl and Alt.
   const altGr = event.getModifierState("AltGraph")
-  // On one keyboard or another, a mark such as ? takes Shift or Alt to type.
-  const isMark = /^[^\p{L}\p{N}]$/u.test(key)
+  // On one keyboard or another, a mark such as ? takes Shift or Alt to type, and so does a digit.
+  const isMark = /^[^\p{L}\p{N}]$/u.test(key) || (/^\d$/.test(key) && event.key === key)
   return (
     event.metaKey === (press.includes("meta") || (mod && apple)) &&
     (event.ctrlKey && !altGr) === (press.includes("ctrl") || (mod && !apple)) &&

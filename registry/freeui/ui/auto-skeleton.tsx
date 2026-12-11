@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-export interface AutoSkeletonProps extends Omit<React.ComponentProps<"div">, "ref"> {
+export interface AutoSkeletonProps extends React.ComponentProps<"div"> {
   /** Whether the skeleton shows. */
   loading: boolean
   /** What screen readers hear meanwhile. */
@@ -149,8 +149,9 @@ const STYLES = `
  * while `loading` is true each line of its text becomes a bar and each picture and button a block,
  * where they will be and as large, so there is no second layout to keep in step.
  */
-export function AutoSkeleton({ loading, label = "Loading", className, children, ...props }: AutoSkeletonProps) {
+export function AutoSkeleton({ loading, label = "Loading", className, children, ref, ...props }: AutoSkeletonProps) {
   const root = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => root.current!)
   const content = React.useRef<HTMLDivElement>(null)
   const [bones, setBones] = React.useState<Bone[] | null>(null)
   // What was never loading has nothing to fade in from.

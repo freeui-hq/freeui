@@ -194,12 +194,13 @@ function Panel({
     const onOutside = (event: Event) => {
       if (!isInside(event.target)) latest.current.onClose(false)
     }
-    // Escape closes the last one opened and nothing else. The window sees a key first, while it is
-    // capturing, ahead of a dialog that the panel sits in.
+    // Escape closes the one that focus is in, or else the last, and nothing else. The window sees a
+    // key first, while it is capturing, ahead of a dialog that the panel sits in.
     const onEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.isComposing) return
-      const open = document.querySelectorAll("[data-slot='animated-popover']:popover-open")
-      if (open[open.length - 1] !== panel) return
+      const open = Array.from(document.querySelectorAll("[data-slot='animated-popover']:popover-open"))
+      const focused = open.filter((each) => each.contains(document.activeElement))
+      if ((focused.at(-1) ?? open.at(-1)) !== panel) return
       // What was opened in it closes first, such as a dialog or the list of a field.
       if (panel.querySelector("[popover]:popover-open, dialog:modal")) return
       event.preventDefault()

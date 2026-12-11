@@ -83,7 +83,11 @@ export function StatusBadge({
   React.useLayoutEffect(() => {
     const element = word.current
     if (!element) return
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.ceil(entry?.borderBoxSize[0]?.inlineSize ?? 0)))
+    const observer = new ResizeObserver(([entry]) => {
+      const size = entry?.borderBoxSize[0]?.inlineSize
+      // It has none on a page that is left, which Next.js keeps.
+      if (size) setWidth(Math.ceil(size))
+    })
     observer.observe(element)
     return () => observer.disconnect()
   }, [latest.count])

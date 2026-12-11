@@ -186,8 +186,17 @@ function leave(dialog: HTMLElement) {
   if (!dialogs.length) unlockPage?.()
 }
 
-/** A field or a button in the dialog whose list or panel is open. */
-const BUSY = "[aria-expanded='true']:is([aria-haspopup], [role='combobox'])"
+/** Whether a field or a button in a dialog has a list or a panel open in front of it. */
+function isBusy(dialog: HTMLElement) {
+  const owners = dialog.querySelectorAll("[aria-expanded='true']:is([aria-haspopup], [role='combobox'])")
+  return Array.from(owners).some((owner) => {
+    const opened = document.getElementById(owner.getAttribute("aria-controls") ?? "")
+    if (!opened || !dialog.contains(opened)) return true
+    // One that is in the dialog for good, as in a command palette, is not in front of it.
+    const panel = opened.closest("[popover]")
+    return panel !== null && panel !== dialog && dialog.contains(panel)
+  })
+}
 
 /** A dialog of Radix that this one was opened from, which is out of reach now. */
 const RADIX = ":is([inert], [inert] *):is([role='dialog'], [role='alertdialog'])[data-state='open']"
@@ -312,13 +321,12 @@ export function ModalDialog({
     const { signal } = listening
     const page = document.documentElement
     const isIn = ({ target }: Event) => dialog.contains(target as Node)
-    const isBusy = () => dialog.querySelector(BUSY) !== null
     const isEscape = (event: KeyboardEvent) =>
       event.key === "Escape" &&
       !event.isComposing &&
       dialogs.at(-1) === dialog &&
       (isIn(event) || event.target === document.body) &&
-      !isBusy()
+      !isBusy(dialog)
     let held: Event | undefined
 
     // What is in it hears the key first, and may take it. Then it closes the dialog and goes no
@@ -351,7 +359,7 @@ export function ModalDialog({
     window.addEventListener(
       "pointerdown",
       () => {
-        busy.current = isBusy()
+        busy.current = isBusy(dialog)
       },
       { signal, capture: true }
     )
