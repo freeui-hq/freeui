@@ -17,8 +17,8 @@ test("the totals count what the other pages do", async ({ page }) => {
 test("the totals of one account count what was moved into it and out", async ({ page }) => {
   await page.goto("/accounts/checking")
   const month = page.getByRole("region", { name: "December so far" })
-  await expect(month).toContainText("In$2,650.00")
-  await expect(month).toContainText("Out$3,446.40")
+  await expect(month).toContainText("Came in$2,650.00")
+  await expect(month).toContainText("Went out$3,446.40")
   await page.goto("/transactions?account=checking&month=2026-12")
   await expect(line(page)).toContainText("$2,650.00 in·$3,446.40 out")
 })
