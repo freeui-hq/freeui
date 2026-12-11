@@ -31,8 +31,11 @@ const EVENTS: CalendarEvent[] = [
 
 export default function EventCalendarDemo() {
   const [events, setEvents] = React.useState(EVENTS)
-  const [status, setStatus] = React.useState(
-    "Drag a post to another day, or press Space on it and use the arrow keys."
+  const [status, setStatus] = React.useState<React.ReactNode>(
+    <>
+      Drag a post to another day
+      <span className="pointer-coarse:hidden">, or press Space on it and use the arrow keys</span>.
+    </>
   )
 
   // Stands in for a server, which takes a moment, and will not publish in the past.

@@ -60,7 +60,7 @@ const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring
 const touch = "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5"
 
 // Amber: the theme's own, or one made from its red.
-const FLAG = "[--flag:var(--warning,oklch(from_var(--destructive)_l_calc(c*0.7)_70))]"
+const FLAG = "[--flag:var(--warning,oklch(from_var(--destructive)_calc(l+0.1)_calc(c*0.8)_75))]"
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
 
@@ -318,7 +318,7 @@ const Sentence = React.memo(function Sentence({ id, text, issue, marks, editable
 function IssueMark({ editable, expanded, children }: { editable: boolean; expanded: boolean; children: string }) {
   const className = cn(
     FLAG,
-    "relative -top-[0.06em] inline-flex h-[1.7em] max-w-full items-center rounded-full select-none bg-[color-mix(in_oklab,var(--flag)_14%,transparent)] px-[0.65em] align-middle text-[0.75em] leading-none font-medium whitespace-nowrap text-[color-mix(in_oklab,var(--flag)_70%,var(--foreground))]"
+    "relative -top-[0.06em] inline-flex h-[1.7em] max-w-full items-center rounded-full select-none bg-[color-mix(in_oklab,var(--flag)_14%,transparent)] px-[0.65em] align-middle text-[0.75em] leading-none font-medium whitespace-nowrap text-[color-mix(in_oklab,var(--flag)_62%,var(--foreground))]"
   )
   // A long one is cut short rather than wider than the draft.
   const words = <span className="truncate">{children}</span>
