@@ -166,25 +166,26 @@ export function UpcomingBills({
       {...props}
     >
       <div className="px-5 pt-5 pb-4">
-        {/* The date and the actions wrap under the heading only when they do not fit beside it. */}
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+        {/* The date and the actions wrap under the heading only when they do not fit beside it. The
+            heading's line is 2rem tall either way, so that cards beside each other line up. */}
+        <div className="flex flex-wrap justify-between gap-x-4">
           <div className="min-w-0 flex-auto">
-            <h2 id={headingId} className="text-sm font-medium">
+            <h2 id={headingId} className="py-1.5 text-sm font-medium">
               {title}
             </h2>
-            {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+            {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
           </div>
           {Number.isFinite(reference) || actions ? (
-            <div className="ms-auto flex flex-wrap items-baseline gap-x-4 gap-y-2">
+            <div className="ms-auto flex flex-wrap gap-x-4">
               {Number.isFinite(reference) ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="py-1.5 text-sm text-muted-foreground">
                   As of{" "}
                   <time dateTime={iso(reference)} suppressHydrationWarning>
                     {date({ month: "short", day: "numeric" }).format(reference * DAY)}
                   </time>
                 </p>
               ) : null}
-              {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+              {actions ? <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
             </div>
           ) : null}
         </div>

@@ -125,11 +125,12 @@ export function CashFlowChart({
       )}
       {...props}
     >
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1">
-        <h2 id={headingId} className="text-sm font-medium">
+      {/* The heading's line is 2rem tall, whatever is at its end, so that cards beside each other line up. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4">
+        <h2 id={headingId} className="py-1.5 text-sm font-medium">
           {title}
         </h2>
-        <div className="flex items-center gap-2">
+        <div className="flex h-8 items-center gap-2">
           {ranges.length > 1 ? (
             <SegmentedControl
               size="sm"

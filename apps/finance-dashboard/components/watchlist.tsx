@@ -220,17 +220,25 @@ export function Watchlist({
       className={cn("@container overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs", className)}
       {...props}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 pt-5 pb-4">
+      {/* The heading's line is 2rem tall, whatever is at its end, so that cards beside each other line up. */}
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-3 px-5 pt-5 pb-4">
         <div className="min-w-0 flex-1 basis-48">
-          <h2 id={headingId} className="text-sm font-medium">
+          <h2 id={headingId} className="py-1.5 text-sm font-medium">
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
         {items.length > 1 ? (
-          <SegmentedControl aria-label="Sort by" size="sm" value={sort} onValueChange={choose} options={OPTIONS} />
+          <SegmentedControl
+            aria-label="Sort by"
+            size="sm"
+            className="-my-0.5 self-start"
+            value={sort}
+            onValueChange={choose}
+            options={OPTIONS}
+          />
         ) : null}
-        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-2 self-start">{actions}</div> : null}
       </div>
       {rows.length ? (
         <ul role="list" className="divide-y border-t">
