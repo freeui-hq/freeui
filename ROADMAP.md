@@ -48,6 +48,7 @@ FreeUI wins on three things: everything is free (blocks and templates included),
 - [x] Call to Action with Aurora taking two equal actions, such as both app stores.
 - [x] Finance Dashboard: a six-page template (overview, transactions, accounts, investments, budgets, settings), five Charts and data components (Bar Chart, Donut Chart, Area Chart, Sparkline, Data Table) and eleven Dashboards blocks.
 - [x] Numbers and dates outside en-US: the server and the browser can format them differently, and neither is thrown away. `tests/hydration.spec.ts` holds every preview to it.
+- [x] What building a whole app with the blocks turned up: cards that line up, 44px to press on a touch screen, and charts that keep a small change looking small.
 
 ## Later: community
 
