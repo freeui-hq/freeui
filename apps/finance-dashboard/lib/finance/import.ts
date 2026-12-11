@@ -217,6 +217,12 @@ function guess(description: string) {
   return (["Transfers", "Income", ...SPENDING] as const).find(says)
 }
 
+/** Says what something is likely to be, by its description: what the last one like it was or, with none, what its words say. */
+export function likelyCategory(known: Transaction[]) {
+  const recall = remembering(known)
+  return (description: string) => recall(description)?.category ?? guess(description)
+}
+
 /**
  * Reads a bank's CSV export, for an account. Its columns are found by their names, and a
  * description that has been seen before, or has a shop's name in it, gets the category that had. So

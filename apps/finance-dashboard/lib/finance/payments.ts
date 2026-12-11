@@ -81,8 +81,11 @@ export function paidSince(state: State, first: string) {
 /** How many days there can be between the day a bill is due and the day it is paid. */
 const NEAR = 10
 
+/** A transaction that is not there yet. What it is may still have to be said. */
+type Draft = Omit<Transaction, "id" | "category"> & { category?: Transaction["category"] | undefined }
+
 /** Whether a transaction would pay something, by its account, its name and its amount. */
-function wouldPay(state: State, t: Omit<Transaction, "id">, { recurring: item, amount }: Occurrence) {
+function wouldPay(state: State, t: Draft, { recurring: item, amount }: Occurrence) {
   const isClose = Math.abs(Math.abs(t.amount) - amount) <= amount / 2
   // Whatever it is called, what a card is paid is its payment.
   if (t.category === "Transfers" && t.amount > 0 && cardPaidBy(state, item)?.id === t.account) return isClose
@@ -105,7 +108,7 @@ export const payableBy = (state: State, t: Transaction) =>
   )
 
 /** What each of some transactions pays, when that is something that is still to pay and is due about then. */
-export function billsPaidBy(state: State, payments: Omit<Transaction, "id">[]): (Occurrence | undefined)[] {
+export function billsPaidBy(state: State, payments: Draft[]): (Occurrence | undefined)[] {
   const far = (bill: Occurrence, t: { date: string }) => Math.abs(daysBetween(bill.due, t.date))
   const unpaid = new Map<string, Set<Occurrence>>()
   const unpaidIn = (month: string) => {

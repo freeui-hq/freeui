@@ -83,6 +83,20 @@ test("a form that is not filled in says what is missing", async ({ page }) => {
   await expect(dialog.getByLabel("Description")).toHaveAccessibleDescription("Say what it was for.")
 })
 
+test("a transaction is what its description says it is, until someone says otherwise", async ({ page }) => {
+  await page.goto("/transactions")
+  await page.getByRole("button", { name: "Add transaction" }).click()
+  const dialog = page.getByRole("dialog", { name: "Add a transaction" })
+  const category = dialog.getByLabel("Category")
+  await dialog.getByLabel("Description").fill("Juniper Market")
+  await expect(category).toHaveValue("Groceries")
+  await dialog.getByLabel("Description").fill("The chemist")
+  await expect(category).toHaveValue("Health")
+  await category.selectOption("Travel")
+  await dialog.getByLabel("Description").fill("Juniper Market")
+  await expect(category).toHaveValue("Travel")
+})
+
 test("an amount is read as it was meant, and asked about when it could mean two things", async ({ page }) => {
   await page.goto("/transactions")
   await page.getByRole("button", { name: "Add transaction" }).click()

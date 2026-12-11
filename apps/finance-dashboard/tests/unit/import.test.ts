@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 
-import { isSamePlace, parseCsv, readBankAmounts, readDate, readTransactions } from "@/lib/finance/import"
+import { isSamePlace, likelyCategory, parseCsv, readBankAmounts, readDate, readTransactions } from "@/lib/finance/import"
 import type { Transaction } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
@@ -238,6 +238,19 @@ describe("what a bank calls things", () => {
     expect(read(["Date,Description,Amount", ...lines].join("\n")).rows).toHaveLength(1000)
     expect(performance.now() - start).toBeLessThan(1000)
   })
+})
+
+describe("what something is, by its description,", () => {
+  const says = likelyCategory(someone.transactions)
+
+  test("is what the last one like it was, whatever its words say", () => {
+    expect(says("Juniper Market")).toBe("Groceries")
+    expect(says("Harbor Pharmacy")).toBe("Health")
+    const last = { ...someone.transactions[0]!, description: "Harbor Pharmacy", category: "Shopping" as const }
+    expect(likelyCategory([last, ...someone.transactions])("harbor pharmacy")).toBe("Shopping")
+  })
+  test("is a guess from its words, when there was none", () => expect(likelyCategory([])("The corner cafe")).toBe("Dining"))
+  test("is not known when neither says", () => expect([says("Somewhere new"), says("")]).toEqual([undefined, undefined]))
 })
 
 describe("banks' own ways", () => {

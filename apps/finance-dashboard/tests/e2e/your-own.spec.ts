@@ -134,6 +134,11 @@ test("a transaction asks for an account first, and then for itself", async ({ pa
   await dialog.getByRole("button", { name: "Add account" }).click()
   await dialog.getByLabel("Amount").fill("12.50")
   await dialog.getByLabel("Description").fill("Lunch")
+  // Nothing has been bought yet to guess from.
+  await dialog.getByRole("button", { name: "Add transaction" }).click()
+  await expect(dialog.getByLabel("Category")).toBeFocused()
+  await expect(dialog.getByLabel("Category")).toHaveAccessibleDescription("Say what it counts as.")
+  await dialog.getByLabel("Category").selectOption("Dining")
   await expect(dialog.getByLabel("Account")).toHaveValue(/^added-/)
   // What came before the account was added is in its balance, which stays as it is.
   await dialog.getByLabel("Date").fill("2026-11-30")

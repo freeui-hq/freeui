@@ -11,9 +11,10 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { Textarea } from "@/components/ui/textarea"
-import { CATEGORIES, SPENDING, type Category } from "@/lib/categories"
+import { CATEGORIES, type Category } from "@/lib/categories"
 import { closeDialog } from "@/lib/dialogs"
 import { accountName, accountOf, accountsOf } from "@/lib/finance/balances"
+import { likelyCategory } from "@/lib/finance/import"
 import { billsPaidBy, payableBy } from "@/lib/finance/payments"
 import { furthestBack } from "@/lib/finance/since"
 import { isSpending } from "@/lib/finance/spending"
@@ -21,7 +22,7 @@ import type { Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, parseAmount, writeAmount } from "@/lib/format"
 import { addTransactions, removeTransactions, updateTransaction, useAppState } from "@/lib/store"
 
-type Errors = { amount?: string; description?: string; date?: string }
+type Errors = { amount?: string; description?: string; category?: string; date?: string }
 
 /** Adds a transaction, or changes the one it is given. */
 export function TransactionForm({ transaction, account }: { transaction?: Transaction | undefined; account?: string | undefined }) {
@@ -29,9 +30,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
   const [direction, setDirection] = React.useState(transaction && transaction.amount > 0 ? "in" : "out")
   const [amount, setAmount] = React.useState(transaction ? writeAmount(Math.abs(transaction.amount)) : "")
   const [description, setDescription] = React.useState(transaction?.description ?? "")
-  // People often add a few of a kind, so it begins with what the last one was.
-  const usually = state.transactions.find(isSpending)?.category ?? SPENDING[0]!
-  const [picked, setPicked] = React.useState<Category>(transaction?.category ?? usually)
+  const [picked, setPicked] = React.useState(transaction?.category)
   // The transaction in the other account, when this one is a transfer.
   const other = state.transactions.find(({ id }) => id === transaction?.otherSide)
   const otherAccount = other && accountName(state, other.account)
@@ -56,7 +55,11 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     if (each === "Transfers") return transaction?.category === "Transfers"
     return !other && (each !== "Income" || direction === "in")
   })
-  const category = choices.includes(picked) ? picked : choices[0]!
+  // Until someone picks one, it is what the description says it is or, when that says nothing, what
+  // was bought last, since people often add a few of a kind.
+  const said = likelyCategory(state.transactions)(description)
+  const last = direction === "in" ? "Income" : state.transactions.find(isSpending)?.category
+  const category = [picked, said, last].find((each) => each && choices.includes(each))
   const isEarlier = date !== "" && date < (accountOf(state, from)?.since ?? state.since)
   // One that is new pays the bill it is called after. Any other, someone can say.
   const payable = transaction ? payableBy(state, transaction) : []
@@ -72,11 +75,12 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
     const found: Errors = {}
     if (!value) found.amount = `Enter an amount above zero, such as ${writeAmount(12.5)}.`
     if (!description.trim()) found.description = "Say what it was for."
+    if (!category) found.category = "Say what it counts as."
     if (!date || date > state.today) found.date = "Choose today or a day before."
     else if (date < furthestBack(state)) found.date = "Choose a day in the last ten years."
     setErrors(found)
     const first = Object.keys(found)[0]
-    if (first || !value) {
+    if (first || !value || !category) {
       form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
       return
     }
@@ -143,10 +147,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
           { value: "in", label: "Money in" },
         ]}
         value={direction}
-        onValueChange={(next) => {
-          setDirection(next)
-          if (!transaction) setPicked(next === "in" ? "Income" : usually)
-        }}
+        onValueChange={setDirection}
       />
 
       <AmountField
@@ -180,9 +181,16 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
       </Field>
 
       <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
-        <Field label="Category">
+        <Field label="Category" error={category ? undefined : errors.category}>
           {(control) => (
-            <NativeSelect {...control} className="w-full" value={category} onChange={(event) => setPicked(event.target.value as Category)}>
+            <NativeSelect
+              {...control}
+              name="category"
+              className="w-full"
+              value={category ?? ""}
+              onChange={(event) => setPicked(event.target.value as Category)}
+            >
+              {category ? null : <NativeSelectOption value="">Choose a category</NativeSelectOption>}
               {choices.map((each) => (
                 <NativeSelectOption key={each}>{each}</NativeSelectOption>
               ))}
