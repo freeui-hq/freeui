@@ -83,30 +83,21 @@ function Growing({ children }: { children: React.ReactNode }) {
   const reduce = useReducedMotion()
   const ref = React.useRef<HTMLDivElement>(null)
   const height = useMotionValue(0)
-  // In whole px, as the popover around it measures it.
-  const shown = useTransform(height, (value) => Math.round(value) || "auto")
+  const shown = useTransform(height, (value) => value || "auto")
 
   React.useLayoutEffect(() => {
     const content = ref.current
-    const box = content?.parentElement
-    if (!content || !box) return
+    if (!content) return
     let target = 0
-    let frame = 0
     const observer = new ResizeObserver(() => {
       const next = content.offsetHeight
-      if (next !== target) {
-        if (target && !reduce) animate(height, next, SPRING)
-        else height.jump(next)
-        target = next
-      }
-      // The popover keeps the height it had until something scrolls, so it is told of this too.
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => box.dispatchEvent(new Event("scroll")))
+      if (next === target) return
+      if (target && !reduce) animate(height, next, SPRING)
+      else height.jump(next)
+      target = next
     })
     observer.observe(content)
-    observer.observe(box)
     return () => {
-      cancelAnimationFrame(frame)
       observer.disconnect()
       height.stop()
     }
