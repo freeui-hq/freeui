@@ -1,4 +1,5 @@
 import { DocsSidebar, type SidebarSection } from "@/components/site/docs-sidebar"
+import { apps } from "@/registry/apps"
 import { blockCategories, componentCategories, getEntries } from "@/registry/catalog"
 
 function sections(): SidebarSection[] {
@@ -24,7 +25,10 @@ function sections(): SidebarSection[] {
     },
     {
       title: "Templates",
-      items: templates.map((entry) => ({ href: `/templates/${entry.name}`, label: entry.title })),
+      items: [
+        ...apps.map((app) => ({ href: `/templates#${app.name}`, label: app.title.split(",")[0]! })),
+        ...templates.map((entry) => ({ href: `/templates/${entry.name}`, label: entry.title })),
+      ],
     },
     {
       title: "Components",

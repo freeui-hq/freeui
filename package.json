@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "pnpm registry:build && next dev",
     "build": "pnpm registry:build && next build",
-    "deploy:site": "pnpm build && wrangler deploy",
+    "build:apps": "node scripts/build-apps.mjs",
+    "deploy:site": "pnpm build && pnpm build:apps && wrangler deploy",
     "preview": "wrangler dev",
     "smoke": "node scripts/smoke.mjs",
     "visual": "playwright test",

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Projects of their own, with stylesheets of their own. */
+@source not "../apps";
 
 @custom-variant dark (&:is(.dark *));
 

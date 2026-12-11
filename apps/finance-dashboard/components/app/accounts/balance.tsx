@@ -1,0 +1,57 @@
+"use client"
+
+import * as React from "react"
+
+import { Panel } from "@/components/app/panel"
+import { AreaChart } from "@/components/ui/area-chart"
+import { NumberTicker } from "@/components/ui/number-ticker"
+import { CURRENCY, LOCALE } from "@/lib/config"
+import { historyOf, lastMonths } from "@/lib/finance/accounts"
+import type { Account } from "@/lib/finance/types"
+import { leastRange } from "@/lib/finance/waterline"
+import { formatRise, inThePast, tickerMoney } from "@/lib/format"
+import { useAppState } from "@/lib/store"
+import { cn } from "@/lib/utils"
+
+import { RangeControl } from "./range"
+
+const TITLES: Record<Account["kind"], string> = { checking: "Balance", savings: "Balance", credit: "Owed", brokerage: "Value" }
+
+/** What an account holds, and how that came about. */
+export function Balance({ account }: { account: Account }) {
+  const state = useAppState()
+  const history = historyOf(state, account)
+  const [months, setMonths] = React.useState(3)
+  const points = lastMonths(history, months)
+  const first = points[0]?.value ?? 0
+  const now = points.at(-1)?.value ?? 0
+
+  const owes = account.kind === "credit"
+  const title = owes && now < 0 ? "In credit" : TITLES[account.kind]
+
+  return (
+    <Panel title={title} actions={<RangeControl months={months} onChange={setMonths} />}>
+      <div>
+        <p className={cn("text-4xl font-semibold tracking-tight", !owes && now < 0 && "text-destructive")}>
+          <NumberTicker value={owes ? Math.abs(now) : now} {...tickerMoney} />
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          <span className="font-medium text-foreground tabular-nums">
+            {formatRise(first, now)}
+          </span>{" "}
+          {inThePast(state, months)}
+        </p>
+      </div>
+      <AreaChart
+        series={[{ id: account.id, label: TITLES[account.kind], points }]}
+        // Down to zero shows how much there is. A portfolio hardly moves at that scale, so its line fits the chart instead.
+        variant={account.kind === "brokerage" ? "line" : "area"}
+        minRange={leastRange(points.map(({ value }) => value), account.kind)}
+        label={`${account.name} ${inThePast(state, months)}`}
+        height={260}
+        currency={CURRENCY}
+        locale={LOCALE}
+      />
+    </Panel>
+  )
+}
