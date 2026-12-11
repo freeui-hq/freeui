@@ -167,7 +167,7 @@ function TemplateSection() {
               href={href}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors pointer-coarse:py-3 outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               {label}
               <ArrowUpRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />

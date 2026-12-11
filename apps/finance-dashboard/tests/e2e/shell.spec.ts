@@ -22,6 +22,16 @@ test("search finds a page, the money and a thing to do", async ({ page }) => {
   }
 })
 
+test("search puts what starts with the words before what has them inside", async ({ page }) => {
+  await page.goto("/")
+  await page.keyboard.press("ControlOrMeta+k")
+  await page.getByRole("dialog", { name: `Search ${APP_NAME}` }).getByRole("combobox").fill("car")
+  const found = page.getByRole("option")
+  await expect(found.first()).toHaveText("Cards")
+  // Which some call healthcare.
+  await expect(found.last()).toHaveText("Health")
+})
+
 test("the menu reaches every page without loading it anew", async ({ page, isMobile }) => {
   await page.goto("/")
   await page.evaluate(() => Object.assign(window, { kept: true }))

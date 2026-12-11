@@ -42,6 +42,7 @@ Halcyon is a personal finance app: accounts, spending, budgets, bills, goals and
 - Set figures in `tabular-nums`. That lines them up and is also what Hide amounts blurs, so leave it off dates.
 - A change people make answers with a toast, and one that removes something offers Undo.
 - Every control works with the keyboard, has a visible focus ring and a name. Colour never carries meaning alone.
+- A finger has 44px to press. On a touch screen `app/globals.css` gives every button and link that much, so leave room between two of them there, with `pointer-coarse:`.
 - When what has the focus goes, as a bill's Pay button does, `lib/focus.ts` passes it to the next one in the list or to the heading. So lists are `<ul>` or `<table>`, in a `Panel` or another `<section>` with a heading.
 - Motion answers an action or draws the eye once. Ease `[0.22, 1, 0.36, 1]`. `useReducedMotion` or a media query turns it off.
 - Every page works at 360px wide without scrolling sideways, in light and dark.

@@ -33,12 +33,12 @@ export function CategoryTrends({ period }: { period: Period }) {
           <li key={category} className="flex min-w-0 flex-col gap-3">
             <div className="flex flex-col gap-x-3 @4xl:flex-row @4xl:items-center print:flex-row print:items-center">
               <CategoryMark category={category} className="@max-4xl:hidden" />
-              <h3 className="min-w-0 flex-1 truncate text-sm font-medium">
+              <h3 className="flex min-w-0 flex-1 text-sm font-medium">
                 <Link
                   href={transactionsPath({ category, ...period })}
-                  className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="min-w-0 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
-                  {category}
+                  <span className="block truncate">{category}</span>
                 </Link>
               </h3>
               <div className="@4xl:text-end print:text-end">

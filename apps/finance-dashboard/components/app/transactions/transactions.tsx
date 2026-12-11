@@ -93,7 +93,7 @@ export function Transactions() {
         title="Transactions"
         description={
           name || days ? (
-            <span className="mt-2 flex flex-wrap gap-2">
+            <span className="mt-2 flex flex-wrap gap-2 pointer-coarse:gap-y-4">
               {name ? <Clear what={name} onClick={() => ask({ name: null })} /> : null}
               {days ? <Clear what={formatPeriod(days)} onClick={() => ask({ month: null, from: null, to: null })} /> : null}
             </span>

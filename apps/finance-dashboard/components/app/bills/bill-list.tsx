@@ -37,7 +37,7 @@ function Day({ item }: { item: Occurrence }) {
         item.status === "overdue" ? lookOf(item).chip : "bg-muted"
       )}
     >
-      <span className="text-[0.625rem] font-medium uppercase">{formatDate(item.due, "weekday")}</span>
+      <span className="text-[0.625rem] font-medium uppercase max-sm:text-[0.6875rem]">{formatDate(item.due, "weekday")}</span>
       <span className="mt-1 text-sm font-semibold">{dayOfMonth(item.due)}</span>
     </span>
   )
@@ -103,7 +103,7 @@ function Row({
 /** One that is done with: a line, and quiet. */
 function DoneRow({ item }: { item: Occurrence }) {
   return (
-    <li className={cn(ROW, "py-1.5 text-muted-foreground")}>
+    <li className={cn(ROW, "py-1.5 text-muted-foreground pointer-coarse:py-3")}>
       <span aria-hidden className="grid w-10 shrink-0 place-items-center">
         <Check className="size-4" strokeWidth={1.75} />
       </span>

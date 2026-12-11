@@ -122,7 +122,7 @@ function Detail({ category, month, onClose }: { category: Spending; month: strin
                   <button
                     type="button"
                     onClick={() => openDialog({ kind: "transaction", transaction: t })}
-                    className="flex w-full items-baseline gap-3 rounded-lg px-2.5 py-2 text-start transition-colors outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    className="flex w-full items-baseline gap-3 rounded-lg px-2.5 py-2 text-start transition-colors pointer-coarse:py-3 outline-none hover:bg-muted/70 focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
                     <span className="w-12 shrink-0 text-xs text-muted-foreground">{formatDate(t.date)}</span>
                     <span className="min-w-0 flex-1 truncate">{t.description}</span>

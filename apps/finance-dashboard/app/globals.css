@@ -153,6 +153,29 @@
   :is([data-slot="input"], [data-slot="native-select"]) {
     min-height: 2.25rem;
   }
+  /*
+   * A finger has at least 44px to press. Fields and the buttons of a dialog are that tall, and around
+   * anything smaller there is an edge to press that nobody sees. What has one of its own keeps it, as
+   * FreeUI's blocks do, and a name that all of its row presses.
+   */
+  @media (pointer: coarse) {
+    :is([data-slot="input"], [data-slot="native-select"], textarea, label:has([role="switch"], [role="checkbox"])),
+    :is([data-slot="hold-button"], [data-slot="dropdown-menu-item"]),
+    [role="dialog"] :is([data-slot="button"], [data-slot="dialog-close"]):not([data-slot="dialog-content"] > *) {
+      min-height: 2.75rem;
+    }
+    :is(a, button):not([class*="after:"]) {
+      position: relative;
+      &::after {
+        content: "";
+        position: absolute;
+        inset: min(0px, 50% - 1.375rem);
+      }
+    }
+    :is([data-slot="switch"], [data-slot="checkbox"], [data-slot="slider-thumb"])::after {
+      inset: min(0px, 50% - 1.375rem) !important;
+    }
+  }
 }
 
 /*

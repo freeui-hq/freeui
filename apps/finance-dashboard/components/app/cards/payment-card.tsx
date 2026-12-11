@@ -113,7 +113,7 @@ export function PaymentCard({ card, className }: { card: Card; className?: strin
         <div className="absolute inset-0 rounded-[inherit] shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_0_0_1px_rgb(255_255_255/0.1),inset_0_-1px_0_rgb(0_0_0/0.25)]" />
 
         {/* Everything on it is sized by its width, so it is the same card at any size. */}
-        <div className="absolute inset-0 flex flex-col justify-between p-[6.6cqi] text-[3.2cqi] leading-tight">
+        <div className="absolute inset-0 flex flex-col justify-between p-[6.6cqi] text-[max(3.2cqi,0.6875rem)] leading-tight">
           <div className="flex items-center justify-between gap-[4cqi]">
             <p className="truncate text-[4.8cqi] font-semibold tracking-tight">{card.name}</p>
             {card.frozen ? (

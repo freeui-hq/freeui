@@ -19,6 +19,8 @@ export function Details({ account }: { account: Account }) {
   return (
     <Panel
       title="Details"
+      // Room for a finger between the button and the one under it.
+      className="pointer-coarse:gap-6"
       actions={
         <Button variant="ghost" className="-me-2.5 text-muted-foreground" onClick={() => openDialog({ kind: "account", account })}>
           Change

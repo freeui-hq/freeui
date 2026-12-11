@@ -87,6 +87,8 @@ function LimitsForm({ onDone }: { onDone: () => void }) {
                       type="button"
                       size="xs"
                       variant="link"
+                      // No taller on a touch screen, where a dialog's buttons are: it is part of a line.
+                      className="min-h-0"
                       onClick={(event) => {
                         // This button goes away, so focus moves to its row. Not to the limit, which would
                         // bring up a phone's keyboard.

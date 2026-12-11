@@ -38,8 +38,11 @@ const SAMPLE = `data:text/csv;charset=utf-8,${encodeURIComponent(
 /** The part of the dialog that scrolls, with room in it for a focus ring. */
 const BODY = "-mx-5 -mt-1 flex min-h-0 flex-col overflow-y-auto px-5 pt-1"
 
-const LINK =
-  "cursor-pointer rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+const LINK = cn(
+  "cursor-pointer rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50",
+  // One of them is a label, which globals.css gives nothing around it to press.
+  "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3.25"
+)
 
 /** Takes the focus as it comes, since what had it has gone. */
 const focus = (element: HTMLElement | null) => element?.focus()

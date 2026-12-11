@@ -41,7 +41,7 @@ export function MonthSwitcher({
         disabled={end}
         focusableWhenDisabled
         onClick={() => onChange(to)}
-        className="data-disabled:opacity-35"
+        className="data-disabled:opacity-35 pointer-coarse:w-11"
       >
         {by < 0 ? <ChevronLeft /> : <ChevronRight />}
       </Button>

@@ -107,7 +107,7 @@ export function MonthBars({
               />
               {labelled && chosen && figure !== null ? (
                 <span
-                  className={cn("absolute inset-x-0 mb-1 text-center text-[0.625rem] font-medium tabular-nums @md:text-xs", fade)}
+                  className={cn("absolute inset-x-0 mb-1 text-center text-[0.625rem] font-medium tabular-nums max-sm:text-[0.6875rem] @md:text-xs", fade)}
                   style={{ bottom: percent(Math.max(0, value) - low) }}
                 >
                   {format(value)}
