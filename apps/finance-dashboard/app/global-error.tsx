@@ -21,7 +21,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
       <body>
         <title>{APP_NAME}</title>
         <main className="flex min-h-dvh flex-col items-center justify-center p-5 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">{APP_NAME} ran aground</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{APP_NAME} could not be shown</h1>
           <p className="mt-2 max-w-md text-sm text-pretty text-muted-foreground">
             Something went wrong, and there is nothing to show.
           </p>

@@ -29,24 +29,16 @@ export default function TemplatesPage() {
       <header className="flex max-w-2xl flex-col gap-3">
         <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Templates</h1>
         <p className="text-lg text-muted-foreground">
-          Finished apps and sites made of FreeUI blocks. One command, and you start from something whole
-          and change the words.
+          Finished sites made of FreeUI blocks and, at the end,{" "}
+          <a
+            href="#apps"
+            className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            a whole app
+          </a>
+          . One command, and you start from something whole and change the words.
         </p>
       </header>
-
-      <section aria-labelledby="apps" className="flex flex-col gap-5">
-        <div className="flex max-w-2xl flex-col gap-1">
-          <h2 id="apps" className="font-display scroll-mt-24 text-2xl font-semibold tracking-tight">
-            Whole apps
-          </h2>
-          <p className="text-muted-foreground">
-            Projects of their own, with data, tests and every screen. Start a new app from one.
-          </p>
-        </div>
-        {apps.map((app) => (
-          <AppCard key={app.name} app={app} />
-        ))}
-      </section>
 
       <section aria-labelledby="sites" className="grid gap-6">
         <div className="flex max-w-2xl flex-col gap-1">
@@ -70,6 +62,20 @@ export default function TemplatesPage() {
               <span className="mt-2 text-sm text-muted-foreground">{contents(entry)}</span>
             </div>
           </Link>
+        ))}
+      </section>
+
+      <section aria-labelledby="apps" className="flex flex-col gap-5">
+        <div className="flex max-w-2xl flex-col gap-1">
+          <h2 id="apps" className="font-display scroll-mt-24 text-2xl font-semibold tracking-tight">
+            Whole apps
+          </h2>
+          <p className="text-muted-foreground">
+            Projects of their own, with data, tests and every screen. Start a new app from one.
+          </p>
+        </div>
+        {apps.map((app) => (
+          <AppCard key={app.name} app={app} />
         ))}
       </section>
     </div>

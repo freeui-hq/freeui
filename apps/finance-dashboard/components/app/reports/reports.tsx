@@ -1,14 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { ArrowDownToLine, Printer } from "lucide-react"
+import { ArrowDownToLine, ChartNoAxesColumn, Plus, Printer } from "lucide-react"
 
+import { Empty } from "@/components/app/empty"
 import { PageHeader } from "@/components/app/page-header"
 import { toast } from "@/components/app/toast"
 import { Button } from "@/components/ui/button"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { useAddress } from "@/lib/address"
 import { APP_NAME } from "@/lib/config"
+import { openDialog } from "@/lib/dialogs"
 import { monthOf } from "@/lib/finance/dates"
 import { firstMonth } from "@/lib/finance/planning"
 import { lastMonths, monthSoFar, reportCsv, totalsIn } from "@/lib/finance/reports"
@@ -20,7 +22,6 @@ import { cn } from "@/lib/utils"
 
 import { CategoryTrends } from "./category-trends"
 import { Kept } from "./kept"
-import { NoReports } from "./no-reports"
 import { Streams } from "./streams"
 import { TopPlaces } from "./top-places"
 import { YearByDay } from "./year-by-day"
@@ -75,7 +76,17 @@ export function Reports() {
     return (
       <div className="flex flex-col gap-6">
         <PageHeader title="Reports" description={ABOUT} />
-        <NoReports />
+        <Empty
+          icon={ChartNoAxesColumn}
+          title="Nothing has come in or gone out yet"
+          action={
+            <Button size="lg" onClick={() => openDialog({ kind: "transaction" })}>
+              <Plus data-icon="inline-start" /> Add a transaction
+            </Button>
+          }
+        >
+          Add what you are paid and what you spend, and see here where it comes from, and what becomes of it.
+        </Empty>
       </div>
     )
   }

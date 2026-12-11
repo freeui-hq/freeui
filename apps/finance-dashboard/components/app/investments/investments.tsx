@@ -1,9 +1,9 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { Building2, Plus, Sprout, TrendingUp } from "lucide-react"
+import { Plus, TrendingUp } from "lucide-react"
 
-import { Afloat, Empty } from "@/components/app/empty"
+import { Empty } from "@/components/app/empty"
 import { AccountTiles } from "@/components/app/overview/account-tiles"
 import { PageHeader } from "@/components/app/page-header"
 import { PortfolioPerformance } from "@/components/portfolio-performance"
@@ -37,7 +37,7 @@ export function Investments() {
           <AccountTiles kinds={["brokerage"]} />
         ) : (
           <Empty
-            drawing={<Afloat icons={[Sprout, TrendingUp, Building2]} />}
+            icon={TrendingUp}
             title="Nothing invested yet"
             action={
               <Button size="lg" onClick={() => openDialog({ kind: "account", account: "brokerage" })}>

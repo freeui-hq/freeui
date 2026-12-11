@@ -26,8 +26,8 @@ function sections(): SidebarSection[] {
     {
       title: "Templates",
       items: [
-        ...apps.map((app) => ({ href: `/templates#${app.name}`, label: app.title.split(",")[0]! })),
         ...templates.map((entry) => ({ href: `/templates/${entry.name}`, label: entry.title })),
+        ...apps.map((app) => ({ href: `/templates#${app.name}`, label: app.title.split(",")[0]! })),
       ],
     },
     {

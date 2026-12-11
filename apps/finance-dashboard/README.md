@@ -5,7 +5,7 @@ A personal finance app to start yours from: accounts, cards, transactions, budge
 Built with [FreeUI](https://freeui.dev), [shadcn/ui](https://ui.shadcn.com), Next.js 16, React 19, Tailwind CSS 4 and Motion. Every file is yours. MIT.
 
 <p>
-  <img src="./docs/overview-light.webp" width="49%" alt="The overview in the light theme: net worth drawn as the surface of calm water, what is left to spend this month, what needs attention, and every account" />
+  <img src="./docs/overview-light.webp" width="49%" alt="The overview in the light theme: net worth over six months, what is left to spend this month, what needs attention, and every account" />
   <img src="./docs/overview-dark.webp" width="49%" alt="The same page in the dark theme" />
 </p>
 
@@ -40,7 +40,7 @@ Also: search over everything (<kbd>⌘K</kbd>), an eye in the top bar that hides
 
 ## Make it yours
 
-**Name and look.** The name, currency and locale are in `lib/config.ts`, the mark in `components/app/logo.tsx`, and every colour in `app/globals.css`, as [shadcn/ui tokens](https://ui.shadcn.com/docs/theming). FreeUI's [theme builder](https://freeui.dev/themes) writes a set for you. The icons of its tab are `app/icon.svg` and `app/apple-icon.png`, the colour around it is in `app/layout.tsx`, and what the sign-in pages say beside the form is in `app/(auth)/layout.tsx`.
+**Name and look.** The name, currency and locale are in `lib/config.ts`, the mark in `components/app/logo.tsx`, and every colour in `app/globals.css`, as [shadcn/ui tokens](https://ui.shadcn.com/docs/theming). They are FreeUI's own, and its [theme builder](https://freeui.dev/themes) writes another set for you. The bank cards take theirs from them too. The icons of its tab are `app/icon.svg` and `app/apple-icon.png`, the colour around it is in `app/layout.tsx`, and the two photographs, beside the sign-in form and where there is no account yet, are in `public/photos`.
 
 **Categories.** What money is spent on is one list, in `lib/categories.ts`.
 

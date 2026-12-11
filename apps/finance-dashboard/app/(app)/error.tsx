@@ -14,7 +14,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">This page ran aground</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">This page could not be shown</h1>
       <p className="mt-2 max-w-md text-sm text-pretty text-muted-foreground">
         Something went wrong while drawing it. Your data is safe. Try again, or pick another page from the menu.
       </p>

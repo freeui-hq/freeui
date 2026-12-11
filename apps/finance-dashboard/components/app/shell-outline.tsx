@@ -18,7 +18,7 @@ export function ShellOutline() {
           <p role="status" className="text-sm text-muted-foreground">
             Fetching your accounts
           </p>
-          <div className="h-96 rounded-3xl bg-muted" />
+          <div className="h-96 rounded-2xl bg-muted" />
         </main>
       </div>
     </div>

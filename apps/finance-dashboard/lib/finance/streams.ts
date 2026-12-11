@@ -12,19 +12,17 @@ export type Flow = { id: string; label: string; amount: number; of?: { category:
 export type Stream = Flow & {
   /** Where the middle of its outer end is, in px from the top. */
   y: number
+  /** Where the top of its other end is, where the streams meet. */
+  meets: number
   thickness: number
   /** Its outline, as an SVG path. */
   shape: string
-  /** The line along its top and, on the left, those of the streams it runs on into. */
-  surfaces: string[]
-  /** Fainter lines at depths under each surface, as on a sea chart. A wider stream has more. */
-  contours: string[]
 }
 
 export type Basin = {
   width: number
   height: number
-  /** How much of the height the streams leave to the water between them and around them. */
+  /** How much of the height the streams leave clear, between them and around them. */
   clear: number
   /** How far from the left the streams run together. */
   meet: number
@@ -84,29 +82,11 @@ function bend(x1: number, y1: number, x2: number, y2: number) {
   return `C${middle},${round(y1)} ${middle},${round(y2)} ${round(x2)},${round(y2)}`
 }
 
-/** Draws a stream from x1, y1 to x2, y2, which are its top, with lines at depths below that. */
-function draw(
-  { flow, thickness, outer }: Placed,
-  [x1, y1, x2, y2]: [number, number, number, number],
-  depths: { surfaces: number[]; contours: number[] }
-): Stream {
-  const line = (depth: number) => `M${round(x1)},${round(y1 + depth)}${bend(x1, y1 + depth, x2, y2 + depth)}`
+/** Draws a stream from x1, y1 to x2, y2, which are its top. */
+function draw({ flow, thickness, outer, inner }: Placed, [x1, y1, x2, y2]: [number, number, number, number]): Stream {
+  const top = `M${round(x1)},${round(y1)}${bend(x1, y1, x2, y2)}`
   const bottom = `L${round(x2)},${round(y2 + thickness)}${bend(x2, y2 + thickness, x1, y1 + thickness)}`
-  return {
-    ...flow,
-    y: round(outer + thickness / 2),
-    thickness: round(thickness),
-    shape: `${line(0)}${bottom}Z`,
-    surfaces: depths.surfaces.map(line),
-    contours: depths.contours.map(line),
-  }
-}
-
-/** The depths of the contours in a stream this thick, wider apart as they go down: 14, 32, 54, 80. */
-function contoursIn(thickness: number) {
-  const depths: number[] = []
-  for (let n = 1; 2 * n * (n + 6) < thickness - 6; n++) depths.push(2 * n * (n + 6))
-  return depths
+  return { ...flow, y: round(outer + thickness / 2), meets: round(inner), thickness: round(thickness), shape: `${top}${bottom}Z` }
 }
 
 /** Lays out the streams. The two sides should come to the same amount, as they meet in the middle. */
@@ -115,27 +95,9 @@ export function layStreams(sources: Flow[], uses: Flow[], basin: Basin): { sourc
   const { width, meet } = basin
   const filled = basin.height - basin.clear
   const scale = Math.min(scaleOf(sources, filled, basin.sources), scaleOf(uses, filled, basin.uses))
-  const left = place(sources, scale, basin, basin.sources)
-  const right = place(uses, scale, basin, basin.uses)
-
-  // A line on one side carries on into the other, so the two read as one river.
-  const inside = (stream: Placed, lines: number[]) =>
-    lines.map((y) => y - stream.inner).filter((depth) => depth > 1 && depth < stream.thickness - 1)
-  const tops = (streams: Placed[]) => streams.map((stream) => stream.inner)
-  const depths = right.flatMap((use) => contoursIn(use.thickness).map((depth) => use.inner + depth))
   return {
-    sources: left.map((source) =>
-      draw(source, [0, source.outer, meet, source.inner], {
-        surfaces: [0, ...inside(source, tops(right))],
-        contours: inside(source, depths),
-      })
-    ),
-    uses: right.map((use) =>
-      draw(use, [meet, use.inner, width, use.outer], {
-        surfaces: [0],
-        contours: [...contoursIn(use.thickness), ...inside(use, tops(left))],
-      })
-    ),
+    sources: place(sources, scale, basin, basin.sources).map((source) => draw(source, [0, source.outer, meet, source.inner])),
+    uses: place(uses, scale, basin, basin.uses).map((use) => draw(use, [meet, use.inner, width, use.outer])),
   }
 }
 

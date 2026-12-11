@@ -2,9 +2,9 @@
 
 import * as React from "react"
 import { flushSync } from "react-dom"
-import { Banknote, House, Music, Plus } from "lucide-react"
+import { CalendarClock, Plus } from "lucide-react"
 
-import { Afloat, Empty } from "@/components/app/empty"
+import { Empty } from "@/components/app/empty"
 import { PageHeader } from "@/components/app/page-header"
 import { Button } from "@/components/ui/button"
 import { monthAsked, useAddress } from "@/lib/address"
@@ -70,7 +70,7 @@ export function Bills() {
         </div>
         {isEmpty ? (
           <Empty
-            drawing={<Afloat icons={[House, Banknote, Music]} />}
+            icon={CalendarClock}
             title="No bills yet"
             action={add}
             // Before the calendar, where the two are one above the other.

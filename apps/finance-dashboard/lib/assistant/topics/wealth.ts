@@ -6,6 +6,7 @@ import {
   cashOn,
   inCreditOn,
   lastDays,
+  leastRange,
   netWorthHistory,
   netWorthOn,
   owedOn,
@@ -17,7 +18,6 @@ import { cents, changeBetween, hasPercent, sum } from "@/lib/finance/money"
 import { leftToSpend } from "@/lib/finance/planning"
 import { portfolioOn, positions } from "@/lib/finance/portfolio"
 import type { Account, State } from "@/lib/finance/types"
-import { leastRange } from "@/lib/finance/waterline"
 import { formatChange, formatFineChange, formatMoney, formatPercent, formatRate, inThePast } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
 

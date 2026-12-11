@@ -24,7 +24,7 @@ export const apps: App[] = [
     description:
       "A complete personal finance app: accounts, cards, transactions, budgets, bills, goals, investments and reports, with an assistant that answers questions about the money, over a year of sample data that adds up.",
     whenToUse:
-      "A signed-in product with many pages, such as a finance, banking, budgeting or analytics dashboard. It is a whole Next.js project with its own theme, data layer, tests and sign-in screens, so start a new app from it. To add single dashboard sections to a project you already have, install the Dashboards blocks instead.",
+      "A signed-in product with many pages, such as a finance, banking, budgeting or analytics dashboard. It is a whole Next.js project with its own data layer, tests and sign-in screens, so start a new app from it. To add single dashboard sections to a project you already have, install the Dashboards blocks instead.",
     folder: "my-dashboard",
     tags: ["dashboard", "finance", "bank", "banking", "budgeting", "investing", "money", "admin", "template", "starter", "nextjs"],
   },

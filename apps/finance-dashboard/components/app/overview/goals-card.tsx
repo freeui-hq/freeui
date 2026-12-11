@@ -46,7 +46,7 @@ export function GoalsCard({ className }: { className?: string }) {
                 aria-valuetext={`${formatWhole(goal.saved)} of ${formatWhole(goal.target)} saved`}
                 className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
               >
-                <div className="h-full rounded-full bg-chart-3" style={{ width: `${progress * 100}%` }} />
+                <div className="h-full rounded-full bg-primary" style={{ width: `${progress * 100}%` }} />
               </div>
               <p className="mt-1.5 flex justify-between gap-3 text-xs text-muted-foreground">
                 <span className="tabular-nums">
