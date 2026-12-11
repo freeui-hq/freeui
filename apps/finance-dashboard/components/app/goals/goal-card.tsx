@@ -13,19 +13,20 @@ export function GoalCard({ goal, onOpen }: { goal: Goal; onOpen: () => void }) {
   const progress = progressOf(goal)
   const reached = progress === 1
   return (
-    <li id={goal.id} className="relative flex items-center gap-5 rounded-2xl border bg-card p-5 shadow-xs transition-colors hover:border-ring/60 @2xl:gap-6">
-      <Porthole value={progress} className="w-24 self-start @2xl:w-38 @2xl:self-center @5xl:w-44" />
-      <div className="min-w-0 flex-1">
+    // What every goal has is at the top and at the bottom, where two beside each other line up.
+    <li id={goal.id} className="relative flex gap-5 rounded-2xl border bg-card p-5 shadow-xs transition-colors hover:border-ring/60 @2xl:gap-6">
+      <Porthole value={progress} className="w-24 self-start @2xl:w-38 @5xl:w-44" />
+      <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="min-w-0 font-medium text-balance">{goal.name}</h2>
           <p className="shrink-0 text-sm text-muted-foreground tabular-nums">{formatPercent(progress)}</p>
         </div>
-        {goal.note ? <p className="text-sm text-pretty text-muted-foreground">{goal.note}</p> : null}
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
           <span className="text-2xl font-semibold tracking-tight">{formatMoney(goal.saved)}</span>
           <span className="text-sm text-muted-foreground">of {formatMoney(goal.target)}</span>
         </p>
-        <div className="mt-2">
+        {goal.note ? <p className="mt-1 text-sm text-pretty text-muted-foreground">{goal.note}</p> : null}
+        <div className="mt-2 mb-3">
           {reached || goal.monthly === 0 ? null : (
             <p className="text-sm text-muted-foreground">
               <span className="tabular-nums">{formatMoney(goal.monthly)}</span> a month
@@ -37,7 +38,7 @@ export function GoalCard({ goal, onOpen }: { goal: Goal; onOpen: () => void }) {
           variant="outline"
           aria-haspopup="dialog"
           onClick={onOpen}
-          className="mt-3 after:absolute after:inset-0 after:rounded-2xl"
+          className="mt-auto self-start after:absolute after:inset-0 after:rounded-2xl"
         >
           {reached ? "Open" : "Add money"}
           <span className="sr-only">

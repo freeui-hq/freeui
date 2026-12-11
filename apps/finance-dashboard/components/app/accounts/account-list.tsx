@@ -23,12 +23,12 @@ export function AccountList() {
   return (
     <div className="flex min-w-0 flex-col divide-y self-start rounded-2xl border bg-card shadow-xs">
       {GROUPS.filter(({ kinds }) => summaries.some(({ kind }) => kinds.includes(kind))).map(({ id, label, kinds }) => (
-        <section key={id} aria-label={label} className="px-5 pt-4 pb-2">
-          <h2 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <section key={id} aria-label={label} className="px-5 pt-2 pb-2 first:pt-5">
+          <h2 className="flex h-8 items-center gap-2 text-xs font-medium text-muted-foreground">
             <span aria-hidden className="size-2 rounded-[3px]" style={{ background: COLORS[id] }} />
             {label}
           </h2>
-          <ul className="-mx-2.5 mt-1">
+          <ul className="-mx-2.5">
             {summaries
               .filter((account) => kinds.includes(account.kind))
               .map((account) => (

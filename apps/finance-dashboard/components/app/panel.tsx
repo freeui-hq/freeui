@@ -22,15 +22,15 @@ export function Panel({ title, description, actions, className, children, ...pro
       )}
       {...props}
     >
-      <div className="flex items-baseline gap-4">
+      {/* The title's line is 2rem tall, whatever is at its end, so that panels beside each other line up. */}
+      <div className={cn("flex gap-4", !description && "-mb-1")}>
         <div className="min-w-0 flex-1">
-          <h2 id={id} className="text-sm font-medium">
+          <h2 id={id} className="py-1.5 text-sm font-medium">
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-pretty text-muted-foreground">{description}</p> : null}
+          {description ? <p className="text-sm text-pretty text-muted-foreground">{description}</p> : null}
         </div>
-        {/* The negative margins keep a 2rem control on the title's line without making the header taller. */}
-        {actions ? <div className="-my-1.5 flex shrink-0 items-center gap-2">{actions}</div> : null}
+        {actions ? <div className="flex h-8 shrink-0 items-center gap-2">{actions}</div> : null}
       </div>
       {children}
     </section>

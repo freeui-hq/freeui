@@ -16,7 +16,7 @@ import { COLORS, idsIn } from "./groups"
 import { RangeControl } from "./range"
 
 /** As tall as the accounts beside it, 62px each, but not so tall that it is mostly air. */
-const asTallAs = (accounts: number) => Math.min(480, 264 + 62 * Math.max(0, accounts - 4))
+const asTallAs = (accounts: number) => Math.min(480, 280 + 62 * Math.max(0, accounts - 4))
 
 /** Net worth day by day and, where it is made of more than one of them, cash and investments. */
 export function OverTime() {

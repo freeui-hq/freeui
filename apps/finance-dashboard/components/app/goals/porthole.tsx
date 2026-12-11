@@ -109,6 +109,16 @@ export function Porthole({
           />
           <path d="M26,74A80,80 0 0 1 74,26" className="stroke-sea-foreground" strokeOpacity={0.28} strokeWidth={5} />
         </svg>
+        <span
+          className={cn(
+            "absolute left-[58%] -translate-x-1/2 -translate-y-full pb-1 text-[0.6875rem]/none text-sea-foreground/75 transition-opacity duration-500",
+            EASE,
+            reached && "opacity-0"
+          )}
+          style={{ top: `${line}%` }}
+        >
+          Full
+        </span>
         <div className="absolute inset-0 rounded-full inset-shadow-[0_3px_9px_rgb(0_0_0/0.45)] inset-ring-2 inset-ring-black/25" />
       </div>
     </div>
