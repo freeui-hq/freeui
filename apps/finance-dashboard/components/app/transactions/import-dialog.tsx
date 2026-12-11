@@ -17,11 +17,12 @@ import { accountName, accountOf, accountsOf } from "@/lib/finance/balances"
 import { isSamePlace, readTransactions, type ImportedRow, type ImportResult, type Problem } from "@/lib/finance/import"
 import { billsPaidBy } from "@/lib/finance/payments"
 import type { Occurrence } from "@/lib/finance/types"
-import { formatDate, formatMoney, formatSigned } from "@/lib/format"
-import { addTransactions, useAppState } from "@/lib/store"
+import { formatCount, formatDate, formatMoney, formatNumber, formatSigned } from "@/lib/format"
+import { addTransactions, KEEPS, useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-const transactionsWord = (n: number) => (n === 1 ? "1 transaction" : `${n} transactions`)
+/** As many transactions as are shown at first, and as many again each time more are wanted. A file can hold years. */
+const PAGE = 100
 
 /** What a bank's file looks like, for someone who has none to hand. */
 const SAMPLE = `data:text/csv;charset=utf-8,${encodeURIComponent(
@@ -50,7 +51,9 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
       <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] p-5 sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Import transactions</DialogTitle>
-          <DialogDescription>From a CSV file you downloaded from your bank. It stays in this browser.</DialogDescription>
+          <DialogDescription>
+            From a CSV file you downloaded from your bank.{KEEPS ? " It stays in this browser." : null}
+          </DialogDescription>
         </DialogHeader>
         <Import onDone={() => onOpenChange(false)} />
       </DialogContent>
@@ -79,6 +82,8 @@ const draftOf = ({ date, description, merchant, category, amount, note }: Row, a
 function Import({ onDone }: { onDone: () => void }) {
   const state = useAppState()
   const [file, setFile] = React.useState<Reading | null>(null)
+  const [count, setCount] = React.useState(PAGE)
+  const list = React.useRef<HTMLUListElement>(null)
   const accounts = accountsOf(state, "checking", "savings", "credit")
 
   function read(given: Pick<Reading, "name" | "text" | "isTurned" | "account">) {
@@ -91,6 +96,13 @@ function Import({ onDone }: { onDone: () => void }) {
     if (!chosen) return
     const account = file?.account ?? (accountsOf(state, "credit")[0] ?? accounts[0])?.id ?? ""
     read({ name: chosen.name, text: await chosen.text(), isTurned: false, account })
+    setCount(PAGE)
+  }
+
+  function showMore() {
+    setCount(count + PAGE)
+    // On to the first of the new ones, once they are there.
+    requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>("[role=checkbox]")[count]?.focus({ preventScroll: true }))
   }
 
   if (!accounts.length) {
@@ -130,7 +142,7 @@ function Import({ onDone }: { onDone: () => void }) {
   function add() {
     const undo = addTransactions(drafts)
     onDone()
-    toast(`Added ${transactionsWord(wanted.length)}`, {
+    toast(`Added ${formatCount(wanted.length, "transaction")}`, {
       description: `To ${accountName(state, account)}.`,
       type: "success",
       action: { label: "Undo", onClick: undo },
@@ -142,11 +154,11 @@ function Import({ onDone }: { onDone: () => void }) {
       <div className={cn(BODY, "gap-4 pb-5")}>
         <p ref={focus} tabIndex={-1} aria-live="polite" className="text-sm text-pretty text-muted-foreground outline-none">
           <span className="font-medium text-foreground [overflow-wrap:anywhere]">{name}</span> has{" "}
-          {transactionsWord(rows.length)}.
+          {formatCount(rows.length, "transaction")}.
           {duplicates === 1 ? " One looks like one you already have." : null}
-          {duplicates > 1 ? ` ${duplicates} look like ones you already have.` : null}
+          {duplicates > 1 ? ` ${formatNumber(duplicates)} look like ones you already have.` : null}
           {problems.length === 1 ? " One line could not be read, and is at the end." : null}
-          {problems.length > 1 ? ` ${problems.length} lines could not be read, and are at the end.` : null}{" "}
+          {problems.length > 1 ? ` ${formatNumber(problems.length)} lines could not be read, and are at the end.` : null}{" "}
           <label className={LINK}>
             Choose another
             <FileInput onChoose={choose} />
@@ -185,8 +197,8 @@ function Import({ onDone }: { onDone: () => void }) {
           </div>
         </div>
 
-        <ul className="rounded-xl border">
-          {rows.map((row, i) => (
+        <ul ref={list} className="rounded-xl border">
+          {rows.slice(0, count).map((row, i) => (
             <ImportRow
               key={i}
               row={row}
@@ -197,6 +209,11 @@ function Import({ onDone }: { onDone: () => void }) {
             />
           ))}
         </ul>
+        {rows.length > count ? (
+          <Button type="button" variant="outline" size="lg" className="shrink-0" onClick={showMore}>
+            Show more <span className="font-normal text-muted-foreground">{formatNumber(rows.length - count)} left</span>
+          </Button>
+        ) : null}
 
         {problems.length ? (
           <section>
@@ -209,7 +226,7 @@ function Import({ onDone }: { onDone: () => void }) {
       <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
         <DialogClose render={<Button type="button" variant="outline" size="lg" />}>Cancel</DialogClose>
         <Button type="button" size="lg" disabled={!wanted.length} onClick={add}>
-          {wanted.length ? `Add ${transactionsWord(wanted.length)}` : "Nothing chosen"}
+          {wanted.length ? `Add ${formatCount(wanted.length, "transaction")}` : "Nothing chosen"}
         </Button>
       </div>
     </div>

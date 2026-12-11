@@ -46,7 +46,7 @@ import { ADDED } from "@/lib/paths"
  */
 
 /** Whether this browser keeps what people change. Not once your API does, or it would be made twice. */
-const KEEPS: boolean = true
+export const KEEPS: boolean = true
 
 /** Raise it when State or a change looks different, and what browsers have kept is thrown away. */
 const VERSION = 2

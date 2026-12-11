@@ -8,15 +8,13 @@ import { toast } from "@/components/app/toast"
 import { Button } from "@/components/ui/button"
 import { HoldButton } from "@/components/ui/hold-button"
 import { newChat } from "@/lib/assistant/chat"
-import { APP_NAME, LOCALE } from "@/lib/config"
+import { APP_NAME } from "@/lib/config"
 import { readCopy } from "@/lib/finance/copy"
 import type { State } from "@/lib/finance/types"
-import { formatDate } from "@/lib/format"
+import { formatCount, formatDate, formatList } from "@/lib/format"
 import { exportState, reset, restore, startWithNothing, useAppState, type Undo } from "@/lib/store"
 
 import { Setting } from "./setting"
-
-const list = new Intl.ListFormat(LOCALE, { type: "conjunction" })
 
 /** What there is in the app or in a copy of it: "4 accounts, 508 transactions, 9 budgets, and 4 goals". */
 function contents({ accounts, transactions, recurring, limits, goals }: State) {
@@ -27,7 +25,7 @@ function contents({ accounts, transactions, recurring, limits, goals }: State) {
     { count: Object.keys(limits).length, one: "budget" },
     { count: goals.length, one: "goal" },
   ].filter(({ count }) => count > 0)
-  return list.format(parts.map(({ count, one }) => `${count} ${one}${count === 1 ? "" : "s"}`)) || "no accounts yet"
+  return formatList(parts.map(({ count, one }) => formatCount(count, one))) || "no accounts yet"
 }
 
 /** Puts something else in the place of everything, and with it goes what was said about that. */

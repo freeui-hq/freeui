@@ -25,6 +25,6 @@ export const isFilledIn =
     value.trim() ? undefined : message
 
 export const isEmail: Rule = (value) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? undefined : "Enter an email address, such as amara@example.com."
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? undefined : "Enter an email address, such as you@example.com."
 
 export const isNewPassword: Rule = (value) => (value.length >= 8 ? undefined : "Use at least 8 characters.")

@@ -5,7 +5,7 @@ import {
   House,
   type LucideIcon,
   Plane,
-  Receipt,
+  ReceiptText,
   Repeat,
   ShoppingBag,
   ShoppingBasket,
@@ -54,7 +54,7 @@ const spending = {
     banks: "air, airline, airlines, airways, hotel, hotels, hostel, motel, inn, lodge, resort",
   },
   Bills: {
-    icon: Receipt,
+    icon: ReceiptText,
     aka: "utilities, utility",
     banks: "utilities, electric, electricity, energy, power, water, internet, broadband, fiber, fibre, wireless, mobile, insurance",
   },

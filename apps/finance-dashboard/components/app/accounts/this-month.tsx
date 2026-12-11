@@ -100,7 +100,7 @@ function Interest({ account, rate }: { account: Account; rate: number }) {
         label={`Interest in ${state.today.slice(0, 4)}`}
         note={
           <>
-            At <span className="tabular-nums">{formatRate(rate)}</span> a year, paid on the last day of the month
+            At <span className="tabular-nums">{formatRate(rate)}</span> a year
           </>
         }
       >

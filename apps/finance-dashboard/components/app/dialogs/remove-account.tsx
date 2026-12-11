@@ -7,20 +7,17 @@ import { Amount } from "@/components/app/amount"
 import { toast } from "@/components/app/toast"
 import { Button } from "@/components/ui/button"
 import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { LOCALE } from "@/lib/config"
 import { closeDialog } from "@/lib/dialogs"
 import { belongingTo } from "@/lib/finance/accounts"
 import { netWorthOn } from "@/lib/finance/balances"
 import type { Account } from "@/lib/finance/types"
-import { formatMoney } from "@/lib/format"
+import { formatCount, formatList, formatMoney } from "@/lib/format"
 import { removeAccount, useAppState } from "@/lib/store"
-
-const list = new Intl.ListFormat(LOCALE, { type: "conjunction" })
 
 /** The names of some things, as many as there is room for. */
 function named(things: { name: string }[]) {
   const names = things.map(({ name }) => name)
-  return list.format(names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} more`] : names)
+  return formatList(names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} more`] : names)
 }
 
 /** Says what goes with an account, before it does. */
@@ -59,7 +56,7 @@ export function RemoveAccount({ account, onKeep }: { account: Account; onKeep: (
             <li key={what} className="flex gap-3">
               <Icon aria-hidden strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               <p className="min-w-0">
-                {count === 1 ? `1 ${what}` : `${count} ${what}s`}
+                {formatCount(count, what)}
                 {which ? <span className="block text-pretty text-muted-foreground">{which}</span> : null}
               </p>
             </li>

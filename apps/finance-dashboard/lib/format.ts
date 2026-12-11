@@ -53,6 +53,13 @@ export const formatFineChange = (fraction: number) => minus(finePercent.format(f
 /** 1,038.226 */
 export const formatNumber = (n: number) => minus(plain.format(n))
 
+/** "1 bill" or "1,200 bills" */
+export const formatCount = (count: number, one: string, many = `${one}s`) => `${formatNumber(count)} ${count === 1 ? one : many}`
+
+const and = new Intl.ListFormat("en", { type: "conjunction" })
+/** "Dining, Travel, and Health", in English like the sentences it is for. */
+export const formatList = (things: string[]) => and.format(things)
+
 const dates = {
   /** Dec 9 */
   short: date({ month: "short", day: "numeric" }),

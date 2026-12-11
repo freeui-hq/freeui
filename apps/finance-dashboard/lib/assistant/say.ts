@@ -1,7 +1,9 @@
-import { LOCALE } from "@/lib/config"
 import { formatChange, formatMoney, formatPercent, formatWhole } from "@/lib/format"
 
 /* How the answers put things. Figures are bold, which is also how Hide amounts finds them. */
+
+/** "dining and travel", and "1 bill" or "3 bills" */
+export { formatCount as some, formatList as list } from "@/lib/format"
 
 export const bold = (text: string) => `**${text}**`
 export const money = (amount: number) => bold(formatMoney(amount))
@@ -12,13 +14,6 @@ export const moneyAnd = (amount: number, fraction: number) =>
 /** "up 1.4%" */
 export const upOrDown = (fraction: number) =>
   `${fraction < 0 ? "down" : "up"} ${bold(formatChange(Math.abs(fraction)).replace("+", ""))}`
-
-const and = new Intl.ListFormat(LOCALE, { type: "conjunction" })
-/** "dining and travel" */
-export const list = (items: string[]) => and.format(items)
-
-/** "1 bill" and "3 bills" */
-export const some = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`
 
 /** A name for the middle of a sentence. */
 export const lower = (text: string) => text.toLowerCase()

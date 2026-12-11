@@ -2,23 +2,20 @@
 
 import { Panel } from "@/components/app/panel"
 import { NumberTicker } from "@/components/ui/number-ticker"
-import { LOCALE } from "@/lib/config"
 import { cents } from "@/lib/finance/money"
 import { budgetTotal } from "@/lib/finance/planning"
 import { budgetsFor, isOver, spentIn, thisMonth } from "@/lib/finance/spending"
-import { formatDate, formatMoney, tickerMoney } from "@/lib/format"
+import { formatDate, formatList, formatMoney, tickerMoney } from "@/lib/format"
 import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { BudgetBar } from "./budget-bar"
 import { LeftADay } from "./left-a-day"
 
-const list = new Intl.ListFormat(LOCALE, { type: "conjunction" })
-
 /** How a month ended, in a sentence. */
 function ending(over: string[], left: number) {
   if (!over.length) return "Everything stayed inside its limit."
-  const names = `${list.format(over)} went over`
+  const names = `${formatList(over)} went over`
   return left < 0 ? `${names}.` : `${names}, and the rest made up for it.`
 }
 
