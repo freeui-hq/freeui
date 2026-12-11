@@ -438,7 +438,16 @@ export function ReviewQueue({
                     </button>
                   }
                 >
-                  <ReasonForm key={item.id} onSubmit={(reason, time) => decide("return", time, reason)} />
+                  {(close) => (
+                    <ReasonForm
+                      key={item.id}
+                      onSubmit={(reason, time) => {
+                        // Focus goes back to the button, which the next draft has as well.
+                        close()
+                        decide("return", time, reason)
+                      }}
+                    />
+                  )}
                 </AnimatedPopover>
                 <button
                   type="button"
