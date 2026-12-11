@@ -51,9 +51,12 @@ function wordsOf(t: Transaction) {
   return words
 }
 
-/** Whether a transaction, or the note on it, has all of some words in it. */
-export const mentions = (t: Transaction, words: string) =>
-  t.category !== "Transfers" && tokens(plain(words)).every((word) => wordsOf(t).some((each) => alike(word, each)))
+/** Tells whether a transaction, or the note on it, has all of some words in it. */
+export function mentioning(words: string) {
+  const all = tokens(plain(words))
+  return (t: Transaction) =>
+    t.category !== "Transfers" && all.every((word) => wordsOf(t).some((each) => alike(word, each)))
+}
 
 /** Takes a question apart. */
 export function read(text: string, state: State): Question {
@@ -163,7 +166,7 @@ export function read(text: string, state: State): Question {
     !left[i].includes("_") &&
     (left[i - 1] === "at" || (isFiller(left[i - 1]) && isPlaceName(i - 1)))
   const needed = left.filter((word, i) => !isFiller(word) || word === bought || isPlaceName(i))
-  const isMentioned = (some: string) => state.transactions.some((t) => mentions(t, some))
+  const isMentioned = (some: string) => state.transactions.some(mentioning(some))
   const mention = [needed.join(" "), ...[...needed].reverse()].find((some) => some !== "" && isMentioned(some))
 
   // Or they are nowhere.

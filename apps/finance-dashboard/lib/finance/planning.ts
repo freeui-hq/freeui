@@ -63,7 +63,7 @@ export const monthsTo = ({ since }: State, last: string, count: number) =>
 /** The months that say what is usual. */
 export const usualMonths = (state: State) => monthsTo(state, lastMonth(state), 6)
 
-/** What some transactions cost in a month, averaged over some of them. */
+/** What some transactions cost in a month, averaged over some months. */
 export const averageCost = (transactions: Transaction[], months: string[]) =>
   cents(sum(months.map((month) => spentIn(transactions, month))) / Math.max(1, months.length))
 

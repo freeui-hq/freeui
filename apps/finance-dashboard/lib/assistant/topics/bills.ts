@@ -202,10 +202,12 @@ export const oneBill: Topic = {
     const item = q.bill ?? running(state).find((each) => card && cardPaidBy(state, each) === card)
     const inMonth = (month: string) => occurrences(state, month).find((bill) => bill.recurring === item)
     const asked = q.periods[0] && monthIn(q.periods[0])
-    const bill = inMonth(asked ?? thisMonth(state))
-    const after = inMonth(addMonths(thisMonth(state), 1))
     const asksEnough = q.cues.has("afford")
     const isYesOrNo = /^ (did|have|has|is|am) /.test(q.words) && !asksEnough
+    // One can be late since an earlier month, and one that was added after its day first comes in the next.
+    const [before, now, after] = [-1, 0, 1].map((away) => inMonth(addMonths(thisMonth(state), away)))
+    const overdue = late(state).find((bill) => bill.recurring === item)
+    const bill = asked ? inMonth(asked) : isYesOrNo && now?.status === "paid" ? now : (overdue ?? now ?? after)
     const checking = inChecking(state)
     const enough = (amount: number) =>
       asksEnough &&
@@ -215,15 +217,18 @@ export const oneBill: Topic = {
     const says = () => {
       if (!bill) return "There is nothing to pay for that."
       const name = capital(billName(bill.recurring))
-      if (q.cues.has("last") && !asked) {
-        const before = [bill, inMonth(addMonths(thisMonth(state), -1))].find((each) => each?.status === "paid")
-        if (before) return `The last was ${wasPaid(before)}`
-      }
+      const last = [now, before].find((each) => each?.status === "paid")
+      if (q.cues.has("last") && !asked && last) return `The last was ${wasPaid(last)}`
       switch (bill.status) {
         case "paid":
           if (asked && asked !== thisMonth(state)) return `${name} was ${wasPaid(bill)}`
           if (isYesOrNo || !after)
-            return sentences(`Yes, ${wasPaid(bill)}`, after && `The next is due on ${dayName(state, after.due)}.`)
+            return sentences(
+              `Yes, ${wasPaid(bill)}`,
+              overdue
+                ? `What was due on ${dayName(state, overdue.due)} is overdue.`
+                : after && `The next is due on ${dayName(state, after.due)}.`
+            )
           return sentences(
             `${named(after)} is next due on ${dayName(state, after.due)}.`,
             paysItself(state, after),

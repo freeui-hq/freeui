@@ -4,7 +4,7 @@ import type { Transaction } from "@/lib/finance/types"
 import { formatMoney } from "@/lib/format"
 
 import { aYear, dayName, ever, within } from "../period"
-import { mentions, payee } from "../question"
+import { mentioning, payee } from "../question"
 import { list, money, sentences, some } from "../say"
 import type { Topic } from "../types"
 import {
@@ -156,7 +156,7 @@ export const mentioned: Topic = {
   answer(q, state) {
     const [when = ever(state)] = q.periods
     const all = within(state.transactions, when)
-    const found = all.filter((t) => mentions(t, q.mention ?? ""))
+    const found = all.filter(mentioning(q.mention ?? ""))
     const [first] = found
     const out = sum(found.map((t) => Math.max(0, -t.amount)))
     const back = sum(found.map((t) => Math.max(0, t.amount)))

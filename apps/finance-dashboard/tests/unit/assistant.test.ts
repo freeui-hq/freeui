@@ -5,7 +5,7 @@ import { answer, starters } from "@/lib/assistant/answer"
 import { SPENDING } from "@/lib/categories"
 import { movedBy } from "@/lib/finance/accounts"
 import { balanceOn, cashOn, lastDays, netWorthHistory, netWorthOn, owedOn, weekly } from "@/lib/finance/balances"
-import { occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
+import { nextUnpaid, occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
 import { daysBetween, sameDay } from "@/lib/finance/dates"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { investedOn } from "@/lib/finance/investments"
@@ -862,6 +862,18 @@ describe("it says what the pages do", () => {
     const state = aState({ since: "2026-10-01", accounts, transactions })
     expect(movedBy(transactions)).toEqual({ in: 900, out: 60 })
     expect(says("How much was in checking in November?", state)).toContain("$900.00 went in and $60.00 came out in November.")
+  })
+
+  test("about a bill that was added after its day, or is late since last month", () => {
+    const bill = (name: string, day: number, from: string): Recurring => ({ ...monthly(name, day, 40), kind: "bill", category: "Bills", from })
+    const state = aState({ accounts, recurring: [bill("Rent", 1, "2026-12-09"), bill("Gym", 15, "2026-11-01")] })
+    expect([nextUnpaid(state, "Rent 1"), nextUnpaid(state, "Gym 15")]).toEqual(["2027-01-01", "2026-11-15"])
+    expect(says("When is rent due?", state)).toContain("Rent, $40.00, is due on Friday, January 1")
+    expect(says("Have I paid the gym?", state)).toBe("No. Gym, $40.00, was due on Sunday, November 15. It is overdue.")
+    const paid = { ...moved("2026-12-05", "Bills", -40), settles: "Gym 15:2026-12" }
+    expect(says("Have I paid the gym?", { ...state, transactions: [paid] })).toBe(
+      "Yes, $40.00 on Saturday, December 5. What was due on Sunday, November 15 is overdue."
+    )
   })
 
   test("about bills", () => {
