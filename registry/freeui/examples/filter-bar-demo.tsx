@@ -78,7 +78,15 @@ export default function FilterBarDemo() {
         </AnimatePresence>
       </ul>
       {drafts.length ? null : (
-        <p className="py-10 text-center text-sm text-muted-foreground">No draft is all of that. Take a filter off.</p>
+        <motion.p
+          // Once those that were there are gone.
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2, delay: 0.15 }}
+          className="py-10 text-center text-sm text-muted-foreground"
+        >
+          No draft is all of that. Take a filter off.
+        </motion.p>
       )}
     </div>
   )

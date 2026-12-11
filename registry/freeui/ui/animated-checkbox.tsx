@@ -64,7 +64,7 @@ export function AnimatedCheckbox({
             event.currentTarget.indeterminate = indeterminate
           }}
           className={cn(
-            "peer size-full appearance-none rounded-[min(var(--radius),0.375rem)] border border-muted-foreground/40 bg-background shadow-xs transition-[background-color,border-color,box-shadow] duration-150 outline-none motion-reduce:transition-none",
+            "peer size-full appearance-none forced-colors:appearance-auto rounded-[min(var(--radius),0.375rem)] border border-muted-foreground/40 bg-background shadow-xs transition-[background-color,border-color,box-shadow] duration-150 outline-none motion-reduce:transition-none",
             "checked:border-primary checked:bg-primary indeterminate:border-primary indeterminate:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary",
             "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
             "aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 user-invalid:border-destructive user-invalid:ring-[3px] user-invalid:ring-destructive/20"
@@ -79,13 +79,13 @@ export function AnimatedCheckbox({
           strokeLinejoin="round"
           aria-hidden
           // How much of each is still to be drawn.
-          className="pointer-events-none absolute size-3.5 text-primary-foreground [--dash:1.1] [--tick:1.1] *:transition-[stroke-dashoffset] *:duration-200 *:ease-[cubic-bezier(0.22,1,0.36,1)] *:[stroke-dasharray:1_2] peer-checked:[--tick:0] peer-indeterminate:[--dash:0] peer-indeterminate:[--tick:1.1] peer-[[data-indeterminate]:not(:checked)]:[--dash:0] motion-reduce:*:transition-none"
+          className="pointer-events-none absolute size-3.5 text-primary-foreground forced-colors:hidden [--dash:1.1] [--tick:1.1] *:transition-[stroke-dashoffset] *:duration-200 *:ease-[cubic-bezier(0.22,1,0.36,1)] *:[stroke-dasharray:1_2] peer-checked:[--tick:0] peer-indeterminate:[--dash:0] peer-indeterminate:[--tick:1.1] peer-[[data-indeterminate]:not(:checked)]:[--dash:0] motion-reduce:*:transition-none"
         >
           <path d="m3.5 8.5 3 3 6-7" pathLength={1} style={{ strokeDashoffset: "var(--tick)" }} />
           <path d="M4 8h8" pathLength={1} style={{ strokeDashoffset: "var(--dash)" }} />
         </svg>
       </span>
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 break-words">
         <span id={`${id}-label`} className={cn("block", description && "font-medium")}>
           <span
             className={cn(

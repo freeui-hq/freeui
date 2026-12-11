@@ -9,6 +9,8 @@ export type PageRecipe = {
   description: string
   /** Blocks by install name, top to bottom. */
   blocks: string[]
+  /** Components that go with them, by install name. */
+  components?: string[]
   /** A template that already is this page, when there is one. */
   template?: string
   /** What to change first. */
@@ -126,6 +128,7 @@ export const recipes: PageRecipe[] = [
     description:
       "A signed-in app where drafts, an AI's or a person's, are checked against their sources, approved and scheduled.",
     blocks: ["dashboard-shell", "review-queue", "event-calendar"],
+    components: ["data-table", "filter-bar", "status-badge", "citation-editor", "text-diff", "stepper"],
     notes:
       "Put Dashboard Shell in a layout, with the project to switch in its navHeader. The approval page is Review Queue: hand it the drafts sentence by sentence, with the sources each rests on, and take one out of the list once it is approved. The schedule is Event Calendar, with onEventMove saving the new time. For the list of everything, put Filter Bar over a Data Table, with onSelectedChange to approve several at once and Status Badge in a column. A draft's own page is Citation Editor, and its history Text Diff. Stepper sets a new project up.",
   },

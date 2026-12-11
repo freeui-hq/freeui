@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -38,6 +38,26 @@ const MARKS: Record<StatusTone, React.ReactNode> = {
   danger: <path d="m3 3 6 6M9 3 3 9" strokeWidth={1.75} />,
 }
 
+const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const
+
+/** The word, or the one before it on its way out, which screen readers need not hear. */
+function Word({ ref, reduce, children }: { ref?: React.Ref<HTMLSpanElement>; reduce: boolean; children: string }) {
+  const isPresent = useIsPresent()
+  return (
+    <motion.span
+      ref={ref}
+      aria-hidden={!isPresent || undefined}
+      className="inline-block"
+      initial={{ opacity: 0, y: "60%" }}
+      animate={{ opacity: 1, y: "0%" }}
+      exit={{ opacity: 0, y: "-60%" }}
+      transition={reduce ? { duration: 0.15, y: { duration: 0 } } : SPRING}
+    >
+      {children}
+    </motion.span>
+  )
+}
+
 /**
  * How something is going, in a word with a mark: a draft, a payment, a build. Each tone has a mark
  * of its own shape, and when the status changes the badge glides from one word to the next.
@@ -52,20 +72,23 @@ export function StatusBadge({
   style,
   ...props
 }: StatusBadgeProps) {
-  const reduce = useReducedMotion()
+  const reduce = useReducedMotion() ?? false
   const word = React.useRef<HTMLSpanElement>(null)
   const [width, setWidth] = React.useState<number | "auto">("auto")
+  // Counts the words there have been, as one may come back while it is still on its way out.
+  const [latest, setLatest] = React.useState({ word: children, count: 0 })
+  if (latest.word !== children) setLatest({ word: children, count: latest.count + 1 })
 
   // The width of the word it has now, so that the badge can grow or shrink to it.
   React.useLayoutEffect(() => {
     const element = word.current
     if (!element) return
-    const observer = new ResizeObserver(() => setWidth(Math.ceil(element.getBoundingClientRect().width)))
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.ceil(entry?.borderBoxSize[0]?.inlineSize ?? 0)))
     observer.observe(element)
     return () => observer.disconnect()
-  }, [children])
+  }, [latest.count])
 
-  const swap = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 400, damping: 32 }
+  const swap = reduce ? { duration: 0 } : SPRING
 
   return (
     <span
@@ -107,27 +130,16 @@ export function StatusBadge({
           </AnimatePresence>
         </svg>
       ) : null}
-      {/* While it changes there are two words, so screen readers have one of their own. */}
-      <span className="sr-only">{children}</span>
       <motion.span
-        aria-hidden
         className="relative block overflow-clip [overflow-clip-margin:4px]"
         initial={false}
         animate={{ width }}
         transition={swap}
       >
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={children}
-            ref={word}
-            className="inline-block"
-            initial={{ opacity: 0, y: "60%" }}
-            animate={{ opacity: 1, y: "0%" }}
-            exit={{ opacity: 0, y: "-60%" }}
-            transition={reduce ? { duration: 0.15, y: { duration: 0 } } : swap}
-          >
+          <Word key={latest.count} ref={word} reduce={reduce}>
             {children}
-          </motion.span>
+          </Word>
         </AnimatePresence>
       </motion.span>
     </span>

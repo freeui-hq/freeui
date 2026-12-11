@@ -35,6 +35,8 @@ interface SharedProps
   /** Adds what is chosen to a form, as hidden inputs of this name. */
   name?: string
   disabled?: boolean
+  /** The input, such as to focus it. */
+  ref?: React.Ref<HTMLInputElement>
 }
 
 interface OneProps extends SharedProps {
@@ -356,6 +358,7 @@ export function AnimatedCombobox({
   name,
   disabled = false,
   id: idProp,
+  ref,
   className,
   onBlur,
   ...props
@@ -379,6 +382,7 @@ export function AnimatedCombobox({
   const fieldRef = React.useRef<HTMLDivElement>(null)
   const chipsRef = React.useRef<HTMLDivElement>(null)
   const inputRef = React.useRef<HTMLInputElement>(null)
+  React.useImperativeHandle(ref, () => inputRef.current!)
   const popoverRef = React.useRef<HTMLDivElement>(null)
   const listRef = React.useRef<HTMLDivElement>(null)
   const pointer = React.useRef("")
@@ -661,7 +665,7 @@ export function AnimatedCombobox({
     <div
       ref={rootRef}
       data-slot="animated-combobox"
-      className={cn("w-full", className)}
+      className={cn("relative w-full", className)}
       onBlur={(event) => {
         onBlur?.(event)
         // Leaving the window is not leaving the field.
@@ -708,7 +712,7 @@ export function AnimatedCombobox({
             className="relative flex max-h-35 flex-wrap gap-1.5 overflow-y-auto p-1.25 pointer-coarse:max-h-44 pointer-coarse:gap-2 pointer-coarse:p-1"
           >
             {multiple ? (
-              <ul role="list" aria-labelledby={labelId} className="contents">
+              <ul role="list" aria-label="Chosen" className="contents">
                 <AnimatePresence mode="popLayout" initial={false}>
                   {picked.map((option, index) => (
                     <Chip
@@ -726,7 +730,13 @@ export function AnimatedCombobox({
                 </AnimatePresence>
               </ul>
             ) : null}
-            <motion.div layout="position" layoutDependency={chipKeys} transition={reduce ? { duration: 0 } : SPRING} className="min-w-16 flex-1">
+            <motion.div
+              layout="position"
+              layoutDependency={chipKeys}
+              transition={reduce ? { duration: 0 } : SPRING}
+              // Little room at rest, or after some chips it would be a line of its own with nothing on it.
+              className={cn("flex-1 focus-within:min-w-16", picked.length ? "min-w-2" : "min-w-16")}
+            >
               <input
                 ref={inputRef}
                 id={id}

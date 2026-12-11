@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
@@ -104,6 +105,14 @@ function place(panel: HTMLElement, anchor: Element, preferred: Side, align: Alig
   })
 }
 
+/**
+ * React hands events on to whatever the trigger sits in, such as a card that opens when it is
+ * pressed. They are not meant for it. The page itself still hears them.
+ */
+function keepIn(event: React.SyntheticEvent) {
+  event.isPropagationStopped = () => true
+}
+
 interface PanelBodyProps extends PanelProps {
   id: string
   label: string
@@ -116,7 +125,22 @@ interface PanelBodyProps extends PanelProps {
   children: React.ReactNode
 }
 
-function Panel({ id, label, anchor, anchorOf, side, align, onClose, className, children, ...props }: PanelBodyProps) {
+function Panel({
+  id,
+  label,
+  anchor,
+  anchorOf,
+  side,
+  align,
+  onClose,
+  className,
+  children,
+  onPointerDown,
+  onClick,
+  onKeyDown,
+  onSubmit,
+  ...props
+}: PanelBodyProps) {
   const ref = React.useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   const isPresent = useIsPresent()
@@ -219,6 +243,22 @@ function Panel({ id, label, anchor, anchorOf, side, align, onClose, className, c
         className
       )}
       {...props}
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        keepIn(event)
+      }}
+      onClick={(event) => {
+        onClick?.(event)
+        keepIn(event)
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        keepIn(event)
+      }}
+      onSubmit={(event) => {
+        onSubmit?.(event)
+        keepIn(event)
+      }}
     >
       {children}
     </motion.div>
@@ -244,6 +284,10 @@ export function AnimatedPopover({
 }: AnimatedPopoverProps) {
   const id = React.useId()
   const [internal, setInternal] = React.useState(defaultOpen)
+  // Where the trigger is. The panel goes in there as well, rather than at the end of the page, so
+  // that it stays inside any dialog that holds the trigger, and Tab goes on from one to the other.
+  // It is a portal all the same, as React does not put up with a <div> in a <p>.
+  const [home, setHome] = React.useState<HTMLElement | null>(null)
   const isOpen = trigger ? (open ?? internal) : Boolean(anchor) && open !== false
 
   function change(next: boolean) {
@@ -265,7 +309,7 @@ export function AnimatedPopover({
     }
   }, [])
 
-  const anchorOf = () => anchor ?? document.getElementById(`${id}-trigger`)?.firstElementChild
+  const anchorOf = () => anchor ?? (trigger ? document.getElementById(`${id}-trigger`)?.firstElementChild : undefined)
 
   function close(back: boolean) {
     change(false)
@@ -278,10 +322,9 @@ export function AnimatedPopover({
   const [button] = React.Children.toArray(trigger) as React.ReactElement<TriggerProps>[]
   const own = button?.props
   return (
-    <>
-      {button ? (
-        <span id={`${id}-trigger`} className="contents">
-          {React.cloneElement(button, {
+    <span ref={setHome} id={`${id}-trigger`} className="contents">
+      {button
+        ? React.cloneElement(button, {
             "aria-haspopup": "dialog",
             "aria-expanded": isOpen,
             "aria-controls": isOpen ? id : undefined,
@@ -289,28 +332,30 @@ export function AnimatedPopover({
               own?.onClick?.(event)
               if (!event.defaultPrevented) change(!isOpen)
             },
-          })}
-        </span>
-      ) : null}
-      <AnimatePresence>
-        {isOpen ? (
-          // Next to the trigger rather than in a portal, so that it stays inside any dialog that
-          // holds the trigger, and Tab goes on from one to the other.
-          <Panel
-            key="panel"
-            id={id}
-            label={label}
-            anchor={anchor}
-            anchorOf={anchorOf}
-            side={side}
-            align={align}
-            onClose={close}
-            {...props}
-          >
-            {typeof children === "function" ? children(() => close(true)) : children}
-          </Panel>
-        ) : null}
-      </AnimatePresence>
-    </>
+          })
+        : null}
+      {home
+        ? createPortal(
+            <AnimatePresence>
+              {isOpen ? (
+                <Panel
+                  key="panel"
+                  id={id}
+                  label={label}
+                  anchor={anchor}
+                  anchorOf={anchorOf}
+                  side={side}
+                  align={align}
+                  onClose={close}
+                  {...props}
+                >
+                  {typeof children === "function" ? children(() => close(true)) : children}
+                </Panel>
+              ) : null}
+            </AnimatePresence>,
+            home
+          )
+        : null}
+    </span>
   )
 }

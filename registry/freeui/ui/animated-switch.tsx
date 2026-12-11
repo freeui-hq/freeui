@@ -53,7 +53,7 @@ export function AnimatedSwitch({
         className
       )}
     >
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 break-words">
         <span id={`${id}-label`} className="block font-medium">
           {label}
         </span>
@@ -88,12 +88,12 @@ export function AnimatedSwitch({
             event.preventDefault()
             event.stopPropagation()
           }}
-          className="peer size-full cursor-[inherit] appearance-none rounded-full bg-muted-foreground/30 transition-colors duration-200 outline-none checked:bg-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 motion-reduce:transition-none"
+          className="peer size-full cursor-[inherit] appearance-none forced-colors:appearance-auto rounded-full bg-muted-foreground/30 transition-colors duration-200 outline-none checked:bg-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 motion-reduce:transition-none"
         />
         <span
           aria-hidden
           className={cn(
-            "pointer-events-none absolute start-0.5 top-0.5 grid h-(--thumb) w-(--thumb) place-items-center rounded-full bg-background shadow-sm peer-checked:bg-primary-foreground dark:bg-foreground dark:peer-checked:bg-primary-foreground",
+            "pointer-events-none absolute start-0.5 top-0.5 grid forced-colors:hidden h-(--thumb) w-(--thumb) place-items-center rounded-full bg-background shadow-sm peer-checked:bg-primary-foreground dark:bg-foreground dark:peer-checked:bg-primary-foreground",
             "transition-[translate,width] duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none",
             "peer-checked:translate-x-(--go) rtl:peer-checked:-translate-x-(--go)",
             "group-active/switch:w-[calc(var(--thumb)+var(--stretch))] group-active/switch:peer-checked:translate-x-[calc(var(--go)-var(--stretch))] rtl:group-active/switch:peer-checked:-translate-x-[calc(var(--go)-var(--stretch))]"

@@ -37,9 +37,10 @@ function namesOf(event: KeyboardEvent) {
   const key = event.key.toLowerCase()
   if (key === "meta") return isApple() ? ["meta", "mod"] : ["meta"]
   if (key === "control") return isApple() ? ["ctrl"] : ["ctrl", "mod"]
-  // Where it sits, for alphabets without Latin letters, and for Option on a Mac, which types marks.
+  // Where it sits, for alphabets without Latin letters, for digits that take Shift to type, as in
+  // French, and for Option on a Mac, which types marks.
   const place = /^(?:Key|Digit)(\w)$/.exec(event.code)?.[1]?.toLowerCase()
-  const isOther = event.altKey || !/^[ -~]$/.test(event.key) || (event.shiftKey && /^\d$/.test(place ?? ""))
+  const isOther = event.altKey || !/^[ -~]$/.test(event.key) || /^\d$/.test(place ?? "")
   return [key === " " ? "space" : key, ...(place && isOther ? [place] : [])]
 }
 
@@ -113,6 +114,8 @@ export interface HotkeyOptions {
 
 /** How soon the second key of two in a row has to come, in ms. */
 const SOON = 1000
+/** Presses that shortcuts have taken. Where several have the same keys, all of them run. */
+const taken = new WeakSet<Event>()
 
 /**
  * Runs something when keys are pressed: "j", "?", "shift+a", "mod+enter" with Cmd on a Mac and Ctrl
@@ -138,7 +141,8 @@ export function useHotkeys(
       const { bindings, repeat = [], within } = latest.current
       // Not what something else has taken, or an input method. Safari reports keyCode 229 for those,
       // not isComposing. Filling in a form can send one with no key at all.
-      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !event.key) return
+      if (event.defaultPrevented && !taken.has(event)) return
+      if (event.isComposing || event.keyCode === 229 || !event.key) return
       if (/^(shift|control|alt|altgraph|meta|capslock)$/i.test(event.key)) return
       if (isTaken(event) || isBehind(event, within?.current)) return
       const typing = isTyping(event)
@@ -156,6 +160,7 @@ export function useHotkeys(
         const [first] = found
         if (!first) continue
         event.preventDefault()
+        taken.add(event)
         typed = found.some(({ isLast }) => !isLast) ? [...start, first.press.join("+")] : []
         at = event.timeStamp
         const whole = found.find(({ isLast }) => isLast)
@@ -299,7 +304,7 @@ export function Kbd({ keys, children, className, ...props }: KbdProps) {
   return (
     <kbd
       data-slot="kbd"
-      className={cn("inline-flex items-center gap-1 align-middle font-sans whitespace-nowrap", className)}
+      className={cn("relative inline-flex items-center gap-1 align-middle font-sans whitespace-nowrap", className)}
       {...props}
     >
       {keys ? <span className="sr-only">{say(keys, mac)}</span> : null}

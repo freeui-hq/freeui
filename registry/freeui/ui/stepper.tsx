@@ -5,22 +5,22 @@ import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/
 
 import { cn } from "@/lib/utils"
 
-export type StepperStep = {
-  id: string
+export type StepperStep<Id extends string = string> = {
+  id: Id
   label: string
   /** A few words under the label. */
   description?: string
 }
 
-export interface StepperProps extends Omit<React.ComponentProps<"div">, "children"> {
+export interface StepperProps<Id extends string = string> extends Omit<React.ComponentProps<"div">, "children"> {
   /** Every step, in order. */
-  steps: StepperStep[]
+  steps: readonly StepperStep<Id>[]
   /** The id of the step someone is on. When it is none of theirs, all of them are done. */
   current: string
   /** The ids of the steps that are done. Left out, those before the current one are. */
-  completed?: string[]
+  completed?: readonly string[]
   /** Makes the steps that are done buttons, and is called with the id of the one pressed. */
-  onStepClick?: (id: string) => void
+  onStepClick?: (id: NoInfer<Id>) => void
   /** In a row, or one under another. */
   orientation?: "horizontal" | "vertical"
   /** What there is to do in the current step. */
@@ -78,10 +78,10 @@ function StepBody({
 
 function StepName({ stand: { step, done, here, onClick }, className }: { stand: Stand; className?: string }) {
   return (
-    <span className={className}>
+    <span className={cn("max-w-full min-w-0", className)}>
       <span
         className={cn(
-          "block text-sm",
+          "block text-sm break-words",
           onClick && "group-hover/step:underline group-hover/step:underline-offset-4",
           here ? "font-medium" : done ? "text-foreground" : "text-muted-foreground"
         )}
@@ -90,7 +90,7 @@ function StepName({ stand: { step, done, here, onClick }, className }: { stand: 
         {step.label}
       </span>
       {step.description ? (
-        <span className="mt-0.5 block text-xs text-pretty text-muted-foreground">{step.description}</span>
+        <span className="mt-0.5 block text-xs text-pretty break-words text-muted-foreground">{step.description}</span>
       ) : null}
     </span>
   )
@@ -182,7 +182,7 @@ const SLIDE = {
  * them fill. Where there is no room for a row it is a bar, over the name of the step. With children,
  * what is in the step slides in from the side it is on, and the height follows.
  */
-export function Stepper({
+export function Stepper<const Id extends string>({
   steps,
   current,
   completed,
@@ -191,7 +191,7 @@ export function Stepper({
   children,
   className,
   ...props
-}: StepperProps) {
+}: StepperProps<Id>) {
   const reduce = useReducedMotion()
   const found = steps.findIndex((step) => step.id === current)
   const index = found === -1 ? steps.length : found
@@ -247,7 +247,8 @@ export function Stepper({
     const panel = bodyRef.current?.querySelector<HTMLElement>(
       "[data-slot=stepper-panel]:not([inert])"
     )
-    panel?.focus()
+    // Unless a field in it has taken focus already.
+    if (!panel?.contains(document.activeElement)) panel?.focus()
   }, [current])
 
   // With something beside it, a column needs room as well. By itself it is never a bar.

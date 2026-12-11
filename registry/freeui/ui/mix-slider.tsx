@@ -6,22 +6,22 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform, type M
 import { cn } from "@/lib/utils"
 
 /** One part of the whole. Defaults to the theme's chart colours in order. */
-export type MixPart = { id: string; label: string; color?: string }
+export type MixPart<Id extends string = string> = { id: Id; label: string; color?: string }
 
 /** How much each part has, by its id. */
-export type Mix = Record<string, number>
+export type Mix<Id extends string = string> = Record<Id, number>
 
-export interface MixSliderProps extends Omit<React.ComponentProps<"div">, "children" | "defaultValue" | "ref" | "role"> {
+export interface MixSliderProps<Id extends string = string> extends Omit<React.ComponentProps<"div">, "children" | "defaultValue" | "ref" | "role"> {
   /** What the whole is split between, in order. Two to eight of them. */
-  parts: MixPart[]
+  parts: readonly MixPart<Id>[]
   /** Names the slider for screen readers. */
   label: string
   /** Controlled: how much each part has. */
-  value?: Mix
+  value?: Mix<NoInfer<Id>>
   /** Uncontrolled: how much each part has at first. Without it they share the whole evenly. */
-  defaultValue?: Mix
+  defaultValue?: Mix<NoInfer<Id>>
   /** Called with the whole mix whenever it changes, also during a drag. */
-  onValueChange?: (value: Mix) => void
+  onValueChange?: (value: Mix<NoInfer<Id>>) => void
   /** What the parts add up to, always. */
   total?: number
   /** The smallest change. It goes into the total a whole number of times. */
@@ -31,9 +31,11 @@ export interface MixSliderProps extends Omit<React.ComponentProps<"div">, "child
   /** Formats an amount. Defaults to a percentage when the total is 100. */
   formatValue?: (value: number) => string
   /** The mix that was meant: a thin second bar, and how far off each part is in the legend. */
-  target?: Mix
+  target?: Mix<NoInfer<Id>>
   /** Shows the mix without the edges to drag. */
   readOnly?: boolean
+  /** The same, but dimmed, and a form leaves it out. */
+  disabled?: boolean
   /** Adds hidden inputs to a form, one for each part, named after this and its id: "mix.guides". */
   name?: string
 }
@@ -96,7 +98,7 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
  */
 
 /** A mix as edges. One that does not add up to the total is scaled until it does, by the largest remainder. */
-function toEdges(parts: MixPart[], mix: Mix | undefined, steps: number, least: number, unit: number) {
+function toEdges(parts: readonly MixPart[], mix: Mix | undefined, steps: number, least: number, unit: number) {
   const spare = steps - least * parts.length
   const wanted = parts.map(({ id }) => {
     const over = (mix?.[id] ?? 0) / unit - least
@@ -157,7 +159,7 @@ function Segment({ shown, index, className, style, ...props }: SegmentProps) {
  * that the parts always add up to the whole, over a legend with the figures. An edge pushes the next
  * one along when it reaches it, and lets it back within the same drag.
  */
-export function MixSlider({
+export function MixSlider<const Id extends string>({
   parts,
   label,
   value,
@@ -168,11 +170,12 @@ export function MixSlider({
   min = 0,
   formatValue,
   target,
-  readOnly = false,
+  readOnly: isReadOnly = false,
+  disabled = false,
   name,
   className,
   ...props
-}: MixSliderProps) {
+}: MixSliderProps<Id>) {
   const reduce = useReducedMotion()
   const [internal, setInternal] = React.useState(defaultValue)
   // The edge being dragged, and how the edges were when that began.
@@ -189,6 +192,7 @@ export function MixSlider({
   // Key presses on one edge, one after another, are like one drag.
   const run = React.useRef<{ edge: number; start: number[]; sent: number[] } | null>(null)
 
+  const readOnly = isReadOnly || disabled
   const last = parts.length
   const steps = Math.max(1, Math.round(total / step))
   const unit = total / steps
@@ -232,7 +236,9 @@ export function MixSlider({
   }, [pinned])
 
   function change(next: number[]) {
-    const mix = Object.fromEntries(parts.map(({ id }, i) => [id, amount(next[i + 1]! - next[i]!)]))
+    // The parts were others when this drag began.
+    if (next.length !== parts.length + 1) return
+    const mix = Object.fromEntries(parts.map(({ id }, i) => [id, amount(next[i + 1]! - next[i]!)])) as Mix<Id>
     if (value === undefined) setInternal(mix)
     onValueChange?.(mix)
   }
@@ -423,8 +429,9 @@ export function MixSlider({
       ref={rootRef}
       role="group"
       aria-label={label}
+      aria-disabled={disabled || undefined}
       data-slot="mix-slider"
-      className={cn("w-full text-sm", className)}
+      className={cn("w-full text-sm", disabled && "opacity-50", className)}
       {...props}
     >
       <div
@@ -588,7 +595,7 @@ export function MixSlider({
         ))}
       </ul>
 
-      {name
+      {name && !disabled
         ? items.map((item, index) => (
             <input key={item.id} type="hidden" name={`${name}.${item.id}`} value={amount(sizeOf(index))} />
           ))

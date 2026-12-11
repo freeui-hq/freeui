@@ -37,6 +37,8 @@ export interface CitationEditorProps extends Omit<React.ComponentProps<"section"
   sources: CitedSource[]
   /** Makes the draft editable. Called with all of its sentences after each change to one. */
   onSentencesChange?: (sentences: CitedSentence[]) => void
+  /** The issue that a sentence gets when its last source is taken off. null for none. */
+  unsourced?: string | null
 }
 
 /** Where the caret goes when editing begins: to the place that was pressed, or behind the last word. */
@@ -50,7 +52,6 @@ type Panel = { sentence: string; source?: string; anchor: HTMLElement; open: boo
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const EASING = `cubic-bezier(${EASE.join()})`
-const UNSOURCED = "Needs a source"
 /** Between a sentence and the bar under it, and between that and the edge of the window, in px. */
 const MARGIN = 6
 
@@ -205,6 +206,8 @@ interface SentenceProps {
   issue?: string
   marks: Mark[]
   editable: boolean
+  /** Whether Tab stops at it, as it does at one of them. The arrow keys go on from there. */
+  stop: boolean
   /** Where the caret goes, while it is being edited. */
   caret: Caret | null
   /** What has its panel open: the id of a source, or "" for the issue. */
@@ -219,6 +222,7 @@ function isSameSentence(a: SentenceProps, b: SentenceProps) {
     a.text === b.text &&
     a.issue === b.issue &&
     a.editable === b.editable &&
+    a.stop === b.stop &&
     a.caret === b.caret &&
     a.open === b.open &&
     a.hint === b.hint &&
@@ -231,7 +235,17 @@ function isSameSentence(a: SentenceProps, b: SentenceProps) {
 }
 
 /** One sentence with its marks. The draft around it handles its events, so that it renders only when it changes. */
-const Sentence = React.memo(function Sentence({ id, text, issue, marks, editable, caret, open, hint }: SentenceProps) {
+const Sentence = React.memo(function Sentence({
+  id,
+  text,
+  issue,
+  marks,
+  editable,
+  stop,
+  caret,
+  open,
+  hint,
+}: SentenceProps) {
   const ref = React.useRef<HTMLSpanElement>(null)
   const reduce = useReducedMotion()
   const editing = caret !== null
@@ -279,7 +293,7 @@ const Sentence = React.memo(function Sentence({ id, text, issue, marks, editable
         aria-label={editing ? "Sentence" : undefined}
         aria-describedby={editable && !editing ? hint : undefined}
         // One with something wrong can be gone to, also where nothing can be edited.
-        tabIndex={editable ? 0 : issue ? -1 : undefined}
+        tabIndex={editable ? (stop ? 0 : -1) : issue ? -1 : undefined}
         contentEditable={editing ? "plaintext-only" : undefined}
         suppressContentEditableWarning
         enterKeyHint="done"
@@ -477,7 +491,7 @@ function SourcePicker({ sources, issue, onChoose, onIgnore }: SourcePickerProps)
             }}
             className={cn(
               "shrink-0 scroll-my-1 cursor-pointer rounded-xl px-3 py-2 select-none pointer-coarse:py-3",
-              index === current && "bg-muted"
+              index === current && "bg-accent text-accent-foreground"
             )}
           >
             <span className="block truncate">{source.title}</span>
@@ -510,6 +524,7 @@ export function CitationEditor({
   sentences,
   sources,
   onSentencesChange,
+  unsourced = "Needs a source",
   className,
   ...props
 }: CitationEditorProps) {
@@ -517,8 +532,8 @@ export function CitationEditor({
   const [editing, setEditing] = React.useState<{ id: string; caret: Caret } | null>(null)
   const [panel, setPanel] = React.useState<Panel | null>(null)
   const draftRef = React.useRef<HTMLDivElement>(null)
-  // The sentence that had focus last, from which previous and next are counted.
-  const last = React.useRef<string | undefined>(undefined)
+  // The sentence that had focus last, where Tab comes back to, and which previous and next go from.
+  const [last, setLast] = React.useState<string>()
   const reduce = useReducedMotion()
   const editable = onSentencesChange !== undefined
 
@@ -546,6 +561,7 @@ export function CitationEditor({
     Array.from(draftRef.current?.querySelectorAll<HTMLElement>("[data-sentence]") ?? []).find(
       (holder) => holder.dataset.sentence === sentence
     )
+  const stop = sentences.some((sentence) => sentence.id === last) ? last : sentences[0]?.id
   const textOf = (sentence: string | undefined) =>
     sentence === undefined ? undefined : holderOf(sentence)?.querySelector<HTMLElement>("[data-text]")
 
@@ -618,7 +634,7 @@ export function CitationEditor({
 
   /** Goes to the sentence before or after that has something wrong with it. */
   function go(step: 1 | -1) {
-    const from = sentences.findIndex((sentence) => sentence.id === last.current)
+    const from = sentences.findIndex((sentence) => sentence.id === last)
     const flagged = sentences.flatMap((sentence, index) => (sentence.issue ? index : []))
     const to =
       step === 1
@@ -778,7 +794,8 @@ export function CitationEditor({
         onKeyDown={onKeyDown}
         onBlur={onBlur}
         onFocus={(event) => {
-          last.current = event.target.closest<HTMLElement>("[data-sentence]")?.dataset.sentence
+          const sentence = event.target.closest<HTMLElement>("[data-sentence]")?.dataset.sentence
+          if (sentence !== undefined) setLast(sentence)
         }}
         onPaste={(event) => {
           if (!editing) return
@@ -806,6 +823,7 @@ export function CitationEditor({
                     return number ? { id: source, number, title: byId.get(source)!.title } : []
                   })}
                   editable={editable}
+                  stop={which === stop}
                   caret={editing?.id === which ? editing.caret : null}
                   open={panel?.open && panel.sentence === which ? (panel.source ?? "") : null}
                   hint={`${id}-hint`}
@@ -819,7 +837,7 @@ export function CitationEditor({
       </div>
       {editable ? (
         <p id={`${id}-hint`} hidden>
-          Enter edits it. Left and right go to its sources.
+          Enter edits it. Up and down go to the other sentences, left and right to its sources.
         </p>
       ) : null}
 
@@ -862,7 +880,7 @@ export function CitationEditor({
                       textOf(panel.sentence)?.focus()
                       change(panel.sentence, {
                         sources: rest,
-                        issue: panelSentence.issue ?? (rest.length ? undefined : UNSOURCED),
+                        issue: panelSentence.issue ?? (rest.length ? undefined : (unsourced ?? undefined)),
                       })
                     }
                   : undefined

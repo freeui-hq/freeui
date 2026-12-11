@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-export interface AutoSkeletonProps extends React.ComponentProps<"div"> {
+export interface AutoSkeletonProps extends Omit<React.ComponentProps<"div">, "ref"> {
   /** Whether the skeleton shows. */
   loading: boolean
   /** What screen readers hear meanwhile. */
@@ -30,8 +30,11 @@ const overlap = (a: Box, b: Box): Box => ({
 })
 
 /** A block for each picture and control, and a bar for each line of text, as far as they can be seen. */
-function bonesOf(content: HTMLElement): Bone[] {
-  const origin = content.getBoundingClientRect()
+function bonesOf(content: HTMLElement, root: HTMLElement): Bone[] {
+  const box = root.getBoundingClientRect()
+  // Something around it may still be growing to its size.
+  const scale = root.offsetWidth ? box.width / root.offsetWidth : 1
+  const origin = { left: box.left + root.clientLeft * scale, top: box.top + root.clientTop * scale }
   const bones: Bone[] = []
 
   // The part of the page that each element shows what is in it in, which is all of it unless it or
@@ -86,7 +89,13 @@ function bonesOf(content: HTMLElement): Bone[] {
       }
     }
   }
-  return bones
+  return bones.map(({ x, y, width, height, radius }) => ({
+    x: x / scale,
+    y: y / scale,
+    width: width / scale,
+    height: height / scale,
+    radius,
+  }))
 }
 
 const STYLES = `
@@ -122,6 +131,12 @@ const STYLES = `
     mask-position: -50% 0;
   }
 }
+/* High contrast gives letters a colour whatever they say. */
+@media (forced-colors: active) {
+  [data-auto-skeleton="loading"] {
+    visibility: hidden;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   [data-auto-skeleton] + [data-bones] {
     animation: none !important;
@@ -135,6 +150,7 @@ const STYLES = `
  * where they will be and as large, so there is no second layout to keep in step.
  */
 export function AutoSkeleton({ loading, label = "Loading", className, children, ...props }: AutoSkeletonProps) {
+  const root = React.useRef<HTMLDivElement>(null)
   const content = React.useRef<HTMLDivElement>(null)
   const [bones, setBones] = React.useState<Bone[] | null>(null)
   // What was never loading has nothing to fade in from.
@@ -143,10 +159,11 @@ export function AutoSkeleton({ loading, label = "Loading", className, children, 
 
   React.useLayoutEffect(() => {
     const element = content.current
-    if (!element || !loading) return
+    const around = root.current
+    if (!element || !around || !loading) return
     let isOver = false
     const measure = () => {
-      if (!isOver) setBones(bonesOf(element))
+      if (!isOver) setBones(bonesOf(element, around))
     }
     // Called once at first, then whenever it is another size. A font that arrives changes its lines.
     const observer = new ResizeObserver(measure)
@@ -159,7 +176,13 @@ export function AutoSkeleton({ loading, label = "Loading", className, children, 
   }, [loading, children])
 
   return (
-    <div data-slot="auto-skeleton" className={cn("relative", className)} {...props}>
+    <div
+      ref={root}
+      data-slot="auto-skeleton"
+      // As wide and as tall as it is made, what is in it fills it.
+      className={cn("relative grid grid-cols-[minmax(0,1fr)]", className)}
+      {...props}
+    >
       <style href="fui-auto-skeleton" precedence="default">
         {STYLES}
       </style>
@@ -182,14 +205,14 @@ export function AutoSkeleton({ loading, label = "Loading", className, children, 
           }}
           // One sheen passes over all of it, rather than one over each bar.
           className={cn(
-            "pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-300 [mask-size:200%_100%] [mask:linear-gradient(100deg,black_35%,rgb(0_0_0/0.45)_50%,black_65%)]",
+            "pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-300 [mask-image:linear-gradient(100deg,black_35%,rgb(0_0_0/0.45)_50%,black_65%)] [mask-size:200%_100%]",
             loading ? "animate-[fui-auto-skeleton-sweep_1.8s_linear_infinite]" : "opacity-0"
           )}
         >
           {bones.map(({ x, y, width, height, radius }, index) => (
             <span
               key={index}
-              className="absolute bg-muted-foreground/15"
+              className="absolute bg-muted-foreground/15 forced-colors:border"
               style={{ left: x, top: y, width, height, borderRadius: radius }}
             />
           ))}

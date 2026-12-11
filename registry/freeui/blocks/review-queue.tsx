@@ -38,6 +38,10 @@ export interface ReviewQueueProps extends Omit<React.ComponentProps<"section">, 
   onReturn: (id: string, reason: string) => void | Promise<unknown>
   /** Lets the drafts be edited in place. */
   onSentencesChange?: (id: string, sentences: CitedSentence[]) => void
+  /** The id of the one to begin with. The first, if left out. */
+  defaultCurrent?: string
+  /** Called with the id of the one that is opened, such as to keep it in the address. */
+  onCurrentChange?: (id: string) => void
   /** Whether J, K, A and R work. */
   hotkeys?: boolean
   /** Shown once nothing is waiting. */
@@ -111,7 +115,9 @@ function Row({ item, isCurrent, failed, onChoose }: RowProps) {
         "flex w-full flex-col gap-1 rounded-xl px-3 py-2.5 text-start transition-colors",
         // Which one is open shows only where it is beside the list.
         isCurrent ? "@2xl/split:bg-accent @2xl/split:text-accent-foreground" : "hover:bg-muted/70",
-        focusRing
+        focusRing,
+        // The list cuts off what is past its edges.
+        "focus-visible:ring-inset"
       )}
     >
       <span className="flex items-baseline gap-3">
@@ -186,6 +192,8 @@ export function ReviewQueue({
   onApprove,
   onReturn,
   onSentencesChange,
+  defaultCurrent,
+  onCurrentChange,
   hotkeys = true,
   empty,
   className,
@@ -203,7 +211,7 @@ export function ReviewQueue({
   const waiting = items.filter((item) => outcomes[item.id] !== "gone")
 
   // Which one is open. When it goes, the one that takes its place in the list is.
-  const [chosen, setChosen] = React.useState({ id: waiting[0]?.id, place: 0 })
+  const [chosen, setChosen] = React.useState({ id: defaultCurrent ?? waiting[0]?.id, place: 0 })
   const found = waiting.findIndex((item) => item.id === chosen.id)
   const place = found === -1 ? Math.min(chosen.place, waiting.length - 1) : found
   const item = waiting[place]
@@ -234,6 +242,7 @@ export function ReviewQueue({
     if (!next) return
     setChosen({ id: next.id, place: waiting.indexOf(next) })
     setIsReturning(false)
+    if (next !== item) onCurrentChange?.(next.id)
   }
 
   function decide(decision: Decision, time: number, reason = "") {
@@ -244,6 +253,7 @@ export function ReviewQueue({
     setOutcomes((all) => ({ ...all, [item.id]: "gone" }))
     setIsReturning(false)
     setRefused("")
+    if (next) onCurrentChange?.(next.id)
     setSaid(
       `${decision === "approve" ? "Approved" : "Sent back"}: ${item.title}. ${next ? `Next: ${next.title}.` : "Nothing is waiting."}`
     )
@@ -278,7 +288,7 @@ export function ReviewQueue({
       data-slot="review-queue"
       aria-labelledby={`${id}-title`}
       className={cn(
-        "flex h-176 max-h-dvh w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs",
+        "relative flex h-176 max-h-dvh w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs",
         className
       )}
       {...props}
@@ -288,6 +298,7 @@ export function ReviewQueue({
           className="min-h-0 flex-1 bg-card"
           open={isOpen}
           onOpenChange={setIsOpen}
+          defaultSize={320}
           listLabel={title}
           detailLabel="Draft"
           list={
@@ -393,7 +404,7 @@ export function ReviewQueue({
               </AnimatePresence>
 
               <footer className="flex flex-wrap items-center gap-2 border-t px-5 py-3">
-                <div className="me-auto flex items-center gap-0.5 @max-sm:hidden">
+                <div className="me-auto flex min-w-0 items-center gap-0.5 @max-sm:hidden">
                   <button
                     type="button"
                     aria-label="Previous draft"
@@ -412,10 +423,19 @@ export function ReviewQueue({
                   >
                     <Arrow d="m4.5 6 3.5 4 3.5-4" />
                   </button>
-                  <span className="ms-1.5 text-xs text-muted-foreground tabular-nums">
-                    {place + 1} of {waiting.length}
-                  </span>
+                  {trouble ? null : (
+                    <span className="ms-1.5 text-xs text-muted-foreground tabular-nums">
+                      {place + 1} of {waiting.length}
+                    </span>
+                  )}
                 </div>
+                {/* In place of how many there are, so that nothing moves. */}
+                <p
+                  role="alert"
+                  className="min-w-0 flex-1 text-xs text-pretty text-destructive empty:hidden @max-sm:w-full @max-sm:flex-none @max-sm:text-sm"
+                >
+                  {trouble}
+                </p>
                 <AnimatedPopover
                   label="Send it back"
                   side="top"
@@ -458,7 +478,8 @@ export function ReviewQueue({
                   }}
                   className={cn(
                     button,
-                    "bg-primary text-primary-foreground hover:opacity-90 aria-disabled:opacity-50 @max-sm:flex-1"
+                    "bg-primary text-primary-foreground not-aria-disabled:hover:opacity-90 @max-sm:flex-1",
+                    "aria-disabled:bg-muted aria-disabled:text-muted-foreground aria-disabled:shadow-none"
                   )}
                 >
                   Approve
@@ -466,9 +487,6 @@ export function ReviewQueue({
                 </button>
                 <p id={`${id}-issues`} className="sr-only">
                   {issues ? toFix : ""}
-                </p>
-                <p role="alert" className="w-full text-end text-sm text-destructive empty:hidden">
-                  {trouble}
                 </p>
               </footer>
             </div>
