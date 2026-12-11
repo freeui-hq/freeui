@@ -171,6 +171,8 @@ function Panel({ id, label, anchor, anchorOf, side, align, onClose, className, c
       if (event.key !== "Escape" || event.isComposing) return
       const open = document.querySelectorAll("[data-slot='animated-popover']:popover-open")
       if (open[open.length - 1] !== panel) return
+      // A dialog that was opened in it closes first.
+      if (panel.querySelector("dialog:modal")) return
       event.preventDefault()
       event.stopPropagation()
       latest.current.onClose(true)
