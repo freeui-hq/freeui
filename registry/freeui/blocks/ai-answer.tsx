@@ -261,8 +261,9 @@ export function AiAnswer({
           streaming={streaming}
           className="text-base"
           renderCitation={(id) => {
-            const i = index.get(id)
-            return i === undefined ? `[${id}]` : <Citation source={sources[i]} number={i + 1} />
+            const i = index.get(id) ?? -1
+            const source = sources[i]
+            return source ? <Citation source={source} number={i + 1} /> : `[${id}]`
           }}
         />
         {done ? (

@@ -76,7 +76,7 @@ const SERVICES: Service[] = [
 ]
 
 /** How a project goes, and which of its ten weeks each part takes. */
-const PHASES = [
+const PHASES: { name: string; weeks: [first: number, last: number]; text: string }[] = [
   {
     name: "Listen",
     weeks: [1, 1],

@@ -81,7 +81,7 @@ function primaryLightness(hue: number, chroma: number) {
 }
 
 /** oklch to linear sRGB, clipped to the gamut. */
-function linearRgb([l, c, h]: Oklch) {
+function linearRgb([l, c, h]: Oklch): [r: number, g: number, b: number] {
   const a = c * Math.cos((h * Math.PI) / 180)
   const b = c * Math.sin((h * Math.PI) / 180)
   const lc = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
@@ -101,8 +101,8 @@ export function contrast(first: Oklch, second: Oklch) {
     const [r, g, b] = linearRgb(color)
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
   }
-  const [hi, lo] = [luminance(first), luminance(second)].sort((x, y) => y - x)
-  return (hi + 0.05) / (lo + 0.05)
+  const [a, b] = [luminance(first), luminance(second)]
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 }
 
 /** White text when it reads at 4.5:1 or better, otherwise whichever of white and ink reads better. */

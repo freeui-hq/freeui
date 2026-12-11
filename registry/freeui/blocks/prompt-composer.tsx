@@ -203,20 +203,21 @@ export function PromptComposer({
     setAttachments([...attachments, ...added.map((file) => ({ id: nextId.current++, file }))])
 
     const problems: string[] = []
-    if (refused.length === 1) problems.push(`${refused[0].name} is not a file type you can attach.`)
+    if (refused.length === 1) problems.push(`${refused[0]!.name} is not a file type you can attach.`)
     if (refused.length > 1) problems.push(`${refused.length} files are not a type you can attach.`)
     if (added.length < supported.length) problems.push(limit)
-    const done = added.length === 1 ? `Attached ${added[0].name}.` : added.length > 1 ? `Attached ${added.length} files.` : ""
+    const done = added.length === 1 ? `Attached ${added[0]!.name}.` : added.length > 1 ? `Attached ${added.length} files.` : ""
     inform(done, problems.join(" "))
   }
 
   function remove(id: number) {
     const index = attachments.findIndex((item) => item.id === id)
+    const removed = attachments[index]
     // A chip that is already fading out can still take a second click.
-    if (index === -1) return
+    if (!removed) return
     const neighbour = attachments[index + 1] ?? attachments[index - 1]
     setAttachments(attachments.filter((item) => item.id !== id))
-    inform(`Removed ${attachments[index].file.name}.`)
+    inform(`Removed ${removed.file.name}.`)
     // Focus moves to the chip that takes its place, or back to the text after the last one.
     const target = neighbour
       ? listRef.current?.querySelector<HTMLButtonElement>(`[data-attachment="${neighbour.id}"] button`)
