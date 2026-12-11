@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { ask, isBusy, newChat, stop, useChat } from "@/lib/assistant/chat"
 import { APP_NAME } from "@/lib/config"
 import { useAppState } from "@/lib/store"
+import { cn } from "@/lib/utils"
 
 import { Conversation } from "./conversation"
 import { Welcome } from "./welcome"
@@ -42,11 +43,19 @@ export function Assistant() {
   }
 
   return (
-    // As tall as what is left of the window between the bars, with the page's own padding.
-    <div className="mx-auto -mb-6 flex h-[calc(100dvh-5rem-1px-var(--tab-bar))] min-h-112 w-full max-w-180 flex-col lg:-mb-8 lg:h-[calc(100dvh-5.5rem-1px)]">
+    // As tall as what is left of the window between the bars, with the page's own padding. The
+    // conversation scrolls inside it. The welcome does not: where it is taller, so is this.
+    <div
+      className={cn(
+        "mx-auto -mb-6 flex w-full max-w-180 flex-col [--left:calc(100dvh-5rem-1px-var(--tab-bar))] lg:-mb-8 lg:[--left:calc(100dvh-5.5rem-1px)]",
+        started ? "h-(--left) min-h-112" : "min-h-(--left)"
+      )}
+    >
       <PageHeader
         title={`Ask ${APP_NAME}`}
-        description={started ? undefined : "Ask about your money in your own words."}
+        description={
+          started ? undefined : <span className="[@media(height<42rem)]:hidden">Ask about your money in your own words.</span>
+        }
         actions={
           started ? (
             <Button variant="outline" size="lg" onClick={startOver}>
@@ -56,20 +65,18 @@ export function Assistant() {
         }
       />
 
-      <div className="-mx-4 mt-2 min-h-0 flex-1 overflow-hidden sm:-mx-6">
-        {started ? (
+      {started ? (
+        <div className="-mx-4 mt-2 min-h-0 flex-1 overflow-hidden sm:-mx-6">
           <Conversation {...chat} />
-        ) : (
-          <div className="h-full overflow-y-auto px-4 pt-2 pb-4 sm:px-6">
-            <Welcome onAsk={put} />
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <Welcome onAsk={put} className="my-4 flex-1" />
+      )}
 
       {started ? (
         <ul
           aria-label="Ask next"
-          className="-mx-4 flex min-h-12 shrink-0 gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:-mx-6 sm:px-6"
+          className="-mx-4 flex min-h-12 shrink-0 gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
         >
           {suggestions.map((question) => (
             <li key={question} className="shrink-0">

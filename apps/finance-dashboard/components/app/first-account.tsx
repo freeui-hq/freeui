@@ -23,7 +23,7 @@ export function FirstAccount({
 }) {
   return (
     <Horizon rising className={cn("rounded-3xl", className)}>
-      <div className="p-6 pt-20 sm:p-9 sm:pt-24">
+      <div className="p-6 pt-10 sm:p-9 sm:pt-24">
         <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
         <p className="mt-2.5 max-w-md text-pretty text-muted-foreground">{description}</p>
         <Button size="lg" className="mt-6" onClick={() => openDialog({ kind: "account" })}>

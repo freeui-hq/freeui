@@ -15,8 +15,8 @@ const DEPTHS = [
   { y: 248, length: 1200, rise: 14, opacity: 0.08 },
 ]
 
-/** The sun on the water, a dash at a time, shorter and fainter as it comes nearer. */
-const GLINTS = ["top-3.5 w-24 opacity-65", "top-8 w-16 opacity-45", "top-14 w-9 opacity-30"]
+/** The sun on the water, a dash at a time, shorter and fainter as it comes nearer. On a phone the last would be behind words. */
+const GLINTS = ["top-3.5 w-24 opacity-65", "top-8 w-16 opacity-45", "top-14 w-9 opacity-30 max-sm:hidden"]
 
 /** A swell from one side to the other, `length` from crest to crest. */
 function swell({ y, length, rise }: (typeof DEPTHS)[number]) {
@@ -46,7 +46,7 @@ export function Horizon({
     rising && "transition-[translate,opacity] duration-1600 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
   return (
     <div className={cn("sea flex flex-col overflow-hidden", className)}>
-      <div aria-hidden className="relative min-h-24 flex-1 overflow-hidden">
+      <div aria-hidden className="relative min-h-18 flex-1 overflow-hidden sm:min-h-24">
         <span
           className={cn(
             "absolute top-full left-[70%] size-[36rem] -translate-1/2 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--warm)_42%,transparent),color-mix(in_oklab,var(--warm)_11%,transparent)_55%,transparent)]",
