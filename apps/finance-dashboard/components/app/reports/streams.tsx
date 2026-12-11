@@ -26,8 +26,8 @@ export const BASIN: Basin = {
   uses: { room: 22, gap: 8 },
 }
 export const WATER = "var(--chart-1)"
-/** The colour of what is kept, and of what comes out of what there was. */
-export const SUN = "var(--warm)"
+/** The colour of what is kept, which is good news. */
+export const GOOD = "var(--positive)"
 const EASE = [0.22, 1, 0.36, 1] as const
 
 /**
@@ -87,7 +87,8 @@ export function Streams({ period }: { period: Period }) {
     onPointerLeave: () => setPointed(null),
   })
 
-  const water = (stream: Stream) => `${id}-${stream.id === KEPT ? "sun" : "water"}`
+  // What comes out of what there was is water like the rest.
+  const water = (stream: Stream) => `${id}-${stream.id === KEPT && kept > 0 ? "kept" : "water"}`
   const first = streams[0]?.id
 
   const labels = (side: "source" | "use") =>
@@ -120,7 +121,7 @@ export function Streams({ period }: { period: Period }) {
             <Figure
               term={
                 <>
-                  <Sun />
+                  <Dot kept={kept >= 0} />
                   {kept < 0 ? "From what you had" : "Kept"}
                 </>
               }
@@ -157,7 +158,7 @@ export function Streams({ period }: { period: Period }) {
               {[false, true].map((lit) => (
                 <React.Fragment key={String(lit)}>
                   <Water id={`${id}-water${lit ? "-lit" : ""}`} colour={WATER} opacity={0.5} lit={lit} />
-                  <Water id={`${id}-sun${lit ? "-lit" : ""}`} colour={SUN} opacity={0.8} lit={lit} />
+                  <Water id={`${id}-kept${lit ? "-lit" : ""}`} colour={GOOD} opacity={0.8} lit={lit} />
                 </React.Fragment>
               ))}
             </defs>
@@ -202,9 +203,9 @@ export function Streams({ period }: { period: Period }) {
   )
 }
 
-/** Halcyon's sun, beside what is kept. */
-function Sun() {
-  return <span aria-hidden className="me-2 inline-block size-2 rounded-full bg-warm" />
+/** Marks what is kept or, in orange, what came out of what there was. */
+function Dot({ kept }: { kept: boolean }) {
+  return <span aria-hidden className={cn("me-2 inline-block size-2 rounded-full", kept ? "bg-positive" : "bg-warm")} />
 }
 
 function Figure({ term, value, note }: { term: React.ReactNode; value: number; note?: string | undefined }) {
@@ -311,7 +312,7 @@ function StreamLabel({
             side === "source" && "@2xl:basis-full"
           )}
         >
-          {saved ? <Sun /> : null}
+          {saved ? <Dot kept={side === "use"} /> : null}
           {stream.label}
         </span>
         <span
@@ -326,7 +327,7 @@ function StreamLabel({
         <span className={cn("tabular-nums", state !== "active" && "@2xl:text-muted-foreground")}>{formatMoney(stream.amount)}</span>
         <span aria-hidden className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-muted @2xl:hidden">
           <span
-            className={cn("block h-full rounded-full", saved ? "bg-warm" : "bg-chart-1")}
+            className={cn("block h-full rounded-full", saved && side === "use" ? "bg-positive" : "bg-chart-1")}
             style={{ width: `${Math.round(share * 1000) / 10}%` }}
           />
         </span>

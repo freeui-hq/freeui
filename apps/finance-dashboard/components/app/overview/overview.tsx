@@ -79,8 +79,8 @@ export function Overview() {
     <CashFlowChart
       months={months}
       description="Every account, by month"
-      // Blue beside the spending's orange, rather than the green of money that comes in.
-      className="flex-1 [--positive:initial]"
+      // Not everyone can tell the green of good news from the sand of what went out, so what came in is blue.
+      className="flex-1 *:data-[slot=bar-chart]:[--positive:initial]"
       {...money}
     />
   ) : null

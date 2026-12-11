@@ -25,7 +25,7 @@ export const GROUPS: { id: Group; label: string; kinds: Account["kind"][] }[] = 
 /** A colour for each, the same on every chart: cash is shallow water, investments are deep. */
 export const COLORS: Record<Group, string> = {
   cash: "var(--chart-3)",
-  credit: "var(--chart-2)",
+  credit: "var(--warm)",
   investments: "color-mix(in oklab, var(--chart-1) 70%, var(--sea))",
 }
 

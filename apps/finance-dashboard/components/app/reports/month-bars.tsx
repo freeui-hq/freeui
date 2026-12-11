@@ -96,7 +96,11 @@ export function MonthBars({
             >
               <span
                 className={cn("absolute inset-x-[22%]", value > 0 ? "min-h-0.5 rounded-t-[4px]" : "rounded-b-[4px]", fade)}
-                style={{ bottom: percent(Math.min(0, value) - low), height: percent(Math.abs(value)), background: colour }}
+                style={{
+                  bottom: percent(Math.min(0, value) - low),
+                  height: percent(Math.abs(value)),
+                  background: value < 0 ? "var(--warm)" : colour,
+                }}
               />
               {labelled && chosen && figure !== null ? (
                 <span

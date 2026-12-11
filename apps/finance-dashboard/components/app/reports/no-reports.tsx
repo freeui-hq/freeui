@@ -8,7 +8,7 @@ import { openDialog } from "@/lib/dialogs"
 import { KEPT } from "@/lib/finance/reports"
 import { layStreams, type Flow } from "@/lib/finance/streams"
 
-import { BASIN, Ribbon, SUN, Water, WATER } from "./streams"
+import { BASIN, GOOD, Ribbon, Water, WATER } from "./streams"
 
 const flows = (...amounts: number[]): Flow[] => amounts.map((amount, i) => ({ id: String(i), label: "", amount }))
 
@@ -39,10 +39,10 @@ export function NoReports() {
       >
         <defs>
           <Water id={`${id}-water`} colour={WATER} opacity={0.5} />
-          <Water id={`${id}-sun`} colour={SUN} opacity={0.8} />
+          <Water id={`${id}-kept`} colour={GOOD} opacity={0.8} />
         </defs>
         {[...sources, ...uses].map((stream) => (
-          <Ribbon key={stream.shape} stream={stream} water={`${id}-${stream.id === KEPT ? "sun" : "water"}`} />
+          <Ribbon key={stream.shape} stream={stream} water={`${id}-${stream.id === KEPT ? "kept" : "water"}`} />
         ))}
       </svg>
     </section>

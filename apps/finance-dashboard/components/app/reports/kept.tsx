@@ -53,7 +53,7 @@ export function Kept({ period }: { period: Period }) {
         label="The part of your income you kept, by month"
         format={formatPercent}
         none="Nothing came in"
-        colour="var(--warm)"
+        colour="var(--positive)"
         labelled
         className="min-h-40 flex-1"
       />
