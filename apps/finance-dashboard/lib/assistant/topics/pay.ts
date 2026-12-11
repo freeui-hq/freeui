@@ -1,7 +1,7 @@
 import { nextPay, running } from "@/lib/finance/bills"
-import { sum } from "@/lib/finance/money"
+import { monthlyPay } from "@/lib/finance/planning"
 import { inAndOut, isIncome } from "@/lib/finance/spending"
-import type { State } from "@/lib/finance/types"
+import type { Recurring, State } from "@/lib/finance/types"
 import { until } from "@/lib/format"
 
 import { aYear, dayName, within, type Period } from "../period"
@@ -28,7 +28,7 @@ export const pay: Topic = {
     const coming = nextPay(state)
     const soon =
       coming &&
-      `${dayName(state, coming.due)}, ${until(coming.due, state.today)}: ${money(coming.amount)} from ${coming.recurring.merchant ?? coming.recurring.name}.`
+      `${dayName(state, coming.due)}, ${until(coming.due, state.today)}: ${money(coming.amount)} from ${payer(coming.recurring)}.`
     const next = ["What do I have to pay before payday?", "How much did I earn this year?"]
 
     const paychecks = income.filter((t) => salary.some((item) => t.settles?.startsWith(`${item.id}:`)))
@@ -53,19 +53,29 @@ export const pay: Topic = {
     if (q.cues.has("when") || / (payday|pay day|paycheck|next pay|paid next) /.test(q.words)) {
       return { text: soon ? `You are next paid on ${soon}` : "Nothing is due to come in.", link: BILLS, next }
     }
-    const [first] = salary
-    if (!first) return { text: "No pay is down to come every month.", link: BILLS, next }
+    if (!salary.length) return { text: "No pay is down to come every month.", link: BILLS, next }
     return {
       text: sentences(
-        salary.length === 1
-          ? `${first.merchant ?? first.name} pays you ${money(first.amount)} a month.`
-          : `${first.merchant ?? first.name} pays you ${money(first.amount)} ${salary.length === 2 ? "twice" : `${salary.length} times`} a month, ${money(sum(salary.map((item) => item.amount)))} in all.`,
+        `${list(paying(salary))}${salary.length > 1 ? `, ${money(monthlyPay(state))} in all` : ""}.`,
         soon && `Next is ${soon}`
       ),
       link: BILLS,
       next: ["How much did I earn this year?", "How much did I save last month?"],
     }
   },
+}
+
+const payer = ({ merchant, name }: Recurring) => merchant ?? name
+
+/** What comes from each in a month: "Fernhill pays you $2,650.00 twice a month", or "Salary brings you $2,650.00 a month". */
+function paying(salary: Recurring[]) {
+  return [...new Set(salary.map(payer))].map((name) => {
+    const own = salary.filter((item) => payer(item) === name)
+    const amounts = own.map(({ amount }) => money(amount))
+    const isSame = new Set(amounts).size === 1
+    const often = amounts.length === 1 ? "" : amounts.length === 2 ? " twice" : ` ${amounts.length} times`
+    return `${name} ${own[0].merchant ? "pays" : "brings"} you ${isSame ? amounts[0] + often : list(amounts)} a month`
+  })
 }
 
 function cameIn(state: State, when: Period): Answer {

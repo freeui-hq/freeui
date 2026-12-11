@@ -78,6 +78,7 @@ export const bills: Topic = {
       return cost(state)
     const when = q.periods[0] && comingOrGone(state, q.periods[0], q.words)
     if (when && when.to < state.today) return paid(when, state)
+    if (/ (have|did) (i|we) (already )?(paid|pay) /.test(q.words)) return paid(when ?? aMonth(state, thisMonth(state)), state)
 
     const payDate = !when && q.cues.has("pay") ? nextPay(state)?.due : null
     const found = when
@@ -92,6 +93,7 @@ export const bills: Topic = {
     if (!found.length) return { text: `You have nothing to pay ${by}.`, link: during(when), next }
 
     const coming = found.find((bill) => bill.status !== "overdue")
+    const toCards = total(found.filter(({ recurring: item }) => cardPaidBy(state, item)))
     const checking = inChecking(state, found)
     const part = !checking?.takes
       ? null
@@ -104,7 +106,7 @@ export const bills: Topic = {
       text: sentences(
         found.length === 1
           ? `You have one payment to make ${by}: ${named(found[0]).replace(/,$/, "")}.`
-          : `You have ${found.length} payments to make ${by}, ${money(total(found))} in all.`,
+          : `You have ${found.length} payments to make ${by}, ${money(total(found))} in all${toCards > 0 ? `, ${money(toCards)} of it to pay off your card` : ""}.`,
         ...found.filter((bill) => bill.status === "overdue").map((bill) => overdue(state, bill)),
         found.length > 1 &&
           coming &&
@@ -141,9 +143,10 @@ function cost(state: State): Answer {
   const next = ["What bills are coming up?", "What subscriptions do I have?"]
   const [biggest] = all
   if (!biggest) return { text: "No bills are down to come every month.", link: BILLS, next }
+  const [year, subscriptions] = [yearlyCost(state, "bill"), yearlyCost(state, "subscription")]
   return {
     text: sentences(
-      `Your bills come to ${money(yearlyCost(state, "bill") / 12)} a month, or ${money(yearlyCost(state, "bill"))} a year.`,
+      `Your bills come to ${money(year / 12)} a month, or ${money(year)} a year${subscriptions > 0 ? `, and with subscriptions to ${money(cents(year + subscriptions))}` : ""}.`,
       `The biggest is ${billName(biggest)}, at ${money(biggest.amount)}.`
     ),
     figure: {

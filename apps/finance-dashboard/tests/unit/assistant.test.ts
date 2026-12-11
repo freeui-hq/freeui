@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest"
 
 import { narrowed } from "@/components/app/transactions/narrowed"
 import { answer, starters } from "@/lib/assistant/answer"
+import { SPENDING } from "@/lib/categories"
+import { movedBy } from "@/lib/finance/accounts"
 import { balanceOn, cashOn, lastDays, netWorthHistory, netWorthOn, owedOn, weekly } from "@/lib/finance/balances"
 import { occurrences, upcomingBills, yearlyCost } from "@/lib/finance/bills"
 import { daysBetween, sameDay } from "@/lib/finance/dates"
@@ -9,7 +11,7 @@ import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { investedOn } from "@/lib/finance/investments"
 import { positions } from "@/lib/finance/portfolio"
 import { cents, sum } from "@/lib/finance/money"
-import { leftToSpend } from "@/lib/finance/planning"
+import { billTotals, leftToSpend, monthlyAsked, usualSpending } from "@/lib/finance/planning"
 import { sample } from "@/lib/finance/sample"
 import {
   budgetsFor,
@@ -20,8 +22,10 @@ import {
   merchants,
   spentIn,
 } from "@/lib/finance/spending"
-import type { State, Transaction } from "@/lib/finance/types"
+import type { Account, Goal, Recurring, State, Transaction } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatWhole } from "@/lib/format"
+
+import { aState } from "./a-state"
 
 /*
  * What people ask, the way they put it, and what the answer has to say. Every figure is worked out
@@ -769,6 +773,92 @@ describe("a question that follows on", () => {
       formatMoney(netWorthOn(sample))
     )
     expect(ask("How much did I spend on dining in November?", "How much did I spend last month?")).toContain(spent(NOV))
+  })
+})
+
+describe("it says what the pages do", () => {
+  const says = (question: string, state: State) => answer([question], state).text.replaceAll("**", "")
+  const account = (id: string, kind: Account["kind"]): Account => ({ id, name: id, kind, opening: 9000 })
+  const goal = (name: string, some: Partial<Goal>): Goal => ({ id: name, name, target: 1000, saved: 0, monthly: 100, ...some })
+  const monthly = (name: string, day: number, amount: number): Recurring => ({
+    id: `${name} ${day}`,
+    name,
+    merchant: name,
+    kind: "income",
+    category: "Income",
+    account: "Daily",
+    day,
+    amount,
+    autopay: true,
+  })
+  const moved = (date: string, category: Transaction["category"], amount: number): Transaction => ({
+    id: `${date} ${amount}`,
+    date,
+    description: category,
+    category,
+    account: "Daily",
+    amount,
+    status: "posted",
+  })
+  const accounts = [account("Daily", "checking")]
+
+  test.each(SPENDING.filter((category) => category !== "Subscriptions"))("about what %s usually costs", (category) => {
+    const usual = `about ${formatMoney(usualSpending(sample, category))} a month`
+    expect(says(`How much do I usually spend on ${category}?`, sample)).toContain(usual)
+  })
+
+  test("about what is usual to someone who began in the middle of a month", () => {
+    const transactions = [moved("2026-11-30", "Dining", -90), moved("2026-10-30", "Dining", -30)]
+    const state = aState({ since: "2026-10-20", accounts, transactions })
+    expect(usualSpending(state, "Dining")).toBe(90)
+    expect(says("How much do I usually spend on dining?", state)).toContain("about $90.00 a month")
+  })
+
+  test("about what the goals ask for, which is nothing once they are full", () => {
+    const goals = [goal("Boat", {}), goal("Bike", { saved: 1000, monthly: 300 })]
+    const state = aState({ since: "2026-06-01", accounts, goals, transactions: [moved("2026-11-01", "Income", 6000)] })
+    const asked = formatMoney(monthlyAsked(goals))
+    expect(asked).toBe("$100.00")
+    expect(says("Can I afford $50 a month for a class?", state)).toContain(`your goals take ${asked}`)
+  })
+
+  test("about a goal that is late, which takes a date to be late for and something set aside", () => {
+    const about = (...goals: Goal[]) => says("How are my goals doing?", aState({ accounts, goals: [...goals, goal("Boat", {})] }))
+    expect(about(goal("Bike", { monthly: 10, by: "2027-01" }))).toContain("Bike is running late.")
+    for (const some of [{ monthly: 0 }, { monthly: 0, by: "2027-01" }]) {
+      expect(about(goal("Bike", some))).toContain("Nothing is set aside each month for Bike.")
+      expect(about(goal("Bike", some))).not.toMatch(/late|on track/)
+    }
+    expect(about(goal("Bike", {}), goal("Tent", { saved: 1000, monthly: 0 }))).toContain("All of them are on track.")
+  })
+
+  test("about pay, from however many jobs", () => {
+    const pay = (...recurring: Recurring[]) => says("What's my salary?", aState({ accounts, recurring }))
+    const [job, again, other] = [monthly("Fernhill", 25, 3000), monthly("Fernhill", 10, 3000), monthly("Corner Cafe", 5, 400)]
+    expect(pay(job)).toMatch(/^Fernhill pays you \$3,000.00 a month\. /)
+    expect(pay(job, again)).toMatch(/^Fernhill pays you \$3,000.00 twice a month, \$6,000.00 in all\. /)
+    expect(pay(job, other)).toMatch(/^Fernhill pays you \$3,000.00 a month and Corner Cafe pays you \$400.00 a month, \$3,400.00 in all\. /)
+    expect(pay({ ...job, amount: 2000 }, again)).toMatch(/^Fernhill pays you \$2,000.00 and \$3,000.00 a month, \$5,000.00 in all\. /)
+    // As it is when someone adds it in the app.
+    expect(pay({ ...job, name: "Salary", merchant: undefined })).toMatch(/^Salary brings you \$3,000.00 a month\. /)
+  })
+
+  test("about money that went through an account, and some of it back", () => {
+    const transactions = [moved("2026-11-20", "Shopping", 40), moved("2026-11-02", "Shopping", -100), moved("2026-11-01", "Income", 900)]
+    const state = aState({ since: "2026-10-01", accounts, transactions })
+    expect(movedBy(transactions)).toEqual({ in: 900, out: 60 })
+    expect(says("How much was in checking in November?", state)).toContain("$900.00 went in and $60.00 came out in November.")
+  })
+
+  test("about bills", () => {
+    const { toPay, paid } = billTotals(sample)
+    const toCard = owedOn(sample)
+    expect(says("What do I still have to pay this month?", sample)).toContain(
+      `${formatMoney(cents(toPay.amount + toCard))} in all, ${formatMoney(toCard)} of it to pay off your card.`
+    )
+    expect(says("What bills have I paid this month?", sample)).toContain(`2 bills so far this month, ${formatMoney(paid.amount)} in all`)
+    const year = cents(yearlyCost(sample, "bill") + yearlyCost(sample, "subscription"))
+    expect(says("How much are my bills a year?", sample)).toContain(`with subscriptions to ${formatMoney(year)}`)
   })
 })
 

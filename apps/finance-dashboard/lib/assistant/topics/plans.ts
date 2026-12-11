@@ -1,8 +1,8 @@
 import { upcomingBills } from "@/lib/finance/bills"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { cents, sum } from "@/lib/finance/money"
-import { coversGoals, leftToSpend, progressOf } from "@/lib/finance/planning"
-import { budgetsFor, cashFlow, hasLimit, isOver, thisMonth, type Budget } from "@/lib/finance/spending"
+import { coversGoals, leftToSpend, monthlyAsked, progressOf, usualMonths } from "@/lib/finance/planning"
+import { budgetsFor, hasLimit, isOver, thisMonth, type Budget } from "@/lib/finance/spending"
 import type { Goal, State } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, outlookIn } from "@/lib/format"
 
@@ -170,9 +170,9 @@ export const afford: Topic = {
 
 /** Something to pay every month has to come out of what is usually kept, which the goals have a claim on. */
 function affordMonthly(price: number, state: State): Answer {
-  if (!cashFlow(state).length) return noWholeMonth(state)
+  if (!usualMonths(state).length) return noWholeMonth(state)
   const kept = keptAMonth(state)
-  const goals = sum(state.goals.map((goal) => goal.monthly))
+  const goals = monthlyAsked(state.goals)
   const free = cents(kept - goals)
   return {
     text: sentences(
@@ -246,14 +246,19 @@ function oneGoal(state: State, goal: Goal, q: Question): Answer {
 
 function allGoals(state: State): Answer {
   const { saved, unassigned } = goalTotals(state)
-  const late = state.goals.filter((goal) => !goalOutlook(goal, state.today).onTrack).map((goal) => goal.name)
+  const outlooks = state.goals.map((goal) => ({ ...goal, ...goalOutlook(goal, state.today) }))
+  // One that nothing is set aside for is not on its way, and one with no date to be there by is never late.
+  const idle = outlooks.filter(({ left, monthly }) => left > 0 && monthly === 0)
+  const late = outlooks.filter(({ by, monthly, onTrack }) => by && monthly > 0 && !onTrack)
+  const names = (goals: Goal[]) => list(goals.map(({ name }) => name))
   return {
     text: sentences(
       `Your goals hold ${money(saved)} of the ${money(sum(state.goals.map((goal) => goal.target)))} you are after.`,
-      late.length
-        ? `${list(late)} ${late.length === 1 ? "is" : "are"} running late.`
-        : coversGoals(state) && "All of them are on track.",
-      !coversGoals(state) && "Less goes into savings each month than they ask for.",
+      late.length > 0 && `${names(late)} ${late.length === 1 ? "is" : "are"} running late.`,
+      idle.length > 0 && `Nothing is set aside each month for ${names(idle)}.`,
+      !coversGoals(state)
+        ? "Less goes into savings each month than they ask for."
+        : outlooks.every(({ onTrack }) => onTrack) && "All of them are on track.",
       unassigned > 0 && `${money(unassigned)} of your savings has no goal yet.`,
       unassigned < 0 && `They hold ${money(-unassigned)} more than there is in savings.`
     ),

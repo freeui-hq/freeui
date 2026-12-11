@@ -1,6 +1,7 @@
 import { isInterest } from "@/lib/finance/accounts"
 import { accountsOf } from "@/lib/finance/balances"
 import { cents, sum } from "@/lib/finance/money"
+import { usualMonths } from "@/lib/finance/planning"
 import { cashFlow, earnedIn, spentIn, thisMonth } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
 import { accountHref } from "@/lib/paths"
@@ -17,9 +18,10 @@ import { starters } from "./talk"
 const keptByMonth = (state: State) =>
   cashFlow(state).map(({ month, income, spending }) => ({ month, income, left: cents(income - spending) }))
 
-/** What an average month of the last six leaves. */
+/** What a month usually leaves. */
 export function keptAMonth(state: State) {
-  const months = keptByMonth(state).slice(-6)
+  const usual = usualMonths(state)
+  const months = keptByMonth(state).filter(({ month }) => usual.includes(month))
   return cents(sum(months.map(({ left }) => left)) / Math.max(1, months.length))
 }
 

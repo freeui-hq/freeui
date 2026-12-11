@@ -1,7 +1,7 @@
 import type { Spending } from "@/lib/categories"
 import { addMonths, dayIn, dayOfMonth, daysBetween, firstDay, lastDay, monthOf } from "@/lib/finance/dates"
 import { cents, sum } from "@/lib/finance/money"
-import { leftToSpend } from "@/lib/finance/planning"
+import { averageCost, leftToSpend, usualMonths } from "@/lib/finance/planning"
 import { places as placesIn } from "@/lib/finance/reports"
 import { costOf, lastMonth, monthBehind, thisMonth } from "@/lib/finance/spending"
 import type { State, Transaction } from "@/lib/finance/types"
@@ -15,7 +15,6 @@ import {
   monthIn,
   monthName,
   monthsIn,
-  monthsTo,
   someMonths,
   within,
   type Period,
@@ -174,7 +173,7 @@ export const usual: Topic = {
     const all = spendingOn(q, state)
     const [when] = q.periods
     const given = when ? monthsIn(when).filter((month) => firstDay(month) >= state.since && month <= lastMonth(state)) : []
-    const months = given.length ? given : monthsTo(state, lastMonth(state), 6)
+    const months = given.length ? given : usualMonths(state)
     if (!months.length) return noWholeMonth(state)
     const going =
       given.length === 1
@@ -188,7 +187,7 @@ export const usual: Topic = {
       ? ["day", total / days]
       : / (week|weekly) /.test(q.words)
         ? ["week", (total / days) * 7]
-        : ["month", total / months.length]
+        : ["month", averageCost(all, months)]
     return {
       text: total
         ? sentences(

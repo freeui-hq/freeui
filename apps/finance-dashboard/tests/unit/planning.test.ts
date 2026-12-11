@@ -54,10 +54,10 @@ describe("budgets", () => {
     expect(history[3]!.spent).toBe(675.46)
     expect(spendingUpTo(sample, "Groceries", "2026-01").map((each) => each.month)).toEqual(["2025-12", "2026-01"])
   })
-  test("what is usual averages the three months before this one", () => {
-    // 504.74 + 675.46 + 567.18, and a flight in November alone.
-    expect(usualSpending(sample, "Groceries")).toBe(582.46)
-    expect(usualSpending(sample, "Travel")).toBe(195.47)
+  test("what is usual averages the six months before this one", () => {
+    // 387.55 to 675.46, and two flights and a stay: 486.20 + 712 + 586.40.
+    expect(usualSpending(sample, "Groceries")).toBe(522.32)
+    expect(usualSpending(sample, "Travel")).toBe(297.43)
   })
   test("a month's pay is two paydays, without the bonus", () => {
     expect(monthlyPay(sample)).toBe(5300)

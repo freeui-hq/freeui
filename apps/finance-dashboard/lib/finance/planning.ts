@@ -13,8 +13,8 @@ import {
   sameDay,
 } from "./dates"
 import { cents, sum } from "./money"
-import { budgetsFor, hasLimit, limitOf, spentIn, thisMonth } from "./spending"
-import type { Goal, Occurrence, State } from "./types"
+import { budgetsFor, hasLimit, lastMonth, limitOf, spentIn, thisMonth } from "./spending"
+import type { Goal, Occurrence, State, Transaction } from "./types"
 
 /** The first month there is anything to look back on. */
 export const firstMonth = ({ since }: State) => monthOf(since)
@@ -56,11 +56,20 @@ export const spendingUpTo = (state: State, category: string, month: string, coun
     .filter((each) => each >= firstMonth(state))
     .map((each) => ({ month: each, spent: spentIn(state.transactions, each, category) }))
 
-/** What a category spends in a month, averaged over the last three whole ones, or as many as there have been. */
-export function usualSpending(state: State, category: string) {
-  const months = [1, 2, 3].map((back) => addMonths(thisMonth(state), -back)).filter((month) => month >= firstMonth(state))
-  return cents(sum(months.map((month) => spentIn(state.transactions, month, category))) / Math.max(1, months.length))
-}
+/** Some whole months up to one, oldest first. Fewer when someone has not been here as long. */
+export const monthsTo = ({ since }: State, last: string, count: number) =>
+  Array.from({ length: count }, (_, i) => addMonths(last, i + 1 - count)).filter((month) => firstDay(month) >= since)
+
+/** The months that say what is usual. */
+export const usualMonths = (state: State) => monthsTo(state, lastMonth(state), 6)
+
+/** What some transactions cost in a month, averaged over some of them. */
+export const averageCost = (transactions: Transaction[], months: string[]) =>
+  cents(sum(months.map((month) => spentIn(transactions, month))) / Math.max(1, months.length))
+
+/** What a category spends in a month, as a rule. */
+export const usualSpending = (state: State, category: string) =>
+  averageCost(state.transactions.filter((t) => t.category === category), usualMonths(state))
 
 /** What arrives in a month as pay, before any bonus. */
 export const monthlyPay = (state: State) =>

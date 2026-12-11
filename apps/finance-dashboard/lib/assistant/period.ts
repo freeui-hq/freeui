@@ -59,6 +59,7 @@ const fromTo = (from: string, to: string) => days(from, to, `from ${formatDate(f
 /** The seven days from a Sunday. */
 const aWeek = (sunday: string, says: string) => days(sunday, addDays(sunday, 6), says)
 
+export { monthsTo } from "@/lib/finance/planning"
 export { monthsIn } from "@/lib/finance/reports"
 
 /** The month a period covers from its first day to its last, if that is what it is. */
@@ -66,10 +67,6 @@ export function monthIn({ from, to }: Period) {
   const month = monthOf(from)
   return from === firstDay(month) && to === lastDay(month) ? month : null
 }
-
-/** Some months up to one, oldest first, and none from before the first transaction. */
-export const monthsTo = ({ since }: State, last: string, count: number) =>
-  Array.from({ length: count }, (_, i) => addMonths(last, i + 1 - count)).filter((month) => firstDay(month) >= since)
 
 /** The transactions made in a period. */
 export const within = (transactions: Transaction[], { from, to }: Pick<Period, "from" | "to">) =>

@@ -1,4 +1,4 @@
-import { cardPayment } from "@/lib/finance/accounts"
+import { cardPayment, movedBy } from "@/lib/finance/accounts"
 import { attention } from "@/lib/finance/attention"
 import {
   accountsOf,
@@ -147,11 +147,12 @@ export const balances: Topic = {
     if (!state.accounts.length) return { text: "There are no accounts yet.", link: ACCOUNTS, next }
     const none = missing(q, state)
     const date = over?.to
-    const cash = accountsOf(state, "checking", "savings")
+    const [cash, cards] = [accountsOf(state, "checking", "savings"), accountsOf(state, "credit")]
     const held = cash.map(({ id }) => `${money(balanceOn(state, id, date))} in ${accountCalled(state, id)}`)
     const rest = [
       accountsOf(state, "brokerage").length > 0 && "with your investments",
-      accountsOf(state, "credit").length > 0 && `less what the card ${over ? "owed" : "owes"}`,
+      cards.length > 0 &&
+        `less what ${cards.length > 1 ? `your cards ${over ? "owed" : "owe"}` : `the card ${over ? "owed" : "owes"}`}`,
     ].filter((each) => each !== false)
     return {
       text: sentences(
@@ -205,14 +206,14 @@ function aboutAccount(account: Account, { words, periods }: Question, state: Sta
 
   const balance = balanceOn(state, id, over?.to)
   const moved = when ? within(state.transactions, when).filter((t) => t.account === id) : []
-  const flow = (way: 1 | -1) => money(sum(moved.map((t) => Math.max(0, t.amount * way))))
+  const flows = movedBy(moved)
   return sentences(
     isAhead(words),
     over
       ? `${endOf(state, over)} ${accountCalled(state, id)} ${balance < 0 ? `was overdrawn by ${money(-balance)}` : `held ${money(balance)}`}.`
       : `${account.name} ${balance < 0 ? `is overdrawn by ${money(-balance)}` : `holds ${money(balance)}`}.`,
     !over && account.rate !== undefined && `It pays ${bold(`${cents(account.rate * 100)}%`)} a year.`,
-    when && moved.length > 0 && `${flow(1)} went in and ${flow(-1)} came out ${when.says}.`
+    when && moved.length > 0 && `${money(flows.in)} went in and ${money(flows.out)} came out ${when.says}.`
   )
 }
 
