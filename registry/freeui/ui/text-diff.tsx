@@ -408,6 +408,12 @@ function piecesOf({ removed, added, choice, closed }: Change, side: Side): Piece
   return pieces
 }
 
+/** What a paragraph goes by: a part of it that stays, whatever is decided, or it would lose focus. */
+function nameOf(paragraph: Paragraph, parts: Part[]) {
+  const { part, nth } = paragraph.find((chunk) => parts[chunk.part]!.same) ?? paragraph[0]!
+  return `${parts[part]!.id}/${nth}`
+}
+
 const isBlank = (paragraph: Paragraph) => paragraph.every(({ pieces }) => pieces.every(({ state }) => state === "gap"))
 
 /** The paragraphs of each side, in rows that begin level. */
@@ -828,7 +834,7 @@ export function TextDiff({
             onKeyDown: (event) => {
               if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
               const pressed = event.key.toLowerCase()
-              if (pressed === "a" || pressed === "enter") decide("accepted", index, event.currentTarget)
+              if (["a", "enter", " "].includes(pressed)) decide("accepted", index, event.currentTarget)
               else if (pressed === "r" || pressed === "delete" || pressed === "backspace") {
                 decide("rejected", index, event.currentTarget)
               } else return
@@ -874,11 +880,10 @@ export function TextDiff({
   }
 
   function renderParagraph(paragraph: Paragraph, side: Side) {
-    const { part, nth } = paragraph[0]!
     const folds = paragraph.every(({ pieces }) => pieces.every(({ state }) => state === "leaving"))
     return (
       <motion.p
-        key={`${parts[part]!.id}/${nth}`}
+        key={nameOf(paragraph, parts)}
         animate={folds ? { height: 0, paddingBottom: 0, opacity: 0 } : undefined}
         transition={{ duration: reduce ? 0 : CLOSE / 1000, ease: EASE }}
         // The space between paragraphs is part of them, so that it goes when they do.
@@ -940,11 +945,15 @@ export function TextDiff({
               <p id={`${id}-${side}`} className="pb-3 text-xs font-medium text-muted-foreground">
                 {side === "before" ? "Before" : "After"}
               </p>
-              {rows.map((row, r) => (
-                <div key={r} className="min-w-0">
-                  {row[s]!.map((paragraph) => renderParagraph(paragraph, side))}
-                </div>
-              ))}
+              {rows.map((row, r) => {
+                const all = row.flat()
+                const named = all.find((paragraph) => paragraph.some(({ part }) => parts[part]!.same)) ?? all[0]
+                return (
+                  <div key={named ? nameOf(named, parts) : r} className="min-w-0">
+                    {row[s]!.map((paragraph) => renderParagraph(paragraph, side))}
+                  </div>
+                )
+              })}
             </div>
           ))}
         </div>
