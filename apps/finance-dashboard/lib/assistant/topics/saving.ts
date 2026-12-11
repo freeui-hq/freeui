@@ -6,6 +6,7 @@ import { usualMonths } from "@/lib/finance/planning"
 import { totalsIn } from "@/lib/finance/reports"
 import { cashFlow, thisMonth } from "@/lib/finance/spending"
 import type { State } from "@/lib/finance/types"
+import { formatRate } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
 
 import { aYear, monthIn, monthName, within } from "../period"
@@ -126,7 +127,7 @@ export const interest: Topic = {
     if (!savings) return { text: "You have no savings account to earn it.", next: starters(state).slice(1, 3) }
     const found = within(state.transactions, when).filter((t) => isInterest(t) && all.some(({ id }) => id === t.account))
     const earned = `Your savings ${when.to >= state.today ? "have earned" : "earned"} ${money(sum(found.map((t) => t.amount)))} in interest ${when.says}.`
-    const pays = savings.rate && all.length === 1 ? `pay ${bold(`${cents(savings.rate * 100)}%`)} a year.` : null
+    const pays = savings.rate && all.length === 1 ? `pay ${bold(formatRate(savings.rate))} a year.` : null
     return {
       text:
         when.from > state.today

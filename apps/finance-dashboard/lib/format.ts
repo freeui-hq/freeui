@@ -80,6 +80,10 @@ const dates = {
   shortMonthYear: date({ month: "short", year: "numeric" }),
 }
 
+const order = dates.short.formatToParts(0).map(({ type }) => type)
+/** Whether a day goes before its month, as in "9 Dec". */
+const isDayFirst = order.indexOf("day") < order.indexOf("month")
+
 /** A date, "2026-12-09", or a month, "2026-12", written out. */
 export const formatDate = (iso: string, style: keyof typeof dates = "short") =>
   dates[style].format(Date.parse(iso.length === 7 ? `${iso}-01` : iso))
@@ -94,7 +98,10 @@ export function formatPeriod({ from, to }: { from: string; to: string }) {
     return first === last ? until : `${formatDate(first, isThatYear ? "month" : "monthYear")} to ${until}`
   }
   if (from === to) return formatDate(to, "full")
-  if (first === last) return `${formatDate(last, "month")} ${dayOfMonth(from)} to ${dayOfMonth(to)}, ${year}`
+  if (first === last) {
+    const days = `${dayOfMonth(from)} to ${dayOfMonth(to)}`
+    return isDayFirst ? `${days} ${formatDate(last, "monthYear")}` : `${formatDate(last, "month")} ${days}, ${year}`
+  }
   return `${formatDate(from, isThatYear ? "short" : "full")} to ${formatDate(to, "full")}`
 }
 

@@ -18,5 +18,6 @@ export const upOrDown = (fraction: number, format = formatChange) =>
 export const lower = (text: string) => text.toLowerCase()
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
-/** Sentences in a row, without those that do not apply. */
-export const sentences = (...each: (string | false | null | undefined)[]) => each.filter(Boolean).join(" ")
+/** Sentences in a row, without those that do not apply. Where a date ends one, it can have a full stop of its own: "11 sept." */
+export const sentences = (...each: (string | false | null | undefined)[]) =>
+  each.filter(Boolean).join(" ").replaceAll("..", ".")

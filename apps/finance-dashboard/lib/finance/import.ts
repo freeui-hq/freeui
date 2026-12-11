@@ -239,8 +239,9 @@ export function readTransactions(
   // Where a comma comes before the cents, something else goes between the cells. And some banks put a
   // few words of their own before the line that names the columns.
   const isHeader = (line: Line) => !missingFrom(columnsIn(line)).length
+  const lacks = ([first]: Line[]) => (first ? missingFrom(columnsIn(first)).length : Infinity)
   const ways = [",", ";", "\t"].map((between) => parseCsv(file, between))
-  const all = ways.find((lines) => lines.some(isHeader)) ?? ways[0]
+  const all = ways.find((lines) => lines.some(isHeader)) ?? ways.sort((a, b) => lacks(a) - lacks(b))[0]
   const header = all.find(isHeader)
   if (!header) {
     const error = all.length

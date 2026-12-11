@@ -18,7 +18,7 @@ import { leftToSpend } from "@/lib/finance/planning"
 import { portfolioOn, positions } from "@/lib/finance/portfolio"
 import type { Account, State } from "@/lib/finance/types"
 import { leastRange } from "@/lib/finance/waterline"
-import { formatChange, formatFineChange, formatMoney, formatPercent, inThePast } from "@/lib/format"
+import { formatChange, formatFineChange, formatMoney, formatPercent, formatRate, inThePast } from "@/lib/format"
 import { accountHref } from "@/lib/paths"
 
 import { aYear, dayName, monthIn, monthName, within, type Period } from "../period"
@@ -212,7 +212,7 @@ function aboutAccount(account: Account, { words, periods }: Question, state: Sta
     over
       ? `${endOf(state, over)} ${accountCalled(state, id)} ${balance < 0 ? `was overdrawn by ${money(-balance)}` : `held ${money(balance)}`}.`
       : `${account.name} ${balance < 0 ? `is overdrawn by ${money(-balance)}` : `holds ${money(balance)}`}.`,
-    !over && account.rate !== undefined && `It pays ${bold(`${cents(account.rate * 100)}%`)} a year.`,
+    !over && account.rate !== undefined && `It pays ${bold(formatRate(account.rate))} a year.`,
     when && moved.length > 0 && `${money(flows.in)} went in and ${money(flows.out)} came out ${when.says}.`
   )
 }

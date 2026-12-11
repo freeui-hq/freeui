@@ -142,6 +142,7 @@ describe("a bank's export", () => {
   })
   test("a file with no header says what is missing", () => {
     expect(read("2026-12-05,Lantern Coffee,-4.20").error).toContain("a date or a description or an amount")
+    expect(read("Date;Libellé;Amount\n05/12/2026;Lantern Coffee;-4,20").error).toContain("there is no column for a description.")
     expect(read("").error).toBe("The file is empty.")
   })
   test("the table's own export comes back as it was", () => {

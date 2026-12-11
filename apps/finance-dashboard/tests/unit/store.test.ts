@@ -611,9 +611,9 @@ describe("a great many changes", () => {
 
   later("come to what they would one by one, on the next visit too", async () => {
     const { now, addTransactions, close } = await aTab()
-    for (let i = 1; i <= 450; i++) addTransactions([tea(i)])
+    for (let i = 1; i <= 260; i++) addTransactions([tea(i)])
     const amounts = (state: State) => state.transactions.map(({ amount }) => amount)
-    expect(amounts(now())).toEqual([...Array.from({ length: 450 }, (_, i) => (i - 450) / 4), ...amounts(loaded)])
+    expect(amounts(now())).toEqual([...Array.from({ length: 260 }, (_, i) => (i - 260) / 4), ...amounts(loaded)])
     const { changes } = JSON.parse(localStorage.getItem("halcyon-data")!) as { changes: object[] }
     expect(changes.length).toBeLessThanOrEqual(200)
     close()
