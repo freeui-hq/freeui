@@ -208,7 +208,8 @@ export function PortfolioPerformance({
         {ranges.length > 1 ? (
           <SegmentedControl
             size="sm"
-            className="-my-0.5 self-start"
+            // Where there is no room for it between the two, the actions keep to the title's line.
+            className={cn("-my-0.5 self-start", actions && "@max-md:order-last")}
             aria-label="Time range"
             value={range}
             onValueChange={(next) => {

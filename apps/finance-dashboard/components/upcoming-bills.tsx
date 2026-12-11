@@ -228,7 +228,7 @@ export function UpcomingBills({
                   aria-hidden
                   className={cn("flex w-11 shrink-0 flex-col items-center rounded-lg py-1.5 leading-none", look.tile)}
                 >
-                  <span suppressHydrationWarning className="text-[10px] font-medium tracking-wide uppercase">
+                  <span suppressHydrationWarning className="text-[10px] font-medium tracking-wide uppercase max-sm:text-[11px]">
                     {dated ? month.format(row.due * DAY) : ""}
                   </span>
                   <span suppressHydrationWarning className="mt-1 text-base font-semibold">
