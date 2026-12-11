@@ -14,6 +14,7 @@ import { chargesOn } from "@/lib/finance/accounts"
 import { accountName } from "@/lib/finance/balances"
 import { accountHref } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
+import { cn } from "@/lib/utils"
 
 import { CardControls } from "./card-controls"
 import { CardSpending } from "./card-spending"
@@ -51,8 +52,16 @@ export function Cards() {
     <div className="@container flex flex-col gap-6">
       <PageHeader title="Cards" description={ABOUT} />
 
-      <div className="grid items-start gap-x-8 gap-y-6 @4xl:grid-cols-[26rem_minmax(0,1fr)]">
-        <fieldset className="grid min-w-0 gap-5 @2xl:grid-cols-2 @4xl:grid-cols-1">
+      <div
+        className={cn(
+          "grid gap-x-8 gap-y-6 @4xl:grid-cols-[26rem_minmax(0,1fr)]",
+          // Two cards are as tall as what can be done with one. Under one alone there is room for what it spent.
+          cards.length > 1
+            ? "*:nth-2:self-start"
+            : "@4xl:grid-rows-[auto_1fr_auto] @4xl:*:nth-2:row-span-2 @4xl:*:nth-3:row-span-2 @4xl:*:nth-3:self-start"
+        )}
+      >
+        <fieldset className="grid min-w-0 gap-5 self-start @2xl:grid-cols-2 @4xl:grid-cols-1">
           <legend className="sr-only">Choose a card</legend>
           {cards.map((each) => (
             <label key={each.id} className="group/choice relative min-w-0 cursor-pointer">
@@ -77,9 +86,6 @@ export function Cards() {
           ))}
         </fieldset>
         <CardControls key={card.id} card={card} />
-      </div>
-
-      <div className="grid gap-x-8 gap-y-4 @4xl:grid-cols-[26rem_minmax(0,1fr)]">
         <CardSpending card={card} charges={charges} />
         <Panel
           title="Latest transactions"
