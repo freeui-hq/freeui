@@ -4,7 +4,7 @@ import { APP_NAME, LOCALE } from "@/lib/config"
 const CUES = {
   // What it is about.
   spend:
-    "spend, spent, spending, cost, costs, expense, expenses, expensive, pay for, paid for, how much have i paid, how much did i pay, charged, put on, went on, go on, goes out, blow, blew, blown, burn, burned, burnt, splurge, splurged, splurging, squander, squandered, waste, wasted, wasting, outgoings, expenditure, damage",
+    "spend, spent, spending, cost, costs, costing, expense, expenses, expensive, pay for, paid for, how much have i paid, how much did i pay, charged, put on, went on, go on, goes out, blow, blew, blown, burn, burned, burnt, splurge, splurged, splurging, squander, squandered, waste, wasted, wasting, outgoings, expenditure, damage",
   bill: "bill, bills, due, upcoming, coming up, coming out, comes out, come out, going out, payment, payments, to pay, who do i pay, fixed costs, direct debits, run out of money, make it to payday",
   overdue: "overdue, late, behind on, missed",
   subscription: "subscription, subscriptions, subscribed, subs",
@@ -31,7 +31,7 @@ const CUES = {
   afford:
     "afford, can i buy, could i buy, want to buy, can i get, could i get, can i spend, could i spend, should i spend, can i pay, enough for, enough money",
   compare:
-    "compare, compared, comparison, versus, vs, than, difference, against, what changed, what went up, what went down",
+    "compare, compared, comparison, versus, vs, v, than, difference, against, what changed, what went up, what went down",
   more: "more, less, higher, lower, worse, cheaper",
   why: "why, how come, what happened",
   usual: "usual, usually, normal, normally, average, typical, typically",
@@ -80,40 +80,41 @@ export const isCommon = (word: string) => COMMON.has(word) || /[\d_$]/.test(word
  */
 const FILLER = new Set(
   `
-  above accurate across activity actual add added addiction adding adds ah ahead along alright altogether amid among
-  amounts anybody anyhow anymore anyway apart approx approximate approximately asap asked asking automatic
+  above accurate across activity actual add added addiction adding adds aggregate ah ahead along alright altogether
+  amid among amounts anybody anyhow anymore anyway apart approx approximate approximately asap asked asking automatic
   automatically available ballpark barely basically become begin begun believe below besides beyond bigger bit bits
   boss briefly bring brings bro brought btw buck bucks buddy bunch burning ca calculate calendar careful certain
   certainly cheap cheers chunk circa clearly close closest combine combined comfortably commonly completely compute
-  confirm consider constantly control count counted counting couple crazy cumulatively curiosity curious d damn decide
-  definitely describe despite detail details different directly display dough drop dropped dude during earth easily
-  easy employer ended ending entire entirely entirety especially essentially estimate estimated euro euros even
-  eventually everybody everywhere exact except excluding expect expected expenditures explain extra fact fairly fancy
-  fast feel fetch finally finance financial financially finish finished fix flowed follow forget forgot fork forked
-  fortune frankly frequent fritter frittered full fully further furthest fyi geez general generally genuinely gimme
-  gives giving god gonna gotta gotten grand great guess guesstimate habit habits haha hand happen happening happens
-  happy hard hardly haul heap heaps hear heavy heck hell hello hey hi high history hit hmm honest hope hopefully
-  hoping however huge huh idea immediately include included includes including individually info information insane
-  inside instead interested interesting item items itself jeez job jobs kinda kindly kinds knew known knows laid large
-  largely larger lay leave leaves leaving lemme lets literally living ll load loads lol looked looks low main mainly
-  major makes making man manage managed massive mate maximum maybe meant measure measures mention mere merely mind
-  minimum minor minute moment moolah mostly near nearest nearly neither nice nobody nope nor nowadays obsession
-  obviously occasionally odd offer oh ok okay omg order orders otherwise ought ours ourselves outgoing outlay
-  outstanding overly overpriced overview pair pairs part particular partly perform performance performed perhaps
-  period person personal personally piece plenty pls plus plz point portion possibly pound pounds precise precisely
-  previous price prices pricey primarily probably progress progressed progressing proper pull purely question
-  questions quick quickly quid racked rare rarely re reach reached realistic realistically reason reasonably recap
-  reckon recurring regarding regardless regular relatively remember remind report rest review ridiculous rough rundown
+  confirm consider constantly control cough coughed count counted counting couple crazy cumulative cumulatively
+  curiosity curious d damn decide definitely describe despite detail details different directly disappear disappeared
+  dished display dough drop dropped dude during earth easily easy employer ended ending entire entirely entirety
+  especially essentially estimate estimated euro euros even eventually everybody everywhere exact except excluding
+  expect expected expenditures explain extra fact fairly fancy fast feel fetch finally finance financial financially
+  finish finished fix flowed follow forget forgot fork forked fortune frankly frequent fritter frittered full fully
+  further furthest fyi geez general generally genuinely gimme gist gives giving god gonna gotta gotten grand great
+  guess guesstimate habit habits haha hand handed happen happening happens happy hard hardly haul heap heaps hear
+  heavy heck hell hello hey hi high history hit hmm honest hope hopefully hoping however huge huh idea immediately
+  include included includes including individually info information insane inside instead interested interesting item
+  items itself jeez job jobs kinda kindly kinds knew known knows laid large largely larger lay leave leaves leaving
+  lemme lets literally living ll load loads lol looked looks love low lowdown main mainly major makes making man
+  manage managed massive mate maximum maybe meant measure measures mention mere merely mind minimum minor minute
+  moment moolah mostly near nearest nearly neither nice nobody nope nor nowadays obsession obviously occasionally odd
+  offer oh ok okay omg order orders otherwise ought ours ourselves outgoing outlay outstanding overly overpriced
+  overview pair pairs part parted particular partly paying perform performance performed perhaps period person
+  personal personally piece plenty pls plus plz point portion possibly pound pounds precise precisely previous price
+  prices pricey primarily probably progress progressed progressing proper pull purely question questions quick quickly
+  quid racked rank ranked rare rarely re reach reached realistic realistically reason reasonably recap reckon
+  recurring regarding regardless regular relatively remember remind report rest review ridiculous rough rundown
   running runs sad safely saw scheduled seeing seen seldom sense seriously shall shape shaping sheer shelled shortly
-  shown silly simply single sir sit sits sitting size slightly small smaller snapshot solely somebody somehow sometime
-  sometimes somewhat sorry sorta sorts special specific specifically spendings spends splash splashed split spree
-  stack stand starting statement stay steadily stick strange strictly stupid suddenly summarise summarize suppose
-  supposed supposedly tab taking talk talking tallied tally tasty technically telling tells terrible thank thanks
-  theirs themselves thinks thought threw throughout thrown till tiny ton tons totaled totalled totals toward towards
-  tracking trending tried true truly trying turn turned turns type types u uh ultimately um under understand
-  unfortunately unless unpaid upon ur usd value ve via view visit visits wait walk wanna wants wat ways weird whenever
-  wherever whichever whoever whom whopping wild wise wo wonder worked working works worry wow write wtf yeah yep yo
-  yours yourself
+  shown silly simply single sir sit sits sitting situation size slightly small smaller snapshot solely somebody
+  somehow sometime sometimes somewhat sorry sorta sorts special specific specifically spendings spends splash splashed
+  split spree stack stand starting statement stay steadily stick strange strictly stupid suddenly summarise summarize
+  suppose supposed supposedly tab taking talk talking tallied tally tasty technically telling tells terrible thank
+  thanks theirs themselves thinks thought threw throughout thrown till tiny told ton tons totaled totalled totals
+  toward towards tracking trending tried true truly trying turn turned turns type types u uh ultimately um under
+  understand unfortunately unless unpaid upon ur usd value ve via view visit visits wait walk wanna wants wat ways
+  weird whenever wherever whichever whoever whom whopping wild wise wo wonder worked working works worry wow write wtf
+  yeah yep yo yours yourself
   `.match(/\S+/g)
 )
 
