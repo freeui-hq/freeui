@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 type Slot = React.ReactNode | ((close: () => void) => React.ReactNode)
 
 /** What every dialog takes, however it moves. */
-export interface ModalProps extends Omit<React.ComponentProps<"dialog">, "ref" | "open" | "title" | "children"> {
+export interface ModalProps extends Omit<React.ComponentProps<"div">, "ref" | "role" | "title" | "children"> {
   /** The button that opens it: one element. Leave it out to open it through `open`. */
   trigger?: React.ReactElement
   title: React.ReactNode
@@ -50,7 +50,9 @@ type TriggerProps = {
 
 export const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const
 const FADE = { duration: 0.15 } as const
-const FIELD = "input:not([type='hidden'], :disabled), select:not(:disabled), textarea:not(:disabled)"
+/** Something to fill in, apart from the hidden ones that some components keep for a form. */
+const FIELD =
+  ":is(input, select, textarea, [role='combobox'], [role='checkbox'], [role='radio'], [role='switch']):not([type='hidden'], :disabled, [aria-hidden='true'], [tabindex='-1'])"
 
 /** Where focus goes in a dialog: to its first field, or else to what scrolls in it, or else to the dialog. */
 function focusOn(dialog: HTMLElement) {
@@ -85,13 +87,15 @@ export function Modal({ trigger, open, defaultOpen = false, onOpenChange, locked
     if (next !== isOpen) onOpenChange?.(next)
   }
 
-  const own = trigger?.props as TriggerProps | undefined
+  // From a Server Component it may come as a promise of an element, which this opens.
+  const [button] = React.Children.toArray(trigger) as React.ReactElement<TriggerProps>[]
+  const own = button?.props
   const triggerId = own?.id ?? `${id}-trigger`
 
   return (
     <>
-      {trigger
-        ? React.cloneElement(trigger as React.ReactElement<TriggerProps>, {
+      {button
+        ? React.cloneElement(button, {
             id: triggerId,
             "aria-haspopup": "dialog",
             onClick: (event) => {
@@ -113,7 +117,6 @@ export function Modal({ trigger, open, defaultOpen = false, onOpenChange, locked
             onGone: () => {
               change(false)
               setIsThere(false)
-              document.getElementById(triggerId)?.focus({ preventScroll: true })
             },
           })}
         </InBrowser>
@@ -121,6 +124,70 @@ export function Modal({ trigger, open, defaultOpen = false, onOpenChange, locked
     </>
   )
 }
+
+/** The dialogs that are open, the one in front last. */
+const dialogs: HTMLElement[] = []
+/** What is out of reach behind it. */
+let behind: Element[] = []
+let unlockPage: (() => void) | undefined
+
+/**
+ * Puts all there is out of reach, apart from the dialog in front and toasts. What comes later is
+ * within reach: shadcn/ui puts the list of a select in the dialog at the end of the page, for one.
+ * That is why this is no native modal dialog, which would be in front of that as well.
+ */
+function keepBehind() {
+  for (const element of behind) element.removeAttribute("inert")
+  behind = []
+  const front = dialogs.at(-1)
+  if (!front) return
+  const kept = [front, ...document.querySelectorAll("[aria-label^='Notifications']")]
+  function sweep(parent: Element) {
+    for (const element of parent.children) {
+      if (kept.includes(element) || element.hasAttribute("inert")) continue
+      if (kept.some((each) => element.contains(each))) sweep(element)
+      else {
+        element.setAttribute("inert", "")
+        behind.push(element)
+      }
+    }
+  }
+  sweep(document.body)
+}
+
+/** Stops the page from scrolling. A scrollbar that takes up room leaves as much of it, so that nothing shifts. */
+function lockPage() {
+  const page = document.documentElement
+  const { overflow, scrollbarGutter, paddingInlineEnd } = page.style
+  const width = page.offsetWidth
+  if (window.innerWidth > page.clientWidth) page.style.scrollbarGutter = "stable"
+  page.style.overflow = "hidden"
+  // Chrome keeps no room for one that the site has styled.
+  if (page.offsetWidth > width) page.style.paddingInlineEnd = `${page.offsetWidth - width}px`
+  return () => {
+    Object.assign(page.style, { overflow, scrollbarGutter, paddingInlineEnd })
+  }
+}
+
+function arrive(dialog: HTMLElement) {
+  if (dialogs.includes(dialog)) return
+  if (!dialogs.length) unlockPage = lockPage()
+  dialogs.push(dialog)
+  keepBehind()
+}
+
+function leave(dialog: HTMLElement) {
+  if (!dialogs.includes(dialog)) return
+  dialogs.splice(dialogs.indexOf(dialog), 1)
+  keepBehind()
+  if (!dialogs.length) unlockPage?.()
+}
+
+/** A field or a button in the dialog whose list or panel is open. */
+const BUSY = "[aria-expanded='true']:is([aria-haspopup], [role='combobox'])"
+
+/** A dialog of Radix that this one was opened from, which is out of reach now. */
+const RADIX = ":is([inert], [inert] *):is([role='dialog'], [role='alertdialog'])[data-state='open']"
 
 /**
  * React hands events on to whatever the trigger sits in, such as a row that opens when it is
@@ -160,32 +227,53 @@ export function ModalDialog({
   children,
   footer,
   className,
-  onCancel,
-  onClose,
   onPointerDown,
   onClick,
   onKeyDown,
   onSubmit,
   ...props
 }: ModalDialogProps) {
-  const ref = React.useRef<HTMLDialogElement>(null)
+  const ref = React.useRef<HTMLDivElement>(null)
   const pressedOutside = React.useRef(false)
+  // Whether a press began while a list or a panel of something in it was open.
+  const busy = React.useRef(false)
+  // What had focus before, and gets it back.
+  const before = React.useRef<Element | null>(null)
   const reduce = useReducedMotion()
-  // A popover that holds the button would close, and take the dialog along, if focus went elsewhere.
-  const [home] = React.useState(() => document.getElementById(triggerId)?.closest("[popover]") ?? document.body)
+  // At the end of the page, unless the button is in something in front of that already, such as a
+  // popover. Then it goes in there, and in front in the same way.
+  const [home] = React.useState(() => {
+    const button = document.getElementById(triggerId)
+    return (button ? button.closest("[popover], dialog[open]") : document.activeElement?.closest("dialog[open]")) ?? document.body
+  })
+  const latest = React.useRef({ close, onGone })
+  React.useLayoutEffect(() => {
+    latest.current = { close, onGone }
+  })
 
   React.useLayoutEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (!dialog.open) {
-      // The page stops scrolling. A scrollbar that takes up room keeps it, so that nothing shifts.
-      const page = document.documentElement
-      const width = page.offsetWidth
-      const gutter = dialog.toggleAttribute("data-gutter", window.innerWidth > page.clientWidth)
-      dialog.showModal()
-      // Chrome keeps no room for one that the site has styled.
-      if (gutter) page.style.setProperty("--modal-gutter", `${page.offsetWidth - width}px`)
+    const focused = document.activeElement
+    if (focused !== document.body && !dialog.contains(focused)) before.current = focused
+    dialog.style.display = ""
+    if (dialog.popover && !dialog.matches(":popover-open")) dialog.showPopover()
+    arrive(dialog)
+    const state = latest
+    return () => {
+      leave(dialog)
+      // Next.js keeps a page that is left. Nothing of this may be there on the next one, nor on the
+      // way back. Strict Mode comes through here as well, and goes on at once.
+      dialog.style.display = "none"
+      queueMicrotask(() => {
+        if (dialog.isConnected && dialog.style.display === "none") state.current.onGone()
+      })
     }
+  }, [])
+
+  React.useLayoutEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
     if (open) focusOn(dialog)
     const dim = (value: number) => {
       dialog.style.backgroundColor = `rgb(0 0 0 / ${0.4 * Math.min(1, value)})`
@@ -193,24 +281,73 @@ export function ModalDialog({
     dim(shown.get())
     const unsubscribe = shown.on("change", dim)
     // It is gone once it is back where it came from, however the spring would go on.
-    const leave = () => {
-      if (!open && shown.get() <= 0) dialog.close()
+    const check = () => {
+      if (open || shown.get() > 0 || !dialogs.includes(dialog)) return
+      leave(dialog)
+      const back = document.getElementById(triggerId) ?? before.current
+      if (back instanceof HTMLElement) back.focus({ preventScroll: true })
+      latest.current.onGone()
     }
     const animation = animate(shown, open ? 1 : 0, {
       ...(reduce ? FADE : SPRING),
-      onUpdate: leave,
-      onComplete: leave,
+      onUpdate: check,
+      onComplete: check,
     })
     return () => {
       unsubscribe()
       animation.stop()
     }
-  }, [open, reduce, shown])
+  }, [open, reduce, shown, triggerId])
 
-  // Next.js keeps a page that is left. Left open, this would stop anyone from using the next one.
   React.useLayoutEffect(() => {
     const dialog = ref.current
-    return () => dialog?.close()
+    if (!dialog) return
+    const listening = new AbortController()
+    const { signal } = listening
+    const page = document.documentElement
+    const isIn = ({ target }: Event) => dialog.contains(target as Node)
+    const isBusy = () => dialog.querySelector(BUSY) !== null
+    const isEscape = (event: KeyboardEvent) =>
+      event.key === "Escape" &&
+      !event.isComposing &&
+      dialogs.at(-1) === dialog &&
+      (isIn(event) || event.target === document.body) &&
+      !isBusy()
+    let held: Event | undefined
+
+    // What is in it hears the key first, and may take it. Then it closes the dialog and goes no
+    // further, or it would also close one of another library that this was opened from. Radix hears
+    // it before anyone, and leaves alone what has been taken.
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (!isEscape(event) || event.defaultPrevented || !document.querySelector(RADIX)) return
+        event.preventDefault()
+        held = event
+      },
+      { signal, capture: true }
+    )
+    page.addEventListener(
+      "keydown",
+      (event) => {
+        if (!isEscape(event)) return
+        event.stopPropagation()
+        if (!event.defaultPrevented || event === held) latest.current.close()
+      },
+      { signal }
+    )
+    // A library that keeps the page from scrolling would keep the dialog from it, too.
+    for (const type of ["wheel", "touchmove"]) {
+      page.addEventListener(type, (event) => isIn(event) && event.stopPropagation(), { signal, passive: true })
+    }
+    window.addEventListener(
+      "pointerdown",
+      () => {
+        busy.current = isBusy()
+      },
+      { signal, capture: true }
+    )
+    return () => listening.abort()
   }, [])
 
   // A phone's keyboard covers the page rather than making it shorter, so stay out from under it.
@@ -235,39 +372,27 @@ export function ModalDialog({
   const buttons = typeof footer === "function" ? footer(close) : footer
 
   return createPortal(
-    <dialog
+    <div
       ref={ref}
+      role="dialog"
+      aria-modal="true"
       tabIndex={-1}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-description` : undefined}
+      popover={home === document.body ? undefined : "manual"}
       // On its way out, a second press on one of its buttons does not do the same thing twice.
       inert={!open}
-      // Chrome closes a dialog on the second Escape whatever the page says, unless it is told that none will.
-      closedby={locked ? "none" : undefined}
       className={cn(
-        "pointer-events-auto fixed inset-0 m-0 size-auto max-h-none max-w-none touch-pinch-zoom overflow-clip border-0 bg-transparent p-0 text-popover-foreground transition-[padding-bottom] duration-200 outline-none backdrop:hidden motion-reduce:transition-none open:flex",
-        "[html:has(&:modal)]:overflow-hidden [html:has(&:modal[data-gutter])]:pe-(--modal-gutter) [html:has(&:modal[data-gutter])]:[scrollbar-gutter:stable]",
+        "pointer-events-auto visible fixed inset-0 z-50 m-0 flex size-auto max-h-none max-w-none touch-pinch-zoom overflow-clip border-0 bg-transparent p-0 text-start text-base font-normal tracking-normal whitespace-normal text-popover-foreground normal-case transition-[padding-bottom] duration-200 outline-none motion-reduce:transition-none",
         className
       )}
       {...props}
-      // Escape, or the way back on a phone. Events from things inside come by here too.
-      onCancel={(event) => {
-        if (event.target !== event.currentTarget) return
-        onCancel?.(event)
-        if (event.defaultPrevented) return
-        event.preventDefault()
-        close()
-      }}
-      onClose={(event) => {
-        if (event.target !== event.currentTarget || event.currentTarget.open) return
-        onClose?.(event)
-        onGone()
-      }}
       // A press that starts inside and ends outside, such as selecting text, is not a press outside.
       onPointerDown={(event) => {
         onPointerDown?.(event)
         keepIn(event)
-        pressedOutside.current = event.target === event.currentTarget
+        // With a list open in it, a press outside only closes that.
+        pressedOutside.current = event.target === event.currentTarget && !busy.current
       }}
       onClick={(event) => {
         onClick?.(event)
@@ -286,7 +411,10 @@ export function ModalDialog({
     >
       {panel(
         // In a window too low for a part that scrolls, all of it does.
-        <div data-slot="modal-content" className="flex min-h-0 flex-1 flex-col overscroll-contain [@media(height<30rem)]:overflow-y-auto">
+        <div
+          data-slot="modal-content"
+          className="flex min-h-0 flex-1 flex-col overscroll-contain rounded-[inherit] [@media(height<30rem)]:overflow-y-auto"
+        >
           <div
             data-slot="modal-header"
             className="flex shrink-0 items-start gap-4 px-5 pt-5 pb-3 last:pb-5 sm:px-6 sm:pt-6 sm:last:pb-6"
@@ -319,7 +447,7 @@ export function ModalDialog({
               tabIndex={-1}
               style={{ background: EDGES }}
               className={cn(
-                "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 text-sm outline-none sm:px-6 [@media(height<30rem)]:flex-none [@media(height<30rem)]:overflow-visible",
+                "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-1 text-sm outline-none last:rounded-b-[inherit] sm:px-6 [@media(height<30rem)]:flex-none [@media(height<30rem)]:overflow-visible",
                 buttons ? "pb-2" : "pb-6"
               )}
             >
@@ -336,7 +464,7 @@ export function ModalDialog({
           ) : null}
         </div>
       )}
-    </dialog>,
+    </div>,
     home
   )
 }

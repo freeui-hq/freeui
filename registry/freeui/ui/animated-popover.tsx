@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -119,6 +119,7 @@ interface PanelBodyProps extends PanelProps {
 function Panel({ id, label, anchor, anchorOf, side, align, onClose, className, children, ...props }: PanelBodyProps) {
   const ref = React.useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
+  const isPresent = useIsPresent()
   const latest = React.useRef({ anchorOf, onClose })
   React.useLayoutEffect(() => {
     latest.current = { anchorOf, onClose }
@@ -131,22 +132,26 @@ function Panel({ id, label, anchor, anchorOf, side, align, onClose, className, c
     // In the top layer, so nothing clips it. A popover has no size until it is shown.
     if (typeof panel.showPopover === "function" && !panel.matches(":popover-open")) panel.showPopover()
     delete panel.dataset.side
-    const update = () => place(panel, from, side, align)
-    update()
-    const sizes = new ResizeObserver(update)
-    sizes.observe(panel)
+    // Each frame, as anything on the page can move what it hangs from.
+    let frame = 0
+    let known = ""
+    function follow() {
+      if (!panel || !from) return
+      const { left, top, width, height } = from.getBoundingClientRect()
+      const now = [left, top, width, height, panel.offsetWidth, panel.scrollHeight, innerWidth, innerHeight].join()
+      if (now !== known) place(panel, from, side, align)
+      known = now
+      frame = requestAnimationFrame(follow)
+    }
+    follow()
     // Out of sight when what it hangs from is, as where a box scrolled that away.
     const sight = new IntersectionObserver(([entry]) => {
       panel.style.visibility = entry?.isIntersecting === false ? "hidden" : ""
     })
     sight.observe(from)
-    window.addEventListener("scroll", update, { capture: true, passive: true })
-    window.addEventListener("resize", update)
     return () => {
-      sizes.disconnect()
+      cancelAnimationFrame(frame)
       sight.disconnect()
-      window.removeEventListener("scroll", update, { capture: true })
-      window.removeEventListener("resize", update)
     }
   }, [anchor, side, align])
 
@@ -171,8 +176,8 @@ function Panel({ id, label, anchor, anchorOf, side, align, onClose, className, c
       if (event.key !== "Escape" || event.isComposing) return
       const open = document.querySelectorAll("[data-slot='animated-popover']:popover-open")
       if (open[open.length - 1] !== panel) return
-      // A dialog that was opened in it closes first.
-      if (panel.querySelector("dialog:modal")) return
+      // What was opened in it closes first, such as a dialog or the list of a field.
+      if (panel.querySelector("[popover]:popover-open, dialog:modal")) return
       event.preventDefault()
       event.stopPropagation()
       latest.current.onClose(true)
@@ -186,6 +191,14 @@ function Panel({ id, label, anchor, anchorOf, side, align, onClose, className, c
       document.removeEventListener("focusin", onOutside)
     }
   }, [])
+
+  // Closed by the app, as after a form in it was sent, it hands focus back as well.
+  React.useLayoutEffect(() => {
+    const from = latest.current.anchorOf()
+    if (!isPresent && ref.current?.contains(document.activeElement) && from instanceof HTMLElement) {
+      from.focus({ preventScroll: true })
+    }
+  }, [isPresent])
 
   return (
     <motion.div
@@ -238,8 +251,19 @@ export function AnimatedPopover({
     if (next !== isOpen) onOpenChange?.(next)
   }
 
-  // Next.js keeps a page that is left, and it would still be open on the way back.
-  React.useLayoutEffect(() => () => setInternal(false), [])
+  // Next.js keeps a page that is left, and it would still be open on the way back. Strict Mode comes
+  // through here as well, and goes on at once.
+  const isHere = React.useRef(false)
+  React.useLayoutEffect(() => {
+    const here = isHere
+    here.current = true
+    return () => {
+      here.current = false
+      queueMicrotask(() => {
+        if (!here.current) setInternal(false)
+      })
+    }
+  }, [])
 
   const anchorOf = () => anchor ?? document.getElementById(`${id}-trigger`)?.firstElementChild
 
@@ -250,12 +274,14 @@ export function AnimatedPopover({
     if (from instanceof HTMLElement) from.focus({ preventScroll: true })
   }
 
-  const own = trigger?.props as TriggerProps | undefined
+  // From a Server Component it may come as a promise of an element, which this opens.
+  const [button] = React.Children.toArray(trigger) as React.ReactElement<TriggerProps>[]
+  const own = button?.props
   return (
     <>
-      {trigger ? (
+      {button ? (
         <span id={`${id}-trigger`} className="contents">
-          {React.cloneElement(trigger as React.ReactElement<TriggerProps>, {
+          {React.cloneElement(button, {
             "aria-haspopup": "dialog",
             "aria-expanded": isOpen,
             "aria-controls": isOpen ? id : undefined,
