@@ -2797,6 +2797,99 @@ useHotkeys(
     tags: ["dashboard", "finance", "investing", "holdings", "positions", "table"],
   },
   {
+    name: "event-calendar",
+    kind: "block",
+    title: "Event Calendar",
+    description:
+      "A calendar of what is planned, by month and by week, where events are dragged to another day or time, by mouse, by finger or by keyboard.",
+    category: "workflow",
+    file: block("event-calendar"),
+    example: example("event-calendar"),
+    dependencies: ["motion"],
+    uses: ["animated-popover", "segmented-control"],
+    whenToUse:
+      "What a team has planned, where dragging is how it plans: a content calendar, a launch, bookings, shifts. The month has a line for each event, as many as fit, and then a button such as 2 more that opens the whole day. The week has them by the hour, as tall as they last and side by side where they overlap. To pick a date in a form use shadcn/ui's Calendar, which only does that; this one is called event-calendar, so installing it does not overwrite theirs. For the programme of a conference, which visitors read and nobody moves, use Event Schedule.\n\nPass onEventMove and events can be moved: with a mouse by dragging, with a finger by holding for a moment and then dragging, so that the page still scrolls, and from the keyboard with Space. In the month an event goes to another day and keeps its time. In the week it goes to a quarter of an hour. Held with the mouse over the button to another month or week, it goes there. The calendar shows it in its new place at once, so your app only has to save it and pass the new start in events. Return a promise and the event shows that it is being saved; if the promise rejects, the event goes back and the calendar says so. An event with fixed stays where it is. Some people cannot drag, so let what onEventClick opens change the time as well.\n\nTimes are shown and moved in timeZone, whatever the browser's, so a move to another day keeps the time on the clock there, also when clocks change in between. Nothing reads the clock while rendering, so defaultDate says where to begin, and today, left out, is read once the page has loaded.\n\nFrom the keyboard, Tab reaches the grid once, the arrow keys move between days, Home and End go to the ends of the week, and Page Up and Page Down to another month or week. Enter on a day goes to its events, and up and down move between them. On an event, Enter opens it and Space picks it up: the arrow keys then move it by a day or a week, or in the week by a day or a quarter of an hour, Enter or Space drops it, and Escape puts it back. Each step is read out.\n\nIt goes by its own width. Under 42rem, as on a phone, the month shows a mark for each event over a list of the chosen day's, and the week shows one day at a time, under a strip of the seven. It is about 42rem tall, and any other height you give it with className, it fills.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { EventCalendar, type CalendarEvent } from "@/components/event-calendar"
+
+export function Plan({ posts, today }: { posts: CalendarEvent[]; today: string }) {
+  const router = useRouter()
+  return (
+    <EventCalendar
+      events={posts}
+      defaultDate={today}
+      timeZone="America/New_York"
+      onEventClick={(id) => router.push(\`/posts/\${id}\`)}
+      onEventMove={async (id, start) => {
+        const body = JSON.stringify({ start })
+        const response = await fetch(\`/api/posts/\${id}\`, { method: "PATCH", body })
+        // The event goes back to where it was.
+        if (!response.ok) throw new Error("The post could not be moved.")
+        router.refresh()
+      }}
+    />
+  )
+}`,
+    props: [
+      {
+        name: "events",
+        type: "{ id: string; title: string; start: string; duration?: number; label?: string; color?: string; fixed?: boolean }[]",
+        description:
+          'What is planned, in any order. start is an instant, ISO 8601 with Z or an offset: "2026-12-14T09:30:00Z". duration is in minutes, 60 by default. label is a word about it, such as where it is published. color is any CSS colour for its mark, the theme\'s primary by default. fixed keeps it where it is. An event belongs to the day it starts on.',
+      },
+      {
+        name: "defaultDate",
+        type: "string",
+        description: 'A day in the month or week to begin with, "2026-12-09". Required, as there is no clock while rendering.',
+      },
+      {
+        name: "date",
+        type: "string",
+        description: "Controlled: the chosen day. The month or week that has it shows.",
+      },
+      { name: "onDateChange", type: "(date: string) => void", description: "Called with the day that is chosen, also by going to another month or week." },
+      { name: "view", type: '"month" | "week"', description: "Controlled: which of them shows." },
+      { name: "defaultView", type: '"month" | "week"', default: '"month"', description: "Which of them shows at first." },
+      { name: "onViewChange", type: '(view: "month" | "week") => void', description: "Called when the other one is chosen." },
+      {
+        name: "today",
+        type: "string",
+        description: "The day marked as today. Left out, it is read from the clock once the page has loaded.",
+      },
+      {
+        name: "timeZone",
+        type: "string",
+        default: '"UTC"',
+        description: 'The time zone events are shown and moved in, such as "America/New_York", whatever the browser\'s.',
+      },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description: `Locale of every date and time. ${localeNote} Days are Gregorian in all of them.`,
+      },
+      { name: "weekStartsOn", type: "0 | 1", default: "0", description: "0 for Sunday, 1 for Monday." },
+      {
+        name: "onEventMove",
+        type: "(id: string, start: string) => void | Promise<unknown>",
+        description:
+          'Lets events be moved. Called with the new start as an instant, "2026-12-15T09:30:00Z". While a promise is pending the event shows it, and if it rejects the event goes back.',
+      },
+      { name: "onEventClick", type: "(id: string) => void", description: "Called when an event is pressed, or Enter is." },
+      {
+        name: "onAdd",
+        type: "(date: string, time?: string) => void",
+        description: 'Adds a way to add something on a day. A press on an hour of the week also says the time, "09:30", on the clock of timeZone.',
+      },
+      { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["calendar", "events", "schedule", "planning", "drag and drop", "month", "week"],
+  },
+  {
     name: "changelog-timeline",
     kind: "block",
     title: "Changelog Timeline",
