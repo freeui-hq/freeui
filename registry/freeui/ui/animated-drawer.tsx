@@ -32,10 +32,13 @@ const SIDE = {
   left: "sm:mr-auto sm:border-r sm:after:right-[calc(100%-1px)]",
 }
 
-/** Whether something under the finger has been scrolled, so that going down scrolls it back up. */
-function isScrolled(target: Element, panel: HTMLElement) {
+/**
+ * Whether something under the finger needs it: something to drag, which has touch-action none, or
+ * something that has been scrolled, so that going down scrolls it back up.
+ */
+function isNeeded(target: Element, panel: HTMLElement) {
   for (let element: Element | null = target; element && element !== panel; element = element.parentElement) {
-    if (element.scrollTop > 0) return true
+    if (element.scrollTop > 0 || getComputedStyle(element).touchAction === "none") return true
   }
   return false
 }
@@ -55,6 +58,7 @@ interface Pull {
  */
 function listenForPulls(panel: HTMLElement, { onStart, onMove, onEnd }: Pull) {
   const narrow = window.matchMedia(NARROW)
+  const dialog = panel.closest("dialog")
   const listening = new AbortController()
   const { signal } = listening
   /** The finger that went down. It has to move a little to show whether it pulls. */
@@ -64,6 +68,8 @@ function listenForPulls(panel: HTMLElement, { onStart, onMove, onEnd }: Pull) {
   /** Where it has been in the last moments, which say how fast it goes. */
   let trail: { y: number; time: number }[] = []
 
+  /** Not on something in front of the sheet, such as the list of a field in it. */
+  const isOnSheet = (target: Element) => target.closest("dialog, [popover]") === dialog
   const isTop = (target: Element) => target.closest("[data-slot='modal-header']") !== null
   const recent = (time: number) => trail.filter((point) => time - point.time < 150)
   const find = (touches: TouchList) => Array.from(touches).find((touch) => touch.identifier === finger?.id)
@@ -96,7 +102,7 @@ function listenForPulls(panel: HTMLElement, { onStart, onMove, onEnd }: Pull) {
       const touch = event.changedTouches[0]
       // A second finger changes nothing.
       if (!touch || event.touches.length > 1 || !narrow.matches) return
-      finger = { id: touch.identifier, x: touch.clientX, y: touch.clientY }
+      finger = isOnSheet(event.target as Element) ? { id: touch.identifier, x: touch.clientX, y: touch.clientY } : null
       trail = [{ y: touch.clientY, time: event.timeStamp }]
     },
     { signal, passive: true }
@@ -111,7 +117,8 @@ function listenForPulls(panel: HTMLElement, { onStart, onMove, onEnd }: Pull) {
         const across = Math.abs(touch.clientX - finger.x)
         const down = touch.clientY - finger.y
         if (across < 3 && Math.abs(down) < 3) return
-        finger.pulls = isTop(target) || (down > across && !isScrolled(target, panel))
+        // Something in it may have taken the finger already, as a calendar does when an event is dragged.
+        finger.pulls = !event.defaultPrevented && (isTop(target) || (down > across && !isNeeded(target, panel)))
         if (finger.pulls) start(touch.clientY)
       }
       if (!finger.pulls) return
@@ -138,7 +145,7 @@ function listenForPulls(panel: HTMLElement, { onStart, onMove, onEnd }: Pull) {
     (event) => {
       const target = event.target as Element
       if (event.pointerType !== "mouse" || event.button !== 0 || !narrow.matches) return
-      if (!isTop(target) || target.closest("button")) return
+      if (!isOnSheet(target) || !isTop(target) || target.closest("button")) return
       panel.setPointerCapture(event.pointerId)
       trail = [{ y: event.clientY, time: event.timeStamp }]
       start(event.clientY)
