@@ -6,6 +6,7 @@ import { sum } from "@/lib/finance/money"
 import {
   before,
   flowsIn,
+  highest,
   keptByMonth,
   lastMonths,
   monthsIn,
@@ -87,6 +88,11 @@ describe("in, out and kept", () => {
       { month: "2026-10", value: 0.6 },
       { month: "2026-11", value: null },
     ])
+  })
+  test("the most is in the month that has it, whatever the others have", () => {
+    const months = (...values: (number | null)[]) => values.map((value, i) => ({ month: `2026-0${i + 1}`, value }))
+    expect(highest(months(null, 0.2, 0.4, 0.4, 0.1, null)).month).toBe("2026-04")
+    expect(highest(months(-0.5, -0.1, null)).month).toBe("2026-02")
   })
 })
 

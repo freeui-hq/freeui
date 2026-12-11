@@ -3,15 +3,15 @@
 import * as React from "react"
 
 import { monthOf } from "@/lib/finance/dates"
-import type { MonthValue, Period } from "@/lib/finance/reports"
+import { highest, type MonthValue, type Period } from "@/lib/finance/reports"
 import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 import { useTapOutside } from "./use-tap-outside"
 
 /**
- * A bar a month, with the months of the chosen period standing out. The line above says how high
- * the bars go or, for a month that is hovered, tapped or reached with the arrow keys, what it came to.
+ * A bar a month, with the months of the chosen period standing out. The line above says which came
+ * to the most or, for a month that is hovered, tapped or reached with the arrow keys, what it did.
  */
 export function MonthBars({
   months,
@@ -43,6 +43,9 @@ export function MonthBars({
   const last = months.length - 1
   const read = active ? months[active.index] : undefined
   const say = (value: number | null) => (value === null ? none : format(value))
+  const most = highest(months)
+  const isSame = months.every(({ value }) => value === most.value)
+  const isThatYear = most.month.slice(0, 4) === months[last]!.month.slice(0, 4)
   const values = months.map(({ value }) => value ?? 0)
   const high = Math.max(0, ...values)
   const low = Math.min(0, ...values)
@@ -75,10 +78,10 @@ export function MonthBars({
       onPointerCancel={() => setActive(null)}
       className="flex min-w-0 flex-1 flex-col rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-offset-4 focus-visible:ring-offset-card"
     >
-      <p aria-hidden className={cn("text-xs", read ? "text-foreground" : "text-muted-foreground")}>
-        {read ? `${formatDate(read.month, "monthYear")}: ` : "Up to "}
-        <span className="tabular-nums">{say(read ? read.value : high)}</span>
-        {read ? null : " a month"}
+      <p aria-hidden className={cn("text-xs whitespace-nowrap", read ? "text-foreground" : "text-muted-foreground")}>
+        {read ? `${formatDate(read.month, "monthYear")}: ` : isSame ? "Every month: " : "Most: "}
+        <span className="tabular-nums">{say((read ?? most).value)}</span>
+        {read || isSame ? null : `, in ${formatDate(most.month, isThatYear ? "shortMonth" : "shortMonthYear")}`}
       </p>
 
       <div aria-hidden className={cn("mt-2 grid auto-cols-fr grid-flow-col", labelled && "pt-5", className)}>

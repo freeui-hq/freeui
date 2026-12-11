@@ -76,6 +76,8 @@ const dates = {
   shortMonth: date({ month: "short" }),
   /** December 2026 */
   monthYear: date({ month: "long", year: "numeric" }),
+  /** Dec 2026 */
+  shortMonthYear: date({ month: "short", year: "numeric" }),
 }
 
 /** A date, "2026-12-09", or a month, "2026-12", written out. */

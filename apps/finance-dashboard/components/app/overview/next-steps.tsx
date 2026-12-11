@@ -40,8 +40,11 @@ export function NextSteps() {
   const steps = stillToAdd(useAppState())
   if (!steps.length) return null
   return (
-    <Panel title="What comes next" description="In any order. Each one fills in more of this page.">
-      <ul className="-mb-2 grid gap-x-10 @3xl:grid-cols-2">
+    <Panel
+      title="What comes next"
+      description={steps.length === 1 ? "One thing left." : "In any order. Each one fills in more of this page."}
+    >
+      <ul className="-mb-2 grid gap-x-10 @3xl:has-[>:nth-child(2)]:grid-cols-2">
         {steps.map((step) => {
           const { icon: Icon, title, body, to } = STEPS[step]
           const row = (

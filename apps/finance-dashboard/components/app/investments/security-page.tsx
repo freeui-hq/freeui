@@ -154,7 +154,7 @@ function Owned({ position, then, ago }: { position: Position; then: number; ago:
       </dl>
       <div className="mt-auto border-t pt-4 text-sm">
         <p className="text-pretty text-muted-foreground">
-          Had you bought them {ago}, at <span className="tabular-nums">{formatMoney(then)}</span> each
+          Had you bought them {ago}, at <span className="tabular-nums">{formatMoney(then)}</span> each, they would have made
         </p>
         <Moved {...madeSince(shares, then, price)} className="mt-1 text-lg" />
       </div>

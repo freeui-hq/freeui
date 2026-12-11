@@ -82,6 +82,10 @@ export const yearTo = ({ to }: Period) => Array.from({ length: 12 }, (_, i) => a
 /** A month's figure. Null when there is nothing to work it out from. */
 export type MonthValue = { month: string; value: number | null }
 
+/** The month that came to the most, the last one when there are two. */
+export const highest = (months: MonthValue[]) =>
+  months.reduce((most, month) => ((month.value ?? -Infinity) >= (most.value ?? -Infinity) ? month : most))
+
 /** What each category came to in a period, in the one before it, and in each of twelve months. */
 export function trends(state: State, period: Period) {
   const { transactions } = state

@@ -106,16 +106,31 @@ function AppearanceSection() {
   )
 }
 
-const ALERTS: { id: keyof Preferences["alerts"]; label: string; description: string }[] = [
-  { id: "large", label: "Large transactions", description: `Anything over ${formatWhole(500)}, on any account.` },
-  { id: "bills", label: "Bills", description: "Three days before one is due, and when one cannot be paid." },
-  { id: "budgets", label: "Budgets", description: "When a category has used 80% of its month." },
-  { id: "weekly", label: "Weekly summary", description: "By email, on Monday morning." },
+const ALERTS: { id: keyof Preferences["alerts"]; label: string; description: string; called: string }[] = [
+  {
+    id: "large",
+    label: "Large transactions",
+    description: `Anything over ${formatWhole(500)}, on any account.`,
+    called: "Large transaction alerts are",
+  },
+  {
+    id: "bills",
+    label: "Bills",
+    description: "Three days before one is due, and when one cannot be paid.",
+    called: "Bill alerts are",
+  },
+  {
+    id: "budgets",
+    label: "Budgets",
+    description: "When a category has used 80% of its limit.",
+    called: "Budget alerts are",
+  },
+  { id: "weekly", label: "Weekly summary", description: "By email, on Monday morning.", called: "The weekly summary is" },
 ]
 
 function AlertsSection() {
   const { alerts } = useStore("preferences")
-  return ALERTS.map(({ id, label, description }) => (
+  return ALERTS.map(({ id, label, description, called }) => (
     <SwitchSetting
       key={id}
       label={label}
@@ -123,7 +138,7 @@ function AlertsSection() {
       checked={alerts[id]}
       onCheckedChange={(on) => {
         updatePreferences({ alerts: { ...alerts, [id]: on } })
-        toast(`${label} ${label.endsWith("s") ? "are" : "is"} ${on ? "on" : "off"}`, { type: "success" })
+        toast(`${called} ${on ? "on" : "off"}`, { type: "success" })
       }}
     />
   ))

@@ -97,7 +97,7 @@ export function Transactions() {
               {days ? <Clear what={formatPeriod(days)} onClick={() => ask({ month: null, from: null, to: null })} /> : null}
             </span>
           ) : (
-            "Every account, newest first. Choose one for its receipt."
+            "Newest first. Open one for its receipt."
           )
         }
         actions={transactions.length ? actions : null}
