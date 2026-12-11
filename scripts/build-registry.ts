@@ -194,6 +194,9 @@ async function main() {
     for (const name of recipe.blocks) {
       if (kindOf(name) !== "block") failures.push(`  recipe ${recipe.id}: "${name}" is not a block`)
     }
+    for (const name of recipe.components ?? []) {
+      if (kindOf(name) !== "component") failures.push(`  recipe ${recipe.id}: "${name}" is not a component`)
+    }
     if (recipe.template && kindOf(recipe.template) !== "template") {
       failures.push(`  recipe ${recipe.id}: "${recipe.template}" is not a template`)
     }

@@ -453,8 +453,8 @@ function EventFace({ item, shape }: { item: Item; shape: Shape }) {
       className={cn(
         "shrink-0 text-muted-foreground tabular-nums",
         // Where there is no room for both, the name matters more.
-        shape === "line" && "@max-3xl:sr-only pointer-coarse:@max-3xl:not-sr-only",
-        shape === "box" && item.length < 45 && "@max-[7rem]/event:sr-only"
+        shape === "line" && "@max-5xl:sr-only pointer-coarse:@max-5xl:not-sr-only",
+        shape === "box" && "@max-[7rem]/event:sr-only"
       )}
     >
       {text.time(item)}

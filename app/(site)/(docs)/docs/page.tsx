@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -101,6 +102,20 @@ export default function DocsPage() {
                   </li>
                 ))}
               </ol>
+              {recipe.components ? (
+                <p className="text-sm text-muted-foreground">
+                  With{" "}
+                  {recipe.components.map((name, index) => (
+                    <Fragment key={name}>
+                      {index ? ", " : ""}
+                      <Link href={`/components/${name}`} className="text-foreground underline underline-offset-4">
+                        {getEntry(name)?.title ?? name}
+                      </Link>
+                    </Fragment>
+                  ))}
+                  .
+                </p>
+              ) : null}
               {recipe.template ? (
                 <p className="text-sm text-muted-foreground">
                   Or start from the{" "}
@@ -110,7 +125,7 @@ export default function DocsPage() {
                   template, which is this page already.
                 </p>
               ) : null}
-              <CodeBlock lang="bash" code={`npx shadcn@latest add ${recipe.blocks.map(registryItemUrl).join(" ")}`} />
+              <CodeBlock lang="bash" code={`npx shadcn@latest add ${[...recipe.blocks, ...(recipe.components ?? [])].map(registryItemUrl).join(" ")}`} />
             </div>
           ))}
         </div>

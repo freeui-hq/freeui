@@ -991,7 +991,7 @@ useHotkeys(
       { name: "...props", type: "ComponentProps<'div'>", description: "Any other div attribute." },
     ],
     tags: ["stepper", "steps", "wizard", "progress", "onboarding", "form"],
-    previewHeight: 520,
+    previewHeight: 560,
   },
 
   // ─── Inputs ───────────────────────────────────────────────────────────────
@@ -1077,6 +1077,7 @@ useHotkeys(
       { name: "loading", type: "boolean", default: "false", description: "The options are on their way: the arrow turns into a spinner." },
       { name: "name", type: "string", description: "Submits what is chosen with a form, as one hidden input of this name for each." },
       { name: "disabled", type: "boolean", default: "false", description: "Dims the field. Nothing can be chosen or taken off, and nothing is submitted." },
+      { name: "ref", type: "Ref<HTMLInputElement>", description: "The search input, such as to focus it when a form is not filled in." },
       { name: "id", type: "string", default: "useId()", description: "The id of the search input. Generated when you leave it out." },
       classNameProp,
       { name: "...props", type: "ComponentProps<'div'>", description: "Any other div attribute, on the root." },
@@ -1102,6 +1103,7 @@ useHotkeys(
       { name: "value", type: "Record<string, string[]>", description: "The options that are on, by the id of their filter. A filter that is missing or empty is off. Required." },
       { name: "onValueChange", type: "(value: Record<string, string[]>) => void", description: "Called with the filters that are on whenever one changes. Those that are off are left out." },
       { name: "results", type: "number", description: "How many are left. Said at the end of the bar, as \"24 results\", and read out when it changes." },
+      { name: "locale", type: "string", default: '"en-US"', description: "Locale of that number." },
       { name: "children", type: "ReactNode", description: "Goes before the filters, such as a search field." },
       classNameProp,
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the root." },
@@ -1133,6 +1135,7 @@ useHotkeys(
       { name: "formatValue", type: "(value: number) => string", description: "Formats an amount in the bar, in the legend and for screen readers. Defaults to a percentage when the total is 100, and to the plain number when it is not." },
       { name: "target", type: "Record<string, number>", description: "The mix that was meant: a thin second bar, and how far off each part is in the legend." },
       { name: "readOnly", type: "boolean", default: "false", description: "Shows the mix without edges to drag." },
+      { name: "disabled", type: "boolean", default: "false", description: "The same, but dimmed, and a form leaves it out." },
       { name: "name", type: "string", description: "Submits with a form, as one hidden input for each part: name=\"mix\" sends mix.guides=35 for the part whose id is guides." },
       classNameProp,
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the root." },
@@ -1449,7 +1452,7 @@ useHotkeys(
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the panel." },
     ],
     tags: ["popover", "panel", "dropdown", "menu", "floating"],
-    previewHeight: 320,
+    previewHeight: 420,
   },
   {
     name: "morph-dialog",
@@ -1505,7 +1508,7 @@ useHotkeys(
       { name: "side", type: '"right" | "left"', default: '"right"', description: "The side of a wide screen that it slides in from." },
       { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "20, 26 or 36rem wide, on a wide screen." },
       { name: "locked", type: "boolean", default: "false", description: "A request is under way: Escape, the backdrop, Close, a finger and the close it hands out do nothing until it ends." },
-      { name: "className", type: "string", description: "Extra classes for the panel, such as its width, merged last so they win." },
+      { name: "className", type: "string", description: "Extra classes for the panel, merged last so they win. A width of its own goes on a wide screen alone: sm:w-96." },
       { name: "...props", type: "ComponentProps<'div'>", description: "Any other div attribute. They go to the dialog, which fills the screen around the panel." },
     ],
     tags: ["drawer", "sheet", "bottom sheet", "side panel", "swipe"],
@@ -1844,7 +1847,7 @@ useHotkeys(
     dependencies: ["motion"],
     uses: ["animated-popover"],
     whenToUse:
-      "Checking what an AI wrote before it goes out: an article, a reply or a report in which every claim needs a source. Pass the draft sentence by sentence, each with the ids of its sources. The sentences run on as prose, with small numbered marks, numbered as the text comes to them. A mark opens its source: the title, the words quoted, a line such as who checked it, and a link. A sentence with an issue gets a wavy underline and says in words what is wrong, and a line over the draft counts them, with buttons to the previous and the next.\n\nPass onSentencesChange to make the draft editable. Press a sentence, or Enter when it has focus, to rewrite it. Enter or leaving it saves, Escape puts it back, and emptying it deletes it. A bar under it adds a source, from a list to search, or deletes it. Tab, Up and Down go from sentence to sentence, and Left and Right to the marks of one. Adding a source settles an issue, and taking the last one away flags the sentence. The app has the last word: it can check the sentences it is handed and set their issues before it passes them back. Only the sentence that changes renders, so a hundred stay quick. Without onSentencesChange it is for reading, and only the marks open.\n\nIt has no frame and no height of its own. It goes by the width of its box, from 320px, and scrolls where a parent gives it a height. On a phone a tap edits a sentence and brings up the keyboard. If your theme defines --warning, such as an amber, sentences with an issue take it. For an answer that streams in with its sources use AI Answer, and for what changed between two versions Text Diff.",
+      "Checking what an AI wrote before it goes out: an article, a reply or a report in which every claim needs a source. Pass the draft sentence by sentence, each with the ids of its sources. The sentences run on as prose, with small numbered marks, numbered as the text comes to them. A mark opens its source: the title, the words quoted, a line such as who checked it, and a link. A sentence with an issue gets a wavy underline and says in words what is wrong, and a line over the draft counts them, with buttons to the previous and the next.\n\nPass onSentencesChange to make the draft editable. Press a sentence, or Enter when it has focus, to rewrite it. Enter or leaving it saves, Escape puts it back, and emptying it deletes it. A bar under it adds a source, from a list to search, or deletes it. Tab stops at the draft once. From there Up and Down go from sentence to sentence, and Left and Right to the marks of one. Adding a source settles an issue, and taking the last one away flags the sentence. The app has the last word: it can check the sentences it is handed and set their issues before it passes them back. Only the sentence that changes renders, so a hundred stay quick. Without onSentencesChange it is for reading, and only the marks open.\n\nIt has no frame and no height of its own. It goes by the width of its box, from 320px, and scrolls where a parent gives it a height. On a phone a tap edits a sentence and brings up the keyboard. If your theme defines --warning, such as an amber, sentences with an issue take it. For an answer that streams in with its sources use AI Answer, and for what changed between two versions Text Diff.",
     props: [
       { name: "title", type: "ReactNode", description: "Heading over the draft, which also names the section for screen readers." },
       {
@@ -1864,6 +1867,7 @@ useHotkeys(
         type: "(sentences: CitedSentence[]) => void",
         description: "Makes the draft editable. Called with all of its sentences after each change. Those that did not change are the same objects.",
       },
+      { name: "unsourced", type: "string | null", default: '"Needs a source"', description: "The issue that a sentence gets when its last source is taken off. null for none." },
       { ...classNameProp, description: "Extra classes for the section, merged last so they win, such as a frame and padding, or h-full with overflow-y-auto." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute, on the root." },
     ],
@@ -3155,6 +3159,8 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
         description: "Lets drafts be edited in place. Called with all the sentences of a draft after each change.",
       },
       { name: "title", type: "string", default: '"Waiting for approval"', description: "Heading over the list." },
+      { name: "defaultCurrent", type: "string", description: "The id of the draft to begin with, such as from the address. The first, if left out." },
+      { name: "onCurrentChange", type: "(id: string) => void", description: "Called with the id of the draft that is opened, such as to keep it in the address." },
       { name: "hotkeys", type: "boolean", default: "true", description: "Whether J, K, A and R work." },
       { name: "empty", type: "ReactNode", description: "Shown once nothing is waiting." },
       { ...classNameProp, description: "Extra classes for the card, such as its height, merged last so they win." },

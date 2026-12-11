@@ -582,14 +582,20 @@ type Point = { x: number; y: number }
 /** A change that the pointer is on, and where it came upon it. */
 type Hover = { name: string; pointer: Point }
 
-/** Puts the buttons above a change, or under it where there is no room or the pointer is nearer to its end. */
+/**
+ * Puts the buttons above a change, or under it where the pointer is nearer to its end or there is no
+ * room: not past the edge of the window, nor over the buttons for all of them.
+ */
 function place(bar: HTMLElement, change: Element, pointer?: Point) {
   const lines = Array.from(change.getClientRects()).filter((line) => line.width > 1)
   const first = lines[0] ?? change.getBoundingClientRect()
   const last = lines.at(-1) ?? first
   const { clientWidth, clientHeight } = document.documentElement
   const { offsetWidth: width, offsetHeight: height } = bar
-  const under = first.top - height < 2 * MARGIN || (pointer !== undefined && pointer.y > Math.max(first.bottom, last.top))
+  const bounds = change.closest("[data-slot='text-diff']")?.querySelector("[data-all]")?.getBoundingClientRect()
+  const ceiling = Math.max(MARGIN, (bounds?.bottom ?? 0) - MARGIN)
+  const under =
+    first.top - height - MARGIN < ceiling || (pointer !== undefined && pointer.y > Math.max(first.bottom, last.top))
   const line = under ? last : first
   const start = getComputedStyle(change).direction === "rtl" ? line.right - width : line.left
   const left = pointer ? clamp(pointer.x - width / 2, line.left, Math.max(line.left, line.right - width)) : start
@@ -897,11 +903,11 @@ export function TextDiff({
   return (
     <div
       data-slot="text-diff"
-      className={cn("@container flex min-w-0 flex-col gap-4 leading-relaxed [overflow-wrap:anywhere]", className)}
+      className={cn("@container relative flex min-w-0 flex-col gap-4 leading-relaxed [overflow-wrap:anywhere]", className)}
       {...props}
     >
       {onResolve ? (
-        <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+        <div data-all="" className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
           <p data-count="" role="status" tabIndex={-1} className="text-muted-foreground tabular-nums outline-none">
             {left === 1 ? "1 change left" : left ? `${left} changes left` : parts.length > 1 ? "No changes left" : "No changes"}
           </p>

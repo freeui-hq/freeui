@@ -34,6 +34,8 @@ export interface FilterBarProps extends Omit<React.ComponentProps<"div">, "ref">
   onValueChange: (value: FilterValue) => void
   /** How many are left. Said at the end of the bar, and read out when it changes. */
   results?: number
+  /** Locale of that number. */
+  locale?: string
   /** Goes before the filters, such as a search field. */
   children?: React.ReactNode
 }
@@ -152,8 +154,8 @@ function Menu({ label, rows, startOn, onBack }: MenuProps) {
     }
     let next: number | undefined = moves[event.key]
 
-    if (next === undefined && event.key.length === 1 && event.key !== " ") {
-      const again = event.timeStamp - typed.current.at < TYPEAHEAD_MS
+    const again = event.timeStamp - typed.current.at < TYPEAHEAD_MS
+    if (next === undefined && event.key.length === 1 && (again || event.key !== " ")) {
       const text = (again ? typed.current.text : "") + event.key.toLowerCase()
       typed.current = { text, at: event.timeStamp }
       // One letter, or the same one again and again, steps through the rows that begin with it.
@@ -493,7 +495,16 @@ function FilterChip({ ref, filter, chosen, arrangement, onOpenChange, onPick }: 
  * reads as a sentence, "Status is Draft or Returned", to change it or to take it off. The chips
  * slide as they come and go, and on a phone they scroll sideways in one row.
  */
-export function FilterBar({ filters, value, onValueChange, results, children, className, ...props }: FilterBarProps) {
+export function FilterBar({
+  filters,
+  value,
+  onValueChange,
+  results,
+  locale = "en-US",
+  children,
+  className,
+  ...props
+}: FilterBarProps) {
   const reduce = useReducedMotion()
   const buttonRef = React.useRef<HTMLButtonElement>(null)
   // The chip whose options are open. It stays until they close, also with nothing chosen.
@@ -501,6 +512,36 @@ export function FilterBar({ filters, value, onValueChange, results, children, cl
 
   // Next.js keeps a page that is left, and the popover would not say that it has closed.
   React.useLayoutEffect(() => () => setOpen(null), [])
+
+  // A press that closes them has to end first. A chip with nothing chosen goes, and what comes after
+  // it would slide in under the pointer.
+  const pressing = React.useRef(false)
+  React.useEffect(() => {
+    const listening = new AbortController()
+    const options = { signal: listening.signal, capture: true }
+    window.addEventListener("pointerdown", () => (pressing.current = true), options)
+    for (const type of ["pointerup", "pointercancel"]) {
+      window.addEventListener(type, () => (pressing.current = false), options)
+    }
+    return () => listening.abort()
+  }, [])
+
+  function closed(id: string) {
+    const close = () => setOpen((now) => (now === id ? null : now))
+    if (!pressing.current) return close()
+    const waiting = new AbortController()
+    for (const type of ["pointerup", "pointercancel"]) {
+      window.addEventListener(
+        type,
+        () => {
+          waiting.abort()
+          // After the click, which comes behind it.
+          window.setTimeout(close)
+        },
+        { signal: waiting.signal }
+      )
+    }
+  }
 
   // Chips stay in the order in which they came.
   const on = filters.map(({ id }) => id).filter((id) => id === open || value[id]?.length)
@@ -567,7 +608,10 @@ export function FilterBar({ filters, value, onValueChange, results, children, cl
               filter={filter}
               chosen={value[filter.id] ?? []}
               arrangement={arrangement}
-              onOpenChange={(isOpen) => setOpen(isOpen ? filter.id : null)}
+              onOpenChange={(isOpen) => {
+                if (isOpen) setOpen(filter.id)
+                else closed(filter.id)
+              }}
               onPick={(chosen) => pick(filter.id, chosen)}
             />
           ))}
@@ -595,7 +639,7 @@ export function FilterBar({ filters, value, onValueChange, results, children, cl
 
       {results === undefined ? null : (
         <motion.p {...slide} role="status" suppressHydrationWarning className="ms-auto text-sm text-muted-foreground tabular-nums">
-          {results === 1 ? "1 result" : results ? `${results.toLocaleString("en-US")} results` : "No results"}
+          {results === 1 ? "1 result" : results ? `${results.toLocaleString(locale)} results` : "No results"}
         </motion.p>
       )}
     </div>

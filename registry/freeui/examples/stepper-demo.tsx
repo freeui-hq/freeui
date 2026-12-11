@@ -132,41 +132,44 @@ export default function StepperDemo() {
   }[step.id]
 
   return (
-    <div className="w-full max-w-3xl rounded-2xl border bg-card p-5 text-card-foreground shadow-xs sm:p-7">
-      <Stepper
-        steps={STEPS}
-        current={done ? "done" : step.id}
-        onStepClick={done ? undefined : (id) => setAt(STEPS.findIndex((each) => each.id === id))}
-      >
-        {done ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm">{project.name} is ready to plan.</p>
-            <button type="button" onClick={again} className={cn(button, "border bg-background hover:bg-muted")}>
-              Start another
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={next}>
-            <h3 id={`${id}${step.id}`} className="font-medium">
-              {step.question}
-            </h3>
-            <div className="mt-4">{answers}</div>
-            <div className="mt-6 flex justify-between gap-2">
-              <button
-                type="button"
-                disabled={at === 0}
-                onClick={() => setAt(at - 1)}
-                className={cn(button, "border bg-background hover:bg-muted disabled:pointer-events-none disabled:opacity-50")}
-              >
-                Back
-              </button>
-              <button type="submit" className={cn(button, "bg-primary text-primary-foreground hover:bg-primary/90")}>
-                {at < STEPS.length - 1 ? "Continue" : "Create project"}
+    // As tall as the tallest step, so that the steps stay where they are.
+    <div className="flex min-h-120 w-full max-w-3xl items-start">
+      <div className="w-full rounded-2xl border bg-card p-5 text-card-foreground shadow-xs sm:p-7">
+        <Stepper
+          steps={STEPS}
+          current={done ? "done" : step.id}
+          onStepClick={done ? undefined : (id) => setAt(STEPS.findIndex((each) => each.id === id))}
+        >
+          {done ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm">{project.name} is ready to plan.</p>
+              <button type="button" onClick={again} className={cn(button, "border bg-background hover:bg-muted")}>
+                Start another
               </button>
             </div>
-          </form>
-        )}
-      </Stepper>
+          ) : (
+            <form onSubmit={next}>
+              <h3 id={`${id}${step.id}`} className="font-medium">
+                {step.question}
+              </h3>
+              <div className="mt-4">{answers}</div>
+              <div className="mt-6 flex justify-between gap-2">
+                <button
+                  type="button"
+                  disabled={at === 0}
+                  onClick={() => setAt(at - 1)}
+                  className={cn(button, "border bg-background hover:bg-muted disabled:pointer-events-none disabled:opacity-50")}
+                >
+                  Back
+                </button>
+                <button type="submit" className={cn(button, "bg-primary text-primary-foreground hover:bg-primary/90")}>
+                  {at < STEPS.length - 1 ? "Continue" : "Create project"}
+                </button>
+              </div>
+            </form>
+          )}
+        </Stepper>
+      </div>
     </div>
   )
 }

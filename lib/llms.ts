@@ -72,7 +72,10 @@ function pageRecipes() {
         recipe.description,
         "",
         `- Blocks, top to bottom: ${recipe.blocks.map((name) => `\`${name}\``).join(", ")}`,
-        `- Install them: \`npx shadcn@latest add ${recipe.blocks.map(registryItemUrl).join(" ")}\``,
+        ...(recipe.components
+          ? [`- Components with them: ${recipe.components.map((name) => `\`${name}\``).join(", ")}`]
+          : []),
+        `- Install them: \`npx shadcn@latest add ${[...recipe.blocks, ...(recipe.components ?? [])].map(registryItemUrl).join(" ")}\``,
         ...(recipe.template
           ? [`- Or start from the \`${recipe.template}\` template: \`npx shadcn@latest add ${registryItemUrl(recipe.template)}\``]
           : []),

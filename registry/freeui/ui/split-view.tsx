@@ -93,6 +93,7 @@ export function SplitView({
   const bodyRef = React.useRef<HTMLDivElement>(null)
   const listRef = React.useRef<HTMLElement>(null)
   const detailRef = React.useRef<HTMLElement>(null)
+  const scrollerRef = React.useRef<HTMLDivElement>(null)
   const backRef = React.useRef<HTMLButtonElement>(null)
   // What was used last in the list, which gets focus back.
   const last = React.useRef<HTMLElement | null>(null)
@@ -170,13 +171,18 @@ export function SplitView({
     wasOpen.current = open
     const focused = document.activeElement
     const elsewhere = focused && focused !== document.body && !bodyRef.current?.contains(focused)
-    if (elsewhere || !isNarrow()) return
-    const target = open ? detailRef.current : last.current?.isConnected ? last.current : listRef.current
+    // Something in the detail may have taken focus already, such as a field.
+    const isThere = open && detailRef.current?.contains(focused)
+    if (elsewhere || isThere || !isNarrow()) return
+    const target = open ? scrollerRef.current : last.current?.isConnected ? last.current : listRef.current
     target?.focus({ preventScroll: true })
   }, [open])
 
   function onSwipeStart(event: React.PointerEvent<HTMLElement>) {
     if (event.pointerType === "mouse" || !event.isPrimary || !open || !isNarrow()) return
+    // With another one open in the detail, the swipe is for that.
+    const nearest = (event.target as Element).closest("[data-slot='split-view'][data-open='true']")
+    if (nearest !== bodyRef.current?.parentElement) return
     const { left, right, width } = event.currentTarget.getBoundingClientRect()
     const way = isRtl(event.currentTarget) ? -1 : 1
     const inside = way === 1 ? event.clientX - left : right - event.clientX
@@ -290,7 +296,7 @@ export function SplitView({
             onKeyDown={onEdgeKeyDown}
             onDoubleClick={() => springTo(defaultSize)}
             className={cn(
-              "relative z-10 w-px shrink-0 cursor-col-resize touch-none bg-border outline-none select-none @max-2xl/split:hidden",
+              "relative z-10 w-px shrink-0 cursor-col-resize touch-none bg-border outline-none select-none @max-2xl/split:hidden forced-colors:bg-[CanvasText]",
               // What there is to take hold of is wider than what is seen, away from the list's scrollbar.
               "after:absolute after:inset-y-0 after:-start-0.5 after:-end-2 pointer-coarse:after:-start-3 pointer-coarse:after:-end-8",
               "before:absolute before:-inset-x-px before:inset-y-0 before:scale-x-0 before:bg-border before:transition-transform before:duration-150 motion-reduce:before:transition-none",
@@ -300,7 +306,7 @@ export function SplitView({
             )}
           />
         ) : (
-          <div aria-hidden className="w-px shrink-0 bg-border @max-2xl/split:hidden" />
+          <div aria-hidden className="w-px shrink-0 bg-border @max-2xl/split:hidden forced-colors:bg-[CanvasText]" />
         )}
         <section
           ref={detailRef}
@@ -338,7 +344,12 @@ export function SplitView({
           </div>
           <div
             key={React.isValidElement(detail) ? detail.key : undefined}
-            className={cn("min-h-0 flex-1 overflow-y-auto", swipeable)}
+            ref={scrollerRef}
+            role="group"
+            aria-label={detailLabel}
+            // What scrolls has focus, so that the arrow keys scroll it.
+            tabIndex={-1}
+            className={cn("min-h-0 flex-1 overflow-y-auto outline-none", swipeable)}
           >
             {detail}
           </div>

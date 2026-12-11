@@ -72,7 +72,7 @@ You can get it today from the App Store or Google Play.`,
   },
   {
     id: "prices",
-    title: "Our prices in February, in plain words",
+    title: "Our prices in February",
     channel: "Email",
     author: person("Mateo Ruiz"),
     time: "1h ago",
