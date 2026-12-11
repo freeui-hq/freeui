@@ -89,15 +89,16 @@ function isTaken(event: KeyboardEvent) {
   )
 }
 
-const MODAL = "dialog:modal, [aria-modal='true']"
+const MODAL = "dialog:modal, [aria-modal='true'], [data-freeui-modal]"
 const IN_FRONT = `${MODAL}, [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']`
 
 /** Whether a dialog or a menu is in front of what the keys belong to: the page, or something in a dialog. */
 function isBehind(event: KeyboardEvent, owner?: Element | null) {
   const target = event.composedPath()[0]
-  // The one that the key is pressed in, or the modal one that came last.
+  // The one that the key is pressed in, or the modal one that came last. Some keep theirs when it is closed.
   const front =
-    (target instanceof Element && target.closest(IN_FRONT)) || [...document.querySelectorAll(MODAL)].at(-1)
+    (target instanceof Element && target.closest(IN_FRONT)) ||
+    [...document.querySelectorAll(MODAL)].filter((modal) => modal.getClientRects().length).at(-1)
   return front ? !(owner && front.contains(owner)) : false
 }
 

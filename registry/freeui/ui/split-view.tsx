@@ -63,6 +63,8 @@ const here = "motion-safe:@max-2xl/split:[transition:translate_350ms_cubic-bezie
 const away =
   "@max-2xl/split:invisible motion-safe:@max-2xl/split:[transition:translate_350ms_cubic-bezier(0.22,1,0.36,1),visibility_0s_350ms]"
 
+/** Whether there is more in it than it can show at once. */
+const isLong = (element: Element) => element.scrollHeight > element.clientHeight
 const isRtl = (element: Element) => getComputedStyle(element).direction === "rtl"
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
 
@@ -174,16 +176,23 @@ export function SplitView({
     // Something in the detail may have taken focus already, such as a field.
     const isThere = open && detailRef.current?.contains(focused)
     if (elsewhere || isThere || !isNarrow()) return
-    const target = open ? scrollerRef.current : last.current?.isConnected ? last.current : listRef.current
-    // What scrolls takes focus for now, so that the arrow keys scroll it. For good it cannot have a
-    // tabindex, or Chrome's Tab would pass it by.
     const scroller = scrollerRef.current
-    if (open && scroller) {
-      scroller.tabIndex = -1
-      scroller.addEventListener("blur", () => scroller.removeAttribute("tabindex"), { once: true })
-    }
+    // To what scrolls, so that the arrow keys scroll it. React has yet to make it focusable.
+    if (scroller && isLong(scroller)) scroller.tabIndex = 0
+    const inDetail = scroller?.tabIndex === 0 ? scroller : detailRef.current
+    const target = open ? inDetail : last.current?.isConnected ? last.current : listRef.current
     target?.focus({ preventScroll: true })
   }, [open])
+
+  // With more of the detail than fits, the keys need to get to what scrolls it. Safari's Tab does not by itself.
+  const [scrolls, setScrolls] = React.useState(false)
+  React.useEffect(() => {
+    const scroller = scrollerRef.current
+    if (!scroller) return
+    const observer = new ResizeObserver(() => setScrolls(isLong(scroller)))
+    for (const element of [scroller, ...scroller.children]) observer.observe(element)
+    return () => observer.disconnect()
+  }, [detail])
 
   function onSwipeStart(event: React.PointerEvent<HTMLElement>) {
     if (event.pointerType === "mouse" || !event.isPrimary || !open || !isNarrow()) return
@@ -354,9 +363,13 @@ export function SplitView({
           <div
             key={React.isValidElement(detail) ? detail.key : undefined}
             ref={scrollerRef}
-            role="group"
-            aria-label={detailLabel}
-            className={cn("min-h-0 flex-1 overflow-y-auto outline-none", swipeable)}
+            role={scrolls ? "group" : undefined}
+            aria-label={scrolls ? detailLabel : undefined}
+            tabIndex={scrolls ? 0 : undefined}
+            className={cn(
+              "min-h-0 flex-1 overflow-y-auto outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset @max-2xl/split:focus-visible:ring-0",
+              swipeable
+            )}
           >
             {detail}
           </div>
