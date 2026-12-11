@@ -201,22 +201,28 @@ function leave(dialog: HTMLElement) {
   if (!layers.length) unlockPage?.()
 }
 
-/** What gets focus back: what has it now, or the button of the menu that is in. That is gone by then. */
-function focusedNow() {
-  let focused = document.activeElement
-  let menu: Element | null | undefined
-  while ((menu = focused?.closest("[role='menu'][aria-labelledby]"))) {
-    focused = document.getElementById(menu.getAttribute("aria-labelledby")!)
+/** What can have focus back: what has it now, the button of the menu or the popover that is in, and so on. */
+function waysBack() {
+  const ways: Element[] = []
+  let next = document.activeElement
+  while (next && !ways.includes(next)) {
+    ways.push(next)
+    const panel: Element | null = next.closest("[role='menu'], [role='dialog']")
+    next = panel && document.querySelector(`[aria-controls="${CSS.escape(panel.id)}"]`)
   }
-  return focused
+  return ways
 }
 
 /** Hands focus back as a dialog goes, unless it went somewhere of its own accord. */
-function giveBack(dialog: HTMLElement, to: Element | null) {
+function giveBack(dialog: HTMLElement, ways: (Element | null)[]) {
   const focused = document.activeElement
   if (focused && focused !== document.body && !dialog.contains(focused)) return
-  if (to instanceof HTMLElement) to.focus({ preventScroll: true })
-  // That may be out of reach itself, behind another one.
+  // To the first that is still there.
+  for (const way of ways) {
+    if (way instanceof HTMLElement) way.focus({ preventScroll: true })
+    if (document.activeElement === way) break
+  }
+  // They may all be out of reach, behind another dialog.
   const below = layers.at(-1)?.dialog
   if (below) focusOn(below)
 }
@@ -296,7 +302,7 @@ export function ModalDialog({
   const pressedOutside = React.useRef(false)
   // Whether a press began while a list or a panel of something in it was open.
   const busy = React.useRef(false)
-  const [before] = React.useState(focusedNow)
+  const [ways] = React.useState(waysBack)
   const [home] = React.useState(() => (isAlone ? document.body : homeOf(triggerId)))
   const reduce = useReducedMotion()
   const latest = React.useRef({ close, onGone, onAlone })
@@ -317,11 +323,11 @@ export function ModalDialog({
       // way back. Strict Mode comes through here as well, and goes on at once.
       dialog.style.display = "none"
       queueMicrotask(() => {
-        if (!dialog.isConnected) giveBack(dialog, document.getElementById(triggerId) ?? before)
+        if (!dialog.isConnected) giveBack(dialog, [document.getElementById(triggerId), ...ways])
         else if (dialog.style.display === "none") state.current.onGone()
       })
     }
-  }, [triggerId, before])
+  }, [triggerId, ways])
 
   // What it is in may close, as an app's own dialog may do once it has opened this one. Then nothing
   // of it would be there to see, with the page out of reach.
@@ -351,7 +357,7 @@ export function ModalDialog({
     const check = () => {
       if (open || shown.get() > 0 || !isOpenNow(dialog)) return
       leave(dialog)
-      giveBack(dialog, document.getElementById(triggerId) ?? before)
+      giveBack(dialog, [document.getElementById(triggerId), ...ways])
       latest.current.onGone()
     }
     const animation = animate(shown, open ? 1 : 0, {
@@ -363,7 +369,7 @@ export function ModalDialog({
       unsubscribe()
       animation.stop()
     }
-  }, [open, reduce, shown, triggerId, before])
+  }, [open, reduce, shown, triggerId, ways])
 
   React.useLayoutEffect(() => {
     const dialog = ref.current
