@@ -107,6 +107,7 @@ function place(panel: HTMLElement, anchor: Element, preferred: Side, align: Alig
 interface PanelBodyProps extends PanelProps {
   id: string
   label: string
+  anchor?: Element | null
   anchorOf: () => Element | null | undefined
   side: Side
   align: Align
@@ -115,7 +116,7 @@ interface PanelBodyProps extends PanelProps {
   children: React.ReactNode
 }
 
-function Panel({ id, label, anchorOf, side, align, onClose, className, children, ...props }: PanelBodyProps) {
+function Panel({ id, label, anchor, anchorOf, side, align, onClose, className, children, ...props }: PanelBodyProps) {
   const ref = React.useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   const latest = React.useRef({ anchorOf, onClose })
@@ -125,23 +126,29 @@ function Panel({ id, label, anchorOf, side, align, onClose, className, children,
 
   React.useLayoutEffect(() => {
     const panel = ref.current
-    const anchor = latest.current.anchorOf()
-    if (!panel || !anchor) return
+    const from = latest.current.anchorOf()
+    if (!panel || !from) return
     // In the top layer, so nothing clips it. A popover has no size until it is shown.
     if (typeof panel.showPopover === "function" && !panel.matches(":popover-open")) panel.showPopover()
     delete panel.dataset.side
-    const update = () => place(panel, anchor, side, align)
+    const update = () => place(panel, from, side, align)
     update()
-    const observer = new ResizeObserver(update)
-    observer.observe(panel)
+    const sizes = new ResizeObserver(update)
+    sizes.observe(panel)
+    // Out of sight when what it hangs from is, as where a box scrolled that away.
+    const sight = new IntersectionObserver(([entry]) => {
+      panel.style.visibility = entry?.isIntersecting === false ? "hidden" : ""
+    })
+    sight.observe(from)
     window.addEventListener("scroll", update, { capture: true, passive: true })
     window.addEventListener("resize", update)
     return () => {
-      observer.disconnect()
+      sizes.disconnect()
+      sight.disconnect()
       window.removeEventListener("scroll", update, { capture: true })
       window.removeEventListener("resize", update)
     }
-  }, [side, align])
+  }, [anchor, side, align])
 
   React.useLayoutEffect(() => {
     const panel = ref.current
@@ -261,7 +268,17 @@ export function AnimatedPopover({
         {isOpen ? (
           // Next to the trigger rather than in a portal, so that it stays inside any dialog that
           // holds the trigger, and Tab goes on from one to the other.
-          <Panel key="panel" id={id} label={label} anchorOf={anchorOf} side={side} align={align} onClose={close} {...props}>
+          <Panel
+            key="panel"
+            id={id}
+            label={label}
+            anchor={anchor}
+            anchorOf={anchorOf}
+            side={side}
+            align={align}
+            onClose={close}
+            {...props}
+          >
             {typeof children === "function" ? children(() => close(true)) : children}
           </Panel>
         ) : null}
