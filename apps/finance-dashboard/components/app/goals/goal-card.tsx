@@ -1,15 +1,17 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { progressOf } from "@/lib/finance/planning"
+import { coversGoals, progressOf } from "@/lib/finance/planning"
 import type { Goal } from "@/lib/finance/types"
 import { formatMoney, formatPercent } from "@/lib/format"
+import { useAppState } from "@/lib/store"
 
 import { Outlook } from "./outlook"
 import { Porthole } from "./porthole"
 
 /** One goal: its porthole, what it holds of what it takes, and when it gets there. All of the card opens it. */
 export function GoalCard({ goal, onOpen }: { goal: Goal; onOpen: () => void }) {
+  const isCovered = coversGoals(useAppState())
   const progress = progressOf(goal)
   const reached = progress === 1
   return (
@@ -27,7 +29,8 @@ export function GoalCard({ goal, onOpen }: { goal: Goal; onOpen: () => void }) {
         </p>
         {goal.note ? <p className="mt-1 text-sm text-pretty text-muted-foreground">{goal.note}</p> : null}
         <div className="mt-2 mb-3">
-          {reached || goal.monthly === 0 ? null : (
+          {/* Where nothing covers it, what is under it says so, and how much. */}
+          {reached || goal.monthly === 0 || !isCovered ? null : (
             <p className="text-sm text-muted-foreground">
               <span className="tabular-nums">{formatMoney(goal.monthly)}</span> a month
             </p>

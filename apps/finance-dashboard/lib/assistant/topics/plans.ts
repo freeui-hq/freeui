@@ -1,7 +1,7 @@
 import { upcomingBills } from "@/lib/finance/bills"
 import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { cents, sum } from "@/lib/finance/money"
-import { leftToSpend, progressOf } from "@/lib/finance/planning"
+import { coversGoals, leftToSpend, progressOf } from "@/lib/finance/planning"
 import { budgetsFor, cashFlow, hasLimit, isOver, thisMonth, type Budget } from "@/lib/finance/spending"
 import type { Goal, State } from "@/lib/finance/types"
 import { formatDate, formatMoney, formatPercent, formatWhole, outlookIn } from "@/lib/format"
@@ -189,9 +189,9 @@ function affordMonthly(price: number, state: State): Answer {
 
 // ─── Goals ──────────────────────────────────────────────────────────────────
 
-const goalRow = (goal: Goal, today: string): Row => {
+const goalRow = (goal: Goal, state: State): Row => {
   const progress = progressOf(goal)
-  return { label: goal.name, note: outlookIn(goal, today), values: [formatPercent(progress)], bar: progress }
+  return { label: goal.name, note: outlookIn(goal, state), values: [formatPercent(progress)], bar: progress }
 }
 
 /** "When will I reach my Lisbon goal?", "How are my goals doing?" and "What if I saved $500 a month for the bike?" */
@@ -213,7 +213,8 @@ export const goals: Topic = {
   },
 }
 
-function oneGoal({ today, goals }: State, goal: Goal, q: Question): Answer {
+function oneGoal(state: State, goal: Goal, q: Question): Answer {
+  const { today, goals } = state
   const { left, reachedBy, isFar, onTrack, needed } = goalOutlook(goal, today)
   const arrives = reachedBy && formatDate(reachedBy, "monthYear")
   const isYesOrNo = /^ (am|is|will|are) /.test(q.words) && goal.by !== undefined
@@ -225,7 +226,7 @@ function oneGoal({ today, goals }: State, goal: Goal, q: Question): Answer {
       return `${goal.name} would ${when} at ${whole(q.amount)} a month${arrives && instead !== reachedBy ? `, rather than in ${arrives}` : ""}.`
     }
     return sentences(
-      isYesOrNo && (onTrack ? "Yes." : "No."),
+      isYesOrNo && (!onTrack ? "No." : coversGoals(state) ? "Yes." : "If you save for it."),
       `${goal.name} has ${whole(goal.saved)} of ${whole(goal.target)}, with ${whole(left)} to go.`,
       arrives
         ? `At ${money(goal.monthly)} a month it gets there in ${arrives}${goal.by && onTrack ? ", in time" : ""}.`
@@ -237,7 +238,7 @@ function oneGoal({ today, goals }: State, goal: Goal, q: Question): Answer {
   }
   return {
     text: says(),
-    figure: { kind: "rows", title: "How far it has come", rows: [goalRow(goal, today)] },
+    figure: { kind: "rows", title: "How far it has come", rows: [goalRow(goal, state)] },
     link: GOALS,
     next: [goals.length > 1 ? "How are my goals doing?" : "How much is left this month?", "How much did I save last month?"],
   }
@@ -249,11 +250,14 @@ function allGoals(state: State): Answer {
   return {
     text: sentences(
       `Your goals hold ${money(saved)} of the ${money(sum(state.goals.map((goal) => goal.target)))} you are after.`,
-      late.length ? `${list(late)} ${late.length === 1 ? "is" : "are"} running late.` : "All of them are on track.",
+      late.length
+        ? `${list(late)} ${late.length === 1 ? "is" : "are"} running late.`
+        : coversGoals(state) && "All of them are on track.",
+      !coversGoals(state) && "Less goes into savings each month than they ask for.",
       unassigned > 0 && `${money(unassigned)} of your savings has no goal yet.`,
       unassigned < 0 && `They hold ${money(-unassigned)} more than there is in savings.`
     ),
-    figure: { kind: "rows", title: "Your goals", rows: state.goals.map((goal) => goalRow(goal, state.today)) },
+    figure: { kind: "rows", title: "Your goals", rows: state.goals.map((goal) => goalRow(goal, state)) },
     link: GOALS,
     next: ["How much did I save last month?", "How much is in my savings?"],
   }

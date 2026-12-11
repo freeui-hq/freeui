@@ -135,12 +135,12 @@ describe("goals", () => {
   test("a goal that takes more than a hundred years has no month to be reached in", () => {
     const goal = { id: "x", name: "A castle", target: 5000000, saved: 0, monthly: 1 }
     expect(goalOutlook(goal, sample.today)).toMatchObject({ reachedBy: null, isFar: true, onTrack: false })
-    expect(outlookIn(goal, sample.today)).toBe("In more than a hundred years")
+    expect(outlookIn(goal, sample)).toBe("In more than a hundred years")
     const { text, figure } = answer(["When will I reach my castle?"], { ...sample, goals: [goal] })
     expect(text).toContain("more than a hundred years")
     expect(figure).toMatchObject({ rows: [{ note: "In more than a hundred years" }] })
-    expect(outlookIn({ ...goal, target: 1200 }, sample.today)).toBe("By December 2126")
-    expect(outlookIn({ ...goal, target: 1201 }, sample.today)).toBe("In more than a hundred years")
+    expect(outlookIn({ ...goal, target: 1200 }, sample)).toBe("By December 2126")
+    expect(outlookIn({ ...goal, target: 1201 }, sample)).toBe("In more than a hundred years")
   })
 })
 

@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest"
 
 import { answer } from "@/lib/assistant/answer"
 import { goalTotals, takenFromGoals } from "@/lib/finance/goals"
-import type { Account, Goal, Transaction } from "@/lib/finance/types"
-import { formatMoney } from "@/lib/format"
+import type { Account, Goal, Recurring, Transaction } from "@/lib/finance/types"
+import { formatMoney, outlookIn } from "@/lib/format"
 
 import { aState } from "./a-state"
 
@@ -21,6 +21,30 @@ const goal = (id: string, saved: number): Goal => ({ id, name: id, target: 5000,
 const state = aState({
   accounts: [account("daily", "checking", 500), account("rainy", "savings", 1000), account("sunny", "savings", 200)],
   goals: [goal("boat", 700), goal("bike", 300)],
+})
+
+describe("when a goal is reached", () => {
+  /** With so much going into savings each month. The two ask for $100. */
+  const saving = (amount: number) => {
+    const monthly: Recurring = { id: "save", name: "Save", kind: "transfer", category: "Transfers", account: "daily", to: "rainy", day: 5, amount, autopay: true }
+    return { ...state, recurring: [monthly] }
+  }
+  const says = (amount: number) => {
+    const after = saving(amount)
+    return [outlookIn(after.goals[0]!, after), answer(["How are my goals doing?"], after).text]
+  }
+
+  test("is said when what goes into savings covers what they ask for", () => {
+    const [when, text] = says(100)
+    expect(when).toBe("By February 2034")
+    expect(text).toContain("on track")
+  })
+  test.each([0, 99])("is up to someone when only $%s goes in", (amount) => {
+    const [when, text] = says(amount)
+    expect(when).toBe("By February 2034, if you save for it")
+    expect(text).not.toContain("on track")
+    expect(text).toContain("Less goes into savings each month than they ask for.")
+  })
 })
 
 describe("money that is moved out of savings", () => {

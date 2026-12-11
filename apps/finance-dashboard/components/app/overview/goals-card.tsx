@@ -52,7 +52,7 @@ export function GoalsCard({ className }: { className?: string }) {
                 <span>
                   {formatWhole(goal.saved)} of {formatWhole(goal.target)}
                 </span>
-                <span className={cn("text-end", !onTrack && "font-medium text-warm")}>{outlookIn(goal, today)}</span>
+                <span className={cn("text-end", !onTrack && "font-medium text-warm")}>{outlookIn(goal, state)}</span>
               </p>
             </li>
           )

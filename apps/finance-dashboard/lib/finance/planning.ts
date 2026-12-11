@@ -147,6 +147,9 @@ export const progressOf = ({ saved, target }: Pick<Goal, "saved" | "target">) =>
 export const monthlyAsked = (goals: Goal[]) =>
   sum(goals.filter((goal) => progressOf(goal) < 1).map((goal) => goal.monthly))
 
+/** Whether as much goes into savings each month as the goals ask for. If not, when they fill up is for someone to see to. */
+export const coversGoals = (state: State) => monthlySaving(state) >= monthlyAsked(state.goals)
+
 /** Whole months from one to another: 1 from "2027-04" to "2027-05". */
 export function monthsBetween(from: string, to: string) {
   const index = (month: string) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7))

@@ -374,7 +374,8 @@ test("someone can begin with nothing, and every page is about them", async ({ pa
     "/cards": ["Spent in December", "$58.70", "Green grocer"],
     "/budgets": ["$253.80", "$46.20 of $300.00", "$12.50"],
     "/bills": ["$950.00", "December's only bill", "Arrives on Dec 15", "Due on Dec 28"],
-    "/goals": ["A bicycle", "of $600.00", "December 2027"],
+    // Nothing goes into savings by itself.
+    "/goals": ["A bicycle", "of $600.00", "There by December 2027, if you put in $50.00 a month"],
     "/investments": ["Nothing invested yet"],
     "/reports": ["December 1 to 9, 2026", "$58.70", "Green grocer"],
     "/settings": ["1 account, 3 transactions, 2 monthly payments, 1 budget, and 1 goal"],
