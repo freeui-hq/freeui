@@ -1103,8 +1103,10 @@ function Airborne({
       ref={boxRef}
       aria-hidden
       popover="manual"
+      // From the left whichever way text runs. A class would be turned round by shadcn's CLI.
+      style={{ left: 0, right: "auto" }}
       className={cn(
-        "pointer-events-none fixed top-0 right-auto bottom-auto left-0 m-0 overflow-visible border-0 bg-transparent p-0 text-card-foreground",
+        "pointer-events-none fixed top-0 bottom-auto m-0 overflow-visible border-0 bg-transparent p-0 text-card-foreground",
         lifted && "transition-[width,height] duration-150 motion-reduce:transition-none",
         shape === "box" && "@container/event"
       )}
