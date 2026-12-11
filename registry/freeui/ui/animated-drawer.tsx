@@ -27,9 +27,10 @@ const FLICK = 500
 const GIVE = 40
 
 const WIDTH = { sm: "sm:w-80", md: "sm:w-[26rem]", lg: "sm:w-[36rem]" }
+// Left and right whichever way text runs, written so that shadcn's CLI does not turn them round.
 const SIDE = {
-  right: "sm:ml-auto sm:border-l sm:after:left-[calc(100%-1px)]",
-  left: "sm:mr-auto sm:border-r sm:after:right-[calc(100%-1px)]",
+  right: "sm:[margin-left:auto] sm:[border-left-width:1px] sm:after:[left:calc(100%_-_1px)]",
+  left: "sm:[margin-right:auto] sm:[border-right-width:1px] sm:after:[right:calc(100%_-_1px)]",
 }
 
 /**

@@ -147,7 +147,7 @@ function Line({ full, upright = false, className }: { full: boolean; upright?: b
         initial={false}
         animate={upright ? { scaleY: scale } : { scaleX: scale }}
         transition={reduce ? INSTANT : { ...FILL, delay: full ? 0.1 : 0 }}
-        className={cn("block size-full bg-primary", upright ? "origin-top" : "origin-left rtl:origin-right")}
+        className={cn("block size-full bg-primary", upright ? "origin-top" : "origin-[0%_50%] rtl:origin-[100%_50%]")}
       />
     </span>
   )
