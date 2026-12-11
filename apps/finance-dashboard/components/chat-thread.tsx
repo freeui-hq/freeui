@@ -21,10 +21,13 @@ export type ChatMessage = {
   error?: string
 }
 
-export interface ChatThreadProps extends Omit<React.ComponentProps<"div">, "children"> {
-  messages: ChatMessage[]
+export interface ChatThreadProps<M extends ChatMessage = ChatMessage>
+  extends Omit<React.ComponentProps<"div">, "children"> {
+  messages: M[]
   /** The assistant is preparing a reply: a Thinking row follows the last message. */
   thinking?: boolean
+  /** What goes under the words of a reply once it has ended, such as a chart. It slides open. */
+  renderUnder?: (message: M) => React.ReactNode
   /** Adds Regenerate to finished replies. */
   onRegenerate?: (id: string) => void
   /** Adds Retry to messages with an error. */
@@ -211,6 +214,7 @@ function Actions({
 
 type MessageProps = {
   message: ChatMessage
+  under: React.ReactNode
   entrance: Entrance
   reduce: boolean
   lost: LostFocus
@@ -223,6 +227,7 @@ type MessageProps = {
 
 function Message({
   message,
+  under,
   entrance: entranceNow,
   reduce,
   lost,
@@ -234,6 +239,8 @@ function Message({
 }: MessageProps) {
   // Decided once, when the message first appears, so nothing on screen ever animates again.
   const [entrance] = React.useState(entranceNow)
+  // What is under a reply from the start comes in with it.
+  const [hadUnder] = React.useState(Boolean(under))
   const { id, error } = message
   const retry = onRetry ? () => onRetry(id) : undefined
 
@@ -294,6 +301,17 @@ function Message({
             streaming={message.streaming}
             stopped={message.stopped}
           />
+        ) : null}
+        {under ? (
+          <motion.div
+            initial={hadUnder ? false : { height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            transition={
+              reduce ? { duration: 0.25, height: { duration: 0 } } : { duration: 0.5, ease: EASE }
+            }
+          >
+            {under}
+          </motion.div>
         ) : null}
         {error ? (
           <Failure error={error} onRetry={retry} lost={lost} id={id} />
@@ -402,9 +420,10 @@ function useAnnouncement(messages: ChatMessage[], thinking: boolean, name: strin
  * The conversation view of an AI chat app. It fills its parent and scrolls on its own, follows a
  * streaming reply while the reader is at the end, and offers Jump to latest once they scroll up.
  */
-export function ChatThread({
+export function ChatThread<M extends ChatMessage = ChatMessage>({
   messages,
   thinking = false,
+  renderUnder,
   onRegenerate,
   onRetry,
   assistantName = "Kite",
@@ -412,7 +431,7 @@ export function ChatThread({
   userImage,
   className,
   ...props
-}: ChatThreadProps) {
+}: ChatThreadProps<M>) {
   const reduce = useReducedMotion() ?? false
   const { scroller, content, behind, jump } = useFollow()
   const announcement = useAnnouncement(messages, thinking, assistantName)
@@ -463,6 +482,9 @@ export function ChatThread({
             <Message
               key={message.id}
               message={message}
+              under={
+                message.role === "assistant" && !message.streaming ? renderUnder?.(message) : null
+              }
               entrance={
                 first ? "none" : message.role === "assistant" && wasThinking ? "body" : "message"
               }
