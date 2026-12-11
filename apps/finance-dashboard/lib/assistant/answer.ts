@@ -12,8 +12,7 @@ import type { Answer, Question, Slot, Topic } from "./types"
  *
  * No model answers it. It is read for the words it uses (question.ts), the first topic to hear it
  * works the answer out with lib/finance (topics), and what no topic hears, it says it does not know.
- * To use a language model, call it here with the questions so far. Give it the functions of
- * lib/finance as tools rather than the transactions, and its figures stay right.
+ * README.md says how to have a model answer instead.
  */
 export function answer(asked: string[], state: State): Answer {
   let before: Question | null = null
