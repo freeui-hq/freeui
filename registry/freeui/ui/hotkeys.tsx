@@ -61,30 +61,43 @@ function matches(press: string[], event: KeyboardEvent) {
 
 const NO_TYPING = ["checkbox", "radio", "range", "button", "submit", "reset", "color", "file", "image"]
 
+/** Whether letters go into something: a field, or a list that finds what begins with them. */
 function isTyping(event: Event) {
   const target = event.composedPath()[0]
   if (!(target instanceof HTMLElement)) return false
   if (target instanceof HTMLInputElement) return !NO_TYPING.includes(target.type)
-  return target.isContentEditable || target.matches("textarea, select")
+  return (
+    target.isContentEditable ||
+    target.matches("textarea, select, [role='textbox'], [role='searchbox'], [role='combobox'], [role='spinbutton']") ||
+    target.closest("[role='listbox'], [role='menu'], [role='menubar'], [role='tree']") !== null
+  )
 }
+
+/** What Enter or Space presses. */
+const PRESSABLE =
+  "a[href], button, summary, input, :is([role='button'], [role='link'], [role='checkbox'], [role='radio'], [role='switch'], [role='tab'], [role='option'], [role^='menuitem'], [role='treeitem'])"
 
 /** Whether the control that has focus uses the key itself, as Enter presses a button. */
 function isTaken(event: KeyboardEvent) {
   const target = event.composedPath()[0]
   if (!(target instanceof Element) || event.metaKey || event.ctrlKey) return false
-  if (event.key === "Enter" || event.key === " ") {
-    return target.closest("a[href], button, summary, input, [role='button'], [role='link']") !== null
-  }
-  return event.key.startsWith("Arrow") && target.matches("[type='radio'], [type='range'], audio, video")
+  if (event.key === "Enter" || event.key === " ") return target.closest(PRESSABLE) !== null
+  return (
+    event.key.startsWith("Arrow") &&
+    target.matches("[type='radio'], [type='range'], audio, video, [role='radio'], [role='tab'], [role='slider']")
+  )
 }
 
-const DIALOG = "dialog:modal, [role='dialog'], [role='alertdialog'], [aria-modal='true']"
+const MODAL = "dialog:modal, [aria-modal='true']"
+const IN_FRONT = `${MODAL}, [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']`
 
-/** Whether a dialog is in front of what the keys belong to: the page, or something in a dialog. */
-function isBehindDialog(event: KeyboardEvent, owner?: Element | null) {
+/** Whether a dialog or a menu is in front of what the keys belong to: the page, or something in a dialog. */
+function isBehind(event: KeyboardEvent, owner?: Element | null) {
   const target = event.composedPath()[0]
-  const dialog = (target instanceof Element && target.closest(DIALOG)) || document.querySelector("dialog:modal")
-  return dialog ? !(owner && dialog.contains(owner)) : false
+  // The one that the key is pressed in, or the modal one that came last.
+  const front =
+    (target instanceof Element && target.closest(IN_FRONT)) || [...document.querySelectorAll(MODAL)].at(-1)
+  return front ? !(owner && front.contains(owner)) : false
 }
 
 /* ─── useHotkeys ────────────────────────────────────────────────────────────── */
@@ -127,7 +140,7 @@ export function useHotkeys(
       // not isComposing. Filling in a form can send one with no key at all.
       if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !event.key) return
       if (/^(shift|control|alt|altgraph|meta|capslock)$/i.test(event.key)) return
-      if (isTaken(event) || isBehindDialog(event, within?.current)) return
+      if (isTaken(event) || isBehind(event, within?.current)) return
       const typing = isTyping(event)
 
       // As the next key of what came before, or else as the first.

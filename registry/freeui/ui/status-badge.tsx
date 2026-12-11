@@ -71,6 +71,8 @@ export function StatusBadge({
     <span
       data-slot="status-badge"
       data-tone={tone}
+      // One block in an Auto Skeleton.
+      data-bone=""
       className={cn(
         "inline-flex w-fit shrink-0 items-center rounded-full font-medium whitespace-nowrap transition-colors duration-300 motion-reduce:transition-none",
         "bg-[color-mix(in_oklab,var(--tone)_11%,transparent)] text-[color-mix(in_oklab,var(--tone)_62%,var(--foreground))]",

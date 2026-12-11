@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useInView } from "motion/react"
 
 import { cn } from "@/lib/utils"
 import { HotkeySheet, Kbd, useHotkeys, type HotkeyGroup } from "@/registry/freeui/ui/hotkeys"
@@ -42,6 +43,9 @@ export default function HotkeysDemo() {
   const [current, setCurrent] = React.useState(0)
   const [approved, setApproved] = React.useState<number[]>([])
   const [sheet, setSheet] = React.useState(false)
+  // An app has them on all the time. This shares its page with others, so only while it can be seen.
+  const ref = React.useRef<HTMLElement>(null)
+  const isSeen = useInView(ref, { amount: 0.5 })
 
   const next = () => setCurrent(Math.min(current + 1, DRAFTS.length - 1))
   const previous = () => setCurrent(Math.max(current - 1, 0))
@@ -68,7 +72,7 @@ export default function HotkeysDemo() {
       },
       u: () => undo(approved.includes(current) ? current : (approved.at(-1) ?? current)),
     },
-    { repeat: ["j", "k"] }
+    { repeat: ["j", "k"], enabled: isSeen }
   )
 
   const legend = [
@@ -79,7 +83,7 @@ export default function HotkeysDemo() {
   ]
 
   return (
-    <section className="w-full max-w-lg overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs">
+    <section ref={ref} className="w-full max-w-lg overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs">
       <header className="flex items-baseline justify-between gap-4 px-5 pt-5 pb-3">
         <h3 className="font-semibold tracking-tight">Drafts to approve</h3>
         <p role="status" className="text-sm text-muted-foreground tabular-nums">
@@ -168,7 +172,7 @@ export default function HotkeysDemo() {
         ))}
       </footer>
 
-      <HotkeySheet groups={GROUPS} open={sheet} onOpenChange={setSheet} />
+      <HotkeySheet groups={GROUPS} open={sheet} onOpenChange={setSheet} hotkey={isSeen ? "?" : null} />
       <p aria-live="polite" className="sr-only">
         {DRAFTS[current]?.title}, {approved.includes(current) ? "approved" : "waiting"}
       </p>

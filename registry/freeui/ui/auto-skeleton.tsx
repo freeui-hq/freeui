@@ -16,18 +16,45 @@ export interface AutoSkeletonProps extends React.ComponentProps<"div"> {
 /** A part of the skeleton, in px from the top left corner. */
 type Bone = { x: number; y: number; width: number; height: number; radius: string }
 
+type Box = { left: number; top: number; right: number; bottom: number }
+
 /** What becomes one block, whole. data-bone makes one of anything else. */
 const BLOCKS =
   "img, picture, svg, video, canvas, iframe, button, input, select, textarea, meter, progress, [role='img'], [data-bone]"
 
-/** A block for each picture and control, and a bar for each line of text. */
+const overlap = (a: Box, b: Box): Box => ({
+  left: Math.max(a.left, b.left),
+  top: Math.max(a.top, b.top),
+  right: Math.min(a.right, b.right),
+  bottom: Math.min(a.bottom, b.bottom),
+})
+
+/** A block for each picture and control, and a bar for each line of text, as far as they can be seen. */
 function bonesOf(content: HTMLElement): Bone[] {
   const origin = content.getBoundingClientRect()
   const bones: Bone[] = []
 
+  // The part of the page that each element shows what is in it in, which is all of it unless it or
+  // something around it cuts off what is too long.
+  const frames = new Map<Element | null, Box>()
+  function frameOf(element: Element | null): Box {
+    const known = frames.get(element)
+    if (known) return known
+    let frame: Box = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity }
+    if (element && element !== content) {
+      frame = frameOf(element.parentElement)
+      if (getComputedStyle(element).overflow !== "visible") frame = overlap(frame, element.getBoundingClientRect())
+    }
+    frames.set(element, frame)
+    return frame
+  }
+
   for (const block of content.querySelectorAll(BLOCKS)) {
-    const { left, top, width, height } = block.getBoundingClientRect()
-    if (block.parentElement?.closest(BLOCKS) || width < 2 || height < 2) continue
+    const around = block.parentElement
+    if (around?.closest(BLOCKS)) continue
+    const { left, top, right, bottom } = overlap(frameOf(around), block.getBoundingClientRect())
+    const [width, height] = [right - left, bottom - top]
+    if (width < 2 || height < 2) continue
     bones.push({ x: left - origin.left, y: top - origin.top, width, height, radius: getComputedStyle(block).borderRadius })
   }
 
@@ -36,19 +63,25 @@ function bonesOf(content: HTMLElement): Bone[] {
   let line: Bone | undefined
   while (walker.nextNode()) {
     const text = walker.currentNode
-    if (!text.nodeValue?.trim() || text.parentElement?.closest(BLOCKS)) continue
+    const around = text.parentElement
+    if (!text.nodeValue?.trim() || !around || around.closest(BLOCKS)) continue
+    // Not what is hidden, such as in a section that is closed.
+    if (around.checkVisibility?.({ visibilityProperty: true }) === false) continue
+    const frame = frameOf(around)
     range.selectNodeContents(text)
     for (const rect of range.getClientRects()) {
-      if (rect.width < 2) continue
-      const x = rect.left - origin.left
+      const { left, top, right, bottom } = overlap(frame, rect)
+      // A line that is cut off has no middle to run a bar through.
+      if (right - left < 2 || bottom - top < rect.height / 2) continue
+      const x = left - origin.left
       // About as tall as the letters, which are in the middle of their line.
       const height = rect.height * 0.6
       const y = rect.top - origin.top + (rect.height - height) / 2
       // Words side by side on a line, such as a bold one among others, are one bar.
       const isSameLine = line && Math.abs(line.y - y) < 3 && x - (line.x + line.width) < 8 && x >= line.x
-      if (line && isSameLine) line.width = x + rect.width - line.x
+      if (line && isSameLine) line.width = right - origin.left - line.x
       else {
-        line = { x, y, width: rect.width, height, radius: `${Math.min(5, height / 2)}px` }
+        line = { x, y, width: right - left, height, radius: `${Math.min(5, height / 2)}px` }
         bones.push(line)
       }
     }
@@ -61,6 +94,10 @@ const STYLES = `
   color: transparent !important;
   -webkit-text-fill-color: transparent !important;
   text-shadow: none !important;
+}
+/* The colours of a gradient show through letters that are transparent. */
+[data-auto-skeleton="loading"] .bg-clip-text {
+  background-image: none !important;
 }
 [data-auto-skeleton="loading"] :is(${BLOCKS}) {
   visibility: hidden;
@@ -131,6 +168,8 @@ export function AutoSkeleton({ loading, label = "Loading", className, children, 
         data-auto-skeleton={loading ? "loading" : wasLoading ? "loaded" : undefined}
         data-measured={bones ? "" : undefined}
         inert={loading}
+        // Nothing in it is in front of the bars.
+        className={loading ? "isolate" : undefined}
       >
         {children}
       </div>
