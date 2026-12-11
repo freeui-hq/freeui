@@ -935,6 +935,37 @@ export default function Spring() {
     tags: ["input", "floating label", "text field", "form"],
     previewHeight: 420,
   },
+  {
+    name: "mix-slider",
+    kind: "component",
+    title: "Mix Slider",
+    description:
+      "Splits a whole between several parts: one bar with an edge to drag between each two of them, so that they always add up, over a legend with the figures.",
+    category: "inputs",
+    file: ui("mix-slider"),
+    example: example("mix-slider"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Sharing out something fixed between two and eight parts: the kinds of content in a month, a budget between channels, the weights in a score. It takes the place of a row of sliders that have to be made to add up to 100. Here they cannot do anything else, because what one part gains the part beside it gives. For a single number use a plain slider, which is what shadcn's is. To show shares that nobody changes, use Donut Chart, or this with readOnly.\n\nDragging an edge past a part that has no more to give pushes the next edge along, and dragging back before letting go returns what it took. Double-click an edge, or press the button that shows over it, to make its two sides even. Pass target for a mix to aim at: it shows as a thin bar under the first, and the legend says how far off each part is.\n\nEach edge is a slider for the keyboard: arrows move it by a step, Page Up and Page Down by ten, Home and End all the way, and Enter makes its sides even. Screen readers hear both sides, such as \"Product news 40%, Guides 35%\". On a phone an edge can be pressed up to 22px to either side of it, the nearest one wins where they are closer than that, and two taps make its sides even. A part's name shows in the bar where it fits and in the legend always. Colours come from --chart-1 to --chart-5, with fallbacks for themes that lack them.",
+    props: [
+      { name: "parts", type: "{ id: string; label: string; color?: string }[]", description: "What the whole is split between, in order. Colours default to --chart-1, --chart-2 and on." },
+      { name: "label", type: "string", description: "Names the slider for screen readers. Required. It is not shown, so put a visible heading near it." },
+      { name: "value", type: "Record<string, number>", description: "Controlled: how much each part has, by its id. A change from outside springs into place. A mix that does not add up to the total is scaled until it does." },
+      { name: "defaultValue", type: "Record<string, number>", description: "Uncontrolled: how much each part has at first. Without it they share the total evenly." },
+      { name: "onValueChange", type: "(value: Record<string, number>) => void", description: "Called with every part's amount whenever one changes, also during a drag. They add up to the total every time." },
+      { name: "total", type: "number", default: "100", description: "What the parts add up to: 100 percent, 20 posts, 5000 dollars." },
+      { name: "step", type: "number", default: "1", description: "The smallest change. It has to go into the total a whole number of times." },
+      { name: "min", type: "number", default: "0", description: "The least that each part keeps." },
+      { name: "formatValue", type: "(value: number) => string", description: "Formats an amount in the bar, in the legend and for screen readers. Defaults to a percentage when the total is 100, and to the plain number when it is not." },
+      { name: "target", type: "Record<string, number>", description: "The mix that was meant: a thin second bar, and how far off each part is in the legend." },
+      { name: "readOnly", type: "boolean", default: "false", description: "Shows the mix without edges to drag." },
+      { name: "name", type: "string", description: "Submits with a form, as one hidden input for each part: name=\"mix\" sends mix.guides=35 for the part whose id is guides." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the root." },
+    ],
+    tags: ["slider", "split", "allocation", "percentage", "budget", "form"],
+    previewHeight: 440,
+  },
 
   // ─── Charts and data ──────────────────────────────────────────────────────
   {
