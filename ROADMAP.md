@@ -51,6 +51,18 @@ FreeUI wins on three things: everything is free (blocks and templates included),
 - [x] Numbers and dates outside en-US: the server and the browser can format them differently, and neither is thrown away. `tests/hydration.spec.ts` holds every preview to it.
 - [x] What building a whole app with the blocks turned up: cards that line up, 44px to press on a touch screen, and charts that keep a small change looking small.
 
+## Done: parts for apps (1.3)
+
+What people build an app from, where shadcn/ui's own parts stop. Each one does something those do not, with no dependency beyond React and Motion.
+
+- [x] Overlays: Animated Popover, Morph Dialog, which grows out of the button that opens it, and Animated Drawer, which a finger throws away on a phone.
+- [x] Choosing: Animated Combobox, Filter Bar, Animated Checkbox, Animated Switch, and Mix Slider, which splits a whole between several parts.
+- [x] Getting around: Split View, Stepper, and Hotkeys.
+- [x] Reviewing what an AI wrote: Text Diff, Citation Editor, and the Review Queue block that puts them together.
+- [x] Planning: the Event Calendar block, where things are dragged to another day or time.
+- [x] Feedback: Status Badge, and Auto Skeleton, drawn from the thing that is loading.
+- [x] Rows to check and a current one in Data Table, a slot in Dashboard Shell's sidebar, and a small Hold to Confirm Button.
+
 ## Later: community
 
 - [x] Proposal process: an issue form for new items, agreed before anyone builds them, and a pull request checklist.

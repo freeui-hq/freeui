@@ -107,12 +107,18 @@ export function AutoSkeleton({ loading, label = "Loading", className, children, 
   React.useLayoutEffect(() => {
     const element = content.current
     if (!element || !loading) return
-    const measure = () => setBones(bonesOf(element))
-    // Called once at first, and whenever the layout changes: a new width, a font that has arrived.
+    let isOver = false
+    const measure = () => {
+      if (!isOver) setBones(bonesOf(element))
+    }
+    // Called once at first, then whenever it is another size. A font that arrives changes its lines.
     const observer = new ResizeObserver(measure)
     observer.observe(element)
-    for (const child of element.querySelectorAll("*")) observer.observe(child)
-    return () => observer.disconnect()
+    void document.fonts?.ready.then(measure)
+    return () => {
+      isOver = true
+      observer.disconnect()
+    }
   }, [loading, children])
 
   return (
