@@ -57,6 +57,8 @@ export interface DashboardShellProps extends React.ComponentProps<"div"> {
   brand: ShellBrand
   /** Groups of links in the sidebar, the drawer and search. */
   nav: NavGroup[]
+  /** Between the brand and the links, in the sidebar and the drawer, such as a project to switch. A function is told whether the sidebar is collapsed, which leaves it 36px. */
+  navHeader?: React.ReactNode | ((collapsed: boolean) => React.ReactNode)
   /** The href of the page shown. The link with this exact href gets aria-current="page". */
   current: string
   /** Shown at the foot of the sidebar and in the account menu. */
@@ -298,6 +300,7 @@ function SidebarNav({
 function SidebarBody({
   brand,
   nav,
+  navHeader,
   current,
   user,
   collapsed,
@@ -306,6 +309,7 @@ function SidebarBody({
 }: {
   brand: ShellBrand
   nav: NavGroup[]
+  navHeader: DashboardShellProps["navHeader"]
   current: string
   user: ShellUser
   collapsed: boolean
@@ -313,6 +317,7 @@ function SidebarBody({
   /** Adds a close button, for the drawer. */
   onClose?: () => void
 }) {
+  const header = typeof navHeader === "function" ? navHeader(collapsed) : navHeader
   return (
     <div className="flex h-full flex-col bg-muted/40">
       {/* The brand sits inside the page's scroll padding but never moves, so focusing it must not
@@ -325,6 +330,7 @@ function SidebarBody({
           </button>
         ) : null}
       </div>
+      {header ? <div className="shrink-0 border-b px-3.5 py-3 **:-scroll-mt-20 **:scroll-mb-20">{header}</div> : null}
       {/* The links start 1.75rem below the brand, under the page's scroll padding, and the list keeps
           a focused link that far inside its edges, so Tab and Shift+Tab never scroll the page. */}
       <div className="min-h-0 flex-1 scroll-py-7 overflow-x-hidden overflow-y-auto overscroll-contain px-3.5 py-7">
@@ -560,6 +566,7 @@ function AccountMenu({ user, items, onFollow }: { user: ShellUser; items: ShellM
 export function DashboardShell({
   brand,
   nav,
+  navHeader,
   current,
   user,
   userMenu = [],
@@ -641,7 +648,15 @@ export function DashboardShell({
           collapsed ? "w-16" : "w-64"
         )}
       >
-        <SidebarBody brand={brand} nav={nav} current={current} user={user} collapsed={collapsed} onFollow={follow} />
+        <SidebarBody
+          brand={brand}
+          nav={nav}
+          navHeader={navHeader}
+          current={current}
+          user={user}
+          collapsed={collapsed}
+          onFollow={follow}
+        />
       </aside>
 
       <dialog
@@ -668,6 +683,7 @@ export function DashboardShell({
         <SidebarBody
           brand={brand}
           nav={nav}
+          navHeader={navHeader}
           current={current}
           user={user}
           collapsed={false}

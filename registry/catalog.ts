@@ -217,6 +217,7 @@ export const registry: RegistryEntry[] = [
       { name: "againLabel", type: "ReactNode", default: '"Press again to confirm"', description: "Label once a screen reader or voice control, which cannot hold, has pressed it. Their next press confirms." },
       { name: "resetAfter", type: "number | null", default: "1600", description: "Milliseconds before it resets. null keeps it confirmed." },
       { name: "variant", type: '"default" | "destructive"', default: '"default"', description: "Primary fill, or the destructive colour." },
+      { name: "size", type: '"sm" | "md"', default: '"md"', description: "sm is 32px tall, to stand in a row of other small buttons, and 44px on a touch screen." },
       classNameProp,
     ],
     tags: ["confirm", "destructive", "press-and-hold"],
@@ -1100,12 +1101,12 @@ export default function Spring() {
     kind: "component",
     title: "Data Table",
     description:
-      "A table of records with sortable columns, pages, loading and empty states, and rows that open. On narrow screens it scrolls sideways inside its own frame.",
+      "A table of records with sortable columns, pages, loading and empty states, and rows that open and can be checked. On narrow screens it scrolls sideways inside its own frame.",
     category: "charts",
     file: ui("data-table"),
     example: example("data-table"),
     whenToUse:
-      "Records people scan, sort and open: transactions, holdings, invoices, orders, members. It is a real table with a caption and column and row headers, so screen readers move cell by cell and hear the headers. The caption names the table for screen readers and is not shown, so put a visible heading near it. A column with sortValue sorts from a button in its header, with aria-sort and an arrow for the direction. Its first press sorts numbers from high to low and text from A to Z, and the next press reverses it. Sorting is stable, so rows with equal values keep the order you passed. Leave it uncontrolled with defaultSort, or control it with sort and onSortChange. Rows come in pages of pageSize with Previous and Next. A new page or a new sort is announced politely, and the sorted column lights up once, except with reduced motion. Give number columns align: \"end\" for end alignment and tabular figures, and hideBelow to drop a minor column on small screens. When the columns do not fit, the table scrolls sideways inside its frame, never the page. pinFirstColumn keeps the first column in view, and maxHeight scrolls the rows under a header that stays put. The first column names each row. With onRowClick its cell becomes a button. Enter on that button opens the row, and so does a click anywhere else on the row. Keep links and buttons out of that first cell. It sorts and pages the rows you pass, so filter them first. For thousands of rows, page on the server and pass one page at a time. To compare plans feature by feature, use the Comparison Table block.",
+      "Records people scan, sort and open: transactions, holdings, invoices, orders, members. It is a real table with a caption and column and row headers, so screen readers move cell by cell and hear the headers. The caption names the table for screen readers and is not shown, so put a visible heading near it. A column with sortValue sorts from a button in its header, with aria-sort and an arrow for the direction. Its first press sorts numbers from high to low and text from A to Z, and the next press reverses it. Sorting is stable, so rows with equal values keep the order you passed. Leave it uncontrolled with defaultSort, or control it with sort and onSortChange. Rows come in pages of pageSize with Previous and Next. A new page or a new sort is announced politely, and the sorted column lights up once, except with reduced motion. Give number columns align: \"end\" for end alignment and tabular figures, and hideBelow to drop a minor column on small screens. When the columns do not fit, the table scrolls sideways inside its frame, never the page. pinFirstColumn keeps the first column in view, and maxHeight scrolls the rows under a header that stays put. The first column names each row. With onRowClick its cell becomes a button. Enter on that button opens the row, and so does a click anywhere else on the row. Keep links and buttons out of that first cell. With onSelectedChange each row also has a checkbox, the header has one for the page, Shift and a click checks every row from the one before, and what to do with them shows over the header, which moves nothing under the pointer. It sorts and pages the rows you pass, so filter them first. For thousands of rows, page on the server and pass one page at a time. To compare plans feature by feature, use the Comparison Table block.",
     props: [
       { name: "columns", type: "Column<Row>[]", description: "The columns, in order. The first one names each row, so its cells are row headers." },
       { name: "rows", type: "Row[]", description: "The records. They are sorted and paged for you, so pass them already filtered." },
@@ -1118,6 +1119,11 @@ export default function Spring() {
       { name: "empty", type: "ReactNode", default: '"No results."', description: "Shown in place of the rows when there are none." },
       { name: "loading", type: "boolean", default: "false", description: "Shows up to ten placeholder rows in place of the rows and marks the table busy." },
       { name: "onRowClick", type: "(row: Row) => void", description: "Opens a row. Enter on the button its first cell becomes calls it, and so does a click anywhere on the row away from other links and buttons." },
+      { name: "selected", type: "string[]", default: "[]", description: "The ids of the rows that are checked." },
+      { name: "onSelectedChange", type: "(ids: string[]) => void", description: "Puts a checkbox in each row, and is called with the ids of all that are checked when one changes." },
+      { name: "selectedActions", type: "ReactNode", description: "What to do with the rows that are checked, such as a button. It shows over the header while there are any, with how many there are and Clear." },
+      { name: "activeRowId", type: "string", description: "The id of the current row, such as the one open beside the table. It is highlighted, and brought into view, page and all, when it changes." },
+      { name: "rowClassName", type: "(row: Row) => string | undefined", description: "Classes for a row, such as text-muted-foreground for one that no longer counts." },
       { name: "pinFirstColumn", type: "boolean", default: "false", description: "Keeps the first column in view while the table scrolls sideways." },
       { name: "maxHeight", type: "number | string", description: "Past this height the rows scroll inside the frame, under a header that stays put." },
       {
@@ -1137,7 +1143,7 @@ export default function Spring() {
       { name: "Column className", type: "string", description: "Classes for the column's header and body cells, such as a width or whitespace-normal." },
       { name: "Column hideBelow", type: '"sm" | "md" | "lg"', description: "Hides the column on screens narrower than this breakpoint." },
     ],
-    tags: ["table", "data grid", "sort", "pagination", "finance", "dashboard"],
+    tags: ["table", "data grid", "sort", "pagination", "selection", "bulk actions", "finance", "dashboard"],
     previewHeight: 760,
   },
 
@@ -2030,6 +2036,11 @@ export default function Spring() {
         name: "nav",
         type: "{ label?: string; items: { label: string; href: string; icon?: ReactNode; badge?: string }[] }[]",
         description: "Groups of links in the sidebar, the drawer and search. badge is a short count or word after the label. While the sidebar is collapsed, a dot stands in for it.",
+      },
+      {
+        name: "navHeader",
+        type: "ReactNode | ((collapsed: boolean) => ReactNode)",
+        description: "Between the brand and the links, in the sidebar and the drawer, such as a project to switch. A function is told whether the sidebar is collapsed, which leaves it 36px of width.",
       },
       { name: "current", type: "string", description: "The href of the page shown. The link with exactly this href gets aria-current=\"page\" and the active style." },
       {
