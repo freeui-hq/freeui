@@ -89,10 +89,10 @@ export const CATEGORIES = Object.keys(categories) as Category[]
 const RENAMED = new Map(CATEGORIES.flatMap((name) => (categories[name].was ? [[categories[name].was, name]] : [])))
 
 /** Reads JSON with categories in it, whatever they were called when it was written. */
-export const parseRenamed = (json: string): unknown =>
+export const parseRenamed = (json: string, renamed: Map<string | undefined, string> = RENAMED): unknown =>
   JSON.parse(json, (key, value: unknown) => {
-    if (key === "category" && typeof value === "string") return RENAMED.get(value) ?? value
-    if (!RENAMED.size || typeof value !== "object" || value === null || Array.isArray(value)) return value
+    if (key === "category" && typeof value === "string") return renamed.get(value) ?? value
+    if (!renamed.size || typeof value !== "object" || value === null || Array.isArray(value)) return value
     // What each may spend goes by their names.
-    return Object.fromEntries(Object.entries(value).map(([name, each]) => [RENAMED.get(name) ?? name, each]))
+    return Object.fromEntries(Object.entries(value).map(([name, each]) => [renamed.get(name) ?? name, each]))
   })

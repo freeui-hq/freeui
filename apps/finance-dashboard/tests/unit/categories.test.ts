@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest"
 
 import { answer } from "@/lib/assistant/answer"
-import { SPENDING } from "@/lib/categories"
+import { parseRenamed, SPENDING } from "@/lib/categories"
 import { lastMonths, trends } from "@/lib/finance/reports"
 import { budgetsFor, spendingByCategory, spentIn } from "@/lib/finance/spending"
 import type { Transaction } from "@/lib/finance/types"
@@ -49,4 +49,14 @@ test("the pages list categories as the list does, and leave nothing that was spe
   const all = { ...state, transactions: [...state.transactions, old] }
   const spent = budgetsFor(all, "2026-11").reduce((total, budget) => total + budget.spent, 0)
   expect(spent).toBe(spentIn(all.transactions, "2026-11"))
+})
+
+test("what people have under the name a category had is under the one it has now", () => {
+  const kept = { limits: { Dining: 300, Travel: 100 }, transactions: [{ category: "Dining", description: "Dining" }, { category: "Travel" }] }
+  expect(parseRenamed(JSON.stringify(kept), new Map([["Dining", "Eating out"]]))).toEqual({
+    limits: { "Eating out": 300, Travel: 100 },
+    // What people wrote stays as they wrote it.
+    transactions: [{ category: "Eating out", description: "Dining" }, { category: "Travel" }],
+  })
+  expect(parseRenamed(JSON.stringify(kept))).toEqual(kept)
 })
