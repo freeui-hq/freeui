@@ -641,7 +641,8 @@ function Choices({ onChoose, onDismiss, pointer, focused, moving }: ChoicesProps
   }, [pointer, moving])
 
   // Escape puts them away and does nothing else. The window sees a key first, while it is
-  // capturing, ahead of a dialog that the text is in.
+  // capturing, ahead of a dialog that the text is in. A tap elsewhere puts them away too: blur is
+  // not enough, because iOS keeps focus where it is when plain text is tapped.
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape" || event.isComposing) return
@@ -649,8 +650,16 @@ function Choices({ onChoose, onDismiss, pointer, focused, moving }: ChoicesProps
       event.stopPropagation()
       onDismiss()
     }
+    // On the way up, as a finger that scrolls goes down too.
+    function onPointerUp(event: PointerEvent) {
+      if (!ref.current?.parentElement?.contains(event.target as Node)) onDismiss()
+    }
     window.addEventListener("keydown", onKeyDown, true)
-    return () => window.removeEventListener("keydown", onKeyDown, true)
+    document.addEventListener("pointerup", onPointerUp)
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true)
+      document.removeEventListener("pointerup", onPointerUp)
+    }
   }, [onDismiss])
 
   return (
