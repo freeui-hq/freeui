@@ -958,7 +958,7 @@ useHotkeys(
     example: example("stepper"),
     dependencies: ["motion"],
     whenToUse:
-      "A form, a setup or a checkout of several steps taken in order, so that people see how far they have come and what is left. shadcn/ui has no stepper. With children it also holds what there is to do in the current step: the next one slides in from the side it is on, the height follows, and someone who went on from inside a step is taken to the next one, so that the keyboard and screen readers come along. Give it onStepClick and the steps that are done become buttons to go back with. The steps before the current one are done; where people go through them in any order, say which in completed. Once current is the id of none of them, all are done.\n\nIt goes by its own width. Where there is no room for a row, as on a phone, it becomes Step 2 of 6, the label, and a bar of six segments. orientation=\"vertical\" puts the steps one under another, beside what is in the current one, or in a column on their own, such as a sidebar.\n\nFor views that people move between as they like use Animated Tabs, and for the steps an AI takes by itself use Agent Steps.",
+      "A form, a setup or a checkout of several steps taken in order, so that people see how far they have come and what is left. With children it also holds what there is to do in the current step: the next one slides in from the side it is on, the height follows, and someone who went on from inside a step is taken to the next one, so that the keyboard and screen readers come along. Give it onStepClick and the steps that are done become buttons to go back with. The steps before the current one are done; where people go through them in any order, say which in completed. Once current is the id of none of them, all are done.\n\nIt goes by its own width. Where there is no room for a row, as on a phone, it becomes Step 2 of 6, the label, and a bar of six segments. orientation=\"vertical\" puts the steps one under another, beside what is in the current one, or in a column on their own, such as a sidebar.\n\nFor views that people move between as they like use Animated Tabs, and for the steps an AI takes by itself use Agent Steps.",
     props: [
       {
         name: "steps",
@@ -1151,7 +1151,7 @@ useHotkeys(
     file: ui("animated-checkbox"),
     example: example("animated-checkbox"),
     whenToUse:
-      "Choices sent with a form, lists of things to do, and picking rows. For a setting that takes effect at once, use Animated Switch. It is a real checkbox, so name, value, defaultChecked, required, reset and a ref work as on any input, and so does the page before its JavaScript arrives. Space checks it, and so does a press anywhere on its row, which is at least 44px tall on a touch screen. In a list of things to do, strike draws a line through the label, over as many lines as it takes. For one that selects all, pass indeterminate while only some are checked: it shows a dash, and a press checks them all. When something is wrong, set aria-invalid and say what in the description, which turns red with the box. A required one that was left out does that by itself. With reduced motion nothing is drawn, it is just there. shadcn/ui's checkbox comes without a label, strike or dash and brings a package. Named so that it does not overwrite it.",
+      "Choices sent with a form, lists of things to do, and picking rows. For a setting that takes effect at once, use Animated Switch. It is a real checkbox, so name, value, defaultChecked, required, reset and a ref work as on any input, and so does the page before its JavaScript arrives. Space checks it, and so does a press anywhere on its row, which is at least 44px tall on a touch screen. In a list of things to do, strike draws a line through the label, over as many lines as it takes. For one that selects all, pass indeterminate while only some are checked: it shows a dash, and a press checks them all. When something is wrong, set aria-invalid and say what in the description, which turns red with the box. A required one that was left out does that by itself. With reduced motion nothing is drawn, it is just there. shadcn/ui's checkbox is the box alone, to label yourself. This one is named so that it does not overwrite that.",
     props: [
       { name: "label", type: "ReactNode", description: "What it is about. Pressing it presses the box. Required." },
       { name: "description", type: "ReactNode", description: "A quieter line under the label. It turns the colour of an error when the box is invalid." },
@@ -1174,7 +1174,7 @@ useHotkeys(
     file: ui("animated-switch"),
     example: example("animated-switch"),
     whenToUse:
-      "A setting that takes effect at once, alone or in a list of settings. For a choice that is sent with the rest of a form, use Animated Checkbox. It is a real checkbox with role=\"switch\", so name, defaultChecked, reset, a ref and Space work as on any input, and so does the page before its JavaScript arrives. The label comes first and the switch at the end, as in a list of settings. side=\"start\" turns that round, and dir=\"rtl\" mirrors it. A press anywhere on the row works, and on a touch screen the row is at least 44px tall. While the change is on its way to your server, set pending: a ring turns in the thumb and presses do nothing, so that one change never overtakes another. If it fails, set checked back. With reduced motion the thumb neither stretches nor slides. shadcn/ui's switch comes without a label or a way to wait and brings a package. Named so that it does not overwrite it.",
+      "A setting that takes effect at once, alone or in a list of settings. For a choice that is sent with the rest of a form, use Animated Checkbox. It is a real checkbox with role=\"switch\", so name, defaultChecked, reset, a ref and Space work as on any input, and so does the page before its JavaScript arrives. The label comes first and the switch at the end, as in a list of settings. side=\"start\" turns that round, and dir=\"rtl\" mirrors it. A press anywhere on the row works, and on a touch screen the row is at least 44px tall. While the change is on its way to your server, set pending: a ring turns in the thumb and presses do nothing, so that one change never overtakes another. If it fails, set checked back. With reduced motion the thumb neither stretches nor slides. shadcn/ui's switch is the switch alone, to label yourself. This one is named so that it does not overwrite that.",
     props: [
       { name: "label", type: "ReactNode", description: "What it turns on and off. Pressing it presses the switch. Required." },
       { name: "description", type: "ReactNode", description: "A quieter line under the label." },
@@ -3094,6 +3094,73 @@ export function Plan({ posts, today }: { posts: CalendarEvent[]; today: string }
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
     ],
     tags: ["calendar", "events", "schedule", "planning", "drag and drop", "month", "week"],
+  },
+  {
+    name: "review-queue",
+    kind: "block",
+    title: "Review Queue",
+    description:
+      "What waits for approval, one thing after another: a list beside the draft that is open in it, with the sources of each sentence and what has changed, to approve or to send back with a reason.",
+    category: "workflow",
+    file: block("review-queue"),
+    example: example("review-queue"),
+    dependencies: ["motion"],
+    uses: ["animated-popover", "citation-editor", "hotkeys", "segmented-control", "split-view", "status-badge", "text-diff"],
+    whenToUse:
+      "The page where people say yes or no to what an AI or a colleague wrote before it goes out: posts, answers to customers, product texts. For one draft on a page of its own use Citation Editor, and for a list of things to approve without reading them, a Data Table with rows to check.\n\nThe draft is Citation Editor, so every sentence shows what it rests on. One that has an issue keeps the draft from being approved until it is settled, and Approve says so. Pass a draft's text as it was when it was last sent back as before, and it gets a second view that is Text Diff.\n\nA decision takes effect at once: the draft leaves the list, the next one opens, and the app is told. If what onApprove or onReturn returns rejects, the draft comes back and says that it was not saved. Take a draft out of items once it has been decided; until then the queue keeps it out of sight. A second press right after the first does not count, so a double click does not approve two.\n\nJ and K move between the drafts, A approves and R sends back, unless someone is typing. hotkeys turns them off. On a phone the list and the draft take turns, as Split View does.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { ReviewQueue, type ReviewItem } from "@/components/review-queue"
+
+export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
+  const router = useRouter()
+
+  async function send(path: string, body = {}) {
+    const response = await fetch(path, { method: "POST", body: JSON.stringify(body) })
+    // The draft comes back to the list.
+    if (!response.ok) throw new Error("That could not be saved.")
+    router.refresh()
+  }
+
+  return (
+    <ReviewQueue
+      items={drafts}
+      onApprove={(id) => send(\`/api/drafts/\${id}/approve\`)}
+      onReturn={(id, reason) => send(\`/api/drafts/\${id}/return\`, { reason })}
+    />
+  )
+}`,
+    props: [
+      {
+        name: "items",
+        type: "ReviewItem[]",
+        description:
+          "What is waiting, first things first. Each has an id, a title and its sentences and sources as Citation Editor takes them. channel, author ({ name, image? }) and time are shown with it, and before is its text when it was last sent back.",
+      },
+      {
+        name: "onApprove",
+        type: "(id: string) => void | Promise<unknown>",
+        description: "Called when a draft is approved. A promise that rejects brings it back.",
+      },
+      {
+        name: "onReturn",
+        type: "(id: string, reason: string) => void | Promise<unknown>",
+        description: "Called when a draft is sent back, with the reason someone typed. A promise that rejects brings it back.",
+      },
+      {
+        name: "onSentencesChange",
+        type: "(id: string, sentences: CitedSentence[]) => void",
+        description: "Lets drafts be edited in place. Called with all the sentences of a draft after each change.",
+      },
+      { name: "title", type: "string", default: '"Waiting for approval"', description: "Heading over the list." },
+      { name: "hotkeys", type: "boolean", default: "true", description: "Whether J, K, A and R work." },
+      { name: "empty", type: "ReactNode", description: "Shown once nothing is waiting." },
+      { ...classNameProp, description: "Extra classes for the card, such as its height, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["review", "approval", "moderation", "inbox", "workflow", "ai", "drafts"],
   },
   {
     name: "changelog-timeline",

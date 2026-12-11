@@ -70,7 +70,7 @@ const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLo
 /** "2 sentences need a source", or another look where what is wrong differs. */
 function summary(issues: string[]) {
   const [first] = issues
-  if (first === undefined) return "Nothing left to fix"
+  if (first === undefined) return "Nothing to fix"
   const need = (issues.every((issue) => issue === first) && /^needs (.+)$/i.exec(first)?.[1]) || "another look"
   return issues.length === 1 ? `1 sentence needs ${need}` : `${issues.length} sentences need ${need}`
 }

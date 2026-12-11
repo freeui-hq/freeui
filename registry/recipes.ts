@@ -121,6 +121,15 @@ export const recipes: PageRecipe[] = [
       "For a whole app, start from Halcyon on the Templates page instead, a project of its own that is built with FreeUI. To add a dashboard to an app you have, put Dashboard Shell in a layout and the other blocks on its pages. Work every figure out from one list of transactions, so the pages agree, and pass currency and locale to the blocks for money that is not US dollars.",
   },
   {
+    id: "content-workspace",
+    title: "Content workspace",
+    description:
+      "A signed-in app where drafts, an AI's or a person's, are checked against their sources, approved and scheduled.",
+    blocks: ["dashboard-shell", "review-queue", "event-calendar"],
+    notes:
+      "Put Dashboard Shell in a layout, with the project to switch in its navHeader. The approval page is Review Queue: hand it the drafts sentence by sentence, with the sources each rests on, and take one out of the list once it is approved. The schedule is Event Calendar, with onEventMove saving the new time. For the list of everything, put Filter Bar over a Data Table, with onSelectedChange to approve several at once and Status Badge in a column. A draft's own page is Citation Editor, and its history Text Diff. Stepper sets a new project up.",
+  },
+  {
     id: "portfolio",
     title: "Portfolio",
     description: "A personal or studio site that shows the work and starts a conversation.",
