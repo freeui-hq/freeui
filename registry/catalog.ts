@@ -1557,6 +1557,44 @@ export default function Spring() {
     tags: ["ai", "diff", "compare", "review", "rewrite", "track changes"],
     previewHeight: 440,
   },
+  {
+    name: "citation-editor",
+    kind: "component",
+    title: "Citation Editor",
+    description:
+      "A draft in which every sentence carries the sources it rests on, sentences that need one say so, and any sentence can be rewritten where it stands.",
+    category: "ai",
+    file: ui("citation-editor"),
+    example: example("citation-editor"),
+    dependencies: ["motion"],
+    uses: ["animated-popover"],
+    whenToUse:
+      "Checking what an AI wrote before it goes out: an article, a reply or a report in which every claim needs a source. Pass the draft sentence by sentence, each with the ids of its sources. The sentences run on as prose, with small numbered marks, numbered as the text comes to them. A mark opens its source: the title, the words quoted, a line such as who checked it, and a link. A sentence with an issue gets a wavy underline and says in words what is wrong, and a line over the draft counts them, with buttons to the previous and the next.\n\nPass onSentencesChange to make the draft editable. Press a sentence, or Enter when it has focus, to rewrite it. Enter or leaving it saves, Escape puts it back, and emptying it deletes it. A bar under it adds a source, from a list to search, or deletes it. Tab, Up and Down go from sentence to sentence, and Left and Right to the marks of one. Adding a source settles an issue, and taking the last one away flags the sentence. The app has the last word: it can check the sentences it is handed and set their issues before it passes them back. Only the sentence that changes renders, so a hundred stay quick. Without onSentencesChange it is for reading, and only the marks open.\n\nIt has no frame and no height of its own. It goes by the width of its box, from 320px, and scrolls where a parent gives it a height. On a phone a tap edits a sentence and brings up the keyboard. If your theme defines --warning, such as an amber, sentences with an issue take it. For an answer that streams in with its sources use AI Answer, and for what changed between two versions Text Diff.",
+    props: [
+      { name: "title", type: "ReactNode", description: "Heading over the draft, which also names the section for screen readers." },
+      {
+        name: "sentences",
+        type: "{ id: string; text: string; sources?: string[]; issue?: string; paragraph?: boolean }[]",
+        description:
+          "The draft, sentence by sentence, with stable ids. sources are the ids of what it cites, in order. issue says what is wrong in a few words, such as \"Needs a source\". paragraph begins a new one.",
+      },
+      {
+        name: "sources",
+        type: "{ id: string; title: string; quote?: string; url?: string; meta?: string }[]",
+        description:
+          "Everything there is to cite, which is also the list to choose from. quote is the words that bear a sentence out, and meta a quieter line, such as \"Checked by Hana Kim, valid until March\".",
+      },
+      {
+        name: "onSentencesChange",
+        type: "(sentences: CitedSentence[]) => void",
+        description: "Makes the draft editable. Called with all of its sentences after each change. Those that did not change are the same objects.",
+      },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win, such as a frame and padding, or h-full with overflow-y-auto." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute, on the root." },
+    ],
+    tags: ["ai", "citations", "sources", "draft", "review", "fact-check"],
+    previewHeight: 520,
+  },
 
   // ─── Blocks ───────────────────────────────────────────────────────────────
   {
