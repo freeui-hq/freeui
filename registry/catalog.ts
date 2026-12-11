@@ -970,6 +970,31 @@ export default function Spring() {
     previewHeight: 420,
   },
   {
+    name: "filter-bar",
+    kind: "component",
+    title: "Filter Bar",
+    description:
+      "Narrows a list: a button opens the filters to choose from, and each one that is on is a chip that reads as a sentence, such as \"Status is Draft or Returned\", to change or take off.",
+    category: "inputs",
+    file: ui("filter-bar"),
+    example: example("filter-bar"),
+    dependencies: ["motion"],
+    uses: ["animated-popover"],
+    whenToUse:
+      "Over a list, a table or a board that people narrow by what things are: status, channel, person. It keeps what is on in plain words and out in the open, where a menu of checkboxes would hide it. It filters nothing itself: keep value in your state or in the address, pass the rows that match to the list under it, and their number as results. A row of two to five choices with one always on is a Segmented Control, a search for one thing is a Command Palette, and a choice in a form is an Animated Combobox.\n\nThe Filter button opens a panel of the filters, which slides to the options of the one that is pressed and back again. With a single filter it opens on its options. Pressing the words of a chip opens that filter's options right there. A filter with more than two options on reads \"Status is any of 3\". Choosing several keeps the panel open, and Clear all shows once two filters are on. Chips slide as they come, go and change, and stay in the order they came in.\n\nIn the panel Up, Down, Home, End and letters move, Enter and Space choose, and Left or Escape goes back. Delete or Backspace on a chip takes it off, and focus goes on to the next chip or to the Filter button. The number of results is read out when it changes. On a phone the chips scroll sideways in a row of their own, which runs under 1rem of padding on both sides: set --bleed to the padding there is around the bar, as in className=\"[--bleed:1.5rem]\", and the chips run out to the edges of the screen.",
+    props: [
+      { name: "filters", type: "{ id: string; label: string; options: { value: string; label: string; count?: number }[]; multiple?: boolean; icon?: ReactNode }[]", description: "What to narrow by. A label is one or two words, such as Status: the sentence in its chip starts with it. Several options of a filter can be on, unless multiple is false. count shows at the end of an option's row, and icon before the label in the list of filters." },
+      { name: "value", type: "Record<string, string[]>", description: "The options that are on, by the id of their filter. A filter that is missing or empty is off. Required." },
+      { name: "onValueChange", type: "(value: Record<string, string[]>) => void", description: "Called with the filters that are on whenever one changes. Those that are off are left out." },
+      { name: "results", type: "number", description: "How many are left. Said at the end of the bar, as \"24 results\", and read out when it changes." },
+      { name: "children", type: "ReactNode", description: "Goes before the filters, such as a search field." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the root." },
+    ],
+    tags: ["filter", "facets", "chips", "table", "list", "toolbar"],
+    previewHeight: 480,
+  },
+  {
     name: "mix-slider",
     kind: "component",
     title: "Mix Slider",
