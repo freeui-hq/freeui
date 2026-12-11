@@ -10,7 +10,7 @@ const flows = (...amounts: number[]): Flow[] => amounts.map((amount, i) => ({ id
 const numbers = (path: string) => path.match(/-?\d+(\.\d+)?/g)!.map(Number)
 /** Where a stream's top is at its left and at its right. */
 const ends = (stream: Stream) => {
-  const [x1, y1, , , , , x2, y2] = numbers(stream.surfaces[0]!)
+  const [x1, y1, , , , , x2, y2] = numbers(stream.shape)
   return { x1: x1!, y1: y1!, x2: x2!, y2: y2! }
 }
 const all = ({ sources, uses }: { sources: Stream[]; uses: Stream[] }) => [...sources, ...uses]
@@ -67,17 +67,6 @@ describe("streams", () => {
     }
   })
 
-  test("carry every line on one side into the other", () => {
-    const y = (path: string, end: "left" | "right") => numbers(path).at(end === "left" ? 1 : -1)!
-    const left = laid.sources.flatMap((stream) => [...stream.surfaces, ...stream.contours]).map((path) => y(path, "right"))
-    for (const use of laid.uses) {
-      for (const path of [...use.surfaces, ...use.contours]) {
-        const at = y(path, "left")
-        expect(Math.min(...left.map((each) => Math.abs(each - at)))).toBeLessThanOrEqual(1.1)
-      }
-    }
-  })
-
   test("without both sides there are none", () => {
     expect(layStreams([], [], basin)).toEqual({ sources: [], uses: [] })
   })
@@ -85,23 +74,23 @@ describe("streams", () => {
 
 describe("a few streams", () => {
   const few = (...amounts: number[]) => {
-    const water = basinFor(amounts.length, basin)
-    const { sources, uses } = layStreams(flows(amounts.reduce((sum, amount) => sum + amount, 0)), flows(...amounts), water)
-    return { water, sources, uses }
+    const box = basinFor(amounts.length, basin)
+    const { sources, uses } = layStreams(flows(amounts.reduce((sum, amount) => sum + amount, 0)), flows(...amounts), box)
+    return { box, sources, uses }
   }
 
-  test("are no wall of water, however much of it one of them is", () => {
+  test("are no wall, however much of it one of them is", () => {
     expect(few(46.2).uses.map(({ thickness }) => thickness)).toEqual([96])
     expect(few(46.2, 4.5).uses[0]!.thickness).toBeLessThan(110)
     expect(few(1853.8, 46.2, 8).sources[0]!.thickness).toBeLessThan(200)
   })
-  test("lie in the middle, with as much clear water around them as between them", () => {
-    for (const { water, uses } of [few(46.2), few(50, 50), few(400, 300, 200)]) {
+  test("lie in the middle, with as much space around them as between them", () => {
+    for (const { box, uses } of [few(46.2), few(50, 50), few(400, 300, 200)]) {
       const edges = uses.flatMap(({ y, thickness }) => [y - thickness / 2, y + thickness / 2])
-      const [above, ...between] = [0, ...edges, water.height].flatMap((edge, i, all) => (i % 2 ? [edge - all[i - 1]!] : []))
+      const [above, ...between] = [0, ...edges, box.height].flatMap((edge, i, all) => (i % 2 ? [edge - all[i - 1]!] : []))
       const below = between.pop()
       expect(below).toBeCloseTo(above!, 1)
-      for (const space of between) expect(space).toBeCloseTo(above! + water.uses.gap, 1)
+      for (const space of between) expect(space).toBeCloseTo(above! + box.uses.gap, 1)
     }
   })
   test("fill it once there are enough of them", () => {

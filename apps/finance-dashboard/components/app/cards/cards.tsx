@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Plus } from "lucide-react"
+import { CreditCard, Plus } from "lucide-react"
 
 import { TransactionRow } from "@/components/app/accounts/transaction-row"
 import { Empty } from "@/components/app/empty"
@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 
 import { CardControls } from "./card-controls"
 import { CardSpending } from "./card-spending"
-import { BlankCard, PaymentCard } from "./payment-card"
+import { PaymentCard } from "./payment-card"
 
 const ABOUT = "Spend, freeze and set limits."
 
@@ -33,7 +33,7 @@ export function Cards() {
       <div className="flex flex-col gap-6">
         <PageHeader title="Cards" description={ABOUT} />
         <Empty
-          drawing={<BlankCard className="w-60" />}
+          icon={CreditCard}
           title="No cards yet"
           action={
             <Button size="lg" onClick={() => openDialog({ kind: "account" })}>

@@ -14,16 +14,16 @@ import { goalOutlook, goalTotals } from "@/lib/finance/goals"
 import { cents } from "@/lib/finance/money"
 import { progressOf } from "@/lib/finance/planning"
 import type { Goal } from "@/lib/finance/types"
-import { formatMoney, formatPercent, moneyOptions, parseAmount, writeAmount } from "@/lib/format"
+import { formatMoney, moneyOptions, parseAmount, writeAmount } from "@/lib/format"
 import { fillGoal, useAppState } from "@/lib/store"
 
 import { Outlook } from "./outlook"
-import { Porthole } from "./porthole"
+import { Ring } from "./ring"
 
 const Money = ({ amount }: { amount: number }) => <span className="tabular-nums">{formatMoney(amount)}</span>
 
 /**
- * Moves money into a goal from what has none, or back out of it. The porthole fills and empties as
+ * Moves money into a goal from what has none, or back out of it. The ring fills and empties as
  * the amount changes, before anything has moved.
  */
 export function MoveForm({
@@ -90,13 +90,11 @@ export function MoveForm({
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <div className="flex items-center gap-5">
-        <Porthole value={progressOf(after)} className="w-28 sm:w-36" />
+        <Ring value={progressOf(after)} className="w-24 sm:w-28" />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">{amount ? "It would hold" : "It holds"}</p>
           <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatMoney(after.saved)}</p>
-          <p className="text-sm text-muted-foreground tabular-nums">
-            of {formatMoney(goal.target)}, {formatPercent(progressOf(after))}
-          </p>
+          <p className="text-sm text-muted-foreground tabular-nums">of {formatMoney(goal.target)}</p>
           <Outlook goal={after} className="mt-2" />
         </div>
       </div>

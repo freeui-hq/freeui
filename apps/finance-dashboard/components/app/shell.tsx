@@ -16,7 +16,7 @@ import {
   Plus,
   ReceiptText,
   Settings,
-  Sparkles,
+  MessageCircle,
   Sun,
   TrendingUp,
   CalendarClock,
@@ -51,7 +51,7 @@ const nav = (pending: number, overdue: number): NavGroup[] => [
   {
     items: [
       { label: "Overview", href: anchor("/"), icon: icon(LayoutGrid) },
-      { label: `Ask ${APP_NAME}`, href: anchor("/assistant"), icon: icon(Sparkles) },
+      { label: `Ask ${APP_NAME}`, href: anchor("/assistant"), icon: icon(MessageCircle) },
     ],
   },
   {

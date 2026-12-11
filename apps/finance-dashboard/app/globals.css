@@ -32,11 +32,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  /* Halcyon's own: good news, things to look at, and the deep water behind the headline figure. */
+  /* Halcyon's own: good news, and what needs care. */
   --color-positive: var(--positive);
   --color-warm: var(--warm);
-  --color-sea: var(--sea);
-  --color-sea-foreground: var(--sea-foreground);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -47,79 +45,72 @@
 }
 
 /*
- * The theme, in shadcn/ui's tokens. Change these, or paste a theme over :root and .dark here, to
- * make the app yours. Halcyon is named for the kingfisher, and for the calm days its legend
- * promises: deep water blue, sea mist for paper, and a little of the bird's orange.
+ * The theme, in shadcn/ui's tokens: FreeUI's own. Change these, or paste a theme over :root and
+ * .dark here, to make the app yours.
  */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.983 0.004 220);
-  --foreground: oklch(0.225 0.032 240);
+  --radius: 0.75rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.188 0.033 274.7);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.225 0.032 240);
+  --card-foreground: oklch(0.188 0.033 274.7);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.225 0.032 240);
-  --primary: oklch(0.48 0.098 232);
-  --primary-foreground: oklch(0.99 0.005 220);
-  --secondary: oklch(0.948 0.012 220);
-  --secondary-foreground: oklch(0.28 0.04 240);
-  --muted: oklch(0.958 0.008 220);
-  --muted-foreground: oklch(0.5 0.028 235);
-  --accent: oklch(0.945 0.026 222);
-  --accent-foreground: oklch(0.37 0.07 235);
-  --destructive: oklch(0.565 0.195 25);
-  --border: oklch(0.912 0.011 225);
-  --input: oklch(0.885 0.013 225);
-  --ring: oklch(0.6 0.1 228);
-  --chart-1: oklch(0.52 0.103 231);
-  --chart-2: oklch(0.75 0.1 82);
-  --chart-3: oklch(0.65 0.1 180);
-  --chart-4: oklch(0.38 0.1 272);
-  --chart-5: oklch(0.64 0.1 315);
+  --popover-foreground: oklch(0.188 0.033 274.7);
+  --primary: oklch(0.499 0.272 268.9);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.968 0.005 275);
+  --secondary-foreground: oklch(0.188 0.033 274.7);
+  --muted: oklch(0.968 0.005 275);
+  --muted-foreground: oklch(0.503 0.034 274.6);
+  --accent: oklch(0.958 0.02 279.9);
+  --accent-foreground: oklch(0.384 0.209 268.6);
+  --destructive: oklch(0.565 0.195 23);
+  --border: oklch(0.926 0.011 274.9);
+  --input: oklch(0.926 0.011 274.9);
+  --ring: oklch(0.499 0.272 268.9);
+  --chart-1: oklch(0.52 0.21 270);
+  --chart-2: oklch(0.65 0.11 185);
+  --chart-3: oklch(0.77 0.15 75);
+  --chart-4: oklch(0.63 0.19 15);
+  --chart-5: oklch(0.66 0.12 235);
 }
 
 .dark {
-  --background: oklch(0.172 0.02 240);
-  --foreground: oklch(0.948 0.01 220);
-  --card: oklch(0.208 0.024 240);
-  --card-foreground: oklch(0.948 0.01 220);
-  --popover: oklch(0.228 0.026 240);
-  --popover-foreground: oklch(0.948 0.01 220);
-  --primary: oklch(0.745 0.108 222);
-  --primary-foreground: oklch(0.19 0.035 240);
-  --secondary: oklch(0.262 0.028 240);
-  --secondary-foreground: oklch(0.948 0.01 220);
-  --muted: oklch(0.25 0.026 240);
-  --muted-foreground: oklch(0.71 0.027 228);
-  --accent: oklch(0.285 0.045 232);
-  --accent-foreground: oklch(0.88 0.06 218);
-  --destructive: oklch(0.7 0.17 23);
-  --border: oklch(0.288 0.026 240);
-  --input: oklch(0.32 0.028 240);
-  --ring: oklch(0.65 0.1 225);
-  --chart-1: oklch(0.745 0.108 222);
-  --chart-2: oklch(0.86 0.075 88);
-  --chart-3: oklch(0.62 0.1 180);
-  --chart-4: oklch(0.54 0.14 278);
-  --chart-5: oklch(0.66 0.12 322);
+  --background: oklch(0.152 0.015 278.1);
+  --foreground: oklch(0.95 0.011 274.9);
+  --card: oklch(0.185 0.019 274.7);
+  --card-foreground: oklch(0.95 0.011 274.9);
+  --popover: oklch(0.185 0.019 274.7);
+  --popover-foreground: oklch(0.95 0.011 274.9);
+  --primary: oklch(0.566 0.239 272.7);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.221 0.024 273.4);
+  --secondary-foreground: oklch(0.95 0.011 274.9);
+  --muted: oklch(0.221 0.024 273.4);
+  --muted-foreground: oklch(0.686 0.031 274.9);
+  --accent: oklch(0.252 0.057 274.4);
+  --accent-foreground: oklch(0.864 0.068 280.3);
+  --destructive: oklch(0.663 0.193 22.3);
+  --border: oklch(0.284 0.03 273.5);
+  --input: oklch(0.284 0.03 273.5);
+  --ring: oklch(0.566 0.239 272.7);
+  --chart-1: oklch(0.66 0.18 272);
+  --chart-2: oklch(0.74 0.11 185);
+  --chart-3: oklch(0.82 0.14 80);
+  --chart-4: oklch(0.71 0.17 15);
+  --chart-5: oklch(0.74 0.11 235);
 }
 
-/*
- * What Halcyon adds to a theme: good news, things to look at, and the deep water behind the
- * headline figure. The water is the theme's own colour, so a new theme changes it too.
- */
+/* What Halcyon adds to a theme: good news, and what needs care. */
 :root {
   --positive: oklch(0.53 0.11 163);
   --warm: oklch(0.57 0.14 50);
-  --sea: oklch(from var(--primary) 0.3 min(c * 0.61, 0.1) calc(h + 5));
-  --sea-foreground: oklch(from var(--sea) 0.97 min(c * 0.2, 0.012) calc(h - 22));
   /* Around what slides, so that it can be made out on a card. */
   --track: color-mix(in oklab, var(--muted-foreground) 75%, var(--card));
 }
 .dark {
   --positive: oklch(0.76 0.13 163);
   --warm: oklch(0.78 0.14 60);
-  --sea: oklch(from var(--primary) 0.255 min(c * 0.46, 0.08) calc(h + 16));
 }
 
 /* The bar of tabs at the bottom of a phone's screen, which what scrolls has to clear. */
@@ -256,66 +247,5 @@
   main > div > div.grid > * + *,
   main > div > div.grid > .flex-col > * + * {
     margin-top: 1rem;
-  }
-  /* The deep water below takes the page's own colours again. */
-  :root main .sea {
-    --background: inherit;
-    --foreground: inherit;
-    --muted: inherit;
-    --muted-foreground: inherit;
-    --border: inherit;
-    --chart-1: inherit;
-    --positive: inherit;
-    --warm: inherit;
-    background: none;
-  }
-}
-
-/*
- * The deep water panel behind the headline figure, and beside the sign-in form. It sets the theme's
- * own tokens again, so whatever is put on it keeps to its colours.
- */
-.sea {
-  --background: var(--sea);
-  --foreground: var(--sea-foreground);
-  --muted: color-mix(in oklab, var(--sea-foreground) 12%, transparent);
-  --muted-foreground: color-mix(in oklab, var(--sea-foreground) 72%, var(--sea));
-  --accent: color-mix(in oklab, var(--sea-foreground) 14%, transparent);
-  --border: color-mix(in oklab, var(--sea-foreground) 16%, transparent);
-  --card: color-mix(in oklab, var(--sea-foreground) 10%, var(--sea));
-  --popover: oklch(0.985 0.004 220);
-  --popover-foreground: oklch(0.225 0.032 240);
-  --primary: oklch(from var(--sea) 0.84 min(c * 1.5, 0.12) calc(h - 32));
-  --primary-foreground: oklch(from var(--sea) 0.19 min(c * 0.6, 0.04) h);
-  --ring: var(--primary);
-  --chart-1: oklch(from var(--sea) 0.82 min(c * 1.7, 0.13) calc(h - 32));
-  --positive: oklch(0.82 0.15 157);
-  --warm: oklch(0.79 0.15 62);
-  color: var(--foreground);
-  background: linear-gradient(
-    170deg,
-    oklch(from var(--sea) calc(l + 0.045) calc(c * 1.16) calc(h - 3)),
-    oklch(from var(--sea) calc(l - 0.045) calc(c * 0.9) calc(h + 3))
-  );
-}
-.sea [class*="bg-popover"] {
-  --muted-foreground: oklch(0.5 0.028 235);
-}
-
-/*
- * A goal's porthole, components/app/goals/porthole.tsx: the same water through a round window, with a
- * slow swell on it, and a sky that goes from night to dawn when the goal is reached.
- */
-.porthole {
-  --sky: oklch(from var(--sea) calc(l - 0.045) c h), oklch(from var(--sea) calc(l + 0.06) calc(c * 1.13) calc(h - 5));
-  --dawn:
-    oklch(from var(--sea) 0.36 calc(c * 1.15) h), oklch(from var(--sea) 0.55 c calc(h - 7)) 37%,
-    oklch(0.78 0.07 75) 82%, oklch(0.87 0.09 80);
-  --water: oklch(from var(--sea) 0.82 min(c * 1.7, 0.13) calc(h - 32));
-  --sun: oklch(0.79 0.15 62);
-}
-@keyframes swell {
-  to {
-    transform: translateX(-50%);
   }
 }

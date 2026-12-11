@@ -37,7 +37,7 @@ test("someone who cannot hold a button can start with nothing too", async ({ pag
   await expect(page).toHaveURL("/settings")
   await click("Press again to clear it all")
   await expect(page).toHaveURL("/")
-  await expect(page.getByRole("heading", { level: 2, name: /^Calm water/ })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 2, name: /^Start with/ })).toBeVisible()
 })
 
 test("what was downloaded can be brought back, and nothing else can", async ({ page }) => {
@@ -302,7 +302,7 @@ test("the days go by, and what pays itself is paid", async ({ page }) => {
 
 /** What each page says with nothing on it, and the one thing to do next. */
 const NOTHING = [
-  { path: "/", says: "Calm water, and nothing on it yet", next: "Add an account" },
+  { path: "/", says: "Start with one account", next: "Add an account" },
   { path: "/assistant", says: "Nothing to ask about yet", next: "Add an account" },
   { path: "/transactions", says: "No transactions yet", next: "Add transaction" },
   { path: "/accounts", says: "No accounts yet", next: "Add an account" },
@@ -341,9 +341,7 @@ for (const theme of ["light", "dark"] as const) {
 /** How much of its drawing the steepest line of money on a page goes up or down. 1 is all of it. */
 const steepest = (page: Page) =>
   page.getByRole("main").evaluate((main) => {
-    const lines = main.querySelectorAll<SVGPathElement>(
-      "[data-slot=sparkline] path, [data-variant=line] path, [aria-roledescription=chart] path[stroke-width='2.5']"
-    )
+    const lines = main.querySelectorAll<SVGPathElement>("[data-slot=sparkline] path, [data-variant=line] path")
     const height = (part: Element) => part.getBoundingClientRect().height
     const drawn = [...lines].filter((line) => height(line.ownerSVGElement!) > 0)
     return Math.max(0, ...drawn.map((line) => height(line) / height(line.ownerSVGElement!)))

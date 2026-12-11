@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils"
 
 import { useTapOutside } from "./use-tap-outside"
 
-/** The water the streams run through, in px. Its width stretches to the panel's. */
-export const BASIN: Basin = {
+/** The box the streams run through, in px. Its width stretches to the panel's. */
+const BASIN: Basin = {
   width: 1000,
   height: 460,
   clear: 0,
@@ -25,14 +25,11 @@ export const BASIN: Basin = {
   sources: { room: 40, gap: 12 },
   uses: { room: 22, gap: 8 },
 }
-export const WATER = "var(--chart-1)"
-/** The colour of what is kept, which is good news. */
-export const GOOD = "var(--positive)"
 const EASE = [0.22, 1, 0.36, 1] as const
 
 /**
- * The period's money as water: what came in runs together and parts into what it became, each
- * stream as wide as its amount. Point at one, or reach it with the keyboard, and the others fade.
+ * The period's money: what came in runs together and parts into what it became, each stream as wide
+ * as its amount. Point at one, or reach it with the keyboard, and the others fade.
  * Each is the way to the transactions behind it. In a narrow panel the streams are bars.
  */
 export function Streams({ period }: { period: Period }) {
@@ -87,8 +84,8 @@ export function Streams({ period }: { period: Period }) {
     onPointerLeave: () => setPointed(null),
   })
 
-  // What comes out of what there was is water like the rest.
-  const water = (stream: Stream) => `${id}-${stream.id === KEPT && kept > 0 ? "kept" : "water"}`
+  // What comes out of what there was is drawn like the rest.
+  const isKept = (stream: Stream) => stream.id === KEPT && kept > 0
   const first = streams[0]?.id
 
   const labels = (side: "source" | "use") =>
@@ -109,8 +106,8 @@ export function Streams({ period }: { period: Period }) {
     ))
 
   return (
-    <section aria-labelledby={`${id}-title`} className="sea @container min-w-0 overflow-hidden rounded-3xl print:border">
-      <div className="flex flex-col justify-between gap-x-10 gap-y-4 p-6 sm:p-7 @2xl:flex-row-reverse @2xl:pb-4">
+    <section aria-labelledby={`${id}-title`} className="@container min-w-0 rounded-2xl border bg-card shadow-xs">
+      <div className="flex flex-col justify-between gap-x-10 gap-y-4 p-5 @2xl:flex-row-reverse">
         <h2 id={`${id}-title`} className="shrink-0 text-sm font-medium text-muted-foreground">
           {formatPeriod(period)}
         </h2>
@@ -141,7 +138,7 @@ export function Streams({ period }: { period: Period }) {
         <div
           ref={basin}
           onKeyDown={onKeyDown}
-          className="relative px-6 pb-6 sm:px-7 sm:pb-7 @2xl:mb-7 @2xl:h-(--height) @2xl:p-0"
+          className="relative px-5 pb-5 @2xl:mb-6 @2xl:h-(--height) @2xl:p-0"
           style={{ "--height": `${size.height}px` } as React.CSSProperties}
         >
           <motion.svg
@@ -149,30 +146,18 @@ export function Streams({ period }: { period: Period }) {
             viewBox={`0 0 ${size.width} ${size.height}`}
             preserveAspectRatio="none"
             aria-hidden
-            className="absolute inset-y-0 start-40 hidden h-full w-[calc(100%-10rem-17rem)] @2xl:block print:[clip-path:none]!"
+            className="absolute inset-y-0 start-42 hidden h-full w-[calc(100%-10.5rem-16rem)] @2xl:block print:[clip-path:none]!"
             initial={{ clipPath: "inset(0% 100% 0% 0%)" }}
             animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
             transition={reduce ? { duration: 0 } : { duration: 1.1, ease: EASE }}
           >
-            <defs>
-              {[false, true].map((lit) => (
-                <React.Fragment key={String(lit)}>
-                  <Water id={`${id}-water${lit ? "-lit" : ""}`} colour={WATER} opacity={0.5} lit={lit} />
-                  <Water id={`${id}-kept${lit ? "-lit" : ""}`} colour={GOOD} opacity={0.8} lit={lit} />
-                </React.Fragment>
-              ))}
-            </defs>
-            <g className={cn("transition-opacity duration-300 motion-reduce:transition-none", active && "opacity-20")}>
-              {streams.map((stream) => (
-                <Ribbon key={stream.id} stream={stream} water={water(stream)} />
-              ))}
-            </g>
             {streams.map((stream) => (
               <g
                 key={stream.id}
                 className={cn(
                   "cursor-pointer transition-opacity duration-300 motion-reduce:transition-none",
-                  active !== stream.id && "opacity-0"
+                  isKept(stream) ? "text-positive" : "text-chart-1",
+                  active !== undefined && active !== stream.id && "opacity-30"
                 )}
                 onPointerDown={(event) => {
                   isTouch.current = event.pointerType === "touch"
@@ -180,8 +165,23 @@ export function Streams({ period }: { period: Period }) {
                 onClick={() => (isTouch.current ? setPicked(stream.id) : router.push(behind(stream)))}
                 {...pointing(stream)}
               >
-                <Ribbon stream={stream} water={`${water(stream)}-lit`} />
-                {active === stream.id && !reduce ? <Current stream={stream} /> : null}
+                <path
+                  d={stream.shape}
+                  fill="currentColor"
+                  fillOpacity={active === stream.id ? 0.36 : 0.18}
+                  className="transition-[fill-opacity] duration-300 motion-reduce:transition-none"
+                />
+                {/* Its ends. */}
+                <path
+                  d={
+                    sources.includes(stream)
+                      ? `M0,${stream.y - stream.thickness / 2}v${stream.thickness}`
+                      : `M${size.meet},${stream.meets}v${stream.thickness}M${size.width},${stream.y - stream.thickness / 2}v${stream.thickness}`
+                  }
+                  stroke="currentColor"
+                  strokeWidth={6}
+                  vectorEffect="non-scaling-stroke"
+                />
                 {/* Easier to point at than a stream a few px wide. */}
                 <path d={stream.shape} fill="transparent" stroke="transparent" strokeWidth={12} vectorEffect="non-scaling-stroke" />
               </g>
@@ -197,13 +197,13 @@ export function Streams({ period }: { period: Period }) {
           </p>
         </div>
       ) : (
-        <p className="px-6 pb-7 text-sm text-muted-foreground sm:px-7">Nothing came in or went out.</p>
+        <p className="px-5 pb-5 text-sm text-muted-foreground">Nothing came in or went out.</p>
       )}
     </section>
   )
 }
 
-/** Marks what is kept or, in orange, what came out of what there was. */
+/** Marks what is kept or, in amber, what came out of what there was. */
 function Dot({ kept }: { kept: boolean }) {
   return <span aria-hidden className={cn("me-2 inline-block size-2 rounded-full", kept ? "bg-positive" : "bg-warm")} />
 }
@@ -218,62 +218,6 @@ function Figure({ term, value, note }: { term: React.ReactNode; value: number; n
       </dd>
     </div>
   )
-}
-
-/**
- * The fill and the line of a stream, out of the mist on the left and clearest on the right. A lit
- * one also parts from the rest of the water, where the streams meet.
- */
-export function Water({ id, colour, opacity, lit = false }: { id: string; colour: string; opacity: number; lit?: boolean }) {
-  const meet = BASIN.meet / BASIN.width
-  const stops: [offset: number, colour: string, opacity: number][] = [
-    [0, colour, 0],
-    [meet / 2, colour, opacity * (lit ? 0.7 : 0.4)],
-    [meet, WATER, lit ? 0 : 0.22],
-    [meet + 0.15, `color-mix(in oklab, ${colour} 30%, ${WATER})`, lit ? 0.3 : 0.26],
-    [1, colour, opacity],
-  ]
-  return (["fill", "line"] as const).map((part) => (
-    <linearGradient key={part} id={`${id}-${part}`} gradientUnits="userSpaceOnUse" x1={0} x2={BASIN.width}>
-      {stops.map(([offset, stopColor, fill]) => (
-        <stop key={offset} offset={offset} stopColor={stopColor} stopOpacity={part === "fill" ? fill : Math.min(1, fill * 2)} />
-      ))}
-    </linearGradient>
-  ))
-}
-
-/** A stream: its water, the line of its surface, and the contours of its depth. */
-export function Ribbon({ stream, water }: { stream: Stream; water: string }) {
-  const line = { fill: "none", stroke: `url(#${water}-line)`, vectorEffect: "non-scaling-stroke" }
-  return (
-    <>
-      <path d={stream.shape} fill={`url(#${water}-fill)`} />
-      {stream.contours.map((d) => (
-        <path key={d} d={d} strokeOpacity={0.35} {...line} />
-      ))}
-      {stream.surfaces.map((d) => (
-        <path key={d} d={d} strokeWidth={1.5} {...line} />
-      ))}
-    </>
-  )
-}
-
-/** Light running down a stream. */
-function Current({ stream }: { stream: Stream }) {
-  return [...stream.surfaces, ...stream.contours].map((d, i) => (
-    <motion.path
-      key={d}
-      d={d}
-      fill="none"
-      stroke="var(--foreground)"
-      strokeOpacity={0.55}
-      strokeLinecap="round"
-      strokeDasharray="12 84"
-      vectorEffect="non-scaling-stroke"
-      animate={{ strokeDashoffset: [i * 37, i * 37 - 96] }}
-      transition={{ duration: 2.4, ease: "linear", repeat: Infinity }}
-    />
-  ))
 }
 
 /** A stream's name and amount, at its outer end or, in a narrow panel, over a bar. */
@@ -295,7 +239,7 @@ function StreamLabel({
     <li
       className={cn(
         "@2xl:absolute @2xl:top-(--y) @2xl:-translate-y-1/2",
-        side === "source" ? "@2xl:start-5 @2xl:w-42" : "@2xl:end-5 @2xl:w-63"
+        side === "source" ? "@2xl:start-3 @2xl:w-38" : "@2xl:end-3 @2xl:w-60"
       )}
       style={{ "--y": `${stream.y}px` } as React.CSSProperties}
     >

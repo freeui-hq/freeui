@@ -12,12 +12,11 @@ import {
   moved,
   standing,
 } from "@/lib/finance/accounts"
-import { accountOf, accountSummary, balanceHistory, balanceOn } from "@/lib/finance/balances"
+import { accountOf, accountSummary, balanceHistory, balanceOn, leastRange } from "@/lib/finance/balances"
 import { weekdayOf } from "@/lib/finance/dates"
 import { sample } from "@/lib/finance/sample"
 import { costOf, inMonth, spentIn } from "@/lib/finance/spending"
 import type { Account, Card, Transaction } from "@/lib/finance/types"
-import { curve, plot } from "@/lib/finance/waterline"
 import { ago, dayName } from "@/lib/format"
 
 import { aState } from "./a-state"
@@ -77,22 +76,8 @@ describe("an account's history", () => {
 })
 
 describe("the line of it", () => {
-  const points = plot([400, 900, 880, 200, 210, 600], 100, 10, 60)
-
-  test("is at the top where there was the most, and at the bottom where there was the least", () => {
-    expect([points[1]!.y, points[3]!.y]).toEqual([10, 60])
-  })
-  test("goes no further up or down between two days than on them", () => {
-    const bends = curve(points).split("C").slice(1)
-    expect(bends).toHaveLength(5)
-    bends.forEach((bend, i) => {
-      const [from, to] = [points[i]!.y, points[i + 1]!.y]
-      for (const pair of bend.split(" ")) {
-        const y = Number(pair.split(",")[1])
-        expect(y).toBeGreaterThanOrEqual(Math.min(from, to))
-        expect(y).toBeLessThanOrEqual(Math.max(from, to))
-      }
-    })
+  test("makes little of a small change, and more of what is invested, which seldom moves by much", () => {
+    expect([leastRange([900, 1000]), leastRange([900, 1000], "brokerage"), leastRange([])]).toEqual([100, 20, 0])
   })
 })
 

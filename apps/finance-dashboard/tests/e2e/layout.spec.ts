@@ -76,9 +76,13 @@ for (const [width, height] of [[390, 664], [360, 640]] as const) {
     const main = page.getByRole("main")
     const questions = await main.getByRole("listitem").getByRole("button").all()
     const box = await ends(main.locator("form"))
+    const bar = await ends(page.getByRole("navigation", { name: "Shortcuts" }))
     expect(questions.length).toBeGreaterThanOrEqual(3)
-    for (const question of questions) expect((await ends(question)).bottom).toBeLessThan(box.top - 12)
-    expect(box.bottom).toBeLessThan((await ends(page.getByRole("navigation", { name: "Shortcuts" }))).top)
+    for (const question of questions) {
+      const { top, bottom } = await ends(question)
+      expect(top).toBeGreaterThan(box.bottom)
+      expect(bottom).toBeLessThan(bar.top)
+    }
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0)
   })
 }

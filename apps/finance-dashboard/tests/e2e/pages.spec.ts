@@ -26,7 +26,7 @@ for (const { path, title, heading } of PAGES) {
 test("an address no page matches says so", async ({ page }) => {
   const response = await page.goto("/nowhere")
   expect(response?.status()).toBe(404)
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This page is not on the chart")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("There is no page here")
 })
 
 test("an account that does not exist says so, inside the app", async ({ page }) => {

@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <main>
       <NotFoundScramble
-        title="This page is not on the chart"
+        title="There is no page here"
         description="The address may be mistyped, or the page has moved."
         primaryAction={{ label: "Back to the overview", href: anchor("/") }}
         secondaryAction={null}

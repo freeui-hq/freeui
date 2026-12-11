@@ -15,15 +15,15 @@ const TO_COME = [
 export function Beginning() {
   return (
     <FirstAccount
-      title="Calm water, and nothing on it yet"
+      title="Start with one account"
       description="Add an account, and what you have and owe shows here. Your pay, your bills and what you spend can follow."
       // As tall as the window has room for, up to a point.
       className="min-h-[min(calc(100dvh-11rem-var(--tab-bar)),52rem)]"
     >
-      <ul className="mt-10 grid gap-x-10 gap-y-5 border-t pt-6 text-sm @3xl/overview:grid-cols-3">
+      <ul className="grid gap-x-10 gap-y-5 border-t p-6 text-sm sm:px-9 sm:py-7 @3xl/overview:grid-cols-3">
         {TO_COME.map(({ icon: Icon, title, body }) => (
           <li key={title} className="flex gap-3">
-            <Icon aria-hidden strokeWidth={1.75} className="size-5 shrink-0 text-primary" />
+            <Icon aria-hidden strokeWidth={1.75} className="size-5 shrink-0 text-accent-foreground" />
             <div>
               <p className="font-medium">{title}</p>
               <p className="mt-0.5 text-pretty text-muted-foreground">{body}</p>

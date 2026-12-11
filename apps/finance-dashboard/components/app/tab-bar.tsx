@@ -30,7 +30,7 @@ export function TabBar({ current }: { current: string }) {
         className={cn(
           "flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-[0.6875rem] font-medium transition-colors",
           focusRing,
-          here ? "text-primary" : "text-muted-foreground"
+          here ? "text-accent-foreground" : "text-muted-foreground"
         )}
       >
         <Icon aria-hidden className="size-5" strokeWidth={here ? 2.25 : 1.75} />

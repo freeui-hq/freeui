@@ -1,9 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { Gauge, House, ShoppingBag } from "lucide-react"
+import { Gauge } from "lucide-react"
 
-import { Afloat, Empty } from "@/components/app/empty"
+import { Empty } from "@/components/app/empty"
 import { MonthSwitcher } from "@/components/app/month-switcher"
 import { PageHeader } from "@/components/app/page-header"
 import { Button } from "@/components/ui/button"
@@ -59,7 +59,7 @@ export function Budgets() {
         }
       />
       {isEmpty ? (
-        <Empty drawing={<Afloat icons={[House, Gauge, ShoppingBag]} />} title="No budget yet" action={limits}>
+        <Empty icon={Gauge} title="No budget yet" action={limits}>
           Say what each category may spend in a month. What is left of it shows here, down to the day.
         </Empty>
       ) : (

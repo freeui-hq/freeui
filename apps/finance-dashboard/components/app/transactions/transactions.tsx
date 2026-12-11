@@ -1,10 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { Plus, ShoppingBasket, TrainFront, Upload, Utensils, X } from "lucide-react"
+import { Plus, ReceiptText, Upload, X } from "lucide-react"
 
 import { CategoryMark } from "@/components/app/category-mark"
-import { Afloat, Empty } from "@/components/app/empty"
+import { Empty } from "@/components/app/empty"
 import { PageHeader } from "@/components/app/page-header"
 import { Panel } from "@/components/app/panel"
 import { TransactionsTable, type TransactionFilters } from "@/components/transactions-table"
@@ -134,7 +134,7 @@ export function Transactions() {
           </p>
         </Panel>
       ) : (
-        <Empty drawing={<Afloat icons={[ShoppingBasket, Utensils, TrainFront]} />} title="No transactions yet" action={actions}>
+        <Empty icon={ReceiptText} title="No transactions yet" action={actions}>
           What you spend and what you are paid shows here. Add it as you go, or bring in a file from your bank.
         </Empty>
       )}

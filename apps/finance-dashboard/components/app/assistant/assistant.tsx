@@ -3,6 +3,7 @@
 import * as React from "react"
 import { SquarePen } from "lucide-react"
 
+import { FirstAccount } from "@/components/app/first-account"
 import { PageHeader } from "@/components/app/page-header"
 import { toast } from "@/components/app/toast"
 import { PromptComposer } from "@/components/prompt-composer"
@@ -14,7 +15,7 @@ import { useAppState } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 import { Conversation } from "./conversation"
-import { Welcome } from "./welcome"
+import { Starters } from "./starters"
 
 /** A conversation about the money in the app. What it says is worked out in lib/assistant. */
 export function Assistant() {
@@ -22,6 +23,7 @@ export function Assistant() {
   const state = useAppState()
   const busy = isBusy(chat)
   const started = chat.messages.length > 0
+  const nothingYet = !started && !state.accounts.length
   const suggestions = busy ? [] : (chat.messages.at(-1)?.answer?.next ?? [])
 
   // Ready to type into, but not on a touch screen, where that would bring up the keyboard.
@@ -45,34 +47,43 @@ export function Assistant() {
 
   return (
     // As tall as what is left of the window between the bars, with the page's own padding. The
-    // conversation scrolls inside it. The welcome does not: where it is taller, so is this.
+    // conversation scrolls inside it. Until there is one, it is as tall as what it holds.
     <div
       className={cn(
         "mx-auto -mb-6 flex w-full max-w-180 flex-col [--left:calc(100dvh-5rem-1px-var(--tab-bar))] lg:-mb-8 lg:[--left:calc(100dvh-5.5rem-1px)]",
         started ? "h-(--left) min-h-112" : "min-h-(--left)"
       )}
     >
-      <PageHeader
-        title={`Ask ${APP_NAME}`}
-        description={
-          started ? undefined : <span className="[@media(height<42rem)]:hidden">Ask about your money in your own words.</span>
-        }
-        actions={
-          started ? (
-            <Button variant="outline" size="lg" onClick={startOver}>
-              <SquarePen data-icon="inline-start" /> New chat
-            </Button>
-          ) : null
-        }
-      />
+      {started || nothingYet ? (
+        <PageHeader
+          title={`Ask ${APP_NAME}`}
+          actions={
+            started ? (
+              <Button variant="outline" size="lg" onClick={startOver}>
+                <SquarePen data-icon="inline-start" /> New chat
+              </Button>
+            ) : null
+          }
+        />
+      ) : (
+        <div className="mt-auto mb-5 px-4">
+          <h1 className="sr-only">Ask {APP_NAME}</h1>
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">What would you like to know?</h2>
+          <p className="mt-1.5 text-muted-foreground">Ask about your money in your own words.</p>
+        </div>
+      )}
 
       {started ? (
         <div className="-mx-4 mt-2 min-h-0 flex-1 overflow-hidden sm:-mx-6">
           <Conversation {...chat} />
         </div>
-      ) : (
-        <Welcome onAsk={put} className="my-4 flex-1" />
-      )}
+      ) : nothingYet ? (
+        <FirstAccount
+          title="Nothing to ask about yet"
+          description="Once there is an account, ask what you have spent, what is due, or whether you can afford something."
+          className="my-4 flex-1"
+        />
+      ) : null}
 
       {started ? (
         <ul
@@ -104,6 +115,7 @@ export function Assistant() {
         accept="none"
         className="shrink-0 bg-card [&_[aria-label='Attach_files']]:hidden"
       />
+      {started || nothingYet ? null : <Starters onAsk={put} className="mt-3 mb-auto" />}
       <p className="shrink-0 py-2.5 text-center text-xs text-muted-foreground">
         Worked out here in your browser. Nothing is sent.
       </p>

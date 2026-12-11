@@ -147,3 +147,10 @@ export function accountSummary(state: State, account: Account): AccountSummary {
 }
 
 export const accountSummaries = (state: State) => state.accounts.map((account) => accountSummary(state, account))
+
+/**
+ * The least that the height of a line stands for, so that a small change looks small: a tenth of
+ * what there is. What is invested seldom moves by as much, so for that it is a fiftieth.
+ */
+export const leastRange = (values: number[], kind?: Account["kind"]) =>
+  Math.max(0, ...values.map(Math.abs)) / (kind === "brokerage" ? 50 : 10)

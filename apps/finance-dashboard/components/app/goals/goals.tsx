@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Plus } from "lucide-react"
+import { PiggyBank, Plus } from "lucide-react"
 
 import { Empty } from "@/components/app/empty"
 import { PageHeader } from "@/components/app/page-header"
@@ -11,7 +11,6 @@ import { useStore } from "@/lib/store"
 
 import { GoalCard } from "./goal-card"
 import { GoalDialog, type Opened } from "./goal-dialog"
-import { Porthole } from "./porthole"
 import { SharedOut } from "./shared-out"
 
 /** What the savings are for: how they are shared out, and how far each goal has come. */
@@ -55,7 +54,7 @@ export function Goals() {
         </>
       ) : (
         <Empty
-          drawing={<Porthole value={0} className="w-32" />}
+          icon={PiggyBank}
           title="No goals yet"
           action={
             <Button size="lg" onClick={newGoal}>
