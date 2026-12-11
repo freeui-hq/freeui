@@ -1,0 +1,262 @@
+"use client"
+
+import * as React from "react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+
+import { cn } from "@/lib/utils"
+
+type Side = "top" | "right" | "bottom" | "left"
+type Align = "start" | "center" | "end"
+
+// The popover owns its ref, id, role and name. Motion owns these event names on motion elements,
+// so the native versions are left out.
+type PanelProps = Omit<
+  React.ComponentProps<"div">,
+  "children" | "ref" | "id" | "role" | "popover" | "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd"
+>
+
+export interface AnimatedPopoverProps extends PanelProps {
+  /** The button that opens it. Leave it out when the panel hangs from something else, through `anchor`. */
+  trigger?: React.ReactElement
+  /** Without a trigger, what the panel hangs from. It is open while there is one. */
+  anchor?: Element | null
+  /** Names the panel for screen readers. */
+  label: string
+  /** Controlled: whether it is open. */
+  open?: boolean
+  /** Uncontrolled: whether it starts open. */
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Preferred side. Flips to the opposite side when there is no room. */
+  side?: Side
+  /** Which edge of the trigger it lines up with. */
+  align?: Align
+  /** What is in it. A function is handed a way to close it. */
+  children: React.ReactNode | ((close: () => void) => React.ReactNode)
+}
+
+type TriggerProps = {
+  onClick?: React.MouseEventHandler<HTMLElement>
+  "aria-haspopup"?: "dialog"
+  "aria-expanded"?: boolean
+  "aria-controls"?: string
+}
+
+const OPPOSITE: Record<Side, Side> = { top: "bottom", bottom: "top", left: "right", right: "left" }
+/** Gap between the trigger and the panel, in px. */
+const GAP = 8
+/** Closest the panel comes to the edge of the window, in px. */
+const MARGIN = 8
+const TABBABLE = "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex='0']"
+
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
+
+/** Puts the panel beside what it hangs from, on the side with room, and scrolls it when no side has enough. */
+function place(panel: HTMLElement, anchor: Element, preferred: Side, align: Align) {
+  const from = anchor.getBoundingClientRect()
+  const { clientWidth: vw, clientHeight: vh } = document.documentElement
+  const width = panel.offsetWidth
+  // The full height, also while a max height cuts the panel short.
+  const height = panel.scrollHeight + panel.offsetHeight - panel.clientHeight
+  const room = { top: from.top, bottom: vh - from.bottom, left: from.left, right: vw - from.right }
+  const isUpright = (side: Side) => side === "top" || side === "bottom"
+  const fits = (side: Side) => room[side] >= (isUpright(side) ? height : width) + GAP + MARGIN
+  const roomier: Side = room.bottom >= room.top ? "bottom" : "top"
+  const side = [preferred, OPPOSITE[preferred], roomier].find(fits) ?? roomier
+
+  const upright = isUpright(side)
+  // Start and end swap where text runs from right to left.
+  const flip = upright && getComputedStyle(anchor).direction === "rtl"
+  const edge = align === "center" ? 0.5 : (align === "end") !== flip ? 1 : 0
+  const along = (start: number, size: number, own: number) => start + (size - own) * edge
+
+  const shown = Math.min(height, upright ? room[side] - GAP - MARGIN : vh - 2 * MARGIN)
+  const x = upright
+    ? clamp(along(from.left, from.width, width), MARGIN, Math.max(MARGIN, vw - width - MARGIN))
+    : side === "left"
+      ? from.left - GAP - width
+      : from.right + GAP
+  const y = upright
+    ? side === "top"
+      ? from.top - GAP - shown
+      : from.bottom + GAP
+    : clamp(along(from.top, from.height, shown), MARGIN, Math.max(MARGIN, vh - shown - MARGIN))
+
+  panel.dataset.side = side
+  Object.assign(panel.style, {
+    left: `${Math.round(x)}px`,
+    // Above the trigger it is held by its bottom edge, so that it grows upward.
+    top: side === "top" ? "auto" : `${Math.round(y)}px`,
+    bottom: side === "top" ? `${Math.round(vh - from.top + GAP)}px` : "auto",
+    maxHeight: `${Math.max(0, Math.round(shown))}px`,
+    // It grows from the edge that faces the trigger, at its middle.
+    transformOrigin: upright
+      ? `${Math.round(clamp(from.left + from.width / 2 - x, 0, width))}px ${side === "top" ? "100%" : "0%"}`
+      : `${side === "left" ? "100%" : "0%"} ${Math.round(clamp(from.top + from.height / 2 - y, 0, shown))}px`,
+  })
+}
+
+interface PanelBodyProps extends PanelProps {
+  id: string
+  label: string
+  anchorOf: () => Element | null | undefined
+  side: Side
+  align: Align
+  /** Closes it. `back` hands focus to what it hangs from. */
+  onClose: (back: boolean) => void
+  children: React.ReactNode
+}
+
+function Panel({ id, label, anchorOf, side, align, onClose, className, children, ...props }: PanelBodyProps) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const reduce = useReducedMotion()
+  const latest = React.useRef({ anchorOf, onClose })
+  React.useLayoutEffect(() => {
+    latest.current = { anchorOf, onClose }
+  })
+
+  React.useLayoutEffect(() => {
+    const panel = ref.current
+    const anchor = latest.current.anchorOf()
+    if (!panel || !anchor) return
+    // In the top layer, so nothing clips it. A popover has no size until it is shown.
+    if (typeof panel.showPopover === "function" && !panel.matches(":popover-open")) panel.showPopover()
+    const update = () => place(panel, anchor, side, align)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(panel)
+    window.addEventListener("scroll", update, { capture: true, passive: true })
+    window.addEventListener("resize", update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("scroll", update, { capture: true })
+      window.removeEventListener("resize", update)
+    }
+  }, [side, align])
+
+  React.useLayoutEffect(() => {
+    const panel = ref.current
+    if (!panel) return
+    // To the first thing in it, but not on a touch screen, where that would bring up the keyboard.
+    const first = matchMedia("(hover: hover)").matches ? panel.querySelector<HTMLElement>(TABBABLE) : null
+    ;(first ?? panel).focus({ preventScroll: true })
+
+    const isInside = (target: EventTarget | null) => {
+      const node = target as Node | null
+      return panel.contains(node) || Boolean(latest.current.anchorOf()?.contains(node))
+    }
+    // A press or focus anywhere else closes it and leaves focus where it went.
+    const onOutside = (event: Event) => {
+      if (!isInside(event.target)) latest.current.onClose(false)
+    }
+    // Escape closes the last one opened and nothing else. The window sees a key first, while it is
+    // capturing, ahead of a dialog that the panel sits in.
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing) return
+      const open = document.querySelectorAll("[data-slot='animated-popover']:popover-open")
+      if (open[open.length - 1] !== panel) return
+      event.preventDefault()
+      event.stopPropagation()
+      latest.current.onClose(true)
+    }
+    window.addEventListener("keydown", onEscape, true)
+    document.addEventListener("pointerdown", onOutside, true)
+    document.addEventListener("focusin", onOutside)
+    return () => {
+      window.removeEventListener("keydown", onEscape, true)
+      document.removeEventListener("pointerdown", onOutside, true)
+      document.removeEventListener("focusin", onOutside)
+    }
+  }, [])
+
+  return (
+    <motion.div
+      ref={ref}
+      id={id}
+      role="dialog"
+      aria-label={label}
+      popover="manual"
+      tabIndex={-1}
+      data-slot="animated-popover"
+      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.1 } }}
+      transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 400, damping: 32 }}
+      // Its own text styles, or it would inherit them from wherever the trigger sits.
+      className={cn(
+        "fixed inset-auto z-50 m-0 w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-2xl border bg-popover p-4 text-start text-sm font-normal tracking-normal whitespace-normal text-popover-foreground normal-case shadow-lg outline-none",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+/**
+ * A panel that grows out of the button that opens it, for a few controls or details that do not
+ * need a whole dialog. It flips to stay on screen, sits in the top layer so nothing clips it, and
+ * closes on Escape, on a press outside and when focus moves on. Escape hands focus back.
+ */
+export function AnimatedPopover({
+  trigger,
+  anchor,
+  label,
+  open,
+  defaultOpen = false,
+  onOpenChange,
+  side = "bottom",
+  align = "start",
+  children,
+  ...props
+}: AnimatedPopoverProps) {
+  const id = React.useId()
+  const [internal, setInternal] = React.useState(defaultOpen)
+  const isOpen = trigger ? (open ?? internal) : Boolean(anchor) && open !== false
+
+  function change(next: boolean) {
+    setInternal(next)
+    if (next !== isOpen) onOpenChange?.(next)
+  }
+
+  // Next.js keeps a page that is left, and it would still be open on the way back.
+  React.useLayoutEffect(() => () => setInternal(false), [])
+
+  const anchorOf = () => anchor ?? document.getElementById(`${id}-trigger`)?.firstElementChild
+
+  function close(back: boolean) {
+    change(false)
+    if (!back) return
+    const from = anchorOf()
+    if (from instanceof HTMLElement) from.focus({ preventScroll: true })
+  }
+
+  const own = trigger?.props as TriggerProps | undefined
+  return (
+    <>
+      {trigger ? (
+        <span id={`${id}-trigger`} className="contents">
+          {React.cloneElement(trigger as React.ReactElement<TriggerProps>, {
+            "aria-haspopup": "dialog",
+            "aria-expanded": isOpen,
+            "aria-controls": isOpen ? id : undefined,
+            onClick: (event) => {
+              own?.onClick?.(event)
+              if (!event.defaultPrevented) change(!isOpen)
+            },
+          })}
+        </span>
+      ) : null}
+      <AnimatePresence>
+        {isOpen ? (
+          // Next to the trigger rather than in a portal, so that it stays inside any dialog that
+          // holds the trigger, and Tab goes on from one to the other.
+          <Panel key="panel" id={id} label={label} anchorOf={anchorOf} side={side} align={align} onClose={close} {...props}>
+            {typeof children === "function" ? children(() => close(true)) : children}
+          </Panel>
+        ) : null}
+      </AnimatePresence>
+    </>
+  )
+}
