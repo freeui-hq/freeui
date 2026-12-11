@@ -95,9 +95,8 @@ for (const [path, ...buttons] of OVER) {
       await page.goto(path)
       await page.getByRole("button", { name, exact: true }).first().click()
       await expect(page.locator("dialog:modal, [role=dialog], [data-panel]").last()).toBeVisible()
-      // What slides in is still where it came from.
-      await page.waitForTimeout(400)
-      expect(await cramped(page), String(name)).toEqual([])
+      // What slides in takes a while to get there.
+      await expect.poll(() => cramped(page), String(name)).toEqual([])
       expect(await tiny(page), String(name)).toEqual([])
     }
   })
