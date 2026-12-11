@@ -58,7 +58,7 @@ interface Pull {
  */
 function listenForPulls(panel: HTMLElement, { onStart, onMove, onEnd }: Pull) {
   const narrow = window.matchMedia(NARROW)
-  const dialog = panel.closest("dialog")
+  const dialog = panel.closest("[role='dialog']")
   const listening = new AbortController()
   const { signal } = listening
   /** The finger that went down. It has to move a little to show whether it pulls. */
@@ -69,7 +69,7 @@ function listenForPulls(panel: HTMLElement, { onStart, onMove, onEnd }: Pull) {
   let trail: { y: number; time: number }[] = []
 
   /** Not on something in front of the sheet, such as the list of a field in it. */
-  const isOnSheet = (target: Element) => target.closest("dialog, [popover]") === dialog
+  const isOnSheet = (target: Element) => target.closest("[role='dialog'], dialog, [popover]") === dialog
   const isTop = (target: Element) => target.closest("[data-slot='modal-header']") !== null
   const recent = (time: number) => trail.filter((point) => time - point.time < 150)
   const find = (touches: TouchList) => Array.from(touches).find((touch) => touch.identifier === finger?.id)
