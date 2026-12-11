@@ -39,7 +39,7 @@ Halcyon is a personal finance app: accounts, spending, budgets, bills, goals and
 - Anyone's state will do. An account is found by its `kind`, and there may be none of it, or three. Any list may be empty, and then the page says what will be there and leads to it.
 - Never `new Date()` without an argument, `Date.now()` or `Math.random()` while rendering, and never `toLocaleString()`. Today is `state.today`.
 - Colour comes from the theme's tokens: `bg-card`, `text-muted-foreground`, `bg-primary`, `text-positive`, `text-destructive`, `text-warm`, `var(--chart-1)` to `var(--chart-5)`. No hex colours. Orange, which is `warm`, is for what needs care (owed, late, over) and for the sun. What comes in or is kept is `positive`. `.sea` is the deep water panel; use it once on a page at most.
-- Set figures in `tabular-nums`. That lines them up and is also what Hide amounts blurs.
+- Set figures in `tabular-nums`. That lines them up and is also what Hide amounts blurs, so leave it off dates.
 - A change people make answers with a toast, and one that removes something offers Undo.
 - Every control works with the keyboard, has a visible focus ring and a name. Colour never carries meaning alone.
 - When what has the focus goes, as a bill's Pay button does, `lib/focus.ts` passes it to the next one in the list or to the heading. So lists are `<ul>` or `<table>`, in a `Panel` or another `<section>` with a heading.

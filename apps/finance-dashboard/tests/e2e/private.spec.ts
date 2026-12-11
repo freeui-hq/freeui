@@ -1,3 +1,5 @@
+import type { Locator } from "@playwright/test"
+
 import { expect, PAGES, test } from "./helpers"
 
 /** Examples rather than anyone's money. */
@@ -31,3 +33,23 @@ for (const { path } of PAGES.filter(({ path }) => !path.includes("sign") && !pat
     expect(readable.filter((text) => !EXAMPLES.includes(text))).toEqual([])
   })
 }
+
+/** Whether something is blurred, or in something that is. */
+const isBlurred = (what: Locator) =>
+  what.evaluate((element) => {
+    for (let each: Element | null = element; each; each = each.parentElement) {
+      if (getComputedStyle(each).filter.includes("blur")) return true
+    }
+    return false
+  })
+
+test("dates can be read while amounts are hidden", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("halcyon-private", "1"))
+  await page.goto("/")
+  const gym = page.getByRole("region", { name: "Upcoming bills" }).getByRole("listitem").first()
+  expect(await isBlurred(gym.getByText("$39.00"))).toBe(true)
+  expect(await isBlurred(gym.getByText("7", { exact: true }))).toBe(false)
+  const goals = page.getByRole("region", { name: "Savings goals" })
+  expect(await isBlurred(goals.getByText("$12,400 of $15,000"))).toBe(true)
+  expect(await isBlurred(goals.getByText("By November 2027"))).toBe(false)
+})

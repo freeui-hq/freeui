@@ -48,8 +48,8 @@ export function GoalsCard({ className }: { className?: string }) {
               >
                 <div className="h-full rounded-full bg-chart-3" style={{ width: `${progress * 100}%` }} />
               </div>
-              <p className="mt-1.5 flex justify-between gap-3 text-xs text-muted-foreground tabular-nums">
-                <span>
+              <p className="mt-1.5 flex justify-between gap-3 text-xs text-muted-foreground">
+                <span className="tabular-nums">
                   {formatWhole(goal.saved)} of {formatWhole(goal.target)}
                 </span>
                 <span className={cn("text-end", !onTrack && "font-medium text-warm")}>{outlookIn(goal, state)}</span>

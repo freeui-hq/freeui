@@ -151,9 +151,10 @@
 
 /*
  * Hide amounts: blurs every figure in the app, for a screen other people can see. The blocks and the
- * app set their figures in tabular numerals, which is what marks them here.
+ * app set their figures in tabular numerals, which is what marks them here. How many there are of
+ * something, in the sidebar, and what a column of figures is called are no secret.
  */
-[data-private] :is(.tabular-nums, [data-slot="number-ticker"]) {
+[data-private] :is(.tabular-nums, [data-slot="number-ticker"]):not(nav *, th) {
   filter: blur(0.4em);
   user-select: none;
 }
