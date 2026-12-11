@@ -113,9 +113,8 @@ function Row({ item, isCurrent, failed, onChoose }: RowProps) {
       onClick={onChoose}
       className={cn(
         "flex w-full flex-col gap-1 rounded-xl px-3 py-2.5 text-start transition-colors",
-        // On a phone the list shows by itself, and none of it is open.
-        isCurrent && "@2xl/split:bg-accent @2xl/split:text-accent-foreground",
-        "not-aria-[current]:hover:bg-muted/70",
+        // Which one is open shows only where it is beside the list.
+        isCurrent ? "@2xl/split:bg-accent @2xl/split:text-accent-foreground" : "hover:bg-muted/70",
         focusRing
       )}
     >

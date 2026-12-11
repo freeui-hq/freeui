@@ -114,7 +114,8 @@ export default function SplitViewDemo() {
                     }}
                     className={cn(
                       "flex w-full flex-col gap-0.5 rounded-lg px-3 py-2.5 text-start text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                      id === chosen ? "bg-accent" : "hover:bg-muted"
+                      // Which one is open shows only where it is beside the list.
+                      id === chosen ? "@2xl/split:bg-accent" : "hover:bg-muted"
                     )}
                   >
                     <span className="flex w-full items-baseline gap-3">
