@@ -830,7 +830,7 @@ export function CitationEditor({
                   hint={`${id}-hint`}
                 />
                 {/* Chinese and Japanese leave no space between sentences. */}
-                {/[\u3000-\u303f\uff00-\uffef]$/.test(text) ? null : " "}
+                {/[\u3000-\u303f\uff00-\uffef][’”]*$/.test(text) ? null : " "}
               </React.Fragment>
             ))}
           </p>

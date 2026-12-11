@@ -191,6 +191,10 @@ export function AutoSkeleton({ loading, label = "Loading", className, children, 
         data-auto-skeleton={loading ? "loading" : wasLoading ? "loaded" : undefined}
         data-measured={bones ? "" : undefined}
         inert={loading}
+        // It has faded in, and need not again when a page that was left is shown again.
+        onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget) setWasLoading(false)
+        }}
         // Nothing in it is in front of the bars.
         className={loading ? "isolate" : undefined}
       >

@@ -125,6 +125,9 @@ export function Modal({ trigger, open, defaultOpen = false, onOpenChange, locked
   )
 }
 
+/** What toasts show in: FreeUI's own, sonner's, Radix's and Base UI's all go by this name. */
+const TOASTS = ":is(section, [role='region'])[aria-label^='Notifications']"
+
 /** The dialogs that are open, the one in front last. */
 const dialogs: HTMLElement[] = []
 /** What is out of reach behind it. */
@@ -141,7 +144,7 @@ function keepBehind() {
   behind = []
   const front = dialogs.at(-1)
   if (!front) return
-  const kept = [front, ...document.querySelectorAll("[aria-label^='Notifications']")]
+  const kept = [front, ...document.querySelectorAll(TOASTS)]
   function sweep(parent: Element) {
     for (const element of parent.children) {
       if (kept.includes(element) || element.hasAttribute("inert")) continue
@@ -274,7 +277,10 @@ export function ModalDialog({
   React.useLayoutEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open) focusOn(dialog)
+    if (open) {
+      arrive(dialog)
+      focusOn(dialog)
+    }
     const dim = (value: number) => {
       dialog.style.backgroundColor = `rgb(0 0 0 / ${0.4 * Math.min(1, value)})`
     }
@@ -332,7 +338,9 @@ export function ModalDialog({
       (event) => {
         if (!isEscape(event)) return
         event.stopPropagation()
-        if (!event.defaultPrevented || event === held) latest.current.close()
+        if (event.defaultPrevented && event !== held) return
+        event.preventDefault()
+        latest.current.close()
       },
       { signal }
     )

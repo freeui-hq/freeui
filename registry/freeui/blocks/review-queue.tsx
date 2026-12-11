@@ -27,7 +27,7 @@ export type ReviewItem = {
   before?: string
 }
 
-export interface ReviewQueueProps extends Omit<React.ComponentProps<"section">, "children" | "title"> {
+export interface ReviewQueueProps extends Omit<React.ComponentProps<"section">, "ref" | "children" | "title"> {
   /** The heading over the list. */
   title?: string
   /** What is waiting, first things first. Take one out once it is approved or sent back. */
@@ -201,6 +201,7 @@ export function ReviewQueue({
 }: ReviewQueueProps) {
   const id = React.useId()
   const reduce = useReducedMotion()
+  const sectionRef = React.useRef<HTMLElement>(null)
   const emptyRef = React.useRef<HTMLDivElement>(null)
 
   // What has been decided goes at once, and comes back if the app could not save it. It is
@@ -272,7 +273,8 @@ export function ReviewQueue({
       a: ({ timeStamp }) => decide("approve", timeStamp),
       r: () => setIsReturning(true),
     },
-    { enabled: hotkeys && waiting.length > 0, repeat: ["j", "k"] }
+    // Also in a dialog, where they are for what is in it.
+    { enabled: hotkeys && waiting.length > 0, repeat: ["j", "k"], within: sectionRef }
   )
 
   // The button that was pressed goes with the last draft, and focus with it.
@@ -285,6 +287,7 @@ export function ReviewQueue({
 
   return (
     <section
+      ref={sectionRef}
       data-slot="review-queue"
       aria-labelledby={`${id}-title`}
       className={cn(
