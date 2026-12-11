@@ -207,11 +207,12 @@ export const registry: RegistryEntry[] = [
     example: example("hold-button"),
     dependencies: ["motion"],
     whenToUse:
-      "Actions that are hard to undo, such as deleting a project or publishing to every customer, where a confirmation dialog would be heavier. Say it in the label (\"Hold to delete\"). Space and Enter work the same way as a pointer, and touch long-presses do not open the context menu. For ordinary actions use a normal button.",
+      "Actions that are hard to undo, such as deleting a project or publishing to every customer, where a confirmation dialog would be heavier. Say it in the label (\"Hold to delete\"). Space and Enter work the same way as a pointer, and touch long-presses do not open the context menu. A press from a screen reader or voice control, which cannot hold, asks for another. For ordinary actions use a normal button.",
     props: [
       { name: "onConfirm", type: "() => void", description: "Called once the hold completes." },
       { name: "duration", type: "number", default: "1200", description: "Milliseconds the button must be held." },
       { name: "confirmedLabel", type: "ReactNode", default: '"Done"', description: "Label once confirmed." },
+      { name: "againLabel", type: "ReactNode", default: '"Press again to confirm"', description: "Label once a screen reader or voice control, which cannot hold, has pressed it. Their next press confirms." },
       { name: "resetAfter", type: "number | null", default: "1600", description: "Milliseconds before it resets. null keeps it confirmed." },
       { name: "variant", type: '"default" | "destructive"', default: '"default"', description: "Primary fill, or the destructive colour." },
       classNameProp,
