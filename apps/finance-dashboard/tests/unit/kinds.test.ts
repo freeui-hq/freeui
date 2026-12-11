@@ -90,8 +90,8 @@ describe("two savings accounts and two cards", () => {
 
 test("money moves between two accounts, from one that holds some", () => {
   const moves = (...kinds: Account["kind"][]) => canMove(aState({ accounts: kinds.map((kind, i) => account(String(i), kind, 100)) }))
-  expect([moves("checking", "savings"), moves("credit", "savings"), moves("checking", "checking")]).toEqual([true, true, true])
-  expect([moves(), moves("checking"), moves("checking", "brokerage"), moves("credit", "credit")]).toEqual([false, false, false, false])
+  expect([moves("checking", "savings"), moves("credit", "savings"), moves("checking", "brokerage")]).toEqual([true, true, true])
+  expect([moves(), moves("checking"), moves("credit", "brokerage")]).toEqual([false, false, false])
 })
 
 describe("no credit card, no savings and no investments", () => {

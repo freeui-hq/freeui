@@ -226,7 +226,7 @@ describe("every kind of change is undone in any order", () => {
   const plain = (tab: Tab) => JSON.stringify(tab.now(), null, 1).replace(/"(txn|goal|added|card|monthly)-\w+"/g, '"an id"')
 
   test("and this tries them all", async () => {
-    const others = ["start", "close", "now", "reset", "isTwoStep", "exportState", "StoreProvider", "useAppState", "useHadKept", "useHasStarted", "useIsKept", "useStore"]
+    const others = ["KEEPS", "start", "close", "now", "reset", "isTwoStep", "exportState", "StoreProvider", "useAppState", "useHadKept", "useHasStarted", "useIsKept", "useStore"]
     expect(Object.keys(await aTab()).filter((name) => !others.includes(name)).sort()).toEqual([...NAMES].sort())
   })
 
