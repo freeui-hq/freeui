@@ -115,7 +115,7 @@ export function agentSkill() {
   return [
     "---",
     "name: freeui",
-    "description: Build pages and UI with FreeUI, a free MIT-licensed library of animated React components, page sections (blocks) and whole-site templates for Next.js, Tailwind CSS v4 and shadcn/ui. Use when the user asks for a landing page, a marketing site, a section such as a hero, pricing table or FAQ, animated or polished UI, or mentions FreeUI.",
+    "description: Build pages and UI with FreeUI, a free MIT-licensed library of animated React components, page sections (blocks) and whole-site templates for Next.js, Tailwind CSS v4 and shadcn/ui. Use when the user asks for a landing page, a marketing site, a section such as a hero, pricing table or FAQ, a dashboard, a part of an app such as a dialog, a filter bar, a calendar or an approval page, animated or polished UI, or mentions FreeUI.",
     "---",
     "",
     `# ${siteConfig.name}`,
