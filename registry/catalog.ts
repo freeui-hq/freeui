@@ -1524,6 +1524,39 @@ export default function Spring() {
     tags: ["voice", "assistant", "audio", "speech", "css-only"],
     previewHeight: 440,
   },
+  {
+    name: "text-diff",
+    kind: "component",
+    title: "Text Diff",
+    description:
+      "What changed between two versions of a text, in one text or side by side, with a way to accept or reject each change.",
+    category: "ai",
+    file: ui("text-diff"),
+    example: example("text-diff"),
+    dependencies: ["motion"],
+    whenToUse:
+      "Reviewing what an AI or a colleague did to some writing: a rewritten announcement, an edited reply, the next version of a policy. It is for prose, so for code use a diff made for code. What goes is struck through and what comes is underlined, so nothing rests on colour alone. A change is what a person would call one. Changes with only a space or a comma between them are joined, and a sentence of which little is left is shown whole. Chinese, Japanese and Thai go a character at a time. How many spaces there are does not count as a change, and neither do curly quotes.\n\nPass onResolve to let people take each change or leave it. Accept and Reject show beside a change on hover, on focus and on a tap. Tab goes from change to change, A or Enter accepts, R, Delete or Backspace rejects, and the next change gets focus. Buttons above accept or reject all that are left. onResolve gets the text as it stands, which the app can keep and pass back as before. Without it the changes only show.\n\nIt has no frame and no height of its own, so put it in a card, a dialog or a pane. With mode=\"split\" the two texts are side by side with their paragraphs level, and one under the other in a box narrower than 36rem, as on a phone. Comparing 3,000 characters takes a few milliseconds. With reduced motion a change closes up at once. If your theme defines --positive, such as a green, what is added takes it.",
+    props: [
+      { name: "before", type: "string", description: "The text as it was. A blank line begins a paragraph." },
+      { name: "after", type: "string", description: "The text as it would become. When either changes, changes that were not there before fade in." },
+      { name: "mode", type: '"inline" | "split"', default: '"inline"', description: "Both in one text, or side by side." },
+      {
+        name: "granularity",
+        type: '"word" | "sentence"',
+        default: '"word"',
+        description: "What a change is made of: words, or whole sentences, where a rewrite is easier to read as the old sentence and the new one.",
+      },
+      {
+        name: "onResolve",
+        type: "(text: string, left: number) => void",
+        description: "Adds Accept and Reject. Called after each, with the text as it stands, in which what is undecided is as it was before, and with how many changes are left.",
+      },
+      { ...classNameProp, description: "Extra classes for the root, merged last so they win. The text takes its size from around it." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the root." },
+    ],
+    tags: ["ai", "diff", "compare", "review", "rewrite", "track changes"],
+    previewHeight: 440,
+  },
 
   // ─── Blocks ───────────────────────────────────────────────────────────────
   {
