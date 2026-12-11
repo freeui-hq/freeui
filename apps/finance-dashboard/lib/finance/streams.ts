@@ -24,6 +24,8 @@ export type Stream = Flow & {
 export type Basin = {
   width: number
   height: number
+  /** How much of the height the streams leave to the water between them and around them. */
+  clear: number
   /** How far from the left the streams run together. */
   meet: number
   sources: Bank
@@ -32,6 +34,13 @@ export type Basin = {
 
 /** One side: the least height a stream's label needs there, and the space between two. */
 type Bank = { room: number; gap: number }
+
+/** A basin for so many streams. A few would stand in all of it like a wall, so theirs is not as high, and they leave some of it clear. */
+export function basinFor(streams: number, full: Basin): Basin {
+  const filled = Math.min(full.height, Math.max(96, 66 * streams))
+  const height = Math.min(full.height, filled + 100)
+  return { ...full, height, clear: height - filled }
+}
 
 const round = (n: number) => Math.round(n * 100) / 100
 const total = (values: number[]) => values.reduce((all, value) => all + value, 0)
@@ -53,11 +62,13 @@ function scaleOf(flows: Flow[], height: number, { room, gap }: Bank) {
 /** A flow with its thickness, and where its top is at its outer end and where the streams meet. */
 type Placed = { flow: Flow; thickness: number; outer: number; inner: number }
 
-function place(flows: Flow[], scale: number, height: number, { room, gap }: Bank): Placed[] {
+function place(flows: Flow[], scale: number, { height, clear }: Basin, bank: Bank): Placed[] {
   const thicknesses = flows.map((flow) => flow.amount * scale)
-  const slots = thicknesses.map((thickness) => Math.max(room, thickness))
+  const slots = thicknesses.map((thickness) => Math.max(bank.room, thickness))
+  // What is left clear goes over, under and between them alike, and they meet a little lower.
+  const gap = bank.gap + clear / (slots.length + 1)
   let slot = (height - total(slots) - gap * (slots.length - 1)) / 2
-  let inner = (height - total(thicknesses)) / 2
+  let inner = (height + clear / 4 - total(thicknesses)) / 2
   return flows.map((flow, i) => {
     const thickness = thicknesses[i]!
     const placed = { flow, thickness, outer: slot + (slots[i]! - thickness) / 2, inner }
@@ -101,10 +112,11 @@ function contoursIn(thickness: number) {
 /** Lays out the streams. The two sides should come to the same amount, as they meet in the middle. */
 export function layStreams(sources: Flow[], uses: Flow[], basin: Basin): { sources: Stream[]; uses: Stream[] } {
   if (!sources.length || !uses.length) return { sources: [], uses: [] }
-  const { width, height, meet } = basin
-  const scale = Math.min(scaleOf(sources, height, basin.sources), scaleOf(uses, height, basin.uses))
-  const left = place(sources, scale, height, basin.sources)
-  const right = place(uses, scale, height, basin.uses)
+  const { width, meet } = basin
+  const filled = basin.height - basin.clear
+  const scale = Math.min(scaleOf(sources, filled, basin.sources), scaleOf(uses, filled, basin.uses))
+  const left = place(sources, scale, basin, basin.sources)
+  const right = place(uses, scale, basin, basin.uses)
 
   // A line on one side carries on into the other, so the two read as one river.
   const inside = (stream: Placed, lines: number[]) =>

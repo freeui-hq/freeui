@@ -88,7 +88,7 @@ const everything = (state: State) => {
       const { sources, uses } = reports.flowsIn(state.transactions, period)
       return [
         reports.totalsIn(state.transactions, period),
-        layStreams(sources, uses, { width: 9, height: 9, meet: 3, sources: { room: 1, gap: 1 }, uses: { room: 1, gap: 1 } }),
+        layStreams(sources, uses, { width: 9, height: 9, clear: 0, meet: 3, sources: { room: 1, gap: 1 }, uses: { room: 1, gap: 1 } }),
         reports.trends(state, period),
         reports.keptByMonth(state.transactions, period),
         reports.quietDays(state.transactions, period),

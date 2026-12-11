@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest"
 
-import { fold, layStreams, type Basin, type Flow, type Stream } from "@/lib/finance/streams"
+import { basinFor, fold, layStreams, type Basin, type Flow, type Stream } from "@/lib/finance/streams"
 
-const basin: Basin = { width: 1000, height: 400, meet: 300, sources: { room: 40, gap: 10 }, uses: { room: 20, gap: 8 } }
+const basin: Basin = { width: 1000, height: 400, clear: 0, meet: 300, sources: { room: 40, gap: 10 }, uses: { room: 20, gap: 8 } }
 
 const flows = (...amounts: number[]): Flow[] => amounts.map((amount, i) => ({ id: `${amount}-${i}`, label: `Flow ${i}`, amount }))
 
@@ -80,6 +80,33 @@ describe("streams", () => {
 
   test("without both sides there are none", () => {
     expect(layStreams([], [], basin)).toEqual({ sources: [], uses: [] })
+  })
+})
+
+describe("a few streams", () => {
+  const few = (...amounts: number[]) => {
+    const water = basinFor(amounts.length, basin)
+    const { sources, uses } = layStreams(flows(amounts.reduce((sum, amount) => sum + amount, 0)), flows(...amounts), water)
+    return { water, sources, uses }
+  }
+
+  test("are no wall of water, however much of it one of them is", () => {
+    expect(few(46.2).uses.map(({ thickness }) => thickness)).toEqual([96])
+    expect(few(46.2, 4.5).uses[0]!.thickness).toBeLessThan(110)
+    expect(few(1853.8, 46.2, 8).sources[0]!.thickness).toBeLessThan(200)
+  })
+  test("lie in the middle, with as much clear water around them as between them", () => {
+    for (const { water, uses } of [few(46.2), few(50, 50), few(400, 300, 200)]) {
+      const edges = uses.flatMap(({ y, thickness }) => [y - thickness / 2, y + thickness / 2])
+      const [above, ...between] = [0, ...edges, water.height].flatMap((edge, i, all) => (i % 2 ? [edge - all[i - 1]!] : []))
+      const below = between.pop()
+      expect(below).toBeCloseTo(above!, 1)
+      for (const space of between) expect(space).toBeCloseTo(above! + water.uses.gap, 1)
+    }
+  })
+  test("fill it once there are enough of them", () => {
+    expect(basinFor(3, basin).height).toBeLessThan(basin.height)
+    expect(basinFor(7, basin)).toEqual(basin)
   })
 })
 

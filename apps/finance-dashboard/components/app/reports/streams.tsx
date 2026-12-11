@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from "motion/react"
 
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { flowsIn, KEPT, shareKept, totalsIn, type Period } from "@/lib/finance/reports"
-import { fold, layStreams, type Stream } from "@/lib/finance/streams"
+import { basinFor, fold, layStreams, type Basin, type Stream } from "@/lib/finance/streams"
 import { formatMoney, formatPercent, formatPeriod, tickerMoney } from "@/lib/format"
 import { transactionsPath } from "@/lib/paths"
 import { useStore } from "@/lib/store"
@@ -16,9 +16,10 @@ import { cn } from "@/lib/utils"
 import { useTapOutside } from "./use-tap-outside"
 
 /** The water the streams run through, in px. Its width stretches to the panel's. */
-export const BASIN = {
+export const BASIN: Basin = {
   width: 1000,
   height: 460,
+  clear: 0,
   meet: 300,
   // Room for a label of two lines on the left and of one on the right.
   sources: { room: 40, gap: 12 },
@@ -58,7 +59,9 @@ export function Streams({ period }: { period: Period }) {
   const { income, spending, kept } = totalsIn(transactions, period)
   const rate = shareKept({ income, kept })
   const flows = flowsIn(transactions, period)
-  const { sources, uses } = layStreams(fold(flows.sources, 5, "Other income"), fold(flows.uses, 10, "Everything else"), BASIN)
+  const [from, to] = [fold(flows.sources, 5, "Other income"), fold(flows.uses, 10, "Everything else")]
+  const size = basinFor(Math.max(from.length, to.length), BASIN)
+  const { sources, uses } = layStreams(from, to, size)
   const streams = [...sources, ...uses]
   const whole = sources.reduce((total, source) => total + source.amount, 0)
   const active = streams.find((stream) => stream.id === (pointed ?? picked))?.id
@@ -138,11 +141,11 @@ export function Streams({ period }: { period: Period }) {
           ref={basin}
           onKeyDown={onKeyDown}
           className="relative px-6 pb-6 sm:px-7 sm:pb-7 @2xl:mb-7 @2xl:h-(--height) @2xl:p-0"
-          style={{ "--height": `${BASIN.height}px` } as React.CSSProperties}
+          style={{ "--height": `${size.height}px` } as React.CSSProperties}
         >
           <motion.svg
             key={`${period.from}${period.to}`}
-            viewBox={`0 0 ${BASIN.width} ${BASIN.height}`}
+            viewBox={`0 0 ${size.width} ${size.height}`}
             preserveAspectRatio="none"
             aria-hidden
             className="absolute inset-y-0 start-40 hidden h-full w-[calc(100%-10rem-17rem)] @2xl:block print:[clip-path:none]!"
