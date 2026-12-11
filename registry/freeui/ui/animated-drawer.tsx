@@ -4,7 +4,13 @@ import * as React from "react"
 import { animate, useMotionValue, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
-import { Modal, ModalDialog, SPRING, type ModalDialogProps, type ModalProps } from "@/registry/freeui/ui/morph-dialog"
+import {
+  Modal,
+  ModalDialog,
+  SPRING,
+  type ModalDialogProps,
+  type ModalProps,
+} from "@/registry/freeui/ui/morph-dialog"
 
 export interface AnimatedDrawerProps extends ModalProps {
   /** The side of a wide screen that it slides in from. */
@@ -13,7 +19,7 @@ export interface AnimatedDrawerProps extends ModalProps {
   size?: "sm" | "md" | "lg"
 }
 
-/** Where it is a sheet at the bottom rather than a panel at the side: below Tailwind's sm. */
+/** Where it is a sheet at the bottom rather than a panel at the side: below Tailwind's sm, as in its classes. */
 const NARROW = "(width < 40rem)"
 /** A flick this fast, in px a second, throws the sheet away however far it got. */
 const FLICK = 500
@@ -22,8 +28,8 @@ const GIVE = 40
 
 const WIDTH = { sm: "sm:w-80", md: "sm:w-[26rem]", lg: "sm:w-[36rem]" }
 const SIDE = {
-  right: "sm:ml-auto sm:border-l sm:after:left-full",
-  left: "sm:mr-auto sm:border-r sm:after:right-full",
+  right: "sm:ml-auto sm:border-l sm:after:left-[calc(100%-1px)]",
+  left: "sm:mr-auto sm:border-r sm:after:right-[calc(100%-1px)]",
 }
 
 /** Whether something under the finger has been scrolled, so that going down scrolls it back up. */
@@ -77,9 +83,11 @@ function listenForPulls(panel: HTMLElement, { onStart, onMove, onEnd }: Pull) {
     if (from === null) return
     from = null
     const points = recent(time)
-    const distance = points.length ? points[points.length - 1].y - points[0].y : 0
+    const first = points[0]
+    const last = points[points.length - 1]
+    const distance = first && last ? last.y - first.y : 0
     // A finger that hardly moved only meant to press.
-    onEnd(Math.abs(distance) < 10 ? 0 : (distance / (time - points[0].time)) * 1000)
+    onEnd(first && Math.abs(distance) >= 10 ? (distance / (time - first.time)) * 1000 : 0)
   }
 
   panel.addEventListener(
@@ -198,7 +206,7 @@ function DrawerPanel({ side = "right", size = "md", className, modal, ...props }
       onStart: () => {
         shown.stop()
         height = panel.offsetHeight
-        from = (1 - shown.get()) * height
+        from = (1 - (reduce ? place.current : shown.get())) * height
       },
       onMove: (down) => {
         const at = from + down
@@ -232,12 +240,12 @@ function DrawerPanel({ side = "right", size = "md", className, modal, ...props }
           ref={ref}
           data-slot="animated-drawer-panel"
           className={cn(
-            "relative flex min-h-0 flex-col bg-popover pb-[env(safe-area-inset-bottom)] shadow-lg",
+            "relative flex min-h-0 flex-col bg-popover pb-[env(safe-area-inset-bottom)] shadow-lg will-change-transform",
             // A sheet. Its top is for pulling, not for scrolling or selecting.
             "max-sm:mt-auto max-sm:max-h-[85%] max-sm:w-full max-sm:rounded-t-2xl max-sm:border-t",
             "max-sm:**:data-[slot=modal-header]:cursor-grab max-sm:**:data-[slot=modal-header]:touch-none max-sm:**:data-[slot=modal-header]:pt-6 max-sm:**:data-[slot=modal-header]:select-none",
-            // There is more of it past the edge of the screen, for when it springs.
-            "after:absolute after:bg-inherit max-sm:after:inset-x-0 max-sm:after:top-full max-sm:after:h-24 sm:after:inset-y-0 sm:after:w-24",
+            // There is more of it past the edge of the screen, for when it springs. It overlaps, or a seam would show.
+            "after:absolute after:bg-inherit max-sm:after:inset-x-0 max-sm:after:top-[calc(100%-1px)] max-sm:after:h-24 sm:after:inset-y-0 sm:after:w-24",
             "sm:max-w-[calc(100%-3rem)]",
             WIDTH[size],
             SIDE[side],

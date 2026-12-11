@@ -152,7 +152,7 @@ export interface ModalDialogProps
  * a header and a footer that stay while the rest scrolls. How the panel in it moves is up to `panel`.
  */
 export function ModalDialog({
-  modal: { id, open, locked, close, onGone },
+  modal: { id, triggerId, open, locked, close, onGone },
   shown,
   panel,
   title,
@@ -171,6 +171,8 @@ export function ModalDialog({
   const ref = React.useRef<HTMLDialogElement>(null)
   const pressedOutside = React.useRef(false)
   const reduce = useReducedMotion()
+  // A popover that holds the button would close, and take the dialog along, if focus went elsewhere.
+  const [home] = React.useState(() => document.getElementById(triggerId)?.closest("[popover]") ?? document.body)
 
   React.useLayoutEffect(() => {
     const dialog = ref.current
@@ -187,13 +189,13 @@ export function ModalDialog({
     dim(shown.get())
     const unsubscribe = shown.on("change", dim)
     // It is gone once it is back where it came from, however the spring would go on.
-    const check = () => {
+    const leave = () => {
       if (!open && shown.get() <= 0) dialog.close()
     }
     const animation = animate(shown, open ? 1 : 0, {
       ...(reduce ? FADE : SPRING),
-      onUpdate: check,
-      onComplete: check,
+      onUpdate: leave,
+      onComplete: leave,
     })
     return () => {
       unsubscribe()
@@ -300,7 +302,7 @@ export function ModalDialog({
               aria-label="Close"
               aria-disabled={locked || undefined}
               onClick={close}
-              className="relative -me-2 -mt-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-disabled:pointer-events-none aria-disabled:opacity-40 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5"
+              className="relative -me-3 -mt-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-disabled:pointer-events-none aria-disabled:opacity-40 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5"
             >
               <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
                 <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
@@ -331,7 +333,7 @@ export function ModalDialog({
         </div>
       )}
     </dialog>,
-    document.body
+    home
   )
 }
 
@@ -342,34 +344,37 @@ export interface MorphDialogProps extends ModalProps {
 
 const WIDTH = { sm: "w-96", md: "w-lg", lg: "w-2xl" }
 
-/** The trigger, as seen from the dialog's place: how far off, how much smaller, its corners and its colour. */
-type Origin = { x: number; y: number; insetX: number; insetY: number; radius: number; color: string }
+/** The trigger, as seen from the dialog: how far off it is, how much smaller, its corners next to the dialog's, and its colour. */
+type Origin = { x: number; y: number; insetX: number; insetY: number; radius: number; ownRadius: number; color: string }
+
+const radiusOf = (element: Element) => parseFloat(getComputedStyle(element).borderTopLeftRadius)
 
 /** Where the dialog comes out of, or null when the trigger cannot be seen. */
 function originOf(trigger: HTMLElement, box: HTMLElement): Origin | null {
   const at = trigger.getBoundingClientRect()
   const isSeen = at.width > 0 && at.bottom > 0 && at.right > 0 && at.top < innerHeight && at.left < innerWidth
   if (!isSeen) return null
-  const style = getComputedStyle(trigger)
   return {
     x: at.left + at.width / 2 - box.offsetLeft - box.offsetWidth / 2,
     y: at.top + at.height / 2 - box.offsetTop - box.offsetHeight / 2,
     insetX: (box.offsetWidth - at.width) / 2,
     insetY: (box.offsetHeight - at.height) / 2,
-    radius: Math.min(parseFloat(style.borderTopLeftRadius), at.width / 2, at.height / 2),
-    color: style.backgroundColor,
+    radius: Math.min(radiusOf(trigger), at.width / 2, at.height / 2),
+    ownRadius: radiusOf(box.lastElementChild!),
+    color: getComputedStyle(trigger).backgroundColor,
   }
 }
 
 /** Draws the dialog on its way out of the trigger, or back. `shown` is 0 at the trigger and 1 in its place. */
 function draw(box: HTMLElement, shown: number, from: Origin) {
-  const [frame, panel] = Array.from(box.children) as HTMLElement[]
+  const frame = box.firstElementChild as HTMLElement
   const tint = frame.firstElementChild as HTMLElement
+  const panel = box.lastElementChild as HTMLElement
   const left = 1 - shown
   // The spring goes a little past its end. The frame stops there.
   const cut = Math.max(0, left)
   const [insetX, insetY] = [from.insetX * cut, from.insetY * cut]
-  const radius = from.radius + (parseFloat(getComputedStyle(panel).borderTopLeftRadius) - from.radius) * (1 - cut)
+  const radius = from.radius * cut + from.ownRadius * (1 - cut)
   box.style.translate = `${from.x * left}px ${from.y * left}px`
   frame.style.inset = `${insetY}px ${insetX}px`
   frame.style.borderRadius = `${radius}px`
