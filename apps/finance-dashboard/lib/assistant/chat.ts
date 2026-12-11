@@ -2,15 +2,12 @@
 
 import { useSyncExternalStore } from "react"
 
-import type { State } from "@/lib/finance/types"
-
-import { answer } from "./answer"
 import type { Answer } from "./types"
 
 /*
  * The conversation with the assistant. It is kept in memory, so it is still there when you come back
- * from another page, and a reload starts over. An answer is worked out at once, then written out a
- * few words at a time, as one from a model would arrive.
+ * from another page, and a reload or signing out starts over. An answer is worked out at once, then
+ * written out a few words at a time, as one from a model would arrive.
  */
 
 export type Message = {
@@ -29,9 +26,11 @@ export type Chat = {
   messages: Message[]
   /** A question has been asked, and nothing of its answer has arrived. */
   thinking: boolean
+  /** Goes up with each person whose it is. */
+  person: number
 }
 
-const EMPTY: Chat = { messages: [], thinking: false }
+const EMPTY: Chat = { messages: [], thinking: false, person: 0 }
 
 let chat = EMPTY
 let count = 0
@@ -39,8 +38,8 @@ let count = 0
 let turn = 0
 const listeners = new Set<() => void>()
 
-function set(next: Chat) {
-  chat = next
+function set(next: Partial<Chat>) {
+  chat = { ...chat, ...next }
   for (const listener of listeners) listener()
 }
 
@@ -59,11 +58,11 @@ export const isBusy = ({ messages, thinking }: Chat) => thinking || messages.at(
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** Asks a question, of the state as it is now. */
-export async function ask(question: string, state: State) {
+/** Asks a question. `answer` is given it with those before it, the last one last. */
+export async function ask(question: string, answer: (asked: string[]) => Answer) {
   if (isBusy(chat)) return
   const asked = chat.messages.filter((message) => message.role === "user").map((message) => message.content)
-  const reply = answer([...asked, question], state)
+  const reply = answer([...asked, question])
   const mine = ++turn
   const isCut = () => mine !== turn
   set({ messages: [...chat.messages, { id: `m${++count}`, role: "user", content: question }], thinking: true })
@@ -101,10 +100,16 @@ export function stop() {
 /** Starts over. Returns a function that brings the conversation back. */
 export function newChat() {
   stop()
-  const before = chat
-  set(EMPTY)
+  const { messages } = chat
+  set({ messages: [] })
   return () => {
     stop()
-    set(before)
+    set({ messages })
   }
+}
+
+/** Starts over for someone else. */
+export function forget() {
+  newChat()
+  set({ person: chat.person + 1 })
 }

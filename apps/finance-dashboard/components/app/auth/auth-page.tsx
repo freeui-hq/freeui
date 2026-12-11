@@ -3,6 +3,9 @@
 import * as React from "react"
 import Link from "next/link"
 
+import { toast } from "@/components/app/toast"
+import { forget } from "@/lib/assistant/chat"
+
 const focus = (element: HTMLElement | null) => element?.focus()
 
 /** What every sign-in page has: a heading, a line under it, a form, and the way to another page. */
@@ -45,6 +48,15 @@ export function AuthLink({ href, children }: { href: string; children: React.Rea
       {children}
     </Link>
   )
+}
+
+/** Takes away what the last person here asked, and any toast that could bring it back. Signing out leads to these pages. */
+export function Forget() {
+  React.useLayoutEffect(() => {
+    forget()
+    toast.dismiss()
+  }, [])
+  return null
 }
 
 /** Starts over on every visit. Next.js keeps a page you leave as you left it, which for these is with a password in it. */

@@ -1,3 +1,4 @@
+import { Forget } from "@/components/app/auth/auth-page"
 import { Horizon } from "@/components/app/horizon"
 import { Logo } from "@/components/app/logo"
 import { APP_NAME } from "@/lib/config"
@@ -6,6 +7,7 @@ import { APP_NAME } from "@/lib/config"
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="relative flex min-h-dvh flex-col lg:grid lg:grid-cols-[minmax(28rem,2fr)_3fr]">
+      <Forget />
       <aside aria-label="Halcyon days" className="flex h-44 shrink-0 lg:order-last lg:h-auto lg:p-3">
         <Horizon className="flex-1 lg:rounded-3xl">
           <p className="h-16 lg:h-auto lg:max-w-lg lg:p-10 lg:pt-52 lg:text-lg/relaxed lg:text-pretty">

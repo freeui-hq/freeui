@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/app/page-header"
 import { toast } from "@/components/app/toast"
 import { PromptComposer } from "@/components/prompt-composer"
 import { Button } from "@/components/ui/button"
+import { answer } from "@/lib/assistant/answer"
 import { ask, isBusy, newChat, stop, useChat } from "@/lib/assistant/chat"
 import { APP_NAME } from "@/lib/config"
 import { useAppState } from "@/lib/store"
@@ -31,7 +32,7 @@ export function Assistant() {
   React.useEffect(focusComposer, [])
 
   function put(question: string) {
-    void ask(question, state)
+    void ask(question, (asked) => answer(asked, state))
     // A question that was chosen leaves the page, so focus goes on to where the next one is typed.
     focusComposer()
   }
@@ -92,6 +93,8 @@ export function Assistant() {
         </ul>
       ) : null}
       <PromptComposer
+        // What someone has typed and not sent goes with them.
+        key={chat.person}
         ref={composer}
         placeholder="Ask a question"
         status={busy ? "streaming" : "idle"}
