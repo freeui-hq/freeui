@@ -70,12 +70,6 @@ const BADGES: Record<Direction, string> = {
   flat: "bg-muted text-muted-foreground",
 }
 
-const LINES: Record<Direction, string> = {
-  up: "var(--positive, var(--primary))",
-  down: "var(--destructive)",
-  flat: "var(--muted-foreground)",
-}
-
 const ARROWS: Record<Direction, string> = {
   up: "M6 9.5v-7M3 5.5l3-3 3 3",
   down: "M6 2.5v7M3 6.5l3 3 3-3",
@@ -116,8 +110,8 @@ function Row({
         <span className="block text-sm font-semibold">{item.symbol}</span>
         <span className="block truncate text-xs text-muted-foreground">{item.name}</span>
       </span>
-      {/* The sparkline takes the colour of the day's change, so each row reads one way at a glance. */}
-      <Sparkline values={item.history} color={LINES[change.direction]} className="h-8" />
+      {/* It is of many days and the change is of one, and the two can go different ways. So it takes no side. */}
+      <Sparkline values={item.history} color="var(--muted-foreground)" className="h-8" />
       <span className="flex flex-col items-end gap-1">
         <NumberTicker value={item.price} format={price} locales={locale} className="text-sm font-medium" />
         <span
