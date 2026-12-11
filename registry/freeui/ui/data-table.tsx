@@ -98,6 +98,14 @@ function compare(a: string | number, b: string | number, collator: Intl.Collator
   )
 }
 
+const subscribeNothing = () => () => {}
+
+/** The order of the rows in the server's HTML, read while React hydrates it. */
+function servedOrder(captionId: string) {
+  if (typeof document === "undefined") return ""
+  return document.getElementById(captionId)?.closest("table")?.dataset.order ?? ""
+}
+
 /**
  * A data table: sortable columns, pages, loading and empty states, and rows that open. On narrow
  * screens it scrolls sideways inside its own frame, with the header and the first column in view.
@@ -158,7 +166,21 @@ export function DataTable<Row>({
   const page = Math.min(view.page, pageCount - 1)
   // The page is always 0 when size is Infinity, and 0 * Infinity is NaN.
   const offset = page === 0 ? 0 : page * size
-  const shown = sorted.slice(offset, offset + size)
+
+  // A browser may sort text another way than the server did, and React must hydrate the rows in the
+  // order they have on the page. So a table sorted by text carries it, as each row's place in rows.
+  const served = React.useSyncExternalStore(
+    subscribeNothing,
+    () => "",
+    () => servedOrder(captionId)
+  )
+  const shown = served
+    ? served
+        .split(" ")
+        .map((place) => rows[Number(place)])
+        .filter((row) => row !== undefined)
+    : sorted.slice(offset, offset + size)
+  const sortsText = sortValue && rows.some((row) => typeof sortValue(row) === "string")
 
   // Whether there is more table than fits, so keyboards need to reach the scroller.
   const [scrollable, setScrollable] = React.useState(false)
@@ -305,7 +327,7 @@ export function DataTable<Row>({
             const content = column.cell(row)
             if (index > 0)
               return (
-                <td key={column.id} className={bodyCellClass(column, index)}>
+                <td key={column.id} suppressHydrationWarning className={bodyCellClass(column, index)}>
                   {content}
                 </td>
               )
@@ -315,11 +337,13 @@ export function DataTable<Row>({
               <th
                 key={column.id}
                 scope="row"
+                suppressHydrationWarning
                 className={cn(bodyCellClass(column, index), "font-normal")}
               >
                 {onRowClick ? (
                   <button
                     type="button"
+                    suppressHydrationWarning
                     onClick={() => onRowClick(row)}
                     className={cn(
                       "-mx-2 -my-1 cursor-pointer rounded-md px-2 py-1 text-start",
@@ -367,6 +391,7 @@ export function DataTable<Row>({
       >
         <table
           ref={tableRef}
+          data-order={sortsText ? shown.map((row) => rows.indexOf(row)).join(" ") : undefined}
           aria-busy={loading || undefined}
           aria-describedby={isEmpty ? emptyId : undefined}
           className="w-full border-separate border-spacing-0"
@@ -396,7 +421,7 @@ export function DataTable<Row>({
                         type="button"
                         onClick={() => sortBy(column)}
                         className={cn(
-                          "group/sort -mx-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 font-medium transition-colors hover:bg-muted hover:text-foreground",
+                          "group/sort -mx-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 font-medium transition-colors hover:bg-muted hover:text-foreground pointer-coarse:h-11",
                           column.align === "end" && "flex-row-reverse",
                           direction && "text-foreground",
                           focusRing
@@ -433,11 +458,11 @@ export function DataTable<Row>({
       {pageCount > 1 && !loading ? (
         <div className="flex items-center justify-between gap-3 border-t px-3 py-2.5 sm:px-4">
           <p className="text-muted-foreground tabular-nums">
-            <span aria-hidden>
+            <span aria-hidden suppressHydrationWarning>
               {count.format(offset + 1)}–{count.format(offset + shown.length)} of{" "}
               {count.format(sorted.length)}
             </span>
-            <span className="sr-only">
+            <span suppressHydrationWarning className="sr-only">
               Rows {count.format(offset + 1)} to {count.format(offset + shown.length)} of{" "}
               {count.format(sorted.length)}
             </span>
@@ -453,7 +478,7 @@ export function DataTable<Row>({
                   aria-disabled={disabled || undefined}
                   onClick={() => goToPage(to === "previous" ? page - 1 : page + 1)}
                   className={cn(
-                    "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border bg-background font-medium shadow-xs transition-colors hover:bg-muted sm:px-2.5",
+                    "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border bg-background font-medium shadow-xs transition-colors hover:bg-muted sm:px-2.5 pointer-coarse:h-11 pointer-coarse:min-w-11",
                     "aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-background",
                     to === "next" && "flex-row-reverse",
                     focusRing

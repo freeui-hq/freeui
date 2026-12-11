@@ -47,16 +47,17 @@ type Position = Holding & {
   gain: { amount: number; cost: number } | null
 }
 
-// Gains keep the text colour, because --primary text falls below 4.5:1 on dark cards. Losses mix
-// the destructive colour toward the text colour, which keeps 4.5:1 in light and dark themes.
+// Gains take the theme's --positive. Without one they keep the text colour, because --primary text
+// falls below 4.5:1 on dark cards. Losses mix the destructive colour toward the text colour, which
+// keeps 4.5:1 in light and dark themes.
 const TONES: Record<Direction, string> = {
-  up: "text-foreground",
+  up: "text-[color:var(--positive,var(--foreground))]",
   down: "text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]",
   flat: "text-muted-foreground",
 }
 
-/** The second line under an amount, its percentage: quiet unless it is a loss. */
-const QUIET: Record<Direction, string> = { up: "text-muted-foreground", down: TONES.down, flat: "text-muted-foreground" }
+/** The second line under an amount, its percentage. A gain's is quiet in a theme without --positive. */
+const QUIET: Record<Direction, string> = { ...TONES, up: "text-[color:var(--positive,var(--muted-foreground))]" }
 
 const ARROWS: Record<Direction, string> = {
   up: "M6 9.5v-7M3 5.5l3-3 3 3",
@@ -80,12 +81,12 @@ function directionOf(value: number, format: Intl.NumberFormat): Direction {
 
 function Signed({ direction, children }: { direction: Direction; children: React.ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1", TONES[direction])}>
+    <span suppressHydrationWarning className={cn("inline-flex items-center gap-1", TONES[direction])}>
       <svg
         viewBox="0 0 12 12"
         fill="none"
         aria-hidden
-        className={cn("size-[0.85em] shrink-0", direction === "up" && "text-primary")}
+        className={cn("size-[0.85em] shrink-0", direction === "up" && "text-[color:var(--positive,var(--primary))]")}
       >
         <path
           d={ARROWS[direction]}
@@ -207,7 +208,11 @@ export function HoldingsTable({
       header: "Value",
       align: "end",
       sortValue: (p) => p.value,
-      cell: (p) => <span className="font-medium">{money.format(p.value)}</span>,
+      cell: (p) => (
+        <span suppressHydrationWarning className="font-medium">
+          {money.format(p.value)}
+        </span>
+      ),
     },
     ...(gains.length
       ? [
@@ -225,7 +230,9 @@ export function HoldingsTable({
                 <span className="inline-flex flex-col items-end">
                   <Signed direction={direction}>{signedMoney.format(p.gain.amount)}</Signed>
                   {p.gain.cost > 0 ? (
-                    <span className={cn("text-xs", QUIET[direction])}>{change.format(p.gain.amount / p.gain.cost)}</span>
+                    <span suppressHydrationWarning className={cn("text-xs", QUIET[direction])}>
+                      {change.format(p.gain.amount / p.gain.cost)}
+                    </span>
                   ) : null}
                 </span>
               )
@@ -239,7 +246,7 @@ export function HoldingsTable({
       align: "end",
       sortValue: (p) => p.weight,
       cell: (p) => (
-        <span className="inline-flex w-14 flex-col items-end gap-1.5">
+        <span suppressHydrationWarning className="inline-flex w-14 flex-col items-end gap-1.5">
           {weightFormat.format(p.weight)}
           <span
             aria-hidden
@@ -268,14 +275,15 @@ export function HoldingsTable({
       )}
       {...props}
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+      {/* The heading's line is 2rem tall, whatever is at its end, so that cards beside each other line up. */}
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-3">
         <div className="min-w-0 flex-1 basis-48">
-          <h2 id={headingId} className="text-sm font-medium">
+          <h2 id={headingId} className="py-1.5 text-sm font-medium">
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
-        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-2 self-start">{actions}</div> : null}
       </div>
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 @lg:flex @lg:gap-x-12">

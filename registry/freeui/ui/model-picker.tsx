@@ -142,13 +142,13 @@ export function ModelPicker({
   React.useLayoutEffect(() => {
     const list = listRef.current
     const trigger = triggerRef.current
-    if (active === null || !list || !trigger) return
+    if (!open || !list || !trigger) return
     // In the top layer, so no overflow or modal dialog clips it. A popover has no size until shown.
     if (typeof list.showPopover === "function" && !list.matches(":popover-open")) list.showPopover()
     const update = () => place(list, trigger)
     update()
     list.focus({ preventScroll: true })
-    list.children[active]?.scrollIntoView({ block: "nearest" })
+    list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" })
 
     // A press or focus anywhere else closes the list and leaves focus where it went.
     const onOutside = (event: Event) => {
@@ -179,7 +179,6 @@ export function ModelPicker({
       document.removeEventListener("pointerdown", onOutside, true)
       document.removeEventListener("focusin", onOutside)
     }
-    // Runs when the list opens or closes, not on every move through it.
   }, [open])
 
   function onListKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {

@@ -35,6 +35,8 @@ export interface AreaChartProps extends Omit<React.ComponentProps<"div">, "child
   height?: number
   /** Value labels on the left. */
   yAxis?: boolean
+  /** The least difference the height stands for, in the values' own units, so that a small change looks small. Without it lines fit the data, however close together it is. */
+  minRange?: number
   /** Horizontal grid lines at each value label. */
   grid?: boolean
   /** A legend above the chart. Defaults to true for two or more series. */
@@ -72,6 +74,8 @@ const DAY = 86_400_000
 const LABEL_GAP = 12
 /** Date labels are 12px text; this overestimates their width so they never touch. */
 const labelWidth = (text: string) => text.length * 7 + 4
+/** The widest tier has no room for more labels than this, however short their text. */
+const MOST_LABELS = 42
 
 // Themes without --chart-N tokens still give each series a distinct colour.
 const FALLBACKS = [
@@ -188,6 +192,8 @@ function fits(indices: number[], columns: Column[], width: number, size: number)
 /**
  * Which dates get a label, and from which plot width. Counting back from the latest date in steps
  * of 1, 2, 4, 8 and so on, each tier takes the smallest step that fits, so wider tiers only add labels.
+ * How many fit depends on the text, which a browser may write longer or shorter than the server did.
+ * React hydrates the same list either way: it also holds the dates with no room, which stay hidden.
  */
 function axisLabels(columns: Column[], size: number) {
   const n = columns.length
@@ -198,15 +204,17 @@ function axisLabels(columns: Column[], size: number) {
     while (picked.length > 1 && columns[picked[0]!]!.x > 0 && columns[picked[0]!]!.x * width < size / 2) picked.shift()
     return picked
   }
+  let smallest = 1
+  while (n / smallest > MOST_LABELS) smallest *= 2
   const shownFrom = new Map<number, string>()
   for (const tier of TIERS) {
-    let step = 1
+    let step = smallest
     while (step < n && !fits(every(step, tier.width), columns, tier.width, size)) step *= 2
     const picked = every(step, tier.width)
     if (!fits(picked, columns, tier.width, size)) continue
     for (const i of picked) if (!shownFrom.has(i)) shownFrom.set(i, tier.show)
   }
-  return shownFrom
+  return every(smallest, Infinity).map((index) => ({ index, show: shownFrom.get(index) }))
 }
 
 /**
@@ -221,6 +229,7 @@ export function AreaChart({
   formatValue,
   formatDate,
   height = 240,
+  minRange = 0,
   yAxis = true,
   grid = true,
   legend,
@@ -271,6 +280,12 @@ export function AreaChart({
     if (variant === "area") {
       min = Math.min(min, 0)
       max = Math.max(max, 0)
+    }
+    // Values closer together than minRange sit in the middle of it.
+    if (max - min < minRange) {
+      const middle = (min + max) / 2
+      min = middle - minRange / 2
+      max = middle + minRange / 2
     }
     const ticks = values.length
       ? niceTicks(min, max, Math.max(2, Math.round((plotHeight - TOP) / 56)))
@@ -331,14 +346,12 @@ export function AreaChart({
       ticks,
       y,
       zero,
-      labels: [...axisLabels(columns, size)]
-        .sort(([a], [b]) => a - b)
-        .map(([index, show]) => ({ index, show, text: texts[index]! })),
+      labels: axisLabels(columns, size).map((label) => ({ ...label, text: texts[label.index]! })),
       tickText: formatValue ?? ((n: number) => compact.format(n)),
       valueText: formatValue ?? ((n: number) => full.format(n)),
       dateText: formatDate ?? dates.full,
     }
-  }, [series, variant, height, formatValue, formatDate, currency, locale])
+  }, [series, variant, height, minRange, formatValue, formatDate, currency, locale])
 
   const { plotHeight, columns, lines, ticks, y } = chart
   const count = columns.length
@@ -465,6 +478,7 @@ export function AreaChart({
           {ticks.map((tick) => (
             <span
               key={tick}
+              suppressHydrationWarning
               className="col-start-1 row-start-1 self-start leading-4 whitespace-nowrap"
               style={{ marginTop: `calc(${round(y(tick))}px - 0.5rem)` }}
             >
@@ -478,6 +492,7 @@ export function AreaChart({
         ref={plotRef}
         role="group"
         aria-roledescription="chart"
+        suppressHydrationWarning
         aria-label={label}
         aria-describedby={count ? `${id}-hint` : undefined}
         tabIndex={count ? 0 : undefined}
@@ -632,6 +647,8 @@ export function AreaChart({
 
       {yAxis ? <span aria-hidden /> : null}
       <div
+        // React keeps the server's class names, which fit the server's text. The key gives new text new labels.
+        key={JSON.stringify(chart.labels)}
         aria-hidden
         className="text-muted-foreground @container relative"
         style={{ height: X_AXIS }}
@@ -641,11 +658,12 @@ export function AreaChart({
           return (
             <span
               key={at}
+              suppressHydrationWarning
               className={cn(
                 "absolute top-1.5 leading-4 whitespace-nowrap",
                 x !== 0 && x !== 1 && "-translate-x-1/2",
                 x === 1 && "-translate-x-full",
-                show && `hidden ${show}`
+                show !== "" && cn("hidden", show)
               )}
               style={{ left: `${x * 100}%` }}
             >
@@ -666,7 +684,7 @@ export function AreaChart({
           </p>
           <div className="sr-only">
             <table>
-              <caption>{label}</caption>
+              <caption suppressHydrationWarning>{label}</caption>
               <thead>
                 <tr>
                   <th scope="col">Date</th>
@@ -680,11 +698,15 @@ export function AreaChart({
               <tbody>
                 {columns.map((column, c) => (
                   <tr key={column.time}>
-                    <th scope="row">{chart.dateText(column.date)}</th>
+                    <th scope="row" suppressHydrationWarning>
+                      {chart.dateText(column.date)}
+                    </th>
                     {lines.map((line) => {
                       const value = line.values[c]
                       return (
-                        <td key={line.id}>{value === undefined ? "" : chart.valueText(value)}</td>
+                        <td key={line.id} suppressHydrationWarning>
+                          {value === undefined ? "" : chart.valueText(value)}
+                        </td>
                       )
                     })}
                   </tr>

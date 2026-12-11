@@ -47,7 +47,7 @@ Starting an app? [Halcyon](./apps/finance-dashboard) is a complete finance dashb
 npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/freeui/tree/main/apps/finance-dashboard
 ```
 
-The other templates work the same way as the landing page: `ai-product` and `portfolio` replace the home page, `changelog-page` adds `app/changelog`, and `docs-site` adds `app/docs`. To restyle everything at once, pick a colour, greys and corners at [freeui.dev/themes](https://freeui.dev/themes) and paste the CSS it gives you into `globals.css`.
+The other templates work the same way as the landing page: `ai-product`, `portfolio` and `studio` replace the home page, `changelog-page` adds `app/changelog`, and `docs-site` adds `app/docs`. To restyle everything at once, pick a colour, greys and corners at [freeui.dev/themes](https://freeui.dev/themes) and paste the CSS it gives you into `globals.css`.
 
 Blocks and templates that show people or photos come with sample images. They are AI-generated, so nobody in them is real, and they load from freeui.dev until you swap in your own.
 
@@ -60,13 +60,13 @@ Blocks and templates that show people or photos come with sample images. They ar
 
 ## What's inside
 
-**Templates:** SaaS Landing Page, AI Product Page, Event, Mobile App, Portfolio, Changelog Page, Blog, Docs Site, AI Chat App. One command writes the pages and installs every block they use.
+**Templates:** SaaS Landing Page, AI Product Page, Event, Mobile App, Portfolio, Studio, Changelog Page, Blog, Docs Site, AI Chat App. One command writes the pages and installs every block they use.
 
-**Blocks:** Floating Navbar, Hero with Grid, Hero with Product Showcase, Hero with Prompt, App Showcase, Logo Marquee, Features Bento, Features with Tabs, Scroll Story, Stats with Ticker, Testimonials Wall, Pricing with Toggle, Comparison Table, FAQ with Accordion, Waitlist Sign-up, Newsletter Sign-up, Contact Form, Sign-in Card, Chat Thread, Prompt Composer, AI Answer, Agent Steps, Voice Mode, Dashboard Shell, Cash Flow, Spending Breakdown, Stat Cards, Watchlist, Transactions Table, Accounts Overview, Budget Progress, Upcoming Bills, Portfolio Performance, Holdings, Changelog Timeline, Blog Cards, Article, Docs Shell, Team Grid, Event Schedule, Bento Gallery, Call to Action with Aurora, Footer with Columns, Not Found with Scramble.
+**Blocks:** Floating Navbar, Hero with Grid, Hero with Product Showcase, Hero with Prompt, App Showcase, Hero with Statement, Logo Marquee, Features Bento, Features with Tabs, Scroll Story, Services List, Stats with Ticker, Testimonials Wall, Pricing with Toggle, Comparison Table, FAQ with Accordion, Waitlist Sign-up, Newsletter Sign-up, Contact Form, Sign-in Card, Chat Thread, Prompt Composer, AI Answer, Agent Steps, Voice Mode, Dashboard Shell, Cash Flow, Spending Breakdown, Stat Cards, Watchlist, Transactions Table, Accounts Overview, Budget Progress, Upcoming Bills, Portfolio Performance, Holdings, Changelog Timeline, Blog Cards, Article, Case Study, Docs Shell, Team Grid, Event Schedule, Bento Gallery, Work Grid, Call to Action with Aurora, Footer with Columns, Not Found with Scramble.
 
-**Components:** Shine Button, Copy Button, Async Button, Hold to Confirm Button, Text Reveal, Number Ticker, Text Shimmer, Scramble Text, Typewriter Text, Aurora Background, Grid Background, Noise Background, Beams Background, Mesh Gradient, Dither Background, Spotlight Card, Tilt Card, Image Compare, Flip Card, Reveal, Magnetic, Parallax, Scroll Progress, Segmented Control, Animated Tabs, Dock, OTP Field, Animated Input, Bar Chart, Donut Chart, Area Chart, Sparkline, Data Table, Animated Tooltip, Toast Stack, Command Palette, Marquee, Animated Accordion, Streaming Text, Model Picker, Voice Orb.
+**Components:** Shine Button, Copy Button, Async Button, Hold to Confirm Button, Text Reveal, Number Ticker, Text Shimmer, Scramble Text, Typewriter Text, Aurora Background, Grid Background, Noise Background, Beams Background, Mesh Gradient, Dither Background, Shader Background, Contour Background, Silk Background, Ripple Grid, Spotlight Card, Tilt Card, Image Compare, Flip Card, Reveal, Magnetic, Parallax, Scroll Progress, Page Transition, Segmented Control, Animated Tabs, Dock, OTP Field, Animated Input, Bar Chart, Donut Chart, Area Chart, Sparkline, Data Table, Animated Tooltip, Toast Stack, Command Palette, Marquee, Animated Accordion, Streaming Text, Model Picker, Voice Orb.
 
-The blocks share one fictional product, Kite, so they sit together on one page. SaaS Landing Page is that page; the other templates show the same blocks as an AI product, a changelog and more.
+Most blocks share one fictional product, Kite, so they sit together on one page. SaaS Landing Page is that page; other templates show the same blocks as an AI product, a changelog and more.
 
 ## Develop
 

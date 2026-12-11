@@ -38,7 +38,7 @@ const rows: {
 ]
 
 const TONES: Record<Tone, string> = {
-  good: "text-primary",
+  good: "text-[color:var(--positive,var(--primary))]",
   bad: "text-destructive",
   flat: "text-muted-foreground",
 }

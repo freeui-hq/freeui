@@ -140,6 +140,15 @@ export const recipes: PageRecipe[] = [
     notes: "Start from the template. Choose each gallery span by the image's shape, and use the FAQ for how you work: process, price and time zones.",
   },
   {
+    id: "studio",
+    title: "Studio or agency",
+    description: "The site of a design studio, an agency or a freelancer, where the work does the talking.",
+    blocks: ["hero-statement", "work-grid", "services-list", "case-study"],
+    template: "studio",
+    notes:
+      "Start from the template and put your projects in app/work/projects.ts. Case Study has a page of its own for each project, not a place on the home page. To have a picture grow from the grid into its case study, give Work Grid and Case Study the same ids, pass both morph and link={Link}, and wrap what each page returns in Page Transition.",
+  },
+  {
     id: "waitlist",
     title: "Waitlist page",
     description: "A page for a product that is not out yet: one promise and one email field.",

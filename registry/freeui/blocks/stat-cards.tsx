@@ -44,15 +44,16 @@ const FORMATS: Record<NonNullable<StatCard["format"]>, (value: number, currency:
 
 const CHANGE: Intl.NumberFormatOptions = { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }
 
-// The text is mixed toward the foreground, so it keeps 4.5:1 on its tint in light and dark themes.
+// Good news takes the theme's --positive, or --primary where it has none. The text is mixed toward the
+// foreground, so it keeps 4.5:1 on its tint in light and dark themes.
 const BADGES: Record<Tone, string> = {
-  good: "bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] text-[color-mix(in_srgb,var(--primary)_75%,var(--foreground))]",
+  good: "bg-[color-mix(in_srgb,var(--positive,var(--primary))_10%,var(--card))] text-[color-mix(in_srgb,var(--positive,var(--primary))_75%,var(--foreground))]",
   bad: "bg-[color-mix(in_srgb,var(--destructive)_10%,var(--card))] text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]",
   neutral: "bg-muted text-muted-foreground",
 }
 
 const LINES: Record<Tone, string> = {
-  good: "var(--primary)",
+  good: "var(--positive, var(--primary))",
   bad: "var(--destructive)",
   neutral: "var(--muted-foreground)",
 }
@@ -74,7 +75,8 @@ function changeOf(change: number | undefined, locale: string) {
   const amount = new Intl.NumberFormat(locale, CHANGE).format(Math.abs(change))
   return {
     direction,
-    text: parts.map((part) => part.value).join(""),
+    // A true minus sign is as wide as the plus.
+    text: parts.map((part) => part.value.replace("-", "−")).join(""),
     spoken: direction === "flat" ? WORDS.flat : `${WORDS[direction]} ${amount}`,
   }
 }
@@ -106,7 +108,9 @@ export function StatCards({ stats, currency = "USD", locale = "en-US", className
               data-slot="stat-card"
               className="flex min-w-0 flex-col rounded-2xl border bg-card p-5 text-card-foreground"
             >
-              <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+              <dt suppressHydrationWarning className="text-sm text-muted-foreground">
+                {stat.label}
+              </dt>
               {/* On its own line, so the value growing as it rolls moves nothing else. */}
               <dd className="mt-1.5 text-2xl font-semibold tracking-tight">
                 <NumberTicker
@@ -135,15 +139,26 @@ export function StatCards({ stats, currency = "USD", locale = "en-US", className
                         strokeLinejoin="round"
                       />
                     </svg>
-                    <span aria-hidden>{change.text}</span>
-                    <span className="sr-only">{change.spoken}</span>
+                    <span aria-hidden suppressHydrationWarning>
+                      {change.text}
+                    </span>
+                    <span suppressHydrationWarning className="sr-only">
+                      {change.spoken}
+                    </span>
                   </span>
-                  {stat.changeLabel ? <span>{stat.changeLabel}</span> : null}
+                  {stat.changeLabel ? <span suppressHydrationWarning>{stat.changeLabel}</span> : null}
                 </dd>
               ) : null}
               {stat.trend?.length ? (
                 <dd className="mt-auto pt-4">
-                  <Sparkline values={stat.trend} variant="area" color={LINES[tone]} label={stat.label} className="h-10" />
+                  <Sparkline
+                    values={stat.trend}
+                    variant="area"
+                    color={LINES[tone]}
+                    label={stat.label}
+                    suppressHydrationWarning
+                    className="h-10"
+                  />
                 </dd>
               ) : null}
             </div>

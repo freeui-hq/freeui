@@ -112,7 +112,7 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
             <Code>npx shadcn@latest init</Code>). It writes{" "}
             {files.map((file, i) => (
               <span key={file.target}>
-                {i > 0 ? " and " : null}
+                {i === 0 ? null : i < files.length - 1 ? ", " : " and "}
                 <Code>{file.target}</Code>
               </span>
             ))}
@@ -145,6 +145,12 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
         )}
       </Section>
 
+      {entry.usage ? (
+        <Section id="usage" title="How to use it">
+          <CodeBlock code={entry.usage} />
+        </Section>
+      ) : null}
+
       {isTemplate ? (
         <Section id="inside" title="What's inside">
           <ul className="grid gap-2 sm:grid-cols-2">
@@ -164,7 +170,11 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
       ) : null}
 
       <Section id="when-to-use" title="When to use it">
-        <p className="max-w-2xl leading-7 text-muted-foreground">{entry.whenToUse}</p>
+        <div className="flex max-w-2xl flex-col gap-4 leading-7 text-muted-foreground">
+          {entry.whenToUse.split("\n\n").map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
       </Section>
 
       {entry.props?.length ? (

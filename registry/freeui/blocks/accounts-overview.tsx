@@ -97,9 +97,10 @@ const SKINS: Record<PaymentCard["kind"], { label: string; text: string; ink: str
 
 const CHANGE: Intl.NumberFormatOptions = { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }
 
-// The text is mixed toward the foreground, so it keeps 4.5:1 on its tint in light and dark themes.
+// Good news takes the theme's --positive, or --primary where it has none. The text is mixed toward the
+// foreground, so it keeps 4.5:1 on its tint in light and dark themes.
 const BADGES: Record<Tone, string> = {
-  good: "bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] text-[color-mix(in_srgb,var(--primary)_75%,var(--foreground))]",
+  good: "bg-[color-mix(in_srgb,var(--positive,var(--primary))_10%,var(--card))] text-[color-mix(in_srgb,var(--positive,var(--primary))_75%,var(--foreground))]",
   bad: "bg-[color-mix(in_srgb,var(--destructive)_10%,var(--card))] text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]",
   neutral: "bg-muted text-muted-foreground",
 }
@@ -123,7 +124,8 @@ function changeOf(change: number | undefined, locale: string) {
   const amount = new Intl.NumberFormat(locale, CHANGE).format(Math.abs(change))
   return {
     direction,
-    text: parts.map((part) => part.value).join(""),
+    // A true minus sign is as wide as the plus.
+    text: parts.map((part) => part.value.replace("-", "−")).join(""),
     spoken: direction === "flat" ? WORDS.flat : `${WORDS[direction]} ${amount}`,
   }
 }
@@ -203,8 +205,12 @@ function ChangeBadge({ change, goodWhen, locale }: { change: number | undefined;
           strokeLinejoin="round"
         />
       </svg>
-      <span aria-hidden>{shown.text}</span>
-      <span className="sr-only">{shown.spoken}</span>
+      <span aria-hidden suppressHydrationWarning>
+        {shown.text}
+      </span>
+      <span suppressHydrationWarning className="sr-only">
+        {shown.spoken}
+      </span>
     </span>
   )
 }
@@ -230,7 +236,9 @@ function CardFace({ card, account, locale }: { card: PaymentCard; account: strin
     `expires ${expiryOf(card.expires, locale)}${card.frozen ? ", frozen" : ""}.`
   return (
     <li className="min-w-0">
-      <p className="sr-only">{spoken}</p>
+      <p suppressHydrationWarning className="sr-only">
+        {spoken}
+      </p>
       <div
         aria-hidden
         data-slot="payment-card"
@@ -349,14 +357,15 @@ export function AccountsOverview({
       )}
       {...props}
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+      {/* The heading's line is 2rem tall, whatever is at its end, so that cards beside each other line up. */}
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-3">
         <div className="min-w-0 flex-1 basis-48">
-          <h2 id={headingId} className="text-sm font-medium">
+          <h2 id={headingId} className="py-1.5 text-sm font-medium">
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
-        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-2 self-start">{actions}</div> : null}
       </div>
 
       <div className={cn("grid gap-8", cards.length > 0 && "@3xl:grid-cols-[minmax(0,1fr)_18rem]")}>
@@ -421,6 +430,7 @@ export function AccountsOverview({
                           {limit === null ? null : (
                             <div className="col-span-2">
                               <div
+                                suppressHydrationWarning
                                 role="meter"
                                 aria-labelledby={row.nameId}
                                 aria-valuemin={0}
@@ -436,16 +446,19 @@ export function AccountsOverview({
                                 <UsageBar used={owed} limit={limit} />
                               </div>
                               <p className="mt-1.5 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
-                                <span>
+                                <span suppressHydrationWarning>
                                   {used} of {format(limit)} limit used
                                 </span>
                                 {owed > limit ? (
-                                  <span className="inline-flex items-center gap-1 font-medium text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]">
+                                  <span
+                                    suppressHydrationWarning
+                                    className="inline-flex items-center gap-1 font-medium text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]"
+                                  >
                                     <WarningIcon />
                                     {format(owed - limit)} over the limit
                                   </span>
                                 ) : (
-                                  <span>{format(limit - owed)} available</span>
+                                  <span suppressHydrationWarning>{format(limit - owed)} available</span>
                                 )}
                               </p>
                             </div>

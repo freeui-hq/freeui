@@ -40,20 +40,16 @@ FreeUI wins on three things: everything is free (blocks and templates included),
 - [x] Three more templates with the blocks they are built from: Event (Event Schedule), Mobile App (App Showcase) and Blog (Article).
 - [x] Block previews in the docs render Desktop at the lg breakpoint, scaled to fit, so blocks show their desktop layout.
 
-## Next (1.2)
+## Done: backgrounds, page transitions and a studio (1.2)
 
-Proposed for 1.1 and left out of its plan, so still open:
-
-- [ ] A studio or agency template.
-- [ ] Page transitions between routes, with a reduced-motion fallback.
-- [ ] More WebGL backgrounds alongside Mesh Gradient and Dither Background.
-- [ ] Call to Action with Aurora taking two equal actions, such as both app stores.
-
-Added since:
-
+- [x] A studio or agency template: Studio, with Hero with Statement, Work Grid, Services List and Case Study.
+- [x] Page transitions between routes, with a reduced-motion fallback: Page Transition, with covers that grow into the next page.
+- [x] More WebGL backgrounds: Contour Background, Silk Background, Ripple Grid, and Shader Background to write your own on.
+- [x] Call to Action with Aurora taking two equal actions, such as both app stores.
 - [x] Five Charts and data components (Bar Chart, Donut Chart, Area Chart, Sparkline, Data Table) and eleven Dashboards blocks.
 - [x] Halcyon, a complete finance dashboard made of them, as a project of its own in `apps/finance-dashboard`. It took the place of the six-page template of the same name.
-- [ ] Numbers and dates that format the same on the server and in the browser outside en-US. Today a non-US `locale` can differ between Node's and the browser's Intl data, which React reports as a hydration mismatch.
+- [x] Numbers and dates outside en-US: the server and the browser can format them differently, and neither is thrown away. `tests/hydration.spec.ts` holds every preview to it.
+- [x] What building a whole app with the blocks turned up: cards that line up, 44px to press on a touch screen, and charts that keep a small change looking small.
 
 ## Later: community
 

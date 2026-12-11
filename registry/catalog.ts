@@ -40,6 +40,8 @@ export type RegistryEntry = {
   uses?: string[]
   /** When to reach for it, written for people and for AI agents choosing between items. */
   whenToUse: string
+  /** How an app uses it, in code, where the example cannot show it, such as what goes in which file. */
+  usage?: string
   props?: PropDoc[]
   tags?: string[]
   /** Preview stage height in px for the docs. A block with one previews in a frame of that height and scrolls inside it, for blocks that pin or follow the scroll. */
@@ -107,6 +109,15 @@ const classNameProp: PropDoc = {
   type: "string",
   description: "Extra classes, merged last so they win.",
 }
+
+// What every locale prop's description goes on to say, with the second where there are dates.
+const localeNote =
+  "Text keeps the server's formatting until it changes, then takes the browser's, which can differ a little. A locale the browser does not have, such as Icelandic in Chrome, changes from one style to the other."
+const dateNote =
+  "Saudi dates are Gregorian on the server and Islamic in Safari, unless you pass ar-SA-u-ca-gregory."
+
+// What whenToUse goes on to say where gains or money in have a colour.
+const positiveNote = "If your theme defines --positive, such as a green, gains and money in take it."
 
 export const registry: RegistryEntry[] = [
   // ─── Buttons ──────────────────────────────────────────────────────────────
@@ -196,11 +207,12 @@ export const registry: RegistryEntry[] = [
     example: example("hold-button"),
     dependencies: ["motion"],
     whenToUse:
-      "Actions that are hard to undo, such as deleting a project or publishing to every customer, where a confirmation dialog would be heavier. Say it in the label (\"Hold to delete\"). Space and Enter work the same way as a pointer, and touch long-presses do not open the context menu. For ordinary actions use a normal button.",
+      "Actions that are hard to undo, such as deleting a project or publishing to every customer, where a confirmation dialog would be heavier. Say it in the label (\"Hold to delete\"). Space and Enter work the same way as a pointer, and touch long-presses do not open the context menu. A press from a screen reader or voice control, which cannot hold, asks for another. For ordinary actions use a normal button.",
     props: [
       { name: "onConfirm", type: "() => void", description: "Called once the hold completes." },
       { name: "duration", type: "number", default: "1200", description: "Milliseconds the button must be held." },
       { name: "confirmedLabel", type: "ReactNode", default: '"Done"', description: "Label once confirmed." },
+      { name: "againLabel", type: "ReactNode", default: '"Press again to confirm"', description: "Label once a screen reader or voice control, which cannot hold, has pressed it. Their next press confirms." },
       { name: "resetAfter", type: "number | null", default: "1600", description: "Milliseconds before it resets. null keeps it confirmed." },
       { name: "variant", type: '"default" | "destructive"', default: '"default"', description: "Primary fill, or the destructive colour." },
       classNameProp,
@@ -254,7 +266,7 @@ export const registry: RegistryEntry[] = [
         type: "Intl.LocalesArgument",
         default: '"en-US"',
         description:
-          "Locale used for formatting. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+          `Locale used for formatting. ${localeNote} Digits other than 0 to 9, such as Arabic ones, slide into place instead of rolling.`,
       },
       classNameProp,
     ],
@@ -412,8 +424,9 @@ export const registry: RegistryEntry[] = [
     category: "backgrounds",
     file: ui("mesh-gradient"),
     example: example("mesh-gradient"),
+    uses: ["shader-background"],
     whenToUse:
-      "A rich, moving backdrop for one hero or call-to-action panel per page. Wrap the content in it and keep text on a calm area or on a soft scrim of the background colour. The server renders the same colours as a CSS gradient, and that gradient stays where WebGL is missing. The flow pauses off screen and holds still for visitors who prefer reduced motion. Pass two to five colours to leave the theme palette. For a CSS-only wash that also works in Server Components, use Aurora Background.",
+      "A rich, moving backdrop for one hero or call-to-action panel per page. Wrap the content in it and keep text on a calm area or on a soft scrim of the background colour. The server renders the same colours as a CSS gradient, and that gradient stays where WebGL is missing. The flow pauses off screen and holds still for visitors who prefer reduced motion. Pass two to five colours to leave the theme palette. For a backdrop that text can sit on anywhere, use Contour Background; for one strong colour under text-primary-foreground, use Silk Background; for a CSS-only wash that also works in Server Components, use Aurora Background.",
     props: [
       {
         name: "colors",
@@ -436,8 +449,9 @@ export const registry: RegistryEntry[] = [
     category: "backgrounds",
     file: ui("dither-background"),
     example: example("dither-background"),
+    uses: ["shader-background"],
     whenToUse:
-      "A retro, print-like texture behind one hero or section break per page, the crisp counterpart to Mesh Gradient. Wrap the content in it. The dots are a light tint of --primary over --background, so foreground text stays readable on top. Each cell is pixelSize CSS pixels, snapped to whole device pixels, so it stays a sharp square at any pixel ratio or zoom. The server renders an even pattern of the same dots in CSS, and that pattern stays where WebGL is missing. The field pauses off screen and holds still for visitors who prefer reduced motion. For soft, flowing colour use Mesh Gradient; for a static dot grid that works in Server Components, use Grid Background.",
+      "A retro, print-like texture behind one hero or section break per page, the crisp counterpart to Mesh Gradient. Wrap the content in it. The dots are a light tint of --primary over --background, so foreground text stays readable on top. Each cell is pixelSize CSS pixels, snapped to whole device pixels, so it stays a sharp square at any pixel ratio or zoom. The server renders an even pattern of the same dots in CSS, and that pattern stays where WebGL is missing. The field pauses off screen and holds still for visitors who prefer reduced motion. For soft, flowing colour use Mesh Gradient; for fine lines in place of dots, use Contour Background; for dots that move only when the visitor does, use Ripple Grid; for a static dot grid that works in Server Components, use Grid Background.",
     props: [
       { name: "pixelSize", type: "number", default: "3", description: "CSS pixels per dither cell. Cells snap to whole device pixels, so they stay square and sharp." },
       { name: "speed", type: "number", default: "1", description: "How fast the field moves. 0 holds it still." },
@@ -447,6 +461,106 @@ export const registry: RegistryEntry[] = [
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
     ],
     tags: ["dither", "pixel", "retro", "webgl", "shader", "hero", "decorative"],
+  },
+  {
+    name: "shader-background",
+    kind: "component",
+    title: "Shader Background",
+    description: "A WebGL background drawn by one GLSL function you write, in your theme's colours, with your content on top.",
+    category: "backgrounds",
+    file: ui("shader-background"),
+    example: example("shader-background"),
+    whenToUse:
+      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, draws as finely as the screen does, up to two dots a CSS pixel, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, keep text on a calm area and use one per page. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour, Dither Background for crisp dots, Contour Background for map lines, Silk Background for folds of cloth or Ripple Grid for dots that answer the pointer. For CSS only, use Aurora Background.",
+    props: [
+      {
+        name: "paint",
+        type: "string",
+        description:
+          "WebGL 1 GLSL that defines vec3 paint(vec2 p): the colour at p, in CSS pixels from the top left. It can read u_size (the box in CSS pixels), u_time (seconds, times speed), u_colors[COLORS] (your colours) and u_pixel (CSS pixels per drawn pixel, for sharp edges), and call hash(vec2) (random, 0 to 1) and noise(vec2) (smooth hills about one unit wide, -1 to 1).",
+      },
+      { name: "colors", type: "string[]", description: "CSS colours for u_colors, such as var(--primary). They follow the theme. Transparency is dropped, so mix a see-through colour into the background first." },
+      {
+        name: "values",
+        type: "Record<string, number | number[]> | ((time: number) => Record<string, number | number[]>)",
+        description:
+          "Numbers for uniforms that paint declares itself, by name: one for a float, an array for a vector. Pass a function to work them out from u_time before each frame.",
+      },
+      { name: "speed", type: "number", default: "1", description: "Seconds of u_time per second. 0 holds it still." },
+      { name: "pixelSize", type: "number", description: "Draws in squares of this many CSS pixels, snapped to whole device pixels. Leave it out for full detail." },
+      { name: "fallback", type: "CSSProperties", description: "The first paint in CSS, which stays where WebGL is missing." },
+      classNameProp,
+      { name: "children", type: "ReactNode", description: "Content shown above the picture." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
+    ],
+    tags: ["webgl", "shader", "glsl", "hero", "decorative"],
+  },
+  {
+    name: "contour-background",
+    kind: "component",
+    title: "Contour Background",
+    description: "Contour lines of a slowly drifting land behind your content, as on a survey map, drawn with WebGL in a tint of your theme colour.",
+    category: "backgrounds",
+    file: ui("contour-background"),
+    example: example("contour-background"),
+    uses: ["shader-background"],
+    whenToUse:
+      "A calm, precise backdrop for one hero or section per page, at home with maps, travel, planning and data. Wrap the content in it and set the text in text-foreground, which reads at 4.5:1 or better on every line; muted text does not. The server renders the lines as rings in CSS, the hills rise out of them once, and the rings stay where WebGL is missing. The land pauses off screen and holds still for visitors who prefer reduced motion. For straight lines that stay still and work in Server Components, use Grid Background; for soft, flowing colour, use Mesh Gradient.",
+    props: [
+      { name: "spacing", type: "number", default: "26", description: "CSS pixels between lines, about: steep ground draws them closer, flat ground further apart." },
+      { name: "speed", type: "number", default: "1", description: "How fast the land drifts. 0 holds it still." },
+      { name: "lineWidth", type: "number", default: "1", description: "CSS pixels across a line. Every fifth line is a third wider." },
+      classNameProp,
+      { name: "children", type: "ReactNode", description: "Content shown above the lines." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
+    ],
+    tags: ["topographic", "map", "lines", "webgl", "shader", "hero", "decorative"],
+  },
+  {
+    name: "silk-background",
+    kind: "component",
+    title: "Silk Background",
+    description: "Folds of silk in your theme colour behind your content, moving in a slow draught and lit from one side, drawn with WebGL.",
+    category: "backgrounds",
+    file: ui("silk-background"),
+    example: example("silk-background"),
+    uses: ["shader-background"],
+    whenToUse:
+      "The one panel a page is remembered by: a closing call to action, a hero or the top plan. Wrap the content in it and set the text in text-primary-foreground. The cloth takes its hue from --primary and is deep under light text and pale under dark, so that text reads on all of it, at 4.5:1 or better in FreeUI's theme and in each of shadcn/ui's. With colors of your own, check that the text reads on each of them. The cloth is strong, so use one per page. The server renders the same folds as a CSS gradient, the draught bends them, and the gradient stays where WebGL is missing. The cloth pauses off screen and holds still for visitors who prefer reduced motion. For soft colour under text in text-foreground, use Mesh Gradient.",
+    props: [
+      {
+        name: "colors",
+        type: "[cloth: string, sheen: string, shadow?: string]",
+        description: "CSS colours for the cloth, its sheen and its shadow. A shadow left out is a darker cloth. Defaults take the hue of --primary, at lightnesses that text-primary-foreground reads on.",
+      },
+      { name: "speed", type: "number", default: "1", description: "How fast the cloth moves. 0 holds it still." },
+      { name: "scale", type: "number", default: "1", description: "The size of the folds. 2 is twice as large." },
+      classNameProp,
+      { name: "children", type: "ReactNode", description: "Content shown above the cloth." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
+    ],
+    tags: ["satin", "cloth", "folds", "webgl", "shader", "hero", "cta", "decorative"],
+  },
+  {
+    name: "ripple-grid",
+    kind: "component",
+    title: "Ripple Grid",
+    description: "A still dot grid that answers the pointer with a faint wake and a press with a ring, drawn with WebGL in your theme colour.",
+    category: "backgrounds",
+    file: ui("ripple-grid"),
+    example: example("ripple-grid"),
+    uses: ["shader-background"],
+    whenToUse:
+      "For a hero or an empty canvas that should respond to the visitor without moving by itself. At rest it is a quiet grid and nothing runs. Wrap the content in it: links and fields work as usual, and on a touch screen a press sends out a ring and the page still scrolls. The rings are decoration, so let nothing depend on them: keyboard users, visitors who prefer reduced motion and browsers without WebGL see the still grid. Set the text in text-foreground, which reads at 4.5:1 or better while a ring passes. For dots that never move and work in Server Components, use Grid Background; for a field that moves by itself, use Dither Background.",
+    props: [
+      { name: "gap", type: "number", default: "20", description: "CSS pixels from one dot to the next." },
+      { name: "dotSize", type: "number", default: "2", description: "CSS pixels across a dot at rest. A ring grows dots to as much as three times this." },
+      { name: "strength", type: "number", default: "1", description: "How high the rings lift the dots, from 0 (a still grid) to 1." },
+      classNameProp,
+      { name: "children", type: "ReactNode", description: "Content shown above the grid." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, applied to the root." },
+    ],
+    tags: ["dots", "interactive", "pointer", "webgl", "shader", "hero", "decorative"],
   },
 
   // ─── Cards ────────────────────────────────────────────────────────────────
@@ -629,6 +743,62 @@ export const registry: RegistryEntry[] = [
     ],
     tags: ["scroll", "progress", "reading", "article", "spring"],
   },
+  {
+    name: "page-transition",
+    kind: "component",
+    title: "Page Transition",
+    description: "Animates the change from one page to the next with one of five presets, and lets a cover on one page grow into its place on the next.",
+    category: "motion",
+    file: ui("page-transition"),
+    example: example("page-transition"),
+    whenToUse:
+      "A site whose pages should feel like one place, such as a portfolio, a blog or a marketing site. Skip it in an app people work in all day, or use fade there. For content that enters as it scrolls into view, use Reveal. To switch views inside a page, use Animated Tabs.\n\nIn a Next.js app, wrap what each page.tsx returns in one PageTransition, leave the header and footer in layout.tsx and link the pages with next/link. It has to be in the page. A layout stays mounted, so nothing plays there; app/template.tsx misses the move from /work/one to /work/two; and a wrapper keyed by the pathname throws away the pages Next.js keeps ready, with what people typed in them. A loading.tsx needs no wrapper. On links that lead back, transitionTypes={[\"nav-back\"]} has slide and wipe play the other way.\n\nTo grow a cover into the next page, put it in a SharedElement of the same name on both. The next page has to show it right away, not after a loading state. It passes over a sticky header unless that has data-fui-still. Whatever else the pages share stays still, above the moving page.\n\nThe browser's Back and Forward stay instant, clicks land while it plays, and reduced motion gets a short crossfade. It needs React 19.3, which the App Router of Next.js 16.5 includes; with an older React, or in a browser without view transitions, pages change as usual. Another router has to change pages inside startTransition.",
+    usage: `// app/page.tsx
+import Link from "next/link"
+
+import { PageTransition, SharedElement } from "@/components/ui/page-transition"
+
+export default function Stories() {
+  return (
+    <PageTransition preset="rise">
+      <Link href="/spring">
+        <SharedElement name="spring" className="aspect-4/5 overflow-hidden rounded-xl">
+          <Cover />
+        </SharedElement>
+        Spring release
+      </Link>
+    </PageTransition>
+  )
+}
+
+// app/spring/page.tsx, with the same imports. The cover grows out of the one above.
+export default function Spring() {
+  return (
+    <PageTransition preset="rise">
+      <Link href="/" transitionTypes={["nav-back"]}>
+        All stories
+      </Link>
+      <SharedElement name="spring" className="aspect-5/2 overflow-hidden rounded-xl">
+        <Cover />
+      </SharedElement>
+      <h1>Spring release</h1>
+    </PageTransition>
+  )
+}
+
+// app/layout.tsx, for a sticky header that growing covers pass under
+<header data-fui-still className="sticky top-0 z-10">`,
+    props: [
+      { name: "preset", type: '"rise" | "fade" | "slide" | "scale" | "wipe"', default: '"rise"', description: "How this page arrives, whichever page it follows. rise moves up as it fades in, fade only fades, slide comes in from the right, scale grows a little as it fades in and wipe uncovers it from the right. After a link of the nav-back type, slide and wipe come from the left; in a right-to-left page, the other way round." },
+      { ...classNameProp, description: "Classes for the div around the page, merged last so they win, such as flex-1." },
+      { name: "children", type: "ReactNode", description: "The page. Its children move together, so anything fixed to the window belongs in the layout." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute." },
+      { name: "SharedElement name", type: "string", description: "Pairs this box with the one of the same name on the next page. On each page, use a name once. A plain img inside holds the page back until it has loaded, for up to 1.3 seconds; give it loading=\"lazy\", or use next/image or a background." },
+      { name: "SharedElement className", type: "string", description: "The box's shape, such as aspect-4/3 overflow-hidden rounded-xl. It may differ on the two pages. It also takes any native div attribute." },
+      { name: "data-fui-still", type: "attribute", description: "For the sticky header in your layout, so that growing covers pass under it. One element per page." },
+    ],
+    tags: ["route", "navigation", "view transition", "shared element", "morph"],
+  },
 
   // ─── Navigation ───────────────────────────────────────────────────────────
   {
@@ -805,7 +975,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of the default format. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+          `Locale of the default format. ${localeNote}`,
       },
       classNameProp,
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the root." },
@@ -845,7 +1015,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of the default format and the shares. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+          `Locale of the default format and the shares. ${localeNote}`,
       },
       { name: "legend", type: "boolean", default: "true", description: "Show the list of slices beside the ring. Turn it off when the page lists the slices itself." },
       {
@@ -883,6 +1053,7 @@ export const registry: RegistryEntry[] = [
       { name: "formatValue", type: "(value: number) => string", description: "Formats values on the axis, in the tooltip and in the table. Defaults to compact currency on the axis ($40K) and whole currency elsewhere ($41,250), or cents when the data has them." },
       { name: "formatDate", type: "(date: string) => string", description: "Formats the ISO dates on the axis, in the tooltip and in the table. Defaults to a format picked from the spacing of the dates (months, days or hours), in UTC." },
       { name: "height", type: "number", default: "240", description: "Height in px, date labels included. The legend adds to it." },
+      { name: "minRange", type: "number", default: "0", description: "The least difference the height stands for, in the values' own units, so a small change looks small. Without it, lines fit the data however close together it is." },
       { name: "yAxis", type: "boolean", default: "true", description: "Value labels on the left." },
       { name: "grid", type: "boolean", default: "true", description: "Horizontal grid lines at each value label. Zero gets a stronger line." },
       { name: "legend", type: "boolean", description: "A legend above the chart. Shown by default for two or more series." },
@@ -892,7 +1063,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale for the default value and date formats. It formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+          `Locale for the default value and date formats. ${localeNote} ${dateNote}`,
       },
       classNameProp,
       { name: "...props", type: "ComponentProps<'div'>", description: "Other attributes go to the root element." },
@@ -909,12 +1080,13 @@ export const registry: RegistryEntry[] = [
     file: ui("sparkline"),
     example: example("sparkline"),
     whenToUse:
-      "Beside a number in a stat card, a table row or a watchlist, to show which way it has been going. Size it with classes, such as h-8 w-24, or w-full in a card. The colour follows the last value against the first: --primary for up, --destructive for down and --muted-foreground for flat. Set trend when the number beside it covers another period, and color when up is bad news, such as spending. With a label it is an image whose name says the direction in words; without one it is hidden from screen readers, so keep the number and its change in text nearby. It has no axes, hover or keyboard, so for values people need to read, use Area Chart. It uses no hooks, so it renders in React Server Components.",
+      "Beside a number in a stat card, a table row or a watchlist, to show which way it has been going. Size it with classes, such as h-8 w-24, or w-full in a card. The colour follows the last value against the first: --positive for up, or --primary in a theme without it, --destructive for down and --muted-foreground for flat. Set trend when the number beside it covers another period, and color when up is bad news, such as spending. With a label it is an image whose name says the direction in words; without one it is hidden from screen readers, so keep the number and its change in text nearby. It has no axes, hover or keyboard, so for values people need to read, use Area Chart. It uses no hooks, so it renders in React Server Components.",
     props: [
       { name: "values", type: "number[]", description: "The readings, oldest first. Values that are not finite numbers are skipped." },
       { name: "variant", type: '"line" | "area"', default: '"line"', description: "A line, or a line over a fill that fades downward." },
       { name: "trend", type: '"auto" | "up" | "down" | "flat"', default: '"auto"', description: "The direction it shows, which picks the colour and the words screen readers hear. auto compares the last value with the first." },
       { name: "color", type: "string", description: "Any CSS colour, in place of the trend's: var(--destructive) for a figure where up is bad, such as spending." },
+      { name: "minRange", type: "number", default: "0", description: "The least difference the height stands for, in the values' own units, so a small change looks small. Without it, any change fills the box." },
       { name: "label", type: "string", description: "What it shows, such as \"Cash balance, last 12 weeks\". Screen readers hear it with the direction. Leave it out when the sparkline is decoration." },
       { ...classNameProp, description: "Size and extra classes, merged last so they win. Defaults to h-8 w-full." },
       { name: "...props", type: "ComponentProps<'div'>", description: "Other attributes go to the root element." },
@@ -951,13 +1123,13 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale for sorting text and for the row counts. It sorts and formats on the server and again in the browser, and outside en-US their Intl data can differ, as Node's and Safari's do for some symbols and abbreviations, so React reports a hydration mismatch.",
+          "Locale for sorting text and for the row counts. Rows sorted by text hydrate in the server's order and then take the browser's, so a browser that sorts the locale another way causes no hydration error.",
       },
       { ...classNameProp, description: "Extra classes for the frame, merged last so they win." },
       { name: "...props", type: "ComponentProps<'div'>", description: "Any other div attribute, on the frame." },
       { name: "Column id", type: "string", description: "Unique among the columns. A sort names its column by this id." },
       { name: "Column header", type: "string", description: "The header text. Sort announcements name the column by it too." },
-      { name: "Column cell", type: "(row: Row) => ReactNode", description: "What the column shows for a row." },
+      { name: "Column cell", type: "(row: Row) => ReactNode", description: "What the column shows for a row. A browser may format a number or a date another way than the server did, so return it as plain text, or put suppressHydrationWarning on the element around it." },
       { name: "Column sortValue", type: "(row: Row) => string | number", description: "Makes the column sortable: numbers by size, text in the locale's order. Return Date.parse(date) to sort dates newest first. NaN sorts last in both directions." },
       { name: "Column align", type: '"start" | "end"', default: '"start"', description: "end lines the column up at the end with tabular figures, for numbers." },
       { name: "Column className", type: "string", description: "Classes for the column's header and body cells, such as a width or whitespace-normal." },
@@ -1001,7 +1173,7 @@ export const registry: RegistryEntry[] = [
     example: example("toast-stack"),
     dependencies: ["motion"],
     whenToUse:
-      "Brief feedback after something the person did: copied, saved, published, failed, with an Undo when the action can be reversed. Render one Toaster near the root of the app, then call toast() from any event handler, even outside React. Toasts close by themselves, so anything that needs a decision or must not be missed belongs in a dialog or inline on the page. When the feedback belongs on the button that was pressed, Async Button or Copy Button shows it in place. Errors are announced with role=\"alert\", everything else politely. Named so it does not clash with shadcn's toast and sonner.",
+      "Brief feedback after something the person did: copied, saved, published, failed, with an Undo when the action can be reversed. Render one Toaster near the root of the app, then call toast() from any event handler, even outside React. A toast closes by itself after four seconds, or ten when it has an action such as Undo, and the time stops while the pointer or the keyboard focus is on the stack. So anything that needs a decision or must not be missed belongs in a dialog or inline on the page. When the feedback belongs on the button that was pressed, Async Button or Copy Button shows it in place. Errors are announced with role=\"alert\", everything else politely. Named so it does not clash with shadcn's toast and sonner.",
     props: [
       { name: "position", type: '"bottom-right" | "bottom-center" | "top-right" | "top-center"', default: '"bottom-right"', description: "Toaster: the corner the toasts stack in." },
       { name: "hotkey", type: "boolean", default: "true", description: "Toaster: Alt+T moves focus to the newest toast, which opens the stack and pauses it, so keyboard users can reach its buttons." },
@@ -1009,8 +1181,8 @@ export const registry: RegistryEntry[] = [
       { name: "toast(message, options?)", type: "(message: ReactNode, options?: ToastOptions) => number", description: "Shows a toast and returns its id. Call it from anywhere once a Toaster is on the page." },
       { name: "options.description", type: "ReactNode", description: "A second, quieter line under the message." },
       { name: "options.type", type: '"default" | "success" | "error"', default: '"default"', description: "Adds a check or a warning icon. Errors are announced with role=\"alert\"." },
-      { name: "options.duration", type: "number", default: "4000", description: "Milliseconds before the toast closes by itself. Infinity keeps it until dismissed. Timers pause while the stack is open." },
-      { name: "options.action", type: "{ label: ReactNode; onClick: () => void }", description: "A button such as Undo. The toast closes after onClick runs." },
+      { name: "options.duration", type: "number", default: "4000, or 10000 with an action", description: "Milliseconds before the toast closes by itself. Infinity keeps it until dismissed. Timers pause while the stack is open." },
+      { name: "options.action", type: "{ label: ReactNode; onClick: () => void }", description: "A button such as Undo. A toast with one stays ten seconds by default, so there is time to reach it, and closes after onClick runs." },
       { name: "toast.dismiss(id?)", type: "(id?: number) => void", description: "Closes one toast, or every toast when called without an id." },
     ],
     tags: ["toast", "notification", "snackbar", "feedback"],
@@ -1302,6 +1474,29 @@ export const registry: RegistryEntry[] = [
     tags: ["mobile", "app", "download", "phone", "landing", "above-the-fold"],
   },
   {
+    name: "hero-statement",
+    kind: "block",
+    title: "Hero with Statement",
+    description:
+      "One sentence set very large on the page's grid, arriving word by word in the soft light of a tall window, with a ruled row of facts and one link under it.",
+    category: "hero",
+    file: block("hero-statement"),
+    example: example("hero-statement"),
+    uses: ["parallax"],
+    whenToUse:
+      "The top of a site for a studio, an agency, a freelancer or anyone whose words and pictures should do the selling. Say what you do in one sentence under 90 characters. A longer one is set smaller, and over 180 smaller again, so it still fits a screen. Give two to four facts people look for first, such as where you are, how many you are and when you are free. The light is drawn from your background and primary colours, so it follows your theme, and it moves a little behind the page as it scrolls. Reduced motion holds it still, and light={false} takes it away. The section is most of a screen tall, with the words at its foot, so a navbar fits above it. For a product that needs a description, two buttons or a screenshot at first sight, use Hero with Grid or Hero with Product Showcase instead.",
+    props: [
+      { name: "statement", type: "string", description: "One sentence, the page's h1. Its words arrive one by one as the page is first drawn, without waiting for JavaScript." },
+      { name: "facts", type: "{ label: string; value: string }[]", description: "Two to four short facts in a ruled row, a list on phones. An empty array hides them." },
+      { name: "action", type: "{ label: string; href: string } | null", description: "The one link, at the end of the facts. null hides it." },
+      { name: "light", type: "boolean", default: "true", description: "The light of a tall window on the wall behind the words." },
+      { name: "link", type: "ElementType", default: '"a"', description: "The component the link renders as, such as Link from next/link. Pass it in an app with a router, where the Back button can lose its way after a plain link to a section such as #work." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["studio", "agency", "portfolio", "editorial", "typography", "above-the-fold"],
+  },
+  {
     name: "logo-marquee",
     kind: "block",
     title: "Logo Marquee",
@@ -1386,6 +1581,32 @@ export const registry: RegistryEntry[] = [
     previewHeight: 800,
   },
   {
+    name: "services-list",
+    kind: "block",
+    title: "Services List",
+    description:
+      "What a studio does, as ruled rows of very large words that open one at a time to a sentence, what people get, what it costs and a picture, which follows the mouse along a closed row.",
+    category: "features",
+    file: block("services-list"),
+    example: example("services-list"),
+    dependencies: ["motion"],
+    whenToUse:
+      "The services of a studio, an agency or a freelancer: three to six of them, each named in a word or two. The names are the section, so pick the words people would ask for and leave the rest for when a row opens. Use `note` for how long it takes or what it costs, which is what most people open a row to find out. A row without a picture opens to two columns of words. The picture that follows the mouse is decoration. Touch, the keyboard and reduced motion do without it, everyone finds it in the open row, and screen readers skip it. Closed rows stay in the HTML, so search engines read them. When one row opens as another above it closes, the page keeps the new one on screen. For questions and answers, use FAQ with Accordion. For what a product can do, use Features Bento or Features with Tabs.",
+    props: [
+      { name: "title", type: "string", default: '"What we do"', description: "Section heading, set small above the rows. An empty one is left out, and the rows become h2s." },
+      {
+        name: "services",
+        type: "{ id: string; name: string; description: string; includes: string[]; note?: string; image?: string }[]",
+        description:
+          "The rows, in order, each with a unique id. description is a sentence, includes a short list of what people get, and note how long it takes or what it costs. image is a photo URL. Until it loads, or if it fails, a tint of your theme colour shows.",
+      },
+      { name: "defaultOpen", type: "string", description: "Id of the service that starts open. Without it they all start closed." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["services", "studio", "agency", "freelance", "disclosure", "accordion", "editorial"],
+  },
+  {
     name: "stats-ticker",
     kind: "block",
     title: "Stats with Ticker",
@@ -1404,7 +1625,7 @@ export const registry: RegistryEntry[] = [
         type: "{ value: number; format?: Intl.NumberFormatOptions; suffix?: string; label: string; caption?: string }[]",
         description: "The numbers, formatted with Intl.NumberFormat.",
       },
-      { name: "locales", type: "Intl.LocalesArgument", default: '"en-US"', description: "Locale for number formatting." },
+      { name: "locales", type: "Intl.LocalesArgument", default: '"en-US"', description: `Locale for number formatting. ${localeNote}` },
     ],
     tags: ["stats", "numbers", "social-proof"],
   },
@@ -1616,7 +1837,7 @@ export const registry: RegistryEntry[] = [
     dependencies: ["motion"],
     uses: ["copy-button", "streaming-text", "text-shimmer"],
     whenToUse:
-      "The message list of an AI chat, above a prompt composer. It fills the height its parent gives it and scrolls on its own, so put it in a flex column or grid row that has a height. Pass every message, with streaming true on the reply that is still arriving, and thinking while you wait for the first token; end thinking in the same update that adds the reply, so the reply takes the Thinking row's place. Set stopped on a reply that Stop cut short. While the reader is at the end it follows new text; once they scroll up it stays put and Jump to latest takes them back. Replies render with Streaming Text (paragraphs, lists, bold, inline and fenced code); user messages show as typed. Copy appears on finished replies, Regenerate and Retry only when you pass their handlers. A polite live region says when the assistant is thinking, when a reply finishes and when something fails, and never reads tokens. For one AI answer without a conversation around it, use Streaming Text on its own.",
+      "The message list of an AI chat, above a prompt composer. It fills the height its parent gives it and scrolls on its own, so put it in a flex column or grid row that has a height. Pass every message, with streaming true on the reply that is still arriving, and thinking while you wait for the first token; end thinking in the same update that adds the reply, so the reply takes the Thinking row's place. Set stopped on a reply that Stop cut short. While the reader is at the end it follows new text; once they scroll up it stays put and Jump to latest takes them back. Replies render with Streaming Text (paragraphs, lists, bold, inline and fenced code); user messages show as typed. Copy appears on finished replies, Regenerate and Retry only when you pass their handlers, and renderUnder puts a chart, a table or sources under a reply. A polite live region says when the assistant is thinking, when a reply finishes and when something fails, and never reads tokens. For one AI answer without a conversation around it, use Streaming Text on its own.",
     props: [
       {
         name: "messages",
@@ -1625,6 +1846,7 @@ export const registry: RegistryEntry[] = [
           "The conversation, oldest first. Keep ids stable: a message renders and animates once per id. Mark a reply that Stop cut short with stopped, so bold or code left open keeps its look.",
       },
       { name: "thinking", type: "boolean", default: "false", description: "The assistant is preparing a reply: a Thinking row follows the last message." },
+      { name: "renderUnder", type: "(message: ChatMessage) => ReactNode", description: "What goes under the words of a reply once it has ended, such as a chart. It slides open. Your messages can have fields of their own for it to read." },
       { name: "onRegenerate", type: "(id: string) => void", description: "Adds Regenerate to finished replies, called with the reply's id." },
       { name: "onRetry", type: "(id: string) => void", description: "Adds Retry to messages with an error, called with the message's id." },
       { name: "assistantName", type: "string", default: '"Kite"', description: "Shown next to the assistant's mark and used in announcements." },
@@ -1799,8 +2021,13 @@ export const registry: RegistryEntry[] = [
       },
       {
         name: "notifications",
-        type: "{ id: string; title: string; description?: string; time?: string; href?: string; unread?: boolean }[]",
+        type: "{ id: string; title: string; description?: ReactNode; time?: string; href?: string; unread?: boolean }[]",
         description: "A bell in the top bar, marked with a dot while any are unread, that opens a panel of these, newest first. time is shown as given, such as \"2h ago\". Leave it out to hide the bell.",
+      },
+      {
+        name: "onNotificationsOpenChange",
+        type: "(open: boolean) => void",
+        description: "Called when the notifications open and when they close, such as to mark them read.",
       },
       { name: "actions", type: "ReactNode", description: "More controls in the top bar, before the bell, such as the main action." },
       {
@@ -1826,7 +2053,7 @@ export const registry: RegistryEntry[] = [
     example: example("cash-flow-chart"),
     uses: ["bar-chart", "number-ticker", "segmented-control"],
     whenToUse:
-      "The overview page of a personal finance, budgeting or bookkeeping app, wherever people ask whether more came in than went out. Pass every month you have, oldest first; the range control picks how many of the latest months the card shows, and the totals follow it. Spending counts the same whether you store it as a negative or a positive number. Months and money are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. The card fills its column, so place it straight into a grid; in a row taller than its content, such as beside Spending Breakdown, the bars grow to fill the card. Changing the range is announced with the new totals, and the bars are a keyboard stop of their own with a table for screen readers. For one month's spending split by category, use Spending Breakdown; for the bars alone, Bar Chart.",
+      `The overview page of a personal finance, budgeting or bookkeeping app, wherever people ask whether more came in than went out. Pass every month you have, oldest first; the range control picks how many of the latest months the card shows, and the totals follow it. Spending counts the same whether you store it as a negative or a positive number. Months and money are formatted with Intl in UTC with locale and currency, never the browser's defaults, so every prop can come from a server page. The card fills its column, so place it straight into a grid; in a row taller than its content, such as beside Spending Breakdown, the bars grow to fill the card. ${positiveNote} Changing the range is announced with the new totals, and the bars are a keyboard stop of their own with a table for screen readers. For one month's spending split by category, use Spending Breakdown; for the bars alone, Bar Chart.`,
     props: [
       {
         name: "months",
@@ -1848,13 +2075,19 @@ export const registry: RegistryEntry[] = [
         default: "6",
         description: "The range shown first. When ranges leaves it out, the longest range is shown.",
       },
+      {
+        name: "labels",
+        type: "{ income?: string; spending?: string; net?: string; share?: string; over?: string }",
+        description:
+          'Other names for the figures, such as "Came in" for the income. share follows how much of the income was saved, "23% of income", and over how much more was spent, "12% more than income". Any left out keep theirs.',
+      },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
       {
         name: "locale",
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of the numbers and month names. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+          `Locale of the numbers and month names. ${localeNote} ${dateNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -1872,12 +2105,19 @@ export const registry: RegistryEntry[] = [
     example: example("spending-breakdown"),
     uses: ["donut-chart"],
     whenToUse:
-      "The overview or budgets page of a personal finance app, to show where a month's money went and what changed since the month before. Pass each category's amount and, for the change, previous; the card ranks them itself. Amounts count the same whether you store spending as negative or positive numbers. A rise shows ▲ in the destructive colour and a fall ▼ in a quiet one, because less spending is the good direction, and the arrow carries the direction so it never rests on colour alone. Keep it to about eight categories and fold the rest into Other. Hovering, focusing or tapping a row highlights its slice and shows it in the donut's hole, and hovering or tapping a slice highlights its row. The list is one tab stop with the arrow keys, Home and End between rows, and each row reads its amount, share and change, with the change's direction in words. Every prop can come from a server page. For income against spending over months use Cash Flow, and for a split without changes, such as a portfolio by asset class, Donut Chart alone.",
+      "The overview or budgets page of a personal finance app, to show where a month's money went and what changed since the month before. Pass each category's amount and, for the change, previous; the card ranks them itself. What was spent is a positive amount. An amount of zero or less was not spent, so it has no slice and adds nothing to the total, and one below zero is listed last as a refund, in --positive if your theme defines it. A rise shows ▲ in the destructive colour and a fall ▼ in a quiet one, because less spending is the good direction, and the arrow carries the direction so it never rests on colour alone. With more than about eight categories, pass top, and the smallest share one row. Hovering, focusing or tapping a row highlights its slice and shows it in the donut's hole, and hovering or tapping a slice highlights its row. The list is one tab stop with the arrow keys, Home and End between rows, and each row reads its amount, share and change, with the change's direction in words. Give a category href, such as the way to its transactions, and its row is a link with a tab stop of its own. Inside an app's shell, pass onNavigate={router.push} from a client component, so a plain click or Enter on a row moves on the client and the shell keeps its state. Every other prop can come from a server page. For income against spending over months use Cash Flow, and for a split without changes, such as a portfolio by asset class, Donut Chart alone.",
     props: [
       {
         name: "categories",
-        type: "{ id: string; label: string; amount: number; previous?: number }[]",
-        description: "The categories, in any order; the list ranks them, largest first. amount may be negative or positive. previous is the amount in the period before, for the change.",
+        type: "{ id: string; label: string; amount: number; previous?: number; href?: string }[]",
+        description: "The categories, in any order; the list ranks them, largest first. amount is what was spent, and below zero it is a refund. previous is the amount in the period before, for the change. href makes the row a link.",
+      },
+      { name: "top", type: "number", description: "How many of the largest have a row and a slice of their own. The rest share one, after them. Without it, every category has its own." },
+      { name: "rest", type: "{ label?: string; href?: string }", description: 'What the rest are called together, "Other" unless you say, and where their row leads.' },
+      {
+        name: "heads",
+        type: "{ label: string; amount: string; share: string; change: string }",
+        description: 'What to write over the figures in the list, such as { label: "Category", amount: "Spent", share: "Share", change: "Since October" }. Without it, nothing is.',
       },
       { name: "period", type: "string", description: 'The period shown, such as "November", beside the heading and in the chart\'s name.' },
       { name: "title", type: "string", default: '"Spending by category"', description: "Heading of the card, which also names it for screen readers." },
@@ -1889,7 +2129,12 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of the amounts and shares. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+          `Locale of the amounts and shares. ${localeNote}`,
+      },
+      {
+        name: "onNavigate",
+        type: "(href: string) => void",
+        description: "Called with a row's href on a plain click or Enter, instead of loading the page. Pass router.push to stay on the client. Clicks with a modifier key and middle clicks keep the browser's way.",
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -1907,7 +2152,7 @@ export const registry: RegistryEntry[] = [
     example: example("stat-cards"),
     uses: ["number-ticker", "sparkline"],
     whenToUse:
-      "The headline figures at the top of a dashboard's overview: balances, revenue, active users, spend. Four cards suit most pages. The grid follows its own width, not the window's: one column, two from 32rem and four from 56rem, so it fits beside a sidebar as well as across a page. Pass change as a fraction against the previous period with changeLabel naming it, such as \"vs last month\", and set goodWhen to \"down\" for figures where less is better, such as spending or churn. The badge and the sparkline then take the good or the bad colour together, and an arrow and a sign carry the direction for anyone who cannot tell the colours apart. Values show as they are from the first paint, so a dashboard never flashes $0, and roll when they change, each on its own line so nothing around them moves. Whole amounts of currency drop the cents. Screen readers hear each label, value and change in words, and the direction of the sparkline. It uses no hooks, so it renders in React Server Components. For a figure people need to read over time use Area Chart, and for proof numbers on a marketing page use Stats with Ticker.",
+      `The headline figures at the top of a dashboard's overview: balances, revenue, active users, spend. Four cards suit most pages. The grid follows its own width, not the window's: one column, two from 32rem and four from 56rem, so it fits beside a sidebar as well as across a page. Pass change as a fraction against the previous period with changeLabel naming it, such as "vs last month", and set goodWhen to "down" for figures where less is better, such as spending or churn. The badge and the sparkline then take the good or the bad colour together, and an arrow and a sign carry the direction for anyone who cannot tell the colours apart. ${positiveNote} Values show as they are from the first paint, so a dashboard never flashes $0, and roll when they change, each on its own line so nothing around them moves. Whole amounts of currency drop the cents. Screen readers hear each label, value and change in words, and the direction of the sparkline. It uses no hooks, so it renders in React Server Components. For a figure people need to read over time use Area Chart, and for proof numbers on a marketing page use Stats with Ticker.`,
     props: [
       {
         name: "stats",
@@ -1916,7 +2161,7 @@ export const registry: RegistryEntry[] = [
           "The cards, in order. format defaults to currency. change is a fraction, 0.024 for 2.4%; one that rounds to zero shows as flat. trend is the recent values, oldest first. goodWhen defaults to \"up\".",
       },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of values formatted as currency." },
-      { name: "locale", type: "string", default: '"en-US"', description: "Locale of every number." },
+      { name: "locale", type: "string", default: '"en-US"', description: `Locale of every number. ${localeNote}` },
       { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, such as aria-label to name the row." },
     ],
@@ -1934,7 +2179,7 @@ export const registry: RegistryEntry[] = [
     dependencies: ["motion"],
     uses: ["number-ticker", "segmented-control", "sparkline"],
     whenToUse:
-      "Stocks, funds or coins someone follows, beside a portfolio or on an investing dashboard. Pass each symbol's last price, its change on the day as a fraction and its recent closes, oldest first. The badge and the sparkline take the colour of the day's change, so each row reads up or down at a glance, and an arrow and a sign carry it without colour. The control sorts by symbol from A to Z, by price from highest, or by change from the biggest gain; rows slide to their new places, and screen readers hear the new order. Give a row href to make it a link to the symbol's page; rows without one are plain. In an app, pass onNavigate={router.push} from a client component, so a plain click or Enter on a row moves on the client and a Dashboard Shell around the card keeps its state; modifier and middle clicks still open the link the browser's way. Prices are Number Tickers, so new prices roll their digits, and a list sorted by price or change moves its rows. A price below the currency's smallest unit keeps four significant digits, so $0.0042 never reads $0.00. The columns have fixed widths, so prices and badges line up and nothing shifts while digits roll; on narrow cards the name is cut short with an ellipsis. actions sits at the end of the header, after the sort control, for a link to the full list. For positions with shares, value and weight, use Holdings, and for one symbol over time use Area Chart.",
+      `Stocks, funds or coins someone follows, beside a portfolio or on an investing dashboard. Pass each symbol's last price, its change on the day as a fraction and its recent closes, oldest first. The badge takes the colour of the day's change, so each row reads up or down at a glance, and an arrow and a sign carry it without colour. The sparkline is of many days, so it takes no side. ${positiveNote} The control sorts by symbol from A to Z, by price from highest, or by change from the biggest gain; rows slide to their new places, and screen readers hear the new order. Give a row href to make it a link to the symbol's page; rows without one are plain. In an app, pass onNavigate={router.push} from a client component, so a plain click or Enter on a row moves on the client and a Dashboard Shell around the card keeps its state; modifier and middle clicks still open the link the browser's way. Prices are Number Tickers, so new prices roll their digits, and a list sorted by price or change moves its rows. A price below the currency's smallest unit keeps four significant digits, so $0.0042 never reads $0.00. The columns have fixed widths, so prices and badges line up and nothing shifts while digits roll; on narrow cards the name is cut short with an ellipsis. actions sits at the end of the header, after the sort control, for a link to the full list. For positions with shares, value and weight, use Holdings, and for one symbol over time use Area Chart.`,
     props: [
       {
         name: "items",
@@ -1956,7 +2201,7 @@ export const registry: RegistryEntry[] = [
         name: "locale",
         type: "string",
         default: '"en-US"',
-        description: "Locale of every number. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+        description: `Locale of every number. ${localeNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -1974,23 +2219,49 @@ export const registry: RegistryEntry[] = [
     example: example("transactions-table"),
     uses: ["data-table", "number-ticker", "segmented-control"],
     whenToUse:
-      "The transactions page of a personal finance, banking or expense app, where people find a payment, see what they spent on something and export it. Pass the transactions as plain data with ISO dates and signed amounts, negative for money out. A date may carry a time; one without an offset is read as UTC, and each transaction's day in UTC is what the table shows, marks up, filters and sorts by, so the server and every browser agree. A date that is not ISO, or names no real day such as February 30, shows a dash, goes last when sorted by date and only appears under All time. The block filters, sorts and pages them in the browser, so for tens of thousands of rows filter on the server and pass what comes back. Search matches the description, merchant and note, ignoring case and accents. The range counts back from today, which defaults to the newest transaction's date so the page prerenders without a clock; pass today to pin it. The category and account choices come from the data. Where the block is narrower than 36rem, the four filters fold behind a Filters button, and on phones the date, category and status move under each description so the table fits a 360px screen. The count of matches and the money in and out update as the filters change, and screen readers hear the count. Clear filters moves focus to that count, so a phone's keyboard stays closed. A new filter returns to the first page and keeps the sort. A header sorts one way, then the other, and a third press returns to newest first. Enter on a row's description, or a click on the row, opens its receipt in a native modal dialog with every field and the note. Escape, the close button or a click outside closes it, and focus returns to the row. Export CSV downloads the matching rows in the table's order, with ISO dates and amounts as plain numbers; text a spreadsheet would run as a formula starts with an apostrophe. For a short list of recent transactions on an overview page, use Data Table on its own.",
+      `The transactions page of a personal finance, banking or expense app, where people find a payment, see what they spent on something and export it. Pass the transactions as plain data with ISO dates and signed amounts, negative for money out. Mark a move between someone's own accounts, such as into savings or to pay off a card, with transfer: the table lists it and leaves it out of the money in and out. ${positiveNote} A date may carry a time; one without an offset is read as UTC, and each transaction's day in UTC is what the table shows, marks up, filters and sorts by, so the server and every browser agree. A date that is not ISO, or names no real day such as February 30, shows a dash, goes last when sorted by date and only appears under All time. The block filters, sorts and pages them in the browser, so for tens of thousands of rows filter on the server and pass what comes back. Search matches the description, merchant, category, account and note, ignoring case and accents, and amounts as people write them, such as 12.50, $12.50 or 1,250. The range counts back from today, which defaults to the newest transaction's date so the page prerenders without a clock; pass today to pin it. The category and account choices come from the data. Where the block is narrower than 36rem, the four filters fold behind a Filters button, the date and category move under each description and Pending under its amount, so the table fits a 360px screen. The count of matches and the money in and out update as the filters change, and screen readers hear the count. Clear filters moves focus to that count, so a phone's keyboard stays closed. To keep the filters in the address, so that a reload keeps them and other pages can link to part of the list, pass filters and onFiltersChange. The list follows each key at once, and onFiltersChange waits for a pause, because Safari stops a page that changes its address too often. A new filter returns to the first page and keeps the sort. A header sorts one way, then the other, and a third press returns to newest first. Enter on a row's description, or a click on the row, opens its receipt in a native modal dialog with every field and the note. Escape, the close button or a click outside closes it, and focus returns to the row. It returns there too when a dialog that onEdit opened closes or, if the row is gone by then, to the one in its place. Export CSV downloads the matching rows in the table's order, with ISO dates and amounts as plain numbers; text a spreadsheet would run as a formula starts with an apostrophe. For a short list of recent transactions on an overview page, use Data Table on its own.`,
     props: [
       {
         name: "transactions",
-        type: '{ id; date; description; merchant?; category; account; amount; status: "posted" | "pending"; note? }[]',
-        description: "Every transaction, in any order. date is an ISO date such as 2026-11-03, or a date and time, read as UTC without an offset. amount is in major units and negative for money out, and account is the name people know it by. merchant's initials mark the row.",
+        type: '{ id; date; description; merchant?; category; account; amount; status: "posted" | "pending"; note?; transfer?: boolean }[]',
+        description: "Every transaction, in any order. date is an ISO date such as 2026-11-03, or a date and time, read as UTC without an offset. amount is in major units and negative for money out, and account is the name people know it by. merchant's initials mark the row. transfer says the money moved between the person's own accounts.",
       },
       { name: "title", type: "string", default: '"Transactions"', description: "Heading above the toolbar, and the table's name for screen readers." },
       { name: "description", type: "ReactNode", description: "Line under the heading." },
       { name: "today", type: "string", description: "ISO date the ranges count back from: the last 30 or 90 days, or since January 1. Defaults to the newest transaction's date, never the clock." },
       { name: "pageSize", type: "number", default: "10", description: "Rows per page." },
+      {
+        name: "filters",
+        type: '{ query?: string; range?: "30d" | "90d" | "year" | "all"; category?: string; account?: string; direction?: "in" | "out"; status?: "posted" | "pending" }',
+        description:
+          "What narrows the list, for an app that keeps it, such as in the address. What is left out narrows nothing, and neither does a range, direction or status that is none of these. Without this prop the table keeps its own. The type is exported as TransactionFilters.",
+      },
+      {
+        name: "onFiltersChange",
+        type: "(filters: TransactionFilters) => void",
+        description: "Called 300 ms after the last key or choice, with every filter that narrows the list.",
+      },
+      {
+        name: "mark",
+        type: "(transaction: Transaction) => ReactNode",
+        description: "Draws what stands before each row, and larger on its receipt, such as the category's icon in a circle of 2rem. Defaults to the initials. Screen readers skip it, so put nothing in it to press.",
+      },
+      {
+        name: "totals",
+        type: "(transactions: Transaction[]) => { in: number; out: number }",
+        description: "Adds up the money in and out that the table shows for the transactions it lists, when your app counts it another way, such as a refund as that much less spent. By default every amount above zero is in and every one below is out, transfers aside.",
+      },
+      {
+        name: "onEdit",
+        type: "(transaction: Transaction) => void",
+        description: "Adds an Edit button to a transaction's receipt. It closes the receipt and calls this with the transaction.",
+      },
       { name: "currency", type: "string", default: '"USD"', description: "ISO currency code for every amount." },
       {
         name: "locale",
         type: "string",
         default: '"en-US"',
-        description: "Locale for numbers, dates and sorting. Dates are shown in UTC. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+        description: `Locale for numbers, dates and sorting. Dates are shown in UTC. ${localeNote} ${dateNote}`,
       },
       { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, on the root." },
@@ -2009,7 +2280,7 @@ export const registry: RegistryEntry[] = [
     example: example("accounts-overview"),
     uses: ["number-ticker"],
     whenToUse:
-      "The accounts page of a personal finance or banking app, or a column of its overview: what each account holds and what it all adds up to. Checking and savings count as cash, credit as money owed and brokerage as investments; credit balances count against the net worth whichever sign you store them with. Give a credit account limit and it shows a bar of how much is used, with the percentage and what is still available; past the limit the overage turns destructive beyond a notch and says so in words. change is a fraction against the previous period, shown as a badge with an arrow and a sign; owing more on credit reads as bad news. Say what the changes compare with in description. cards are drawn from theme tokens with a chip, the last four digits, the holder and the expiry, and no card network marks: debit in the foreground colour, credit in the primary colour, and a frozen card in grey with a Frozen tag. Screen readers hear each card as one sentence. Figures are Number Tickers that show their values from the first paint and roll when they change. From 48rem of its own width the cards sit in a column beside the accounts, and below that under them. The block uses no hook but useId, so it renders in Server Components. For headline figures alone use Stat Cards, and for an account's history use Area Chart.",
+      `The accounts page of a personal finance or banking app, or a column of its overview: what each account holds and what it all adds up to. Checking and savings count as cash, credit as money owed and brokerage as investments; credit balances count against the net worth whichever sign you store them with. Give a credit account limit and it shows a bar of how much is used, with the percentage and what is still available; past the limit the overage turns destructive beyond a notch and says so in words. change is a fraction against the previous period, shown as a badge with an arrow and a sign; owing more on credit reads as bad news. ${positiveNote} Say what the changes compare with in description. cards are drawn from theme tokens with a chip, the last four digits, the holder and the expiry, and no card network marks: debit in the foreground colour, credit in the primary colour, and a frozen card in grey with a Frozen tag. Screen readers hear each card as one sentence. Figures are Number Tickers that show their values from the first paint and roll when they change. From 48rem of its own width the cards sit in a column beside the accounts, and below that under them. The block uses no hook but useId, so it renders in Server Components. For headline figures alone use Stat Cards, and for an account's history use Area Chart.`,
     props: [
       {
         name: "accounts",
@@ -2032,7 +2303,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of every number and date. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+          `Locale of every number and date. ${localeNote} ${dateNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -2067,7 +2338,7 @@ export const registry: RegistryEntry[] = [
         type: "string",
         default: '"en-US"',
         description:
-          "Locale of every number. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+          `Locale of every number. ${localeNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -2100,6 +2371,8 @@ export const registry: RegistryEntry[] = [
       { name: "title", type: "string", default: '"Upcoming bills"', description: "Heading of the card, which also names the section." },
       { name: "description", type: "ReactNode", description: "Line under the heading, such as which accounts pay the bills." },
       { name: "actions", type: "ReactNode", description: "Controls at the end of the header, such as a link to every bill." },
+      { name: "scheduledLabel", type: "string", default: '"Scheduled"', description: 'What marks a bill that a payment is set up for, such as "Pays itself".' },
+      { name: "cents", type: "boolean", default: "false", description: 'Writes the cents when no amount has any: "$950.00" rather than "$950".' },
       {
         name: "onNavigate",
         type: "(href: string) => void",
@@ -2110,7 +2383,7 @@ export const registry: RegistryEntry[] = [
         name: "locale",
         type: "string",
         default: '"en-US"',
-        description: "Locale of every number and date. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+        description: `Locale of every number and date. ${localeNote} ${dateNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -2128,7 +2401,7 @@ export const registry: RegistryEntry[] = [
     example: example("portfolio-performance"),
     uses: ["area-chart", "donut-chart", "number-ticker", "segmented-control"],
     whenToUse:
-      "The investments or overview page of a personal finance or brokerage app, where people ask what their portfolio is worth and how it has moved. Pass the value by day, oldest first, and what each asset class is worth now. A date may carry a time; one without an offset is read as UTC, as a date alone is, so the server and every browser read the same day, and a date that is not ISO is left out. Ranges count back from the latest reading, never the clock, and the change compares it with the last reading on or before the range's start. A range longer than the history shows all of it and says since when. The line fits the data instead of starting at zero, so a week's small moves stay visible. It takes the destructive colour when the range lost money, and lineColor, or the theme's first chart colour, otherwise. The change always carries a sign and an arrow, and gains keep the text colour, which stays readable on dark cards. description sits under the heading, and actions after the range control. Values and dates are formatted with Intl in UTC with locale and currency, never the browser's defaults, so the server HTML matches the first render in the browser and every prop can come from a server page. A new range is announced with the change and the value. The line is a keyboard stop with the arrow keys between days, and the allocation's legend is another. For the positions behind the value use Holdings, and for the line alone, Area Chart.",
+      `The investments or overview page of a personal finance or brokerage app, where people ask what their portfolio is worth and how it has moved. Pass the value by day, oldest first, and what each asset class is worth now. A date may carry a time; one without an offset is read as UTC, as a date alone is, so the server and every browser read the same day, and a date that is not ISO is left out. Ranges count back from the latest reading, never the clock, and the change compares it with the last reading on or before the range's start. A range longer than the history shows all of it and says since when. The line fits the data instead of starting at zero, so a week's small moves stay visible. It takes the destructive colour when the range lost money, and lineColor, or the theme's first chart colour, otherwise. The change always carries a sign and an arrow, and gains keep the text colour, which stays readable on dark cards. ${positiveNote} description sits under the heading, and actions after the range control. Values and dates are formatted with Intl in UTC with locale and currency, never the browser's defaults, so every prop can come from a server page. A new range is announced with the change and the value. The line is a keyboard stop with the arrow keys between days, and the allocation's legend is another. For the positions behind the value use Holdings, and for the line alone, Area Chart.`,
     props: [
       {
         name: "history",
@@ -2165,7 +2438,7 @@ export const registry: RegistryEntry[] = [
         name: "locale",
         type: "string",
         default: '"en-US"',
-        description: "Locale of the numbers and dates. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+        description: `Locale of the numbers and dates. ${localeNote} ${dateNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -2183,7 +2456,7 @@ export const registry: RegistryEntry[] = [
     example: example("holdings-table"),
     uses: ["data-table", "number-ticker", "sparkline"],
     whenToUse:
-      "The investments page of a brokerage or personal finance app, under the portfolio's value, to show what is in it. Pass each position's shares, latest price and today's change as a fraction, and its cost for the gain. A value is shares times price, rounded to the currency's smallest unit, so the market value is the sum of the rows as they read, and a weight is a value's share of it, drawn as a thin bar. A price below that unit keeps four significant digits, so $0.0042 never reads $0.00. Today adds up each holding's change in value. A dayChange of -1 means the price fell to nothing, which leaves no price before today to count from, so that holding adds nothing to Today. The table starts sorted by value, high to low, and every column but the sparkline sorts from its header. Every holding sits on one page unless pageSize asks for pages. A holding without a cost reads Unknown and goes last when sorting by gain, in either direction. A gain or a loss always carries a sign and an arrow. Losses take the destructive colour mixed toward the text colour and gains keep the text colour, so both stay readable on dark cards. On phones the table scrolls sideways inside the card with the holding column pinned, and the sparkline column hides below md. Numbers are formatted with Intl with locale and currency, so every prop can come from a server page. For the value over time and the split by asset class use Portfolio Performance, and for symbols someone follows without owning them, Watchlist.",
+      `The investments page of a brokerage or personal finance app, under the portfolio's value, to show what is in it. Pass each position's shares, latest price and today's change as a fraction, and its cost for the gain. A value is shares times price, rounded to the currency's smallest unit, so the market value is the sum of the rows as they read, and a weight is a value's share of it, drawn as a thin bar. A price below that unit keeps four significant digits, so $0.0042 never reads $0.00. Today adds up each holding's change in value. A dayChange of -1 means the price fell to nothing, which leaves no price before today to count from, so that holding adds nothing to Today. The table starts sorted by value, high to low, and every column but the sparkline sorts from its header. Every holding sits on one page unless pageSize asks for pages. A holding without a cost reads Unknown and goes last when sorting by gain, in either direction. A gain or a loss always carries a sign and an arrow. Losses take the destructive colour mixed toward the text colour and gains keep the text colour, so both stay readable on dark cards. ${positiveNote} On phones the table scrolls sideways inside the card with the holding column pinned, and the sparkline column hides below md. Numbers are formatted with Intl with locale and currency, so every prop can come from a server page. For the value over time and the split by asset class use Portfolio Performance, and for symbols someone follows without owning them, Watchlist.`,
     props: [
       {
         name: "holdings",
@@ -2199,7 +2472,7 @@ export const registry: RegistryEntry[] = [
         name: "locale",
         type: "string",
         default: '"en-US"',
-        description: "Locale of the numbers and the sort order of names. Formatting runs on the server and again in the browser, and outside en-US their Intl data can differ, which React reports as a hydration mismatch.",
+        description: `Locale of the numbers and the sort order of names. ${localeNote}`,
       },
       { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
@@ -2289,6 +2562,41 @@ export const registry: RegistryEntry[] = [
       { name: "...props", type: "ComponentProps<'article'>", description: "Any native article attribute, on the root." },
     ],
     tags: ["blog", "article", "post", "table-of-contents", "typography", "reading"],
+    previewHeight: 800,
+  },
+  {
+    name: "case-study",
+    kind: "block",
+    title: "Case Study",
+    description:
+      "One project's page: the client and a large title, a row of facts, a cover from edge to edge, then text, pictures, results that count up and a quote in the order you give them, and the next project.",
+    category: "content",
+    file: block("case-study"),
+    example: example("case-study"),
+    uses: ["number-ticker", "page-transition"],
+    whenToUse:
+      "The page for one project of a studio, an agency or a freelancer, the counterpart of Work Grid. It is set on two margins: headings, numbers and names on the left for people who skim, text and quotes on the right for people who read, and pictures across both. Tell it in order: what the problem was, what you did, and a number that moved. Keep the title under about 50 characters, so that part of the cover is on screen when the page opens. To have the cover grow out of its picture in Work Grid, set morph, pass the project's id and link={Link} from next/link, and wrap both pages in Page Transition. The next project's picture grows the same way. The link back tells the router that it leads back, so slide and wipe play the other way. For a blog post, with an author and a table of contents, use Article.",
+    props: [
+      { name: "id", type: "string", description: "The project's id, the same as in Work Grid, which morph pairs the pictures by. It is also the article's id." },
+      { name: "client", type: "string", description: "Who it was for, the first line of the h1, in a quieter colour. An empty one is left out." },
+      { name: "title", type: "string", description: "What it was, in one line, the rest of the h1." },
+      { name: "facts", type: "{ label: string; value: string; href?: string }[]", description: "Up to four short facts in a ruled row, a list on phones: the year, what you did, the team. href makes the value a link. An empty array hides them." },
+      { name: "cover", type: "{ src: string; alt: string; position?: string } | null", description: "The large picture under the header, preloaded with high priority. alt is read out, so describe the picture. position is the part to keep when the photo is cropped, such as top. Until a photo loads, or if it fails, a picture drawn from your theme colour shows. null hides the cover." },
+      {
+        name: "sections",
+        type: '({ type: "text"; title?; paragraphs: ReactNode[] } | { type: "pictures"; pictures: { src; alt; caption? }[] } | { type: "results"; title?; results: { value: number; label; format?: Intl.NumberFormatOptions; suffix? }[] } | { type: "quote"; quote; name; role?; image? })[]',
+        description:
+          "The story, in order. Text without a title is set larger, as an introduction. One picture takes the full width and two make a pair. Results are two to four large numbers, which count up once as they scroll into view. Keep them short, such as 1.2M with { notation: \"compact\" }. A quote can have the speaker's photo, over their initials.",
+      },
+      { name: "next", type: "{ id?: string; client: string; title: string; href: string; image?: string; position?: string; label?: string } | null", description: "The project to read next, a link from edge to edge at the end. A project from Work Grid fits. label takes the place of the words Next project. null hides it." },
+      { name: "back", type: "{ label: string; href: string; transitionTypes?: string[] } | null", description: "The link back to all the work, at the top. With the project's anchor in Work Grid, such as /#work-tidewater, the cover shrinks back into its place. With next/link, transitionTypes of [\"nav-back\"] has a page that slides or wipes come from the other side. null hides it." },
+      { name: "morph", type: "boolean", default: "false", description: "Pairs the cover and the next project's picture with the pictures of the same id on other pages, so that one grows into the other. Needs id and link, and Page Transition on every page." },
+      { name: "link", type: "ElementType", default: '"a"', description: "The component the links render as, such as Link from next/link. A Server Component can pass it too. It gets href, className and children." },
+      { name: "locale", type: "string", default: '"en-US"', description: `Locale of the results. ${localeNote}` },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'article'>", description: "Any native article attribute, on the root." },
+    ],
+    tags: ["work", "project", "portfolio", "studio", "agency", "results", "editorial"],
     previewHeight: 800,
   },
   {
@@ -2402,6 +2710,36 @@ export const registry: RegistryEntry[] = [
     tags: ["gallery", "portfolio", "lightbox", "bento", "images"],
   },
   {
+    name: "work-grid",
+    kind: "block",
+    title: "Work Grid",
+    description:
+      "A studio's projects as large pictures in an offset grid: the first across the full width, then pairs that swap sides, each with the client's name set large on a rule.",
+    category: "gallery",
+    file: block("work-grid"),
+    example: example("work-grid"),
+    uses: ["page-transition"],
+    whenToUse:
+      "The work of a studio, an agency or a freelancer, on a home page or a page of its own, where each project has a page to go to, such as Case Study. Give it two to eight projects, the best first. The first takes the full width, and the rest hang in pairs, a landscape beside a portrait of the same height, swapping sides from one pair to the next. When the last project has no partner, the link to all the work takes that place. Photos are cropped to those shapes around their middle, or around the position you give. To have a picture grow into the cover of its case study, set morph, pass link={Link} from next/link and wrap both pages in Page Transition. Point the link back at the project's anchor, such as /#work-tidewater, and people land on the picture they left. For pictures that open in place, use Bento Gallery. For articles, use Blog Cards.",
+    props: [
+      { name: "title", type: "string", description: "Section heading. An empty one is left out with the description, and the clients' names become h2s." },
+      { name: "description", type: "string", description: "Line beside the heading, or under it on small screens." },
+      {
+        name: "projects",
+        type: "{ id: string; client: string; title: string; meta?: string; image?: string; position?: string; href: string }[]",
+        description:
+          "The projects, in order. title is one line that says what it was, and meta the discipline, the year or both. image is a photo URL, and position the part of it to keep when it is cropped, such as top. Until it loads, or if it fails, a picture drawn from your theme colour shows. id is unique on the page, and #work-<id> links to the project.",
+      },
+      { name: "action", type: "{ label: string; href: string } | null", description: "A link to all the work, after the last project. null hides it." },
+      { name: "morph", type: "boolean", default: "false", description: "Pairs each picture with the cover of the Case Study of the same id, so that one grows into the other. Needs link, and Page Transition on both pages." },
+      { name: "link", type: "ElementType", default: '"a"', description: "The component the links render as, such as Link from next/link. A Server Component can pass it too. It gets href, className and children." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["work", "projects", "portfolio", "studio", "agency", "case studies", "editorial"],
+    previewHeight: 800,
+  },
+  {
     name: "cta-aurora",
     kind: "block",
     title: "Call to Action with Aurora",
@@ -2411,14 +2749,21 @@ export const registry: RegistryEntry[] = [
     example: example("cta-aurora"),
     dependencies: ["motion"],
     uses: ["aurora-background", "magnetic", "shine-button"],
-    whenToUse: "The last section before the footer, repeating the page's main action in one sentence.",
+    whenToUse:
+      "The last section before the footer, repeating the page's main action in one sentence. One action should lead, with a quieter link beside it. When two are ways to the same thing and neither should lead, such as the two app stores, pass them as actions instead.",
     props: [
       { name: "title", type: "string", description: "Heading." },
       { name: "description", type: "string", description: "Supporting line." },
       { name: "primaryAction", type: "{ label: string; href: string }", description: "Shine button." },
       { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "Text link. null hides it." },
+      {
+        name: "actions",
+        type: "{ label: string; href: string; hint?: string; icon?: ReactNode }[]",
+        description:
+          "Buttons of the same size and weight, in place of primaryAction and secondaryAction. hint is a small line above the label, such as \"Download for iOS\" over \"App Store\".",
+      },
     ],
-    tags: ["cta", "conversion"],
+    tags: ["cta", "conversion", "app store"],
   },
   {
     name: "footer-columns",
@@ -2611,8 +2956,31 @@ export const registry: RegistryEntry[] = [
       "not-found-scramble",
     ],
     whenToUse:
-      "A personal or studio site whose job is to show the work and start a conversation. One command writes app/page.tsx and app/not-found.tsx and installs eleven blocks. Put your project images in the gallery's media, choosing each span by the image's shape (normal and large tiles are 4:3, wide about 11:4, tall about 2:3), then replace the copy section by section. Connect Contact Form's onSend to your inbox. For a product rather than a person, start from SaaS Landing Page.",
+      "A personal or studio site whose job is to show the work and start a conversation. One command writes app/page.tsx and app/not-found.tsx and installs eleven blocks. Put your project images in the gallery's media, choosing each span by the image's shape (normal and large tiles are 4:3, wide about 11:4, tall about 2:3), then replace the copy section by section. Connect Contact Form's onSend to your inbox. For a product rather than a person, start from SaaS Landing Page; for a studio with case studies, from Studio.",
     tags: ["portfolio", "personal", "designer", "template", "nextjs"],
+  },
+  {
+    name: "studio",
+    kind: "template",
+    title: "Studio",
+    description:
+      "The site of a design studio or an agency: one sentence set very large, the work as large pictures that grow into case studies, what you do, how a project goes week by week and who does it.",
+    category: "landing",
+    file: templatePage("studio", "page"),
+    pages: [
+      { path: templatePage("studio", "page"), target: "app/page.tsx" },
+      { path: templatePage("studio", "tidewater"), target: "app/work/tidewater/page.tsx" },
+      { path: templatePage("studio", "lumio"), target: "app/work/lumio/page.tsx" },
+      { path: templatePage("studio", "northpeak"), target: "app/work/northpeak/page.tsx" },
+      { path: "registry/freeui/templates/studio/projects.ts", target: "app/work/projects.ts" },
+      { path: templatePage("studio", "frame"), target: "app/frame.tsx" },
+      { path: templatePage("studio", "not-found"), target: "app/not-found.tsx" },
+    ],
+    example: example("studio"),
+    uses: ["hero-statement", "work-grid", "services-list", "case-study", "page-transition"],
+    whenToUse:
+      "The site of a studio, an agency or a freelancer whose work should do the talking. One command writes the home page, three case studies under app/work and app/not-found.tsx, and installs four blocks and Page Transition. The projects are one list, in app/work/projects.ts: the grid on the home page, each case study's cover and the project after it all read from there. To add one, add it to the list and copy the folder of another. The name, the links and the footer are in app/frame.tsx, so your layout stays as it is. Contact is an email address, with no form to connect. For one person's site on a single page, use Portfolio.",
+    tags: ["studio", "agency", "freelance", "portfolio", "case study", "editorial", "template", "nextjs"],
   },
   {
     name: "changelog-page",

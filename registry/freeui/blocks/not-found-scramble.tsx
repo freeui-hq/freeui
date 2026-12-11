@@ -50,9 +50,7 @@ export function NotFoundScramble({
         <p className="mt-4 text-lg text-pretty text-muted-foreground">{description}</p>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <ShineButton asChild className="h-11 px-6">
-            <a href={primaryAction.href}>{primaryAction.label}</a>
-          </ShineButton>
+          <ShineButton className="h-11 px-6" render={<a href={primaryAction.href} />}>{primaryAction.label}</ShineButton>
           {secondaryAction ? (
             <a
               href={secondaryAction.href}
@@ -65,12 +63,13 @@ export function NotFoundScramble({
 
         {links.length > 0 ? (
           <nav aria-label="Popular pages" className="mt-12 border-t pt-6">
-            <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+            <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm pointer-coarse:gap-y-6">
               {links.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    className="rounded-sm text-muted-foreground underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    // On a touch screen there are 44px to press, past the edges of what is seen.
+                    className="relative rounded-sm text-muted-foreground underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3.25"
                   >
                     {link.label}
                   </a>

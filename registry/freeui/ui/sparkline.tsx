@@ -13,12 +13,14 @@ export interface SparklineProps extends Omit<React.ComponentProps<"div">, "child
   trend?: "auto" | SparklineTrend
   /** Any CSS colour, in place of the trend's colour: for a figure where up is bad, such as spending. */
   color?: string
+  /** The least difference the height stands for, in the readings' own units, so that a small change looks small. Without it any change fills the box. */
+  minRange?: number
   /** What it shows, for screen readers, which also hear the direction. Without it the sparkline is decoration. */
   label?: string
 }
 
 const COLORS: Record<SparklineTrend, string> = {
-  up: "var(--primary)",
+  up: "var(--positive, var(--primary))",
   down: "var(--destructive)",
   flat: "var(--muted-foreground)",
 }
@@ -48,6 +50,7 @@ export function Sparkline({
   variant = "line",
   trend = "auto",
   color,
+  minRange = 0,
   label,
   className,
   ...props
@@ -62,10 +65,13 @@ export function Sparkline({
     min = Math.min(min, value)
     max = Math.max(max, value)
   }
-  // Both axes stretch to the box (0 to 100); equal readings sit on the middle line.
+  // Both axes stretch to the box (0 to 100). Readings that differ by less than minRange sit around
+  // the middle line, and equal ones on it.
+  const range = Math.max(max - min, minRange)
+  const top = (min + max + range) / 2
   const points = readings.map((value, i) => ({
     x: readings.length > 1 ? round((i / (readings.length - 1)) * 100) : 100,
-    y: max === min ? 50 : round(((max - value) / (max - min)) * 100),
+    y: range > 0 ? round(((top - value) / range) * 100) : 50,
   }))
   const line = points.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join("")
   const end = points.at(-1)

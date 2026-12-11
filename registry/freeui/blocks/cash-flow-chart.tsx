@@ -19,6 +19,18 @@ export type CashFlowMonth = {
 /** How many of the latest months the card shows. */
 export type CashFlowRange = 3 | 6 | 12
 
+/** What the card calls its figures. */
+export type CashFlowLabels = {
+  income: string
+  spending: string
+  /** What is left of the income. */
+  net: string
+  /** Follows how much of the income that is: "23% of income". */
+  share: string
+  /** Follows how much more was spent: "12% more than income". */
+  over: string
+}
+
 export interface CashFlowChartProps extends Omit<React.ComponentProps<"section">, "title" | "children"> {
   /** Months, oldest first. The card shows the latest of them. */
   months: CashFlowMonth[]
@@ -31,15 +43,20 @@ export interface CashFlowChartProps extends Omit<React.ComponentProps<"section">
   ranges?: CashFlowRange[]
   /** The range shown first. When it is not one of `ranges`, the longest range is. */
   defaultRange?: CashFlowRange
+  /** Other names for the figures, such as "Came in" for the income. Any left out keep theirs. */
+  labels?: Partial<CashFlowLabels>
   currency?: string
   locale?: string
 }
 
-const KEYS: BarKey[] = [
-  { id: "income", label: "Income" },
-  { id: "spending", label: "Spending" },
-]
 const RANGES: CashFlowRange[] = [3, 6, 12]
+const LABELS: CashFlowLabels = {
+  income: "Income",
+  spending: "Spending",
+  net: "Net saved",
+  share: "of income",
+  over: "more than income",
+}
 
 /** The first of the month at midnight UTC, from "2026-06". */
 function monthStart(month: string) {
@@ -73,6 +90,7 @@ export function CashFlowChart({
   actions,
   ranges = RANGES,
   defaultRange = 6,
+  labels,
   currency = "USD",
   locale = "en-US",
   className,
@@ -101,18 +119,25 @@ export function CashFlowChart({
   const percent: Intl.NumberFormatOptions = { style: "percent", maximumFractionDigits: 0 }
   const format = (value: number, options: Intl.NumberFormatOptions) =>
     new Intl.NumberFormat(locale, options).format(value)
-  const rateLabel = net < 0 ? "more than income" : "of income"
+  const called = { ...LABELS, ...labels }
+  const rateLabel = net < 0 ? called.over : called.share
 
   const shortMonth = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" })
+  const keys: BarKey[] = [
+    // The theme's --positive or, without one, the first chart colour, as a bar has by default.
+    { id: "income", label: called.income, color: "var(--positive, var(--chart-1, var(--primary)))" },
+    { id: "spending", label: called.spending },
+  ]
   const groups = shown.map((month) => ({
     label: shortMonth.format(monthStart(month.month)),
     values: { income: month.income, spending: Math.abs(month.spending) },
   }))
 
-  const chartLabel = period ? `Income and spending by month, ${period}` : "Income and spending by month"
+  const chartLabel = `${called.income} and ${called.spending.toLowerCase()} by month${period ? `, ${period}` : ""}`
   const summary =
-    `${period || "No months"}: income ${format(income, money)}, spending ${format(spending, money)}, ` +
-    `net saved ${format(net, signed)}${rate === null ? "" : `, ${format(rate, percent)} ${rateLabel}`}.`
+    `${period || "No months"}: ${called.income.toLowerCase()} ${format(income, money)}, ` +
+    `${called.spending.toLowerCase()} ${format(spending, money)}, ` +
+    `${called.net.toLowerCase()} ${format(net, signed)}${rate === null ? "" : `, ${format(rate, percent)} ${rateLabel}`}.`
 
   return (
     <section
@@ -124,11 +149,12 @@ export function CashFlowChart({
       )}
       {...props}
     >
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1">
-        <h2 id={headingId} className="text-sm font-medium">
+      {/* The heading's line is 2rem tall, whatever is at its end, so that cards beside each other line up. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4">
+        <h2 id={headingId} className="py-1.5 text-sm font-medium">
           {title}
         </h2>
-        <div className="flex items-center gap-2">
+        <div className="flex h-8 items-center gap-2">
           {ranges.length > 1 ? (
             <SegmentedControl
               size="sm"
@@ -156,8 +182,14 @@ export function CashFlowChart({
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 @lg:flex @lg:gap-x-12">
         <div className="col-span-2">
-          <dt className="text-xs text-muted-foreground">Net saved</dt>
-          <dd className={cn("mt-1 text-3xl font-semibold tracking-tight", net < 0 && "text-destructive")}>
+          <dt className="text-xs text-muted-foreground">{called.net}</dt>
+          <dd
+            className={cn(
+              "mt-1 text-3xl font-semibold tracking-tight",
+              net > 0 && "text-[color:var(--positive,inherit)]",
+              net < 0 && "text-destructive"
+            )}
+          >
             <NumberTicker value={net} format={signed} locales={locale} />
           </dd>
           {rate === null ? null : (
@@ -167,13 +199,13 @@ export function CashFlowChart({
           )}
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Income</dt>
+          <dt className="text-xs text-muted-foreground">{called.income}</dt>
           <dd className="mt-1 text-lg font-semibold tracking-tight">
             <NumberTicker value={income} format={money} locales={locale} />
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Spending</dt>
+          <dt className="text-xs text-muted-foreground">{called.spending}</dt>
           <dd className="mt-1 text-lg font-semibold tracking-tight">
             <NumberTicker value={spending} format={money} locales={locale} />
           </dd>
@@ -184,7 +216,7 @@ export function CashFlowChart({
       <BarChart
         label={chartLabel}
         data={groups}
-        keys={KEYS}
+        keys={keys}
         height={220}
         currency={currency}
         locale={locale}

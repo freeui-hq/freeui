@@ -65,10 +65,11 @@ const RANGES: Record<PortfolioRange, { label: string; name: string; phrase: stri
 }
 const ORDER = Object.keys(RANGES) as PortfolioRange[]
 
-// Gains keep the text colour, because --primary text falls below 4.5:1 on dark cards. Losses mix
-// the destructive colour toward the text colour, which keeps 4.5:1 in light and dark themes.
+// Gains take the theme's --positive. Without one they keep the text colour, because --primary text
+// falls below 4.5:1 on dark cards. Losses mix the destructive colour toward the text colour, which
+// keeps 4.5:1 in light and dark themes.
 const TONES: Record<Direction, string> = {
-  up: "text-foreground",
+  up: "text-[color:var(--positive,var(--foreground))]",
   down: "text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]",
   flat: "text-muted-foreground",
 }
@@ -111,7 +112,7 @@ function Arrow({ direction }: { direction: Direction }) {
       viewBox="0 0 12 12"
       fill="none"
       aria-hidden
-      className={cn("size-[0.85em] shrink-0", direction === "up" && "text-primary")}
+      className={cn("size-[0.85em] shrink-0", direction === "up" && "text-[color:var(--positive,var(--primary))]")}
     >
       <path
         d={ARROWS[direction]}
@@ -196,16 +197,19 @@ export function PortfolioPerformance({
       )}
       {...props}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      {/* The heading's line is 2rem tall, whatever is at its end, so that cards beside each other line up. */}
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-3">
         <div className="min-w-0 flex-auto">
-          <h2 id={headingId} className="text-sm font-medium">
+          <h2 id={headingId} className="py-1.5 text-sm font-medium">
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
         {ranges.length > 1 ? (
           <SegmentedControl
             size="sm"
+            // Where there is no room for it between the two, the actions keep to the title's line.
+            className={cn("-my-0.5 self-start", actions && "@max-md:order-last")}
             aria-label="Time range"
             value={range}
             onValueChange={(next) => {
@@ -223,7 +227,7 @@ export function PortfolioPerformance({
             }))}
           />
         ) : null}
-        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-2 self-start">{actions}</div> : null}
       </div>
 
       <div className={cn("grid gap-8", allocation.length && "@3xl:grid-cols-[minmax(0,1fr)_18rem]")}>
@@ -243,10 +247,10 @@ export function PortfolioPerformance({
                   </span>
                 )}
               </span>
-              <span aria-hidden className="text-muted-foreground">
+              <span aria-hidden suppressHydrationWarning className="text-muted-foreground">
                 {phrase}
               </span>
-              <span className="sr-only">{`${sentence(moved)}, ${phrase}`}</span>
+              <span suppressHydrationWarning className="sr-only">{`${sentence(moved)}, ${phrase}`}</span>
             </dd>
           </dl>
 

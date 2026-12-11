@@ -307,6 +307,14 @@ export function ThemeBuilder() {
           <pre className="max-h-96 overflow-auto rounded-xl border bg-muted/40 p-4 font-mono text-xs leading-relaxed">
             <code>{css}</code>
           </pre>
+          <p className="max-w-2xl leading-7 text-muted-foreground">
+            In the Dashboards blocks, gains and money coming in take your primary colour. To give them a colour of their
+            own, define <code className="text-foreground">--positive</code> too, such as{" "}
+            <code className="text-foreground">oklch(0.53 0.11 163)</code> in{" "}
+            <code className="text-foreground">:root</code> and{" "}
+            <code className="text-foreground">oklch(0.76 0.13 163)</code> in{" "}
+            <code className="text-foreground">.dark</code>. Those greens pass 4.5:1 on the cards of any theme made here.
+          </p>
         </section>
       </div>
     </div>

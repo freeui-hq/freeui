@@ -22,10 +22,27 @@ export type Transaction = {
   amount: number
   status: "posted" | "pending"
   note?: string
+  /** Moved between the person's own accounts, such as into savings or to pay off a card. It is listed like any other, and counts as neither money in nor money out. */
+  transfer?: boolean
 }
 
 /** How far back the list reaches from today: 30 or 90 days, since January 1, or everything. */
 export type TransactionRange = "30d" | "90d" | "year" | "all"
+
+/**
+ * What narrows the list. What is left out or empty narrows nothing, and neither does a range, a
+ * direction or a status that is none of these, so text from the address is safe to pass.
+ */
+export type TransactionFilters = {
+  /** The words in the search box. */
+  query?: string
+  range?: TransactionRange
+  category?: string
+  account?: string
+  /** Only money in, or only money out. */
+  direction?: "in" | "out"
+  status?: Transaction["status"]
+}
 
 export interface TransactionsTableProps extends Omit<React.ComponentProps<"section">, "title"> {
   transactions: Transaction[]
@@ -36,6 +53,16 @@ export interface TransactionsTableProps extends Omit<React.ComponentProps<"secti
   today?: string
   /** Rows per page. */
   pageSize?: number
+  /** What narrows the list, for an app that keeps it, such as in the address. Without it the table keeps its own. */
+  filters?: TransactionFilters
+  /** Called with everything that narrows the list, after a short pause in changing it. */
+  onFiltersChange?: (filters: TransactionFilters) => void
+  /** What stands before each row and on its receipt, such as the category's icon, in place of the initials. Screen readers skip it. */
+  mark?: (transaction: Transaction) => React.ReactNode
+  /** What the listed transactions brought in and took out, for an app that counts it its own way, such as a refund as that much less spent. */
+  totals?: (transactions: Transaction[]) => { in: number; out: number }
+  /** Adds an Edit button to a transaction's receipt. It closes the receipt and calls this with the transaction. */
+  onEdit?: (transaction: Transaction) => void
   currency?: string
   locale?: string
 }
@@ -45,16 +72,17 @@ type Dated = Transaction & { time: number; day: string }
 
 type Choice = "category" | "account" | "direction" | "status"
 
-/** What narrows the list. An empty string is "all" for each choice. */
-type Filters = { query: string; range: TransactionRange } & Record<Choice, string>
+/** A row, by its transaction and, for when that is gone, how far down the page it was. */
+type Place = { id: string; index: number }
 
-const NO_FILTERS: Filters = {
-  query: "",
-  range: "all",
-  category: "",
-  account: "",
-  direction: "",
-  status: "",
+/** The values each filter narrows the list by, or null where any text does. */
+const FILTERS: Record<keyof TransactionFilters, string[] | null> = {
+  query: null,
+  range: ["30d", "90d", "year"],
+  category: null,
+  account: null,
+  direction: ["in", "out"],
+  status: ["posted", "pending"],
 }
 
 const NEWEST_FIRST: DataTableSort = { id: "date", direction: "desc" }
@@ -79,15 +107,21 @@ const ICONS = {
 
 const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
+// On a touch screen there are 44px to press, past the edges of what is seen. The insets say how far.
+const touch = "relative pointer-coarse:after:absolute"
+
 const pill = cn(
+  touch,
+  "pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.25",
   "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border bg-background px-3.5 text-sm font-medium whitespace-nowrap shadow-xs transition-colors hover:bg-muted",
   "disabled:pointer-events-none disabled:opacity-50",
   focusRing
 )
 
-// Money in leans toward the primary colour, mixed with the text colour so small figures keep
-// their contrast on light and dark cards alike. The sign says it too.
-const moneyIn = "font-medium text-[color-mix(in_oklab,var(--primary)_70%,var(--foreground))]"
+// Money in takes the theme's --positive. Without one it leans toward the primary colour, mixed with
+// the text colour so small figures keep their contrast on light and dark cards alike. The sign says
+// it too.
+const moneyIn = "font-medium text-[color:var(--positive,color-mix(in_oklab,var(--primary)_70%,var(--foreground)))]"
 
 // The bottom edge of the receipt, torn into small teeth.
 const TORN_EDGE =
@@ -139,7 +173,20 @@ function PendingBadge({ className }: { className?: string }) {
   )
 }
 
-const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+const subscribeNothing = () => () => {}
+
+/** Text without the differences people do not type: case, accents, curly apostrophes, kinds of space. */
+const fold = (text: string) => text.normalize("NFKD").replace(/\p{M}/gu, "").replaceAll("’", "'").toLowerCase()
+
+/** The ways to write an amount, each after a space: " $1,250.00 $1250.00 1,250.00 1250.00". */
+function spellings(amount: number, money: Intl.NumberFormat) {
+  const parts = money.formatToParts(Math.abs(amount))
+  const without = (...types: string[]) =>
+    ` ${parts.flatMap((part) => (types.includes(part.type) ? [] : part.value)).join("")}`
+  const symbol = ["currency", "literal"]
+  const plain = Math.abs(amount).toFixed(money.resolvedOptions().maximumFractionDigits)
+  return fold(`${without()}${without("group")}${without(...symbol)}${without(...symbol, "group")} ${plain}`)
+}
 
 // A date, alone or with a time and an optional offset: 2026-12-09, 2026-12-09T22:15:00 or 2026-12-09T22:15:00-05:00.
 const ISO_DATE = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(Z|[+-]\d{2}:\d{2})?)?$/
@@ -167,29 +214,53 @@ const NO_DATE = (
 )
 
 /** The first and last day of a range, as ISO dates, or null for everything. */
-function rangeBounds(range: TransactionRange, today: string | undefined) {
-  if (range === "all" || !today) return null
+function rangeBounds(range: TransactionRange | undefined, today: string | undefined) {
+  if (!range || !today) return null
   if (range === "year") return { from: `${today.slice(0, 4)}-01-01`, to: today }
   const days = range === "30d" ? 30 : 90
   return { from: new Date(Date.parse(today) - (days - 1) * DAY).toISOString().slice(0, 10), to: today }
 }
 
+/** Only what narrows the list, always in the same order. */
+function narrowing(filters: TransactionFilters) {
+  const names = Object.keys(FILTERS) as (keyof TransactionFilters)[]
+  return Object.fromEntries(
+    names.flatMap((name) => {
+      const value = filters[name]
+      return value && (FILTERS[name]?.includes(value) ?? true) ? [[name, value]] : []
+    })
+  ) as TransactionFilters
+}
+
+// Moving money between your own accounts brings none in and takes none out.
+const cameIn = (t: Transaction) => t.amount > 0 && !t.transfer
+const wentOut = (t: Transaction) => t.amount < 0 && !t.transfer
+
+function inAndOut(transactions: Transaction[]) {
+  const sum = (some: Transaction[]) => some.reduce((total, t) => total + t.amount, 0)
+  return { in: sum(transactions.filter(cameIn)), out: 0 - sum(transactions.filter(wentOut)) }
+}
+
 function matches(
   transaction: Dated,
-  filters: Filters,
+  filters: TransactionFilters,
   words: string[],
-  bounds: { from: string; to: string } | null
+  bounds: { from: string; to: string } | null,
+  money: Intl.NumberFormat
 ) {
   const { day } = transaction
   if (bounds && (!day || day < bounds.from || day > bounds.to)) return false
   if (filters.category && transaction.category !== filters.category) return false
   if (filters.account && transaction.account !== filters.account) return false
-  if (filters.direction === "in" && !(transaction.amount > 0)) return false
-  if (filters.direction === "out" && !(transaction.amount < 0)) return false
+  if (filters.direction === "in" && !cameIn(transaction)) return false
+  if (filters.direction === "out" && !wentOut(transaction)) return false
   if (filters.status && transaction.status !== filters.status) return false
   if (!words.length) return true
-  const text = fold([transaction.description, transaction.merchant, transaction.note].join(" "))
-  return words.every((word) => text.includes(word))
+  const { description, merchant, category, account, note } = transaction
+  const text = fold([description, merchant, category, account, note].join(" "))
+  // A word is found anywhere in the text, and an amount by how it starts.
+  const amount = words.some((word) => /\p{Nd}/u.test(word)) ? spellings(transaction.amount, money) : ""
+  return words.every((word) => text.includes(word) || amount.includes(` ${word}`))
 }
 
 // Quoted when it holds a comma, a quote or a line break.
@@ -241,7 +312,7 @@ function FilterSelect({
         aria-label={label}
         value={selected ? value : ""}
         onChange={(event) => onChange(event.target.value)}
-        className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full opacity-0 outline-none"
+        className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full opacity-0 outline-none pointer-coarse:-top-1.25 pointer-coarse:h-11"
       >
         <option value="">{all}</option>
         {options.map((option) => (
@@ -276,21 +347,37 @@ export function TransactionsTable({
   description,
   today: todayProp,
   pageSize = 10,
+  filters: givenFilters,
+  onFiltersChange,
+  mark,
+  totals = inAndOut,
+  onEdit,
   currency = "USD",
   locale = "en-US",
   className,
   ...props
 }: TransactionsTableProps) {
   const id = React.useId()
-  const [filters, setFilters] = React.useState(NO_FILTERS)
+  const hydrating = React.useSyncExternalStore(subscribeNothing, () => false, () => true)
+  const [ownFilters, setOwnFilters] = React.useState<TransactionFilters>({})
+  // What someone has just typed or chosen. The list follows it at once, and the app hears of it
+  // after a pause: Safari stops a page that changes its address 100 times in ten seconds.
+  const [draft, setDraft] = React.useState<TransactionFilters | null>(null)
+  const pause = React.useRef<number | undefined>(undefined)
+  const filters = draft ?? narrowing(givenFilters ?? ownFilters)
   const [sort, setSort] = React.useState(NEWEST_FIRST)
   const [filtersOpen, setFiltersOpen] = React.useState(false)
-  const [openedId, setOpenedId] = React.useState<string | null>(null)
+  const [openedAt, setOpenedAt] = React.useState<Place | null>(null)
+  const headingRef = React.useRef<HTMLHeadingElement>(null)
   const searchRef = React.useRef<HTMLInputElement>(null)
   const resultsRef = React.useRef<HTMLParagraphElement>(null)
   const tableRef = React.useRef<HTMLDivElement>(null)
   const dialogRef = React.useRef<HTMLDialogElement>(null)
   const pressedBackdrop = React.useRef(false)
+  // The transaction to edit once its receipt has closed.
+  const editing = React.useRef<Transaction | undefined>(undefined)
+  // The row that has focus, or that gets it back once what Edit opened has closed.
+  const place = React.useRef<Place | null>(null)
 
   // Every date is read once, and the table shows, filters, sorts and marks up that reading.
   const dated: Dated[] = transactions.map((t) => {
@@ -299,17 +386,22 @@ export function TransactionsTable({
   })
   const newest = dated.reduce((day, t) => (t.day > day ? t.day : day), "")
   const today = dayOf(timeOf(todayProp ?? "")) || newest || undefined
-  const words = fold(filters.query).split(/\s+/).filter(Boolean)
+  const currencyFormat: Intl.NumberFormatOptions = { style: "currency", currency }
+  const money = new Intl.NumberFormat(locale, currencyFormat)
+  // An amount is found without its sign, so one copied from the table is found too.
+  const words = fold(filters.query ?? "")
+    .split(/\s+/)
+    .map((word) => word.replace(/^[+−-]/, ""))
+    .filter(Boolean)
   const bounds = rangeBounds(filters.range, today)
-  const shown = dated.filter((t) => matches(t, filters, words, bounds))
-  const filtering = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS)
-  const opened = dated.find((t) => t.id === openedId)
+  const shown = dated.filter((t) => matches(t, filters, words, bounds, money))
+  const filtering = Object.keys(filters).length > 0
+  const opened = dated.find((t) => t.id === openedAt?.id)
   const isOpen = opened !== undefined
 
   const collator = new Intl.Collator(locale, { numeric: true })
   const count = new Intl.NumberFormat(locale)
-  const signed = new Intl.NumberFormat(locale, { style: "currency", currency, signDisplay: "exceptZero" })
-  const currencyFormat: Intl.NumberFormatOptions = { style: "currency", currency }
+  const signed = new Intl.NumberFormat(locale, { ...currencyFormat, signDisplay: "exceptZero" })
   const digits = signed.resolvedOptions().maximumFractionDigits ?? 2
   const shortDate = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" })
   const shortDateYear = new Intl.DateTimeFormat(locale, {
@@ -324,27 +416,31 @@ export function TransactionsTable({
   const formatAmount = (amount: number) => signed.format(amount).replace("-", "−")
   const renderDate = (t: Dated, format?: Intl.DateTimeFormat) =>
     t.day ? (
-      <time dateTime={t.day}>
+      <time dateTime={t.day} suppressHydrationWarning>
         {(format ?? (t.day.slice(0, 4) === today?.slice(0, 4) ? shortDate : shortDateYear)).format(t.time)}
       </time>
     ) : (
       NO_DATE
     )
 
-  const listed = (values: string[]) =>
-    [...new Set(values)].sort(collator.compare).map((value) => ({ value, label: value }))
+  // What an app narrows the list to is a choice too, even where no transaction has it. Browsers may
+  // order text another way than the server did, so React hydrates the choices unsorted.
+  const listed = (values: string[], chosen: string | undefined) => {
+    const unique = [...new Set(chosen ? [...values, chosen] : values)]
+    return (hydrating ? unique : unique.sort(collator.compare)).map((value) => ({ value, label: value }))
+  }
   const choices: { key: Choice; label: string; all: string; options: { value: string; label: string }[] }[] = [
     {
       key: "category",
       label: "Category",
       all: "All categories",
-      options: listed(transactions.map((t) => t.category)),
+      options: listed(transactions.map((t) => t.category), filters.category),
     },
     {
       key: "account",
       label: "Account",
       all: "All accounts",
-      options: listed(transactions.map((t) => t.account)),
+      options: listed(transactions.map((t) => t.account), filters.account),
     },
     {
       key: "direction",
@@ -367,18 +463,14 @@ export function TransactionsTable({
   ]
   const activeChoices = choices.filter((choice) => filters[choice.key]).length
 
-  let totalIn = 0
-  let totalOut = 0
-  for (const t of shown) {
-    if (t.amount > 0) totalIn += t.amount
-    else totalOut -= t.amount
-  }
+  const total = totals(shown)
   const noun = (n: number) => (n === 1 ? "transaction" : "transactions")
   const summary =
     shown.length === transactions.length
       ? `${count.format(shown.length)} ${noun(shown.length)}`
       : `${count.format(shown.length)} of ${count.format(transactions.length)} ${noun(transactions.length)}`
 
+  // Columns hide by the block's width rather than the window's, since a sidebar takes some of that.
   const columns: Column<Dated>[] = [
     {
       id: "description",
@@ -386,16 +478,21 @@ export function TransactionsTable({
       sortValue: (t) => t.description,
       cell: (t) => (
         <span data-transaction={t.id} className="flex items-center gap-3">
-          <Initials name={t.merchant ?? t.description} />
+          {mark ? (
+            <span aria-hidden className="grid size-8 shrink-0 place-content-center">
+              {mark(t)}
+            </span>
+          ) : (
+            <Initials name={t.merchant ?? t.description} />
+          )}
           {/* On phones the text gets the width the amount leaves it. */}
-          <span className="flex max-w-[calc(100cqi-11.5rem)] min-w-0 flex-col sm:max-w-48 lg:max-w-72">
+          <span className="flex max-w-[calc(100cqi-11.5rem)] min-w-0 flex-col @xl:max-w-40 @3xl:max-w-48 @4xl:max-w-72">
             <span className="truncate font-medium">{t.description}</span>
-            {/* Date, category and status move under the description on phones, where their columns hide. */}
-            <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground sm:hidden">
+            {/* Date and category move under the description where their columns hide. */}
+            <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground @xl:hidden">
               <span className="shrink-0">{renderDate(t)}</span>
               <span aria-hidden>·</span>
               <span className="truncate">{t.category}</span>
-              {t.status === "pending" ? <PendingBadge /> : null}
             </span>
           </span>
         </span>
@@ -408,17 +505,21 @@ export function TransactionsTable({
       sortValue: (t) =>
         t.day ? t.time : sort.direction === "desc" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
       cell: (t) => renderDate(t),
-      className: "text-muted-foreground",
-      hideBelow: "sm",
+      className: "text-muted-foreground @max-xl:hidden",
     },
-    { id: "category", header: "Category", sortValue: (t) => t.category, cell: (t) => t.category, hideBelow: "sm" },
+    {
+      id: "category",
+      header: "Category",
+      sortValue: (t) => t.category,
+      cell: (t) => t.category,
+      className: "@max-xl:hidden",
+    },
     {
       id: "account",
       header: "Account",
       sortValue: (t) => t.account,
       cell: (t) => t.account,
-      hideBelow: "md",
-      className: "text-muted-foreground",
+      className: "text-muted-foreground @max-[43.5rem]:hidden",
     },
     {
       id: "amount",
@@ -426,17 +527,40 @@ export function TransactionsTable({
       align: "end",
       sortValue: (t) => t.amount,
       cell: (t) => (
-        <span className="inline-flex items-center gap-2">
-          {t.status === "pending" ? <PendingBadge className="max-sm:hidden" /> : null}
-          <span className={t.amount > 0 ? moneyIn : undefined}>{formatAmount(t.amount)}</span>
+        // On phones the badge goes under the amount. Beside the category it would leave that no room.
+        <span className="inline-flex flex-col-reverse items-end gap-1 @xl:flex-row @xl:items-center @xl:gap-2">
+          {t.status === "pending" ? <PendingBadge /> : null}
+          <span suppressHydrationWarning className={t.amount > 0 ? moneyIn : undefined}>
+            {formatAmount(t.amount)}
+          </span>
         </span>
       ),
     },
   ]
 
-  function update(patch: Partial<Filters>) {
-    setFilters((current) => ({ ...current, ...patch }))
+  function changeFilters(next: TransactionFilters) {
+    const narrowed = narrowing(next)
+    setDraft(narrowed)
+    window.clearTimeout(pause.current)
+    pause.current = window.setTimeout(() => {
+      // Routers change the address in a transition. With the draft in it too, the search box never
+      // goes back to the old words in between.
+      React.startTransition(() => {
+        setDraft(null)
+        setOwnFilters(narrowed)
+        onFiltersChange?.(narrowed)
+      })
+    }, 300)
   }
+
+  // Leaving within the pause drops the change, or it would land in the next page's address.
+  React.useLayoutEffect(
+    () => () => {
+      window.clearTimeout(pause.current)
+      setDraft(null)
+    },
+    []
+  )
 
   // A header sorts one way, then the other, and its third press returns to newest first. Phones
   // need that way back, because their date column hides. Data Table starts numbers high to low and
@@ -450,7 +574,7 @@ export function TransactionsTable({
   // The clear buttons leave with the filters, so focus moves to the count of what matches. The
   // search box would open the keyboard on phones.
   function clearFilters() {
-    setFilters(NO_FILTERS)
+    changeFilters({})
     resultsRef.current?.focus()
   }
 
@@ -496,15 +620,41 @@ export function TransactionsTable({
     return () => dialog.close()
   }, [isOpen])
 
+  const rowsShown = () => Array.from(tableRef.current?.querySelectorAll<HTMLElement>("[data-transaction]") ?? [])
+
+  function placeOf(id: string): Place {
+    return { id, index: rowsShown().findIndex((row) => row.dataset.transaction === id) }
+  }
+
+  /** Focuses a row or, where that has gone, the one that took its place. */
+  function focusRow({ id, index }: Place) {
+    place.current = null
+    const rows = rowsShown()
+    const row = rows.find((each) => each.dataset.transaction === id) ?? rows[index] ?? rows.at(-1)
+    const target = row?.closest("button") ?? headingRef.current
+    target?.focus()
+  }
+
+  // A row can go away under the keyboard, such as when the app deletes it.
+  React.useLayoutEffect(() => {
+    if (place.current && document.activeElement === document.body) focusRow(place.current)
+  })
+
   // Focus goes back to the row's button, also when a click elsewhere on the row opened it.
   function onDetailsClose() {
-    const row = openedId
-    setOpenedId(null)
-    if (row === null) return
-    tableRef.current
-      ?.querySelector(`[data-transaction="${CSS.escape(row)}"]`)
-      ?.closest("button")
-      ?.focus()
+    const edited = editing.current
+    editing.current = undefined
+    setOpenedAt(null)
+    if (!openedAt) return
+    if (!edited) {
+      focusRow(openedAt)
+      return
+    }
+    // A dialog that Edit opens hands focus back to what had it, and by then the row may be deleted
+    // or on another page. The heading stays, so it takes the focus and passes it on.
+    headingRef.current?.focus({ preventScroll: true })
+    place.current = openedAt
+    onEdit?.(edited)
   }
 
   const empty = transactions.length ? (
@@ -530,14 +680,20 @@ export function TransactionsTable({
       {...props}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1">
-        <h2 id={`${id}-title`} className="text-lg font-semibold tracking-tight">
+        <h2
+          ref={headingRef}
+          id={`${id}-title`}
+          tabIndex={-1}
+          onFocus={() => place.current && focusRow(place.current)}
+          className={cn("justify-self-start rounded-md text-lg font-semibold tracking-tight", focusRing)}
+        >
           {title}
         </h2>
         {transactions.length ? (
           <button type="button" onClick={exportCsv} disabled={!shown.length} className={pill}>
             <Icon d={ICONS.download} />
             Export CSV
-            <span className="sr-only">
+            <span suppressHydrationWarning className="sr-only">
               , {count.format(shown.length)} {noun(shown.length)}
             </span>
           </button>
@@ -559,21 +715,22 @@ export function TransactionsTable({
               placeholder="Search transactions"
               autoComplete="off"
               spellCheck={false}
-              value={filters.query}
-              onChange={(event) => update({ query: event.target.value })}
+              value={filters.query ?? ""}
+              onChange={(event) => changeFilters({ ...filters, query: event.target.value })}
               // The browsers' own clear buttons differ, and Firefox has none, so the field brings its own.
-              className="h-9 w-full rounded-full border bg-background ps-9.5 pe-9 text-base shadow-xs transition-[border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+              className="h-9 w-full rounded-full border bg-background ps-9.5 pe-9 text-base shadow-xs transition-[border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:text-sm pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
             />
             {filters.query ? (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => {
-                  update({ query: "" })
+                  changeFilters({ ...filters, query: "" })
                   searchRef.current?.focus()
                 }}
                 className={cn(
-                  "absolute end-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                  touch,
+                  "absolute end-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:after:-inset-2",
                   focusRing
                 )}
               >
@@ -584,8 +741,8 @@ export function TransactionsTable({
           <SegmentedControl
             size="sm"
             aria-label="Date range"
-            value={filters.range}
-            onValueChange={(value) => update({ range: value as TransactionRange })}
+            value={filters.range ?? "all"}
+            onValueChange={(value) => changeFilters({ ...filters, range: value as TransactionRange })}
             options={RANGES.map((range) => ({
               value: range.value,
               label: (
@@ -622,9 +779,9 @@ export function TransactionsTable({
                 key={choice.key}
                 label={choice.label}
                 all={choice.all}
-                value={filters[choice.key]}
+                value={filters[choice.key] ?? ""}
                 options={choice.options}
-                onChange={(value) => update({ [choice.key]: value })}
+                onChange={(value) => changeFilters({ ...filters, [choice.key]: value })}
               />
             ))}
           </div>
@@ -638,7 +795,7 @@ export function TransactionsTable({
             tabIndex={-1}
             className={cn("-mx-1.5 flex flex-wrap items-center gap-x-2 rounded-md px-1.5 text-muted-foreground", focusRing)}
           >
-            <span role="status" className="font-medium text-foreground">
+            <span role="status" suppressHydrationWarning className="font-medium text-foreground">
               {summary}
             </span>
             {shown.length ? (
@@ -646,7 +803,7 @@ export function TransactionsTable({
                 <span aria-hidden>·</span>
                 <span>
                   <NumberTicker
-                    value={totalIn}
+                    value={total.in}
                     format={currencyFormat}
                     locales={locale}
                     className="text-foreground"
@@ -656,7 +813,7 @@ export function TransactionsTable({
                 <span aria-hidden>·</span>
                 <span>
                   <NumberTicker
-                    value={totalOut}
+                    value={total.out}
                     format={currencyFormat}
                     locales={locale}
                     className="text-foreground"
@@ -672,7 +829,8 @@ export function TransactionsTable({
               type="button"
               onClick={clearFilters}
               className={cn(
-                "-me-2 ms-auto inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-medium transition-colors hover:bg-muted",
+                touch,
+                "-me-2 ms-auto inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-medium transition-colors hover:bg-muted pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5",
                 focusRing
               )}
             >
@@ -697,7 +855,16 @@ export function TransactionsTable({
         pinFirstColumn
         empty={empty}
         locale={locale}
-        onRowClick={(t) => setOpenedId(t.id)}
+        onRowClick={(t) => setOpenedAt(placeOf(t.id))}
+        onFocus={(event) => {
+          const row = event.target.closest("button")?.querySelector<HTMLElement>("[data-transaction]")
+          if (row) place.current = placeOf(row.dataset.transaction!)
+        }}
+        onBlur={() => {
+          place.current = null
+        }}
+        // Less between the columns where there is hardly room for all five.
+        className="@max-[46rem]:[&_:is(td,th)]:px-3"
       />
 
       <dialog
@@ -733,7 +900,8 @@ export function TransactionsTable({
               aria-label="Close"
               onClick={() => dialogRef.current?.close()}
               className={cn(
-                "absolute end-3 top-3 grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                touch,
+                "absolute end-3 top-3 grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:after:-inset-1",
                 focusRing
               )}
             >
@@ -741,7 +909,13 @@ export function TransactionsTable({
             </button>
 
             <div className="flex flex-col items-center px-6 pt-8 pb-6 text-center">
-              <Initials name={opened.merchant ?? opened.description} className="size-12 text-sm" />
+              {mark ? (
+                <span aria-hidden className="m-2 grid size-8 scale-150 place-content-center">
+                  {mark(opened)}
+                </span>
+              ) : (
+                <Initials name={opened.merchant ?? opened.description} className="size-12 text-sm" />
+              )}
               <h2 id={`${id}-receipt-title`} className="mt-3 text-base font-semibold text-balance">
                 {opened.description}
               </h2>
@@ -789,6 +963,21 @@ export function TransactionsTable({
                   <p className="mt-1 text-pretty">{opened.note}</p>
                 </div>
               </>
+            ) : null}
+
+            {onEdit ? (
+              <div className="px-6 pt-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    editing.current = transactions.find((t) => t.id === opened.id)
+                    dialogRef.current?.close()
+                  }}
+                  className={cn(pill, "w-full justify-center text-foreground pointer-coarse:h-11")}
+                >
+                  Edit
+                </button>
+              </div>
             ) : null}
           </div>
         ) : null}

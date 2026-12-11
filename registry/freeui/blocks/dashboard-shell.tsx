@@ -38,7 +38,7 @@ export type ShellMenuItem = { label: string; href?: string; onSelect?: () => voi
 export type ShellNotification = {
   id: string
   title: string
-  description?: string
+  description?: React.ReactNode
   /** When it happened, written for people, such as "2h ago". */
   time?: string
   href?: string
@@ -67,6 +67,8 @@ export interface DashboardShellProps extends React.ComponentProps<"div"> {
   search?: ShellSearch | null
   /** A bell in the top bar, marked while any are unread, that opens these, newest first. Leave it out to hide the bell. */
   notifications?: ShellNotification[]
+  /** Called when the notifications open and when they close, such as to mark them read. */
+  onNotificationsOpenChange?: (open: boolean) => void
   /** More controls in the top bar, before the bell. */
   actions?: React.ReactNode
   /** Called with the href when one of the shell's links or a search result is chosen with a plain click or Enter. Pass router.push to move on the client. Without it, links load the page. */
@@ -96,13 +98,17 @@ const getServerCollapsed = () => false
 
 const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
+// On a touch screen there are 44px to press, past the edges of what is seen. The insets say how far.
+const touch = "relative pointer-coarse:after:absolute"
+
 const iconButton = cn(
-  "relative grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+  touch,
+  "grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:after:-inset-1",
   focusRing
 )
 
 const menuRow = cn(
-  "flex w-full items-center rounded-lg px-2.5 py-2 text-start text-sm transition-colors hover:bg-muted",
+  "flex w-full items-center rounded-lg px-2.5 py-2 text-start text-sm transition-colors hover:bg-muted pointer-coarse:py-3",
   focusRing
 )
 
@@ -166,7 +172,12 @@ function BrandLink({
     <a
       href={brand.href}
       onClick={onClick}
-      className={cn("flex min-w-0 items-center gap-2.5 rounded-lg font-semibold tracking-tight", focusRing, className)}
+      className={cn(
+        touch,
+        "flex min-w-0 items-center gap-2.5 rounded-lg font-semibold tracking-tight pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5",
+        focusRing,
+        className
+      )}
     >
       <span aria-hidden className="grid size-8 shrink-0 place-items-center">
         {brand.logo ?? (
@@ -197,7 +208,7 @@ function NavLink({
       aria-current={here ? "page" : undefined}
       onClick={onClick}
       className={cn(
-        "flex h-9 items-center gap-3 rounded-lg px-2.5 text-sm transition-colors",
+        "flex h-9 items-center gap-3 rounded-lg px-2.5 text-sm transition-colors pointer-coarse:h-11",
         focusRing,
         here
           ? "bg-accent font-medium text-accent-foreground"
@@ -341,18 +352,27 @@ function BarMenu({
   trigger,
   triggerClassName,
   panelClassName,
+  onOpenChange,
   children,
 }: {
   label: string
   trigger: React.ReactNode
   triggerClassName: string
   panelClassName: string
+  onOpenChange?: ((open: boolean) => void) | undefined
   children: React.ReactNode
 }) {
   const [open, setOpen] = React.useState(false)
+  const wasOpen = React.useRef(false)
   const rootRef = React.useRef<HTMLDivElement>(null)
   const buttonRef = React.useRef<HTMLButtonElement>(null)
   const panelId = React.useId()
+
+  React.useEffect(() => {
+    if (wasOpen.current === open) return
+    wasOpen.current = open
+    onOpenChange?.(open)
+  }, [open, onOpenChange])
 
   React.useEffect(() => {
     if (!open) return
@@ -380,12 +400,13 @@ function BarMenu({
       <button
         ref={buttonRef}
         type="button"
-        aria-label={label}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen(!open)}
         className={triggerClassName}
       >
+        {/* Text rather than aria-label, which would have to contain the initials on the avatar. */}
+        <span className="sr-only">{label}</span>
         {trigger}
       </button>
       {open ? (
@@ -411,7 +432,15 @@ function BarMenu({
   )
 }
 
-function Notifications({ items, onFollow }: { items: ShellNotification[]; onFollow: Follow }) {
+function Notifications({
+  items,
+  onFollow,
+  onOpenChange,
+}: {
+  items: ShellNotification[]
+  onFollow: Follow
+  onOpenChange?: ((open: boolean) => void) | undefined
+}) {
   const titleId = React.useId()
   const unread = items.filter((item) => item.unread).length
 
@@ -426,6 +455,7 @@ function Notifications({ items, onFollow }: { items: ShellNotification[]; onFoll
       }
       triggerClassName={iconButton}
       panelClassName="sm:w-80"
+      onOpenChange={onOpenChange}
     >
       <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
         <h2 id={titleId} className="text-sm font-semibold">
@@ -484,7 +514,7 @@ function AccountMenu({ user, items, onFollow }: { user: ShellUser; items: ShellM
     <BarMenu
       label="Account menu"
       trigger={<Avatar user={user} />}
-      triggerClassName={cn("grid size-9 shrink-0 place-items-center rounded-full", focusRing)}
+      triggerClassName={cn(touch, "grid size-9 shrink-0 place-items-center rounded-full pointer-coarse:after:-inset-1", focusRing)}
       panelClassName="sm:w-64"
     >
       <div className="flex items-center gap-3 px-4 py-3">
@@ -535,6 +565,7 @@ export function DashboardShell({
   userMenu = [],
   search = {},
   notifications,
+  onNotificationsOpenChange,
   actions,
   onNavigate,
   className,
@@ -679,7 +710,7 @@ export function DashboardShell({
             </button>
             <BrandLink brand={brand} onClick={follow} className="lg:hidden" />
 
-            <div className="ms-auto flex min-w-0 items-center justify-end gap-1 sm:gap-2 lg:ms-0 lg:flex-1">
+            <div className="ms-auto flex min-w-0 items-center justify-end gap-1 sm:gap-2 lg:ms-0 lg:flex-1 pointer-coarse:gap-2">
               {search ? (
                 <CommandPalette
                   items={[...pages, ...(search.items ?? [])]}
@@ -689,12 +720,17 @@ export function DashboardShell({
                 >
                   <CommandPaletteTrigger
                     label={searchLabel}
-                    className="max-sm:size-9 max-sm:justify-center max-sm:px-0 max-sm:[&>kbd]:hidden max-sm:[&>span]:sr-only sm:w-56 lg:me-auto lg:w-72"
+                    className={cn(
+                      touch,
+                      "pointer-coarse:after:-inset-1.25 max-sm:size-9 max-sm:justify-center max-sm:px-0 max-sm:[&>kbd]:hidden max-sm:[&>span]:sr-only sm:w-56 lg:me-auto lg:w-72"
+                    )}
                   />
                 </CommandPalette>
               ) : null}
               {actions}
-              {notifications ? <Notifications items={notifications} onFollow={follow} /> : null}
+              {notifications ? (
+                <Notifications items={notifications} onFollow={follow} onOpenChange={onNotificationsOpenChange} />
+              ) : null}
               <AccountMenu user={user} items={userMenu} onFollow={follow} />
             </div>
           </div>

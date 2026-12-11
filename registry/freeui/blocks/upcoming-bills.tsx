@@ -27,6 +27,10 @@ export interface UpcomingBillsProps extends Omit<React.ComponentProps<"section">
   description?: React.ReactNode
   /** Controls at the end of the header, such as a link to every bill. */
   actions?: React.ReactNode
+  /** What marks a bill that a payment is set up for. */
+  scheduledLabel?: string
+  /** Writes the cents when no amount has any: "$950.00" rather than "$950". */
+  cents?: boolean
   /** ISO 4217 currency of every amount. */
   currency?: string
   /** Locale of every number and date. */
@@ -102,6 +106,8 @@ export function UpcomingBills({
   title = "Upcoming bills",
   description,
   actions,
+  scheduledLabel = "Scheduled",
+  cents = false,
   currency = "USD",
   locale = "en-US",
   onNavigate,
@@ -142,7 +148,7 @@ export function UpcomingBills({
   const total = owing.reduce((sum, row) => sum + row.amount, 0)
   const overdue = owing.filter((row) => row.standing === "overdue").reduce((sum, row) => sum + row.amount, 0)
 
-  const whole = rows.every((row) => Number.isInteger(row.amount))
+  const whole = !cents && rows.every((row) => Number.isInteger(row.amount))
   const money: Intl.NumberFormatOptions = {
     style: "currency",
     currency,
@@ -166,22 +172,26 @@ export function UpcomingBills({
       {...props}
     >
       <div className="px-5 pt-5 pb-4">
-        {/* The date and the actions wrap under the heading only when they do not fit beside it. */}
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+        {/* The date and the actions wrap under the heading only when they do not fit beside it. The
+            heading's line is 2rem tall either way, so that cards beside each other line up. */}
+        <div className="flex flex-wrap justify-between gap-x-4">
           <div className="min-w-0 flex-auto">
-            <h2 id={headingId} className="text-sm font-medium">
+            <h2 id={headingId} className="py-1.5 text-sm font-medium">
               {title}
             </h2>
-            {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+            {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
           </div>
           {Number.isFinite(reference) || actions ? (
-            <div className="ms-auto flex flex-wrap items-baseline gap-x-4 gap-y-2">
+            <div className="ms-auto flex flex-wrap gap-x-4 self-start">
               {Number.isFinite(reference) ? (
-                <p className="text-sm text-muted-foreground">
-                  As of <time dateTime={iso(reference)}>{date({ month: "short", day: "numeric" }).format(reference * DAY)}</time>
+                <p className="py-1.5 text-sm text-muted-foreground">
+                  As of{" "}
+                  <time dateTime={iso(reference)} suppressHydrationWarning>
+                    {date({ month: "short", day: "numeric" }).format(reference * DAY)}
+                  </time>
                 </p>
               ) : null}
-              {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+              {actions ? <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
             </div>
           ) : null}
         </div>
@@ -197,7 +207,7 @@ export function UpcomingBills({
               <>
                 {" "}
                 <span aria-hidden>·</span>{" "}
-                <span className={cn("inline-flex items-center gap-1 font-medium", WARNING)}>
+                <span suppressHydrationWarning className={cn("inline-flex items-center gap-1 font-medium tabular-nums", WARNING)}>
                   <Icon name="warning" />
                   {format(overdue)} overdue
                 </span>
@@ -218,8 +228,12 @@ export function UpcomingBills({
                   aria-hidden
                   className={cn("flex w-11 shrink-0 flex-col items-center rounded-lg py-1.5 leading-none", look.tile)}
                 >
-                  <span className="text-[10px] font-medium tracking-wide uppercase">{dated ? month.format(row.due * DAY) : ""}</span>
-                  <span className="mt-1 text-base font-semibold tabular-nums">{dated ? dayOfMonth.format(row.due * DAY) : ""}</span>
+                  <span suppressHydrationWarning className="text-[10px] font-medium tracking-wide uppercase max-sm:text-[11px]">
+                    {dated ? month.format(row.due * DAY) : ""}
+                  </span>
+                  <span suppressHydrationWarning className="mt-1 text-base font-semibold">
+                    {dated ? dayOfMonth.format(row.due * DAY) : ""}
+                  </span>
                 </span>{" "}
                 <span className="min-w-0">
                   <span className={cn("block truncate text-sm font-medium", row.standing === "paid" && "text-muted-foreground")}>
@@ -232,13 +246,14 @@ export function UpcomingBills({
                       <>
                         {" "}
                         <span className="rounded-full bg-muted px-1.5 py-px text-[11px] font-normal text-muted-foreground">
-                          Scheduled
+                          {scheduledLabel}
                         </span>
                       </>
                     ) : null}
                   </span>
                 </span>{" "}
                 <span
+                  suppressHydrationWarning
                   className={cn("text-sm font-medium tabular-nums", row.standing === "paid" && "text-muted-foreground")}
                 >
                   {format(row.amount)}
@@ -249,7 +264,7 @@ export function UpcomingBills({
                     {" "}
                     <span className="sr-only">
                       due{" "}
-                      <time dateTime={iso(row.due)}>
+                      <time dateTime={iso(row.due)} suppressHydrationWarning>
                         {(year(row.due) === year(reference) ? spoken : spokenWithYear).format(row.due * DAY)}
                       </time>
                     </span>

@@ -119,7 +119,7 @@ const RING =
   `M50 ${50 - INNER}A${INNER} ${INNER} 0 1 0 50 ${50 + INNER}A${INNER} ${INNER} 0 1 0 50 ${50 - INNER}Z`
 
 /** A font size that fits a line of this many characters across the hole. */
-const fit = (text: string) => `min(1.75rem, ${Math.round(700 / Math.max(text.length, 4)) / 10}cqw)`
+const fit = (text: string) => `clamp(0.6875rem, ${Math.round(700 / Math.max(text.length, 4)) / 10}cqw, 1.75rem)`
 
 /**
  * A ring of slices with a gap between them, the total in the hole and a legend with each value and
@@ -297,7 +297,13 @@ export function DonutChart({
               {centerLabel ?? (
                 <>
                   <span className="text-xs text-muted-foreground">Total</span>
-                  <span className="font-semibold tracking-tight tabular-nums" style={{ fontSize: fit(totalText) }}>
+                  {/* React keeps the server's font size, which fits the server's text. The key gives new text a new span. */}
+                  <span
+                    key={totalText}
+                    suppressHydrationWarning
+                    className="font-semibold tracking-tight tabular-nums"
+                    style={{ fontSize: fit(totalText) }}
+                  >
                     {totalText}
                   </span>
                 </>
@@ -309,10 +315,17 @@ export function DonutChart({
                 className="col-start-1 row-start-1 flex max-w-full flex-col items-center gap-0.5 transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none"
               >
                 <span className="max-w-full truncate text-xs text-muted-foreground">{highlighted.label}</span>
-                <span className="font-semibold tracking-tight tabular-nums" style={{ fontSize: fit(highlighted.amount) }}>
+                <span
+                  key={highlighted.amount}
+                  suppressHydrationWarning
+                  className="font-semibold tracking-tight tabular-nums"
+                  style={{ fontSize: fit(highlighted.amount) }}
+                >
                   {highlighted.amount}
                 </span>
-                <span className="text-xs text-muted-foreground tabular-nums">{highlighted.share}</span>
+                <span suppressHydrationWarning className="text-xs text-muted-foreground tabular-nums">
+                  {highlighted.share}
+                </span>
               </div>
             ) : null}
           </div>
@@ -324,6 +337,7 @@ export function DonutChart({
               <li
                 key={slice.id}
                 tabIndex={i === tabStop ? 0 : -1}
+                suppressHydrationWarning
                 aria-label={`${slice.label}, ${slice.amount}, ${slice.share}`}
                 data-active={highlighted?.id === slice.id || undefined}
                 onFocus={(event) => {
@@ -338,12 +352,16 @@ export function DonutChart({
                   onActiveChange?.(null)
                 }}
                 {...pointer(slice.id)}
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.75rem] items-center gap-x-3 rounded-md px-2 py-1.5 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-muted"
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.75rem] items-center gap-x-3 rounded-md px-2 py-1.5 outline-none transition-colors pointer-coarse:min-h-11 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-muted"
               >
                 <span aria-hidden className="size-2.5 rounded-full" style={{ background: slice.color }} />
                 <span className="truncate">{slice.label}</span>
-                <span className="tabular-nums">{slice.amount}</span>
-                <span className="text-right text-muted-foreground tabular-nums">{slice.share}</span>
+                <span suppressHydrationWarning className="tabular-nums">
+                  {slice.amount}
+                </span>
+                <span suppressHydrationWarning className="text-right text-muted-foreground tabular-nums">
+                  {slice.share}
+                </span>
               </li>
             ))}
           </ul>

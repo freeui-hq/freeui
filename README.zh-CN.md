@@ -47,7 +47,7 @@ npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/freeui/tree/main/apps/finance-dashboard
 ```
 
-其他模板和落地页用法相同：`ai-product` 和 `portfolio` 替换首页，`changelog-page` 新增 `app/changelog`，`docs-site` 新增 `app/docs`。想一次换掉整体风格，可以在 [freeui.dev/themes](https://freeui.dev/themes) 选颜色、灰色和圆角，把生成的 CSS 粘进 `globals.css`。
+其他模板和落地页用法相同：`ai-product`、`portfolio` 和 `studio` 替换首页，`changelog-page` 新增 `app/changelog`，`docs-site` 新增 `app/docs`。想一次换掉整体风格，可以在 [freeui.dev/themes](https://freeui.dev/themes) 选颜色、灰色和圆角，把生成的 CSS 粘进 `globals.css`。
 
 带人物或照片的区块和模板自带示例图片。这些图都由 AI 生成，里面没有真人；在你换成自己的图片之前，它们会从 freeui.dev 加载。
 
@@ -60,13 +60,13 @@ npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/f
 
 ## 目前包含
 
-**模板**：SaaS Landing Page、AI Product Page、Event、Mobile App、Portfolio、Changelog Page、Blog、Docs Site、AI Chat App。一条命令写好页面，并装好用到的全部区块。
+**模板**：SaaS Landing Page、AI Product Page、Event、Mobile App、Portfolio、Studio、Changelog Page、Blog、Docs Site、AI Chat App。一条命令写好页面，并装好用到的全部区块。
 
-**区块**：Floating Navbar、Hero with Grid、Hero with Product Showcase、Hero with Prompt、App Showcase、Logo Marquee、Features Bento、Features with Tabs、Scroll Story、Stats with Ticker、Testimonials Wall、Pricing with Toggle、Comparison Table、FAQ with Accordion、Waitlist Sign-up、Newsletter Sign-up、Contact Form、Sign-in Card、Chat Thread、Prompt Composer、AI Answer、Agent Steps、Voice Mode、Dashboard Shell、Cash Flow、Spending Breakdown、Stat Cards、Watchlist、Transactions Table、Accounts Overview、Budget Progress、Upcoming Bills、Portfolio Performance、Holdings、Changelog Timeline、Blog Cards、Article、Docs Shell、Team Grid、Event Schedule、Bento Gallery、Call to Action with Aurora、Footer with Columns、Not Found with Scramble。
+**区块**：Floating Navbar、Hero with Grid、Hero with Product Showcase、Hero with Prompt、App Showcase、Hero with Statement、Logo Marquee、Features Bento、Features with Tabs、Scroll Story、Services List、Stats with Ticker、Testimonials Wall、Pricing with Toggle、Comparison Table、FAQ with Accordion、Waitlist Sign-up、Newsletter Sign-up、Contact Form、Sign-in Card、Chat Thread、Prompt Composer、AI Answer、Agent Steps、Voice Mode、Dashboard Shell、Cash Flow、Spending Breakdown、Stat Cards、Watchlist、Transactions Table、Accounts Overview、Budget Progress、Upcoming Bills、Portfolio Performance、Holdings、Changelog Timeline、Blog Cards、Article、Case Study、Docs Shell、Team Grid、Event Schedule、Bento Gallery、Work Grid、Call to Action with Aurora、Footer with Columns、Not Found with Scramble。
 
-**组件**：Shine Button、Copy Button、Async Button、Hold to Confirm Button、Text Reveal、Number Ticker、Text Shimmer、Scramble Text、Typewriter Text、Aurora Background、Grid Background、Noise Background、Beams Background、Mesh Gradient、Dither Background、Spotlight Card、Tilt Card、Image Compare、Flip Card、Reveal、Magnetic、Parallax、Scroll Progress、Segmented Control、Animated Tabs、Dock、OTP Field、Animated Input、Bar Chart、Donut Chart、Area Chart、Sparkline、Data Table、Animated Tooltip、Toast Stack、Command Palette、Marquee、Animated Accordion、Streaming Text、Model Picker、Voice Orb。
+**组件**：Shine Button、Copy Button、Async Button、Hold to Confirm Button、Text Reveal、Number Ticker、Text Shimmer、Scramble Text、Typewriter Text、Aurora Background、Grid Background、Noise Background、Beams Background、Mesh Gradient、Dither Background、Shader Background、Contour Background、Silk Background、Ripple Grid、Spotlight Card、Tilt Card、Image Compare、Flip Card、Reveal、Magnetic、Parallax、Scroll Progress、Page Transition、Segmented Control、Animated Tabs、Dock、OTP Field、Animated Input、Bar Chart、Donut Chart、Area Chart、Sparkline、Data Table、Animated Tooltip、Toast Stack、Command Palette、Marquee、Animated Accordion、Streaming Text、Model Picker、Voice Orb。
 
-所有区块都用同一个虚构产品 Kite 的文案，放在同一页上很协调；SaaS Landing Page 就是把它们拼成的那一页，其他模板用同样的区块拼出 AI 产品页、更新日志等页面。
+大部分区块都用同一个虚构产品 Kite 的文案，放在同一页上很协调；SaaS Landing Page 就是把它们拼成的那一页，其他模板用同样的区块拼出 AI 产品页、更新日志等页面。
 
 ## 本地开发
 
