@@ -14,10 +14,11 @@ import { Textarea } from "@/components/ui/textarea"
 import { CATEGORIES, SPENDING, type Category } from "@/lib/categories"
 import { closeDialog } from "@/lib/dialogs"
 import { accountName, accountOf, accountsOf } from "@/lib/finance/balances"
+import { billsPaidBy, payableBy } from "@/lib/finance/payments"
 import { furthestBack } from "@/lib/finance/since"
 import { isSpending } from "@/lib/finance/spending"
 import type { Transaction } from "@/lib/finance/types"
-import { formatMoney, parseAmount, writeAmount } from "@/lib/format"
+import { formatDate, formatMoney, parseAmount, writeAmount } from "@/lib/format"
 import { addTransactions, removeTransactions, updateTransaction, useAppState } from "@/lib/store"
 
 type Errors = { amount?: string; description?: string; date?: string }
@@ -41,8 +42,11 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
   const [from, setFrom] = React.useState(transaction?.account ?? account ?? usual?.id ?? "")
   const [date, setDate] = React.useState(transaction?.date ?? state.today)
   const [note, setNote] = React.useState(transaction?.note ?? "")
+  const [settles, setSettles] = React.useState(transaction?.settles ?? "")
   const [errors, setErrors] = React.useState<Errors>({})
   const form = React.useRef<HTMLFormElement>(null)
+
+  const signed = (value: number) => (direction === "in" ? value : -value)
 
   // Transfers are made with Move money, which writes both sides. So only one that is already a
   // transfer can stay one, and one with another side has to. Nothing that goes out is income.
@@ -52,6 +56,13 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
   })
   const category = choices.includes(picked) ? picked : choices[0]!
   const isEarlier = date !== "" && date < (accountOf(state, from)?.since ?? state.since)
+  // One that is new pays the bill it is called after. Any other, someone can say.
+  const payable = transaction ? payableBy(state, transaction) : []
+  const [bill] = transaction
+    ? []
+    : billsPaidBy(state, [
+        { date: date || state.today, description, category, account: from, amount: signed(parseAmount(amount) ?? 0), status: "posted" },
+      ])
 
   function submit(event: React.FormEvent) {
     event.preventDefault()
@@ -73,7 +84,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
       description: description.trim(),
       category,
       account: from,
-      amount: direction === "in" ? value : -value,
+      amount: signed(value),
       note: note.trim(),
     }
     closeDialog()
@@ -83,7 +94,7 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
         toast("That transaction is gone", { type: "error", description: "It was deleted, so there was nothing to save." })
         return
       }
-      const undo = updateTransaction(transaction.id, draft)
+      const undo = updateTransaction(transaction.id, { ...draft, settles: settles || undefined })
       toast("Transaction saved", { type: "success", action: { label: "Undo", onClick: undo } })
       return
     }
@@ -148,7 +159,11 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
         }}
       />
 
-      <Field label="Description" error={errors.description}>
+      <Field
+        label="Description"
+        error={errors.description}
+        hint={bill && `This pays ${bill.recurring.name}, due on ${formatDate(bill.due)}.`}
+      >
         {(control) => (
           <Input
             {...control}
@@ -203,6 +218,21 @@ export function TransactionForm({ transaction, account }: { transaction?: Transa
           />
         )}
       </Field>
+
+      {payable.length ? (
+        <Field label={transaction && transaction.amount > 0 ? "Pay it is" : "Bill it pays"}>
+          {(control) => (
+            <NativeSelect {...control} className="w-full" value={settles} onChange={(event) => setSettles(event.target.value)}>
+              <NativeSelectOption value="">None</NativeSelectOption>
+              {payable.map(({ id, recurring, due }) => (
+                <NativeSelectOption key={id} value={id}>
+                  {recurring.name}, due on {formatDate(due)}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          )}
+        </Field>
+      ) : null}
 
       <Field label="Note">
         {(control) => (

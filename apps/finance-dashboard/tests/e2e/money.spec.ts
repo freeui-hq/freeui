@@ -230,6 +230,25 @@ test("a bill that a bank's file says is paid is paid", async ({ page }) => {
   await expect(card(page, /^Left to spend/)).toContainText("$1,816.95")
 })
 
+test("someone can say which bill a transaction pays", async ({ page }) => {
+  await page.goto("/transactions?q=Brightwater")
+  await page.getByRole("button", { name: /^Brightwater/ }).first().click()
+  await page.getByRole("button", { name: "Edit" }).click()
+  const dialog = page.getByRole("dialog", { name: "Edit transaction" })
+  await expect(dialog.getByLabel("Bill it pays")).toHaveValue("power:2026-12")
+  await dialog.getByLabel("Bill it pays").selectOption("Kestrel Fitness, due on Dec 7")
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await page.goto("/")
+  await expect(card(page, /needs your attention/i)).toContainText("Brightwater Utilities is overdue")
+  await expect(card(page, /needs your attention/i)).not.toContainText("Kestrel Fitness")
+  await page.getByRole("button", { name: "Transaction", exact: true }).click()
+  const add = page.getByRole("dialog", { name: "Add a transaction" })
+  await add.getByLabel("Account").selectOption({ label: "Everyday checking" })
+  await add.getByLabel("Amount").fill("96.40")
+  await add.getByLabel("Description").fill("Brightwater Utilities")
+  await expect(add.getByLabel("Description")).toHaveAccessibleDescription("This pays Brightwater Utilities, due on Dec 3.")
+})
+
 test("what one row of a bank's file is said to be, others from the same place are too", async ({ page }) => {
   const dialog = await importFile(page, ["2026-12-08,OLD MILL 0042,-8", "2026-12-06,Harbor Home,-20", "2026-12-05,OLD MILL 0077,-9"])
   const category = (name: string) => dialog.getByLabel(`Category of ${name}`)

@@ -96,6 +96,14 @@ function wouldPay(state: State, t: Omit<Transaction, "id">, { recurring: item, a
   })
 }
 
+/** What a transaction could pay, for someone to say: what it pays now, and what is still to pay from its account in the weeks around it. */
+export const payableBy = (state: State, t: Transaction) =>
+  dueBetween(state, addDays(t.date, -31), addDays(t.date, 31)).filter(
+    ({ id, status, recurring }) =>
+      id === t.settles ||
+      (status !== "paid" && recurring.account === t.account && (recurring.kind === "income") === t.amount > 0)
+  )
+
 /** What each of some transactions pays, when that is something that is still to pay and is due about then. */
 export function billsPaidBy(state: State, payments: Omit<Transaction, "id">[]): (Occurrence | undefined)[] {
   const dates = payments.map(({ date }) => date).sort()

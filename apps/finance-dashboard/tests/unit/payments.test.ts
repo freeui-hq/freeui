@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest"
 
 import { balanceOn } from "@/lib/finance/balances"
 import { late, occurrences } from "@/lib/finance/bills"
-import { billsPaidBy, paidSince } from "@/lib/finance/payments"
+import { billsPaidBy, paidSince, payableBy } from "@/lib/finance/payments"
 import type { Account, Recurring, State, Transaction } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
@@ -126,6 +126,15 @@ describe("a transaction that pays a bill", () => {
     expect(pays(thanks)).toEqual(["Blue card payment:2027-03"])
     expect(pays({ ...thanks, category: "Shopping" })).toEqual([undefined])
     expect(pays({ ...thanks, amount: 5 })).toEqual([undefined])
+  })
+  test("can be said to pay what is still to pay from its account, and what it does", () => {
+    const water = { ...t("Water", -39), id: "water", settles: "Kestrel Fitness:2027-03" }
+    const some = { ...then, transactions: [water] }
+    const ids = (some: State, t: Transaction) => payableBy(some, t).map(({ id }) => id)
+    expect(ids(some, water)).toEqual(["Kestrel Fitness:2027-03", "Gas:2027-03", "Blue card payment:2027-03", "Kestrel Fitness:2027-04", "Gas:2027-04"])
+    expect(ids(some, { ...water, settles: undefined })).not.toContain("Kestrel Fitness:2027-03")
+    expect(ids(some, { ...water, account: "rainy" })).toEqual(["Kestrel Fitness:2027-03"])
+    expect(ids(then, { ...water, amount: 39, settles: undefined })).toEqual(["Wages:2027-03", "Wages again:2027-03", "Wages:2027-04"])
   })
   test("pays nothing that has been paid", () => {
     const paid = { ...then, transactions: [{ ...t("Kestrel Fitness", -39), id: "a", settles: "Kestrel Fitness:2027-03" }] }
