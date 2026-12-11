@@ -61,6 +61,7 @@ export const componentCategories = [
   { id: "charts", title: "Charts and data" },
   { id: "ai", title: "AI" },
   { id: "overlays", title: "Overlays" },
+  { id: "feedback", title: "Feedback" },
   { id: "layout", title: "Layout" },
 ] as const
 
@@ -77,6 +78,7 @@ export const blockCategories = [
   { id: "auth", title: "Sign-in" },
   { id: "ai", title: "AI" },
   { id: "dashboard", title: "Dashboards" },
+  { id: "workflow", title: "Workflow" },
   { id: "content", title: "Content" },
   { id: "team", title: "Team" },
   { id: "events", title: "Events" },
@@ -1161,6 +1163,34 @@ export default function Spring() {
     ],
     tags: ["tooltip", "hint", "hover", "shortcut"],
     previewHeight: 260,
+  },
+  {
+    name: "animated-popover",
+    kind: "component",
+    title: "Animated Popover",
+    description:
+      "A panel that grows out of the button that opens it, flips to stay on screen, and closes on Escape or a press outside.",
+    category: "overlays",
+    file: ui("animated-popover"),
+    example: example("animated-popover"),
+    dependencies: ["motion"],
+    whenToUse:
+      "A few controls or details that belong to one button and do not need a whole dialog: a time to pick, a share panel, the source behind a citation. It sits in the top layer, so nothing clips it, inside a dialog too. Focus moves to the first thing in it, or to the panel itself on a touch screen, so that no keyboard comes up. Tab goes on past it and closes it, and Escape closes it and hands focus back. To hang one panel from any element, such as the citation that was pressed, pass anchor instead of trigger: it is open while there is one, and onOpenChange(false) asks you to let go of it. For a word or two on hover use Animated Tooltip. Native popover and no Radix or Base UI. Named so it does not clash with shadcn's own popover.",
+    props: [
+      { name: "trigger", type: "ReactElement", description: "The button that opens it. It gets onClick and the aria attributes that say it opens a panel." },
+      { name: "anchor", type: "Element | null", description: "Without a trigger, what the panel hangs from. It is open while there is one." },
+      { name: "label", type: "string", description: "Names the panel for screen readers. Required." },
+      { name: "children", type: "ReactNode | ((close: () => void) => ReactNode)", description: "What is in it. A function is handed a way to close it, which hands focus back." },
+      { name: "open", type: "boolean", description: "Controlled: whether it is open." },
+      { name: "defaultOpen", type: "boolean", default: "false", description: "Uncontrolled: whether it starts open." },
+      { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when it opens or closes." },
+      { name: "side", type: '"top" | "bottom" | "left" | "right"', default: '"bottom"', description: "Preferred side. Flips to the opposite side when there is no room." },
+      { name: "align", type: '"start" | "center" | "end"', default: '"start"', description: "Which edge of the trigger it lines up with." },
+      { name: "className", type: "string", description: "Extra classes for the panel, such as its width, merged last so they win. It is w-72 with p-4 by default." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the panel." },
+    ],
+    tags: ["popover", "panel", "dropdown", "menu", "floating"],
+    previewHeight: 320,
   },
   {
     name: "toast-stack",
