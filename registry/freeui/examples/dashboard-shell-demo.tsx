@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { DashboardShell, type NavGroup, type ShellNotification } from "@/registry/freeui/blocks/dashboard-shell"
+import { AnimatedPopover } from "@/registry/freeui/ui/animated-popover"
 
 function Glyph({ children }: { children: React.ReactNode }) {
   return (
@@ -143,6 +144,63 @@ function Logo() {
   )
 }
 
+const SPACES = [
+  { name: "Personal", detail: "Only you" },
+  { name: "Household", detail: "You and Jonas" },
+]
+
+/** Whose money it is, over the links: what navHeader is for. Collapsed, only the letter is left. */
+function SpaceSwitcher({ collapsed }: { collapsed: boolean }) {
+  const [space, setSpace] = React.useState(SPACES[0]!)
+  return (
+    <AnimatedPopover
+      label="Whose money"
+      side={collapsed ? "right" : "bottom"}
+      className="w-56 p-1.5"
+      trigger={
+        <button
+          type="button"
+          className="flex h-9 w-full items-center gap-2.5 rounded-lg px-1.5 text-start text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-md border bg-background text-xs">
+            {space.name.charAt(0)}
+          </span>
+          <span className={collapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>{space.name}</span>
+          {collapsed ? null : (
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4 shrink-0 text-muted-foreground">
+              <path
+                d="m5 6 3-3 3 3M5 10l3 3 3-3"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+        </button>
+      }
+    >
+      {(close) =>
+        SPACES.map((each) => (
+          <button
+            key={each.name}
+            type="button"
+            aria-pressed={each === space}
+            onClick={() => {
+              setSpace(each)
+              close()
+            }}
+            className="flex w-full flex-col rounded-lg px-2.5 py-2 text-start transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+          >
+            <span className="font-medium">{each.name}</span>
+            <span className="text-xs text-muted-foreground">{each.detail}</span>
+          </button>
+        ))
+      }
+    </AnimatedPopover>
+  )
+}
+
 /** A placeholder card: a title over muted bars where the real content goes. */
 function Card({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
@@ -169,6 +227,7 @@ export default function DashboardShellDemo() {
     <DashboardShell
       brand={{ label: "Halcyon", href: "#overview", logo: <Logo /> }}
       nav={NAV}
+      navHeader={(collapsed) => <SpaceSwitcher collapsed={collapsed} />}
       current={current}
       user={{ name: "Amara Mensah", email: "amara@example.com", image: "/images/people/amara-mensah.webp" }}
       userMenu={[
