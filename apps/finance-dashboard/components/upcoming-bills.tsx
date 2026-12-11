@@ -182,7 +182,7 @@ export function UpcomingBills({
             {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
           </div>
           {Number.isFinite(reference) || actions ? (
-            <div className="ms-auto flex flex-wrap gap-x-4">
+            <div className="ms-auto flex flex-wrap gap-x-4 self-start">
               {Number.isFinite(reference) ? (
                 <p className="py-1.5 text-sm text-muted-foreground">
                   As of{" "}
