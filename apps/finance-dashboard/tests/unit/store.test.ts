@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 import { netWorthOn } from "@/lib/finance/balances"
 import { late, occurrences } from "@/lib/finance/bills"
 import type { Account, Goal, Recurring, State, Transaction } from "@/lib/finance/types"
+import { KEEPS } from "@/lib/store"
 
 import { aState } from "./a-state"
 
@@ -24,6 +25,9 @@ const loaded = aState({
   devices: ["here", "phone", "work"].map((id) => ({ id, name: id, lastUsed: "2026-12-09" })),
   profile: { name: "Nina Petrova", email: "nina@example.com", image: "/nina.webp" },
 })
+
+/** For what this browser keeps until a later visit, as long as it keeps anything. */
+const later = test.runIf(KEEPS)
 
 /** Opens the app in a browser tab of its own, where the store starts afresh. */
 async function aTab(from: State = loaded) {
@@ -292,7 +296,7 @@ describe("an account of your own", () => {
     expect(now().cards).toHaveLength(1)
   })
 
-  test("is as it was on the next visit, without what it has none of", async () => {
+  later("is as it was on the next visit, without what it has none of", async () => {
     const before = await aTab()
     before.addAccount({ ...daily, limit: undefined, rate: undefined })
     const after = await aTab()
@@ -506,7 +510,7 @@ describe("starting with nothing", () => {
     expect(now().goals.map(({ name }) => name)).toEqual(["boat", "bike", "home", "A kite"])
   })
 
-  test("is nothing on the next visit too, and from the day it was done", async () => {
+  later("is nothing on the next visit too, and from the day it was done", async () => {
     const before = await aTab(some)
     before.startWithNothing()
     makeIt("2026-12-20")
@@ -547,7 +551,7 @@ describe("the day it is", () => {
     expect(now()).toEqual(loaded)
   })
 
-  test("moves on between visits, and what pays itself is paid on the way", async () => {
+  later("moves on between visits, and what pays itself is paid on the way", async () => {
     await someoneBegins()
     makeIt("2027-03-02")
     const { now } = await aTab()
@@ -565,7 +569,7 @@ describe("the day it is", () => {
     expect((await aTab()).now()).toEqual({ ...then, today: "2027-03-03" })
   })
 
-  test("moves on in a tab that was left open, and in the others", async () => {
+  later("moves on in a tab that was left open, and in the others", async () => {
     await someoneBegins()
     const [one, other] = [await aTab(), await aTab()]
     makeIt("2027-02-01")
@@ -573,7 +577,7 @@ describe("the day it is", () => {
     for (const { now } of [one, other]) expect([now().today, now().transactions.length]).toEqual(["2027-02-01", 1])
   })
 
-  test("keeps what someone makes of what was paid", async () => {
+  later("keeps what someone makes of what was paid", async () => {
     await someoneBegins()
     makeIt("2027-03-02")
     const { now, removeTransactions, updateTransaction } = await aTab()
@@ -588,7 +592,7 @@ describe("the day it is", () => {
     ])
   })
 
-  test("takes one place among what the browser keeps, however many pass", async () => {
+  later("takes one place among what the browser keeps, however many pass", async () => {
     await someoneBegins()
     const before = kept()
     for (const day of ["2027-01-21", "2027-02-03", "2027-02-04", "2027-05-30"]) {
@@ -605,7 +609,7 @@ describe("the day it is", () => {
 describe("a great many changes", () => {
   const tea = (i: number) => bought("", "2026-12-09", -i / 4)
 
-  test("come to what they would one by one, on the next visit too", async () => {
+  later("come to what they would one by one, on the next visit too", async () => {
     const { now, addTransactions, close } = await aTab()
     for (let i = 1; i <= 450; i++) addTransactions([tea(i)])
     const amounts = (state: State) => state.transactions.map(({ amount }) => amount)
@@ -616,7 +620,7 @@ describe("a great many changes", () => {
     expect((await aTab()).now()).toEqual(now())
   })
 
-  test("can be undone from the last", async () => {
+  later("can be undone from the last", async () => {
     const { now, updateProfile, startWithNothing, addGoal } = await aTab()
     startWithNothing()
     const before: State[] = []
@@ -646,13 +650,13 @@ describe("a copy that is brought back", () => {
     expect(ids(now().goals)).toEqual(["bike", "home"])
   })
 
-  test("is there on the next visit", async () => {
+  later("is there on the next visit", async () => {
     const before = await aTab()
     before.restore(copy)
     expect((await aTab()).now()).toEqual({ ...copy, today: "2026-12-09" })
   })
 
-  test("is of the day it was made, unless the days had begun to go by", async () => {
+  later("is of the day it was made, unless the days had begun to go by", async () => {
     makeIt("2027-05-05")
     const { now, restore } = await aTab()
     restore({ ...copy, live: undefined })
@@ -748,7 +752,7 @@ describe("a transfer has two sides", () => {
 })
 
 describe("what the browser keeps", () => {
-  test("is there on the next visit", async () => {
+  later("is there on the next visit", async () => {
     const before = await aTab()
     before.addTransactions([bought("", "2026-12-09", -20)])
     before.updateProfile({ image: undefined })
@@ -757,7 +761,7 @@ describe("what the browser keeps", () => {
     expect(after.now().profile).not.toHaveProperty("image")
   })
 
-  test("has none of what was cleared, once someone has left", async () => {
+  later("has none of what was cleared, once someone has left", async () => {
     const { addTransactions, updateProfile, updatePreferences, startWithNothing, addGoal } = await aTab()
     addTransactions([{ ...bought("", "2026-12-09", -20), description: "Pawnshop" }])
     updateProfile({ name: "Nina P." })
@@ -779,7 +783,7 @@ describe("what the browser keeps", () => {
     expect((await aTab(other)).now()).toEqual(other)
   })
 
-  test("is the same in every tab, and can be undone in each", async () => {
+  later("is the same in every tab, and can be undone in each", async () => {
     const one = await aTab()
     const two = await aTab()
     const undo = one.removeGoal("boat")
@@ -812,7 +816,7 @@ describe("what the browser keeps", () => {
     expect(isTwoStep()).toBe(false)
   })
 
-  test("is left out where it makes no sense, and used where it does", async () => {
+  later("is left out where it makes no sense, and used where it does", async () => {
     const changes = [
       { id: "1", name: "fillGoal", given: ["boat", 50] },
       { id: "2", name: "addTransactions", given: [[{ id: "cake", amount: "a lot" }]] },
@@ -834,7 +838,7 @@ describe("what the browser keeps", () => {
     expect(now()).toEqual(loaded)
   })
 
-  test("says whether the sign-in page wants a code", async () => {
+  later("says whether the sign-in page wants a code", async () => {
     const { isTwoStep, updatePreferences } = await aTab()
     expect(isTwoStep()).toBe(false)
     const undo = updatePreferences({ twoStep: true })
