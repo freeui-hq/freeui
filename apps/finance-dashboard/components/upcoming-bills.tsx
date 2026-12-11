@@ -27,6 +27,8 @@ export interface UpcomingBillsProps extends Omit<React.ComponentProps<"section">
   description?: React.ReactNode
   /** Controls at the end of the header, such as a link to every bill. */
   actions?: React.ReactNode
+  /** What marks a bill that a payment is set up for. */
+  scheduledLabel?: string
   /** ISO 4217 currency of every amount. */
   currency?: string
   /** Locale of every number and date. */
@@ -102,6 +104,7 @@ export function UpcomingBills({
   title = "Upcoming bills",
   description,
   actions,
+  scheduledLabel = "Scheduled",
   currency = "USD",
   locale = "en-US",
   onNavigate,
@@ -240,7 +243,7 @@ export function UpcomingBills({
                       <>
                         {" "}
                         <span className="rounded-full bg-muted px-1.5 py-px text-[11px] font-normal text-muted-foreground">
-                          Scheduled
+                          {scheduledLabel}
                         </span>
                       </>
                     ) : null}
