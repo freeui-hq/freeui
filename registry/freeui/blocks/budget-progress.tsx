@@ -127,21 +127,20 @@ export function BudgetProgress({
       )}
       {...props}
     >
-      <div className="flex items-baseline gap-4">
+      {/* The heading's line is 2rem tall, whatever is at its end, so that cards beside each other line up. */}
+      <div className="flex gap-4">
         <div className="min-w-0 flex-1 break-words">
-          <h2 id={headingId} className="text-sm font-medium">
+          <h2 id={headingId} className="py-1.5 text-sm font-medium">
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
         {period ? (
-          <p suppressHydrationWarning className="text-sm text-muted-foreground">
+          <p suppressHydrationWarning className="py-1.5 text-sm text-muted-foreground">
             {period}
           </p>
         ) : null}
-        {/* The negative margins keep a 2rem control, such as a View all link, on the title's line
-            without making the header taller. */}
-        {actions ? <div className="-my-1.5 flex shrink-0 items-center gap-2">{actions}</div> : null}
+        {actions ? <div className="flex h-8 shrink-0 items-center gap-2">{actions}</div> : null}
       </div>
 
       {rows.length ? (

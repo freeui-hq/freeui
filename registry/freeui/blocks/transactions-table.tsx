@@ -107,7 +107,12 @@ const ICONS = {
 
 const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
+// On a touch screen there are 44px to press, past the edges of what is seen. The insets say how far.
+const touch = "relative pointer-coarse:after:absolute"
+
 const pill = cn(
+  touch,
+  "pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.25",
   "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border bg-background px-3.5 text-sm font-medium whitespace-nowrap shadow-xs transition-colors hover:bg-muted",
   "disabled:pointer-events-none disabled:opacity-50",
   focusRing
@@ -307,7 +312,7 @@ function FilterSelect({
         aria-label={label}
         value={selected ? value : ""}
         onChange={(event) => onChange(event.target.value)}
-        className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full opacity-0 outline-none"
+        className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full opacity-0 outline-none pointer-coarse:-top-1.25 pointer-coarse:h-11"
       >
         <option value="">{all}</option>
         {options.map((option) => (
@@ -713,7 +718,7 @@ export function TransactionsTable({
               value={filters.query ?? ""}
               onChange={(event) => changeFilters({ ...filters, query: event.target.value })}
               // The browsers' own clear buttons differ, and Firefox has none, so the field brings its own.
-              className="h-9 w-full rounded-full border bg-background ps-9.5 pe-9 text-base shadow-xs transition-[border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+              className="h-9 w-full rounded-full border bg-background ps-9.5 pe-9 text-base shadow-xs transition-[border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:text-sm pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
             />
             {filters.query ? (
               <button
@@ -724,7 +729,8 @@ export function TransactionsTable({
                   searchRef.current?.focus()
                 }}
                 className={cn(
-                  "absolute end-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                  touch,
+                  "absolute end-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:after:-inset-2",
                   focusRing
                 )}
               >
@@ -823,7 +829,8 @@ export function TransactionsTable({
               type="button"
               onClick={clearFilters}
               className={cn(
-                "-me-2 ms-auto inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-medium transition-colors hover:bg-muted",
+                touch,
+                "-me-2 ms-auto inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 font-medium transition-colors hover:bg-muted pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5",
                 focusRing
               )}
             >
@@ -893,7 +900,8 @@ export function TransactionsTable({
               aria-label="Close"
               onClick={() => dialogRef.current?.close()}
               className={cn(
-                "absolute end-3 top-3 grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                touch,
+                "absolute end-3 top-3 grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:after:-inset-1",
                 focusRing
               )}
             >
@@ -965,7 +973,7 @@ export function TransactionsTable({
                     editing.current = transactions.find((t) => t.id === opened.id)
                     dialogRef.current?.close()
                   }}
-                  className={cn(pill, "w-full justify-center text-foreground")}
+                  className={cn(pill, "w-full justify-center text-foreground pointer-coarse:h-11")}
                 >
                   Edit
                 </button>

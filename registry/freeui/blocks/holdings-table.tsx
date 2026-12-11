@@ -275,14 +275,15 @@ export function HoldingsTable({
       )}
       {...props}
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+      {/* The heading's line is 2rem tall, whatever is at its end, so that cards beside each other line up. */}
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-3">
         <div className="min-w-0 flex-1 basis-48">
-          <h2 id={headingId} className="text-sm font-medium">
+          <h2 id={headingId} className="py-1.5 text-sm font-medium">
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
-        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-2 self-start">{actions}</div> : null}
       </div>
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 @lg:flex @lg:gap-x-12">

@@ -197,16 +197,19 @@ export function PortfolioPerformance({
       )}
       {...props}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      {/* The heading's line is 2rem tall, whatever is at its end, so that cards beside each other line up. */}
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-3">
         <div className="min-w-0 flex-auto">
-          <h2 id={headingId} className="text-sm font-medium">
+          <h2 id={headingId} className="py-1.5 text-sm font-medium">
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
         {ranges.length > 1 ? (
           <SegmentedControl
             size="sm"
+            // Where there is no room for it between the two, the actions keep to the title's line.
+            className={cn("-my-0.5 self-start", actions && "@max-md:order-last")}
             aria-label="Time range"
             value={range}
             onValueChange={(next) => {
@@ -224,7 +227,7 @@ export function PortfolioPerformance({
             }))}
           />
         ) : null}
-        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-2 self-start">{actions}</div> : null}
       </div>
 
       <div className={cn("grid gap-8", allocation.length && "@3xl:grid-cols-[minmax(0,1fr)_18rem]")}>

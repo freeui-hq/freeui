@@ -20,6 +20,12 @@ export type SpendingCategory = {
 export interface SpendingBreakdownProps extends Omit<React.ComponentProps<"section">, "title" | "children"> {
   /** The categories, in any order. The list ranks them, largest first. */
   categories: SpendingCategory[]
+  /** How many of the largest have a row and a slice of their own. The rest share one, after them. Without it, every category has its own. */
+  top?: number
+  /** What the rest are called together, "Other" unless you say, and where their row leads. */
+  rest?: { label?: string; href?: string }
+  /** What to write over each figure in the list: { label: "Category", amount: "Spent", share: "Share", change: "Since October" }. Without it, nothing is. */
+  heads?: { label: string; amount: string; share: string; change: string }
   /** The period shown, such as "November". */
   period?: string
   title?: string
@@ -57,6 +63,10 @@ function chartColor(index: number) {
   return `color-mix(in srgb, ${base} ${round < 3 ? 60 : 35}%, ${toward})`
 }
 
+/** The colour of the rest of the categories, which is none of the five. */
+const REST = "color-mix(in oklab, var(--muted-foreground) 45%, var(--card))"
+
+const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0)
 const atLeastZero = (amount: number) => (Number.isFinite(amount) ? Math.max(0, amount) : 0)
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
 
@@ -78,6 +88,9 @@ function changeOf(amount: number, previous: number | undefined, percent: Intl.Nu
  */
 export function SpendingBreakdown({
   categories,
+  top = Infinity,
+  rest = {},
+  heads,
   period,
   title = "Spending by category",
   description,
@@ -105,8 +118,29 @@ export function SpendingBreakdown({
       previous: category.previous === undefined ? undefined : atLeastZero(category.previous),
     }))
     .sort((a, b) => b.amount - a.amount || a.refund - b.refund)
-  const total = ranked.reduce((sum, category) => sum + category.amount, 0)
+  const total = sum(ranked.map((category) => category.amount))
   const whole = ranked.every((category) => Number.isInteger(category.amount) && Number.isInteger(category.refund))
+
+  // The smaller ones, added up. One alone needs no other name.
+  const costs = ranked.filter((category) => category.refund === 0)
+  const others = costs.length > top + 1 ? costs.slice(top) : []
+  const listed = others.length
+    ? [
+        ...costs.slice(0, top),
+        {
+          id: "rest",
+          label: rest.label ?? "Other",
+          href: rest.href,
+          amount: sum(others.map((category) => category.amount)),
+          refund: 0,
+          previous: others.some((category) => category.previous !== undefined)
+            ? sum(others.map((category) => category.previous ?? 0))
+            : undefined,
+        },
+        ...ranked.filter((category) => category.refund > 0),
+      ]
+    : ranked
+
   const currencyFormat: Intl.NumberFormatOptions = {
     style: "currency",
     currency,
@@ -115,8 +149,8 @@ export function SpendingBreakdown({
   const money = new Intl.NumberFormat(locale, currencyFormat)
   const signed = new Intl.NumberFormat(locale, { ...currencyFormat, signDisplay: "always" })
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 })
-  const rows = ranked.map((category, i) => {
-    const row = { ...category, color: chartColor(i) }
+  const rows = listed.map((category, i) => {
+    const row = { ...category, color: others.length && i === top ? REST : chartColor(i) }
     if (category.refund > 0) {
       const refund = signed.format(category.refund)
       return { ...row, money: refund, share: "Refund", change: null, spoken: `${category.label}, ${refund}, refund` }
@@ -179,24 +213,23 @@ export function SpendingBreakdown({
       )}
       {...props}
     >
-      <div className="flex items-baseline gap-4">
+      {/* The heading's line is 2rem tall, whatever is at its end, so that cards beside each other line up. */}
+      <div className="flex gap-4">
         <div className="min-w-0 flex-1 break-words">
-          <h2 id={headingId} className="text-sm font-medium">
+          <h2 id={headingId} className="py-1.5 text-sm font-medium">
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
         {period ? (
-          <p suppressHydrationWarning className="text-sm text-muted-foreground">
+          <p suppressHydrationWarning className="py-1.5 text-sm text-muted-foreground">
             {period}
           </p>
         ) : null}
-        {/* The negative margins keep a 2rem control, such as a View all link, on the title's line
-            without making the header taller. */}
-        {actions ? <div className="-my-1.5 flex shrink-0 items-center gap-2">{actions}</div> : null}
+        {actions ? <div className="flex h-8 shrink-0 items-center gap-2">{actions}</div> : null}
       </div>
 
-      <div className="grid gap-6 @lg:grid-cols-[11rem_minmax(0,1fr)] @lg:items-center @lg:gap-8">
+      <div className="grid gap-6 @max-lg:flex-1 @max-lg:grid-rows-[auto_1fr] @lg:grid-cols-[11rem_minmax(0,1fr)] @lg:items-center @lg:gap-8">
         <DonutChart
           suppressHydrationWarning
           label={period ? `${title}, ${period}` : title}
@@ -211,99 +244,117 @@ export function SpendingBreakdown({
         />
 
         {rows.length ? (
-          <ol
-            ref={listRef}
-            onKeyDown={handleKeyDown}
-            onPointerLeave={(event) => {
-              if (event.pointerType !== "touch") setHovered(null)
-            }}
-            className="@container flex min-w-0 flex-col gap-0.5 text-sm"
-          >
-            {rows.map((row, i) => (
-              <li
-                key={row.id}
-                tabIndex={row.href ? undefined : i === tabStop ? 0 : -1}
-                suppressHydrationWarning
-                aria-label={row.href ? undefined : row.spoken}
-                data-active={activeId === row.id || undefined}
-                onFocus={(event) => {
-                  setStop(i)
-                  if (event.target.matches(":focus-visible")) setFocused(row.id)
-                }}
-                onBlur={() => setFocused(null)}
-                onPointerEnter={(event) => {
-                  if (event.pointerType !== "touch") setHovered(row.id)
-                }}
-                onPointerDown={(event) => {
-                  if (event.pointerType === "touch") setPinned(pinned === row.id ? null : row.id)
-                }}
-                className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-md px-2 py-1.5 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 data-active:bg-muted motion-reduce:transition-none @min-[21rem]:grid-cols-[auto_minmax(0,1fr)_auto_2.75rem_4.25rem]"
+          <div className="@container flex min-w-0 flex-col">
+            {heads ? (
+              // To those who hear the rows, they say what their figures are.
+              <div
+                aria-hidden
+                className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3 gap-y-0.5 border-b pb-2 ps-5.5 text-xs text-muted-foreground *:even:text-end @min-[21rem]:grid-cols-[minmax(0,1fr)_auto_2.75rem_4.25rem] @min-[21rem]:*:not-first:text-end"
               >
-                {/* Hollow where there is no slice. */}
-                <span
-                  aria-hidden
-                  className={cn("size-2.5 rounded-full", row.amount === 0 && "border border-muted-foreground")}
-                  style={row.amount > 0 ? { background: row.color } : undefined}
-                />
-                <span className="min-w-0 break-words">
-                  {row.href ? (
-                    // As large as the row, and its name reads the rest of it.
-                    <a
-                      href={row.href}
-                      onClick={follow}
-                      suppressHydrationWarning
-                      aria-label={row.spoken}
-                      className="outline-none after:absolute after:inset-0"
-                    >
-                      {row.label}
-                    </a>
-                  ) : (
-                    row.label
-                  )}
-                </span>
-                <span
+                <span>{heads.label}</span>
+                <span>{heads.amount}</span>
+                <span>{heads.share}</span>
+                <span suppressHydrationWarning>{rows.some((row) => row.change) ? heads.change : null}</span>
+              </div>
+            ) : null}
+            <ol
+              ref={listRef}
+              onKeyDown={handleKeyDown}
+              onPointerLeave={(event) => {
+                if (event.pointerType !== "touch") setHovered(null)
+              }}
+              className={cn(
+                "-mx-2 flex flex-1 flex-col gap-0.5 text-sm",
+                // The largest few spread out in a card that is taller than it has to be, as one beside a longer one is.
+                top < Infinity && rows.length > 4 && "justify-between"
+              )}
+            >
+              {rows.map((row, i) => (
+                <li
+                  key={row.id}
+                  tabIndex={row.href ? undefined : i === tabStop ? 0 : -1}
                   suppressHydrationWarning
-                  aria-hidden={row.href ? true : undefined}
-                  className={cn(
-                    "text-right font-medium tabular-nums",
-                    row.refund > 0 && "text-[color:var(--positive,inherit)]"
-                  )}
+                  aria-label={row.href ? undefined : row.spoken}
+                  data-active={activeId === row.id || undefined}
+                  onFocus={(event) => {
+                    setStop(i)
+                    if (event.target.matches(":focus-visible")) setFocused(row.id)
+                  }}
+                  onBlur={() => setFocused(null)}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType !== "touch") setHovered(row.id)
+                  }}
+                  onPointerDown={(event) => {
+                    if (event.pointerType === "touch") setPinned(pinned === row.id ? null : row.id)
+                  }}
+                  className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 rounded-md px-2 py-1.5 outline-none transition-colors pointer-coarse:min-h-11 focus-visible:ring-[3px] focus-visible:ring-ring/50 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 data-active:bg-muted motion-reduce:transition-none @min-[21rem]:grid-cols-[auto_minmax(0,1fr)_auto_2.75rem_4.25rem]"
                 >
-                  {row.money}
-                </span>
-                <span
-                  suppressHydrationWarning
-                  aria-hidden={row.href ? true : undefined}
-                  className="col-start-2 text-xs text-muted-foreground tabular-nums @min-[21rem]:col-start-auto @min-[21rem]:justify-self-end @min-[21rem]:text-sm"
-                >
-                  {row.share}
-                </span>
-                {row.change ? (
+                  {/* Hollow where there is no slice. */}
                   <span
+                    aria-hidden
+                    className={cn("size-2.5 rounded-full", row.amount === 0 && "border border-muted-foreground")}
+                    style={row.amount > 0 ? { background: row.color } : undefined}
+                  />
+                  <span className="min-w-0 break-words">
+                    {row.href ? (
+                      // As large as the row, and its name reads the rest of it.
+                      <a
+                        href={row.href}
+                        onClick={follow}
+                        suppressHydrationWarning
+                        aria-label={row.spoken}
+                        className="outline-none after:absolute after:inset-0"
+                      >
+                        {row.label}
+                      </a>
+                    ) : (
+                      row.label
+                    )}
+                  </span>
+                  <span
+                    suppressHydrationWarning
                     aria-hidden={row.href ? true : undefined}
                     className={cn(
-                      "inline-flex items-center justify-end gap-1 text-xs tabular-nums @min-[21rem]:text-sm",
-                      row.change.direction === "up" ? "text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]" : "text-muted-foreground"
+                      "text-right font-medium tabular-nums",
+                      row.refund > 0 && "text-[color:var(--positive,inherit)]"
                     )}
                   >
-                    {row.change.direction === "up" || row.change.direction === "down" ? (
-                      <span aria-hidden className="text-[0.7em]">
-                        {row.change.direction === "up" ? "▲" : "▼"}
-                      </span>
-                    ) : null}
-                    {/* The arrow carries the direction on screen. Reading the row in browse mode gets
-                        it in words, as the row's name does. */}
-                    <span aria-hidden suppressHydrationWarning>
-                      {row.change.shown}
-                    </span>
-                    <span suppressHydrationWarning className="sr-only">
-                      {row.change.spoken}
-                    </span>
+                    {row.money}
                   </span>
-                ) : null}
-              </li>
-            ))}
-          </ol>
+                  <span
+                    suppressHydrationWarning
+                    aria-hidden={row.href ? true : undefined}
+                    className="col-start-2 text-xs text-muted-foreground tabular-nums @min-[21rem]:col-start-auto @min-[21rem]:justify-self-end @min-[21rem]:text-sm"
+                  >
+                    {row.share}
+                  </span>
+                  {row.change ? (
+                    <span
+                      aria-hidden={row.href ? true : undefined}
+                      className={cn(
+                        "inline-flex items-center justify-end gap-1 text-xs tabular-nums @min-[21rem]:text-sm",
+                        row.change.direction === "up" ? "text-[color-mix(in_srgb,var(--destructive)_75%,var(--foreground))]" : "text-muted-foreground"
+                      )}
+                    >
+                      {row.change.direction === "up" || row.change.direction === "down" ? (
+                        <span aria-hidden className="text-[0.7em]">
+                          {row.change.direction === "up" ? "▲" : "▼"}
+                        </span>
+                      ) : null}
+                      {/* The arrow carries the direction on screen. Reading the row in browse mode gets
+                          it in words, as the row's name does. */}
+                      <span aria-hidden suppressHydrationWarning>
+                        {row.change.shown}
+                      </span>
+                      <span suppressHydrationWarning className="sr-only">
+                        {row.change.spoken}
+                      </span>
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          </div>
         ) : (
           <p suppressHydrationWarning className="text-center text-sm text-muted-foreground @lg:text-left">
             Nothing spent{period ? ` in ${period}` : ""}.

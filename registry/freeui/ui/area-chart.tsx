@@ -35,6 +35,8 @@ export interface AreaChartProps extends Omit<React.ComponentProps<"div">, "child
   height?: number
   /** Value labels on the left. */
   yAxis?: boolean
+  /** The least difference the height stands for, in the values' own units, so that a small change looks small. Without it lines fit the data, however close together it is. */
+  minRange?: number
   /** Horizontal grid lines at each value label. */
   grid?: boolean
   /** A legend above the chart. Defaults to true for two or more series. */
@@ -227,6 +229,7 @@ export function AreaChart({
   formatValue,
   formatDate,
   height = 240,
+  minRange = 0,
   yAxis = true,
   grid = true,
   legend,
@@ -277,6 +280,12 @@ export function AreaChart({
     if (variant === "area") {
       min = Math.min(min, 0)
       max = Math.max(max, 0)
+    }
+    // Values closer together than minRange sit in the middle of it.
+    if (max - min < minRange) {
+      const middle = (min + max) / 2
+      min = middle - minRange / 2
+      max = middle + minRange / 2
     }
     const ticks = values.length
       ? niceTicks(min, max, Math.max(2, Math.round((plotHeight - TOP) / 56)))
@@ -342,7 +351,7 @@ export function AreaChart({
       valueText: formatValue ?? ((n: number) => full.format(n)),
       dateText: formatDate ?? dates.full,
     }
-  }, [series, variant, height, formatValue, formatDate, currency, locale])
+  }, [series, variant, height, minRange, formatValue, formatDate, currency, locale])
 
   const { plotHeight, columns, lines, ticks, y } = chart
   const count = columns.length

@@ -119,7 +119,7 @@ const RING =
   `M50 ${50 - INNER}A${INNER} ${INNER} 0 1 0 50 ${50 + INNER}A${INNER} ${INNER} 0 1 0 50 ${50 - INNER}Z`
 
 /** A font size that fits a line of this many characters across the hole. */
-const fit = (text: string) => `min(1.75rem, ${Math.round(700 / Math.max(text.length, 4)) / 10}cqw)`
+const fit = (text: string) => `clamp(0.6875rem, ${Math.round(700 / Math.max(text.length, 4)) / 10}cqw, 1.75rem)`
 
 /**
  * A ring of slices with a gap between them, the total in the hole and a legend with each value and
@@ -352,7 +352,7 @@ export function DonutChart({
                   onActiveChange?.(null)
                 }}
                 {...pointer(slice.id)}
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.75rem] items-center gap-x-3 rounded-md px-2 py-1.5 outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-muted"
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto_2.75rem] items-center gap-x-3 rounded-md px-2 py-1.5 outline-none transition-colors pointer-coarse:min-h-11 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-muted"
               >
                 <span aria-hidden className="size-2.5 rounded-full" style={{ background: slice.color }} />
                 <span className="truncate">{slice.label}</span>
