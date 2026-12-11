@@ -757,6 +757,21 @@ describe("what the browser keeps", () => {
     expect(after.now().profile).not.toHaveProperty("image")
   })
 
+  test("has none of what was cleared, once someone has left", async () => {
+    const { addTransactions, updateProfile, updatePreferences, startWithNothing, addGoal } = await aTab()
+    addTransactions([{ ...bought("", "2026-12-09", -20), description: "Pawnshop" }])
+    updateProfile({ name: "Nina P." })
+    updatePreferences({ twoStep: true })
+    startWithNothing()
+    addGoal(goal("", 5))
+    const kept = () => localStorage.getItem("halcyon-data")
+    expect(kept()).toContain("Pawnshop")
+    const { now, isTwoStep } = await aTab()
+    expect(kept()).not.toContain("Pawnshop")
+    expect(now()).toMatchObject({ accounts: [], transactions: [], goals: [{ saved: 5 }], live: true, profile: { name: "Nina P." } })
+    expect(isTwoStep()).toBe(true)
+  })
+
   test("is nothing to someone else", async () => {
     const { removeGoal } = await aTab()
     removeGoal("boat")

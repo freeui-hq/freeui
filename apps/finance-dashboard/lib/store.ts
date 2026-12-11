@@ -136,15 +136,14 @@ const MOST = 200
 /** As many as are left apart once there are more. */
 const LATEST = 50
 
-/** Makes one change of all but the latest, which is what they came to. */
-function folded(all: Change[]): Change[] {
-  if (all.length <= MOST) return all
-  const then = changed(after(all.slice(0, -LATEST), loaded!), {})
-  return [{ id: newId("change"), name: "putAll", given: [then] }, ...all.slice(-LATEST)]
+/** Makes one change of the first so many, which is what they came to. */
+function fold(all: Change[], count: number): Change[] {
+  const then = changed(after(all.slice(0, count), loaded!), {})
+  return [{ id: newId("change"), name: "putAll", given: [then] }, ...all.slice(count)]
 }
 
 function keep(all: Change[]) {
-  const next = folded(all)
+  const next = all.length > MOST ? fold(all, all.length - LATEST) : all
   try {
     const kept: Kept = { version: VERSION, whose: loaded?.profile.email, changes: next }
     // A field is taken away by changing it to undefined, which JSON would leave out.
@@ -170,6 +169,9 @@ export function start(from: State) {
   }
   hadKept = kept().changes.length > 0
   follow()
+  // What someone cleared, or put a copy in the place of, is not for this browser to keep once they have left.
+  const last = changes.findLastIndex(({ name }) => name === "startWithNothing" || name === "restore")
+  if (last > 0) keep(fold(changes, last + 1))
   passTime()
   window.addEventListener("storage", onStorage)
   window.addEventListener("focus", passTime)
@@ -196,9 +198,11 @@ function passTime() {
 
 /** Whether two-step sign-in was turned on here. The sign-in page asks, as it opens before anything is loaded. */
 export function isTwoStep() {
-  const said = kept().changes.flatMap(({ name, given }) =>
-    name === "updatePreferences" ? ((given[0] as Partial<Preferences> | null)?.twoStep ?? []) : []
-  )
+  const said = kept().changes.flatMap(({ name, given: [what] }) => {
+    const isAll = name === "putAll" || name === "restore"
+    const preferences = isAll ? (what as Partial<State> | null)?.preferences : name === "updatePreferences" ? what : null
+    return (preferences as Partial<Preferences> | null | undefined)?.twoStep ?? []
+  })
   return said.at(-1) === true
 }
 
