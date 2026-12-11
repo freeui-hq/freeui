@@ -122,6 +122,8 @@ interface PanelBodyProps extends PanelProps {
   align: Align
   /** Closes it. `back` hands focus to what it hangs from. */
   onClose: (back: boolean) => void
+  /** A dialog of FreeUI's that was opened in it. */
+  guest: React.RefObject<Element | null>
   children: React.ReactNode
 }
 
@@ -133,6 +135,7 @@ function Panel({
   side,
   align,
   onClose,
+  guest,
   className,
   children,
   onPointerDown,
@@ -190,10 +193,10 @@ function Panel({
       const node = target as Node | null
       return panel.contains(node) || Boolean(latest.current.anchorOf()?.contains(node))
     }
-    // A press or focus anywhere else closes it and leaves focus where it went. Not while a dialog
-    // is in front, such as one that was opened in it: it waits behind that, out of sight.
+    // A press or focus anywhere else closes it and leaves focus where it went. While a dialog that
+    // was opened in it is there, it waits behind that, out of sight.
     const onOutside = (event: Event) => {
-      if (!isInside(event.target) && !panel.closest("[inert]")) latest.current.onClose(false)
+      if (!isInside(event.target) && !guest.current?.isConnected) latest.current.onClose(false)
     }
     // Escape closes the one that focus is in, or else the last, and nothing else. The window sees a
     // key first, while it is capturing, ahead of a dialog that the panel sits in.
@@ -216,7 +219,7 @@ function Panel({
       document.removeEventListener("pointerdown", onOutside, true)
       document.removeEventListener("focusin", onOutside)
     }
-  }, [])
+  }, [guest])
 
   // Closed by the app, as after a form in it was sent, it hands focus back as well.
   React.useLayoutEffect(() => {
@@ -320,11 +323,20 @@ export function AnimatedPopover({
     if (from instanceof HTMLElement) from.focus({ preventScroll: true })
   }
 
+  const guest = React.useRef<Element | null>(null)
   // From a Server Component it may come as a promise of an element, which this opens.
   const [button] = React.Children.toArray(trigger) as React.ReactElement<TriggerProps>[]
   const own = button?.props
   return (
-    <span ref={setHome} id={`${id}-trigger`} className="contents">
+    <span
+      ref={setHome}
+      id={`${id}-trigger`}
+      className="contents"
+      // A dialog that is opened in the panel is elsewhere in the page, but React tells of focus in it.
+      onFocusCapture={({ target, currentTarget }) => {
+        if (!currentTarget.contains(target)) guest.current = target.closest("[data-freeui-modal]") ?? guest.current
+      }}
+    >
       {button
         ? React.cloneElement(button, {
             "aria-haspopup": "dialog",
@@ -349,6 +361,7 @@ export function AnimatedPopover({
                   side={side}
                   align={align}
                   onClose={close}
+                  guest={guest}
                   {...props}
                 >
                   {typeof children === "function" ? children(() => close(true)) : children}
