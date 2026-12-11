@@ -219,6 +219,21 @@ test("a bank's file is read, looked over and added", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^POS DEBIT/ })).toContainText("Groceries")
 })
 
+test("a file that holds years is looked over a hundred at a time", async ({ page }) => {
+  const dialog = await importFile(
+    page,
+    Array.from({ length: 1234 }, (_, i) => `2026-11-${String((i % 28) + 1).padStart(2, "0")},Kiosk ${i + 1},-1`)
+  )
+  const rows = dialog.getByRole("checkbox")
+  await expect(rows).toHaveCount(100)
+  await dialog.getByRole("button", { name: "Show more 1,134 left" }).click()
+  await expect(rows).toHaveCount(200)
+  await expect(rows.nth(100)).toBeFocused()
+  // All of them are added, whether they have been looked at or not.
+  await dialog.getByRole("button", { name: "Add 1,234 transactions" }).click()
+  await expect(page.getByText("1,742 transactions", { exact: true })).toBeVisible()
+})
+
 test("a bank's file that has what was spent as money in can be turned round", async ({ page }) => {
   const dialog = await importFile(page, ["2026-12-08,Somewhere new,41.17"])
   const category = dialog.getByLabel("Category of Somewhere new")

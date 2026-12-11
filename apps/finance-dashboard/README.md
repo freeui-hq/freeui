@@ -105,7 +105,7 @@ Every change people make is a function in the second half of `lib/store.ts`. It 
 
 **What else is for show.** Changing the password, two-step codes, the devices and a new card for a lost one say that they are done, and nothing is behind them yet. They are in `components/app/settings/security-section.tsx` and `components/app/cards/card-controls.tsx`. The alerts in Settings are kept, and nothing sends them. A bill that pays itself is for your API to pay.
 
-**A model for Ask Halcyon.** `lib/assistant` answers by matching words. To use a language model, have `ask()` in `lib/assistant/chat.ts` call it in place of `answer()`, and write what it says as it arrives. Give the model the figures from `lib/finance` as tools rather than the transactions, and the numbers stay right.
+**A model for Ask Halcyon.** `lib/assistant` answers by matching words. To use a language model, have `ask()` in `lib/assistant/chat.ts` call it in place of `answer()`, and write what it says as it arrives. The line under the box, in `components/app/assistant/assistant.tsx`, says that nothing is sent. Give the model the figures from `lib/finance` as tools rather than the transactions, and the numbers stay right.
 
 ## Check it
 
@@ -125,6 +125,8 @@ Any host for Next.js takes it as it is. Until it has to know who is signed in, i
 ```bash
 STATIC_EXPORT=1 pnpm build   # writes out/
 ```
+
+When it is in a folder of a site, as a project is on GitHub Pages, say which: `BASE_PATH=/my-dashboard`.
 
 ## Good to know
 

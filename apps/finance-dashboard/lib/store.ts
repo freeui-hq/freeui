@@ -24,7 +24,7 @@ import { ADDED } from "@/lib/paths"
  *
  * To keep them with your API instead, set KEEPS to false, take out the tests of what the browser
  * keeps, and have each function send what it changed. This would be updateCard, once the one below
- * is called showCard:
+ * is called showCard, with a put() of yours that throws when your API says no:
  *
  *   export function updateCard(id: string, fields: Partial<Omit<Card, "id">>): Undo {
  *     const undo = showCard(id, fields)

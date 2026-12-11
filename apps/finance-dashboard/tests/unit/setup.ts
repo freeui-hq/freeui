@@ -8,3 +8,7 @@ vi.mock("@/lib/config", async (original) => ({
   LOCALE: "en-US",
   WEEK_START: 0,
 }))
+
+// Nothing is sent from here, for when the store sends what people change to your API.
+vi.stubGlobal("fetch", async () => new Response())
+vi.stubGlobal("location", { reload() {} })
