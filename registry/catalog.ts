@@ -947,6 +947,52 @@ useHotkeys(
     tags: ["hotkeys", "keyboard", "shortcuts", "kbd", "cheat sheet"],
     previewHeight: 480,
   },
+  {
+    name: "stepper",
+    kind: "component",
+    title: "Stepper",
+    description:
+      "Where someone is in a form of several steps: those that are done have a tick that draws itself, the lines between them fill, and what is in a step slides in from the side it is on.",
+    category: "navigation",
+    file: ui("stepper"),
+    example: example("stepper"),
+    dependencies: ["motion"],
+    whenToUse:
+      "A form, a setup or a checkout of several steps taken in order, so that people see how far they have come and what is left. shadcn/ui has no stepper. With children it also holds what there is to do in the current step: the next one slides in from the side it is on, the height follows, and someone who went on from inside a step is taken to the next one, so that the keyboard and screen readers come along. Give it onStepClick and the steps that are done become buttons to go back with. The steps before the current one are done; where people go through them in any order, say which in completed. Once current is the id of none of them, all are done.\n\nIt goes by its own width. Where there is no room for a row, as on a phone, it becomes Step 2 of 6, the label, and a bar of six segments. orientation=\"vertical\" puts the steps one under another, beside what is in the current one, or in a column on their own, such as a sidebar.\n\nFor views that people move between as they like use Animated Tabs, and for the steps an AI takes by itself use Agent Steps.",
+    props: [
+      {
+        name: "steps",
+        type: "{ id: string; label: string; description?: string }[]",
+        description: "Every step, in order. description is a few words under the label.",
+      },
+      {
+        name: "current",
+        type: "string",
+        description: "The id of the step someone is on. When it is none of theirs, all of them are done.",
+      },
+      {
+        name: "completed",
+        type: "string[]",
+        description: "The ids of the steps that are done. Left out, those before the current one are.",
+      },
+      {
+        name: "onStepClick",
+        type: "(id: string) => void",
+        description: "Makes the steps that are done buttons, and is called with the id of the one pressed.",
+      },
+      {
+        name: "orientation",
+        type: '"horizontal" | "vertical"',
+        default: '"horizontal"',
+        description: "In a row, or one under another.",
+      },
+      { name: "children", type: "ReactNode", description: "What there is to do in the current step." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any other div attribute." },
+    ],
+    tags: ["stepper", "steps", "wizard", "progress", "onboarding", "form"],
+    previewHeight: 520,
+  },
 
   // ─── Inputs ───────────────────────────────────────────────────────────────
   {
