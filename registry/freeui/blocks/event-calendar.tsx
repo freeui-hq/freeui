@@ -1983,6 +1983,10 @@ export function EventCalendar({
             onOpenChange={(open) => {
               if (!open) setOpened(null)
             }}
+            // It keeps to itself what is done in it, and the calendar handles that as well.
+            onPointerDown={onPointerDown}
+            onClick={onClick}
+            onKeyDown={onKeyDown}
             // Out of sight while an event is dragged from it, but there, as the touch began in it.
             className={cn("p-2", held && "invisible")}
           >
