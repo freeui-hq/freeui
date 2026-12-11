@@ -272,6 +272,8 @@ export function SplitView({
           className={cn(
             pane,
             "overflow-y-auto @2xl/split:w-[min(var(--list),100%_-_288px)] @2xl/split:shrink-0",
+            // As it may be in the detail of another.
+            swipeable,
             open ? cn(away, "@max-2xl/split:-translate-x-1/4 @max-2xl/split:rtl:translate-x-1/4") : here
           )}
         >
