@@ -1,6 +1,7 @@
 import { CATEGORIES } from "@/lib/categories"
 
 import { isDay, isMonth } from "./dates"
+import { settled } from "./payments"
 import { withTransactions } from "./since"
 import type {
   Account,
@@ -182,17 +183,18 @@ export const flawIn = (some: Partial<Record<keyof State, unknown>>) =>
 export const flawOf = (value: unknown) => object<State>(parts)(value, "state")
 
 /** The same without what is null, which is how JSON can say that there is none. */
-function withoutNulls<Value>(value: Value): Value {
+export function withoutNulls<Value>(value: Value): Value {
   if (Array.isArray(value)) return value.map(withoutNulls) as Value
   if (!isObject(value)) return value
   const fields = Object.entries(value).flatMap(([field, each]) => (each === null ? [] : [[field, withoutNulls(each)]]))
   return Object.fromEntries(fields) as Value
 }
 
-/** Hands on a state that came from outside, in order, unless it is not one. */
+/** Hands on a state that was loaded, in order and with its bills paid, unless it is not one. */
 export function checked(found: State): State {
   const flaw = flawOf(found)
   if (flaw) throw new Error(`What loadState() returned is not a State. Look at ${flaw}.`)
   const state = withoutNulls(found)
-  return { ...state, ...withTransactions(state, state.transactions) }
+  const then = { ...state, ...withTransactions(state, state.transactions) }
+  return { ...then, transactions: settled(then) }
 }

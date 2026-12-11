@@ -2,7 +2,8 @@ import { expect, test } from "vitest"
 
 import { balanceHistory, balanceOn } from "@/lib/finance/balances"
 import { checked, flawIn } from "@/lib/finance/check"
-import type { State, Transaction } from "@/lib/finance/types"
+import { late } from "@/lib/finance/bills"
+import type { Recurring, State, Transaction } from "@/lib/finance/types"
 
 import { aState } from "./a-state"
 
@@ -71,4 +72,19 @@ test("a transfer says where it goes, or is not one", () => {
   const save = { id: "s", name: "Save", kind: "transfer", category: "Transfers", account: "a", day: 1, amount: 5, autopay: true }
   const flaw = (to?: unknown) => flawIn({ recurring: [{ ...save, ...(to === undefined ? {} : { to }) }] })
   expect([flaw("b"), flaw(3)]).toEqual([undefined, "recurring[0].to"])
+})
+
+test("what was loaded has its bills paid, whether or not it says so", () => {
+  const monthly = (id: string, some: object) =>
+    ({ id, name: id, kind: "bill", category: "Bills", account: "a", day: 3, amount: 60, autopay: true, ...some }) as Recurring
+  const recurring = [monthly("Brightwater Utilities", {}), monthly("Rent", { day: 1, amount: 900, merchant: "Cedar Lane" })]
+  const months = ["2026-10", "2026-11", "2026-12"]
+  const transactions = months.flatMap((month) => [
+    { ...tea, id: `w${month}`, date: `${month}-05`, description: "BRIGHTWATER UTILITIES 0031", amount: -71.2, account: "a" },
+    { ...tea, id: `r${month}`, date: `${month}-01`, description: "CEDAR LANE", amount: -900, account: "a" },
+  ])
+  const loaded = aState({ accounts: [{ id: "a", name: "A", kind: "checking", opening: 0 }], recurring, transactions })
+  expect(late(loaded)).toHaveLength(6)
+  expect(late(checked(loaded))).toEqual([])
+  expect(checked(loaded).transactions.map(({ settles }) => settles)).toContain("Rent:2026-11")
 })

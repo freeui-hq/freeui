@@ -1,7 +1,7 @@
 import { frozenCard } from "./attention"
 import { accountName, accountOf } from "./balances"
 import { cardPaidBy, dueBetween, occurrences } from "./bills"
-import { addDays, daysBetween } from "./dates"
+import { addDays, daysBetween, monthsFrom } from "./dates"
 import { cents } from "./money"
 import { placeIn } from "./names"
 import type { Occurrence, State, Transaction } from "./types"
@@ -106,17 +106,27 @@ export const payableBy = (state: State, t: Transaction) =>
 
 /** What each of some transactions pays, when that is something that is still to pay and is due about then. */
 export function billsPaidBy(state: State, payments: Omit<Transaction, "id">[]): (Occurrence | undefined)[] {
-  const dates = payments.map(({ date }) => date).sort()
-  if (!dates.length) return []
   const far = (bill: Occurrence, t: { date: string }) => Math.abs(daysBetween(bill.due, t.date))
-  let unpaid = dueBetween(state, addDays(dates[0], -NEAR), addDays(dates[dates.length - 1], NEAR)).filter(
-    ({ status }) => status !== "paid"
-  )
+  const unpaid = new Map<string, Set<Occurrence>>()
+  const unpaidIn = (month: string) => {
+    const known = unpaid.get(month) ?? new Set(occurrences(state, month).filter(({ status }) => status !== "paid"))
+    unpaid.set(month, known)
+    return known
+  }
   return payments.map((t) => {
-    const [bill] = unpaid
+    const months = monthsFrom(addDays(t.date, -NEAR), addDays(t.date, NEAR)).map(unpaidIn)
+    const [bill] = months
+      .flatMap((bills) => [...bills])
       .filter((each) => far(each, t) <= NEAR && wouldPay(state, t, each))
       .sort((a, b) => far(a, t) - far(b, t))
-    unpaid = unpaid.filter((each) => each !== bill)
+    if (bill) for (const bills of months) bills.delete(bill)
     return bill
   })
+}
+
+/** Every transaction, with the bill it paid where that can be told. What comes from a bank does not say. */
+export function settled(state: State): Transaction[] {
+  const unsaid = state.transactions.filter(({ settles }) => !settles)
+  const bills = new Map(billsPaidBy(state, unsaid).map((bill, i) => [unsaid[i], bill?.id]))
+  return state.transactions.map((t) => (bills.get(t) ? { ...t, settles: bills.get(t) } : t))
 }

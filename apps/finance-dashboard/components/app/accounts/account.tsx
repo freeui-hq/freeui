@@ -76,7 +76,10 @@ export function AccountPage({ id }: { id: string }) {
           {isWorth ? null : <ThisMonth account={account} />}
           <Details account={account} />
         </div>
-        {isWorth ? null : kind === "brokerage" ? <Holdings account={account} /> : <AccountTransactions account={account} />}
+        <div className="flex min-w-0 flex-col gap-4 empty:hidden">
+          {kind === "brokerage" && !isWorth ? <Holdings account={account} /> : null}
+          {kind !== "brokerage" || state.transactions.some((t) => t.account === id) ? <AccountTransactions account={account} /> : null}
+        </div>
       </div>
     </div>
   )

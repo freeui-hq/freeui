@@ -1,6 +1,6 @@
 import { parseRenamed } from "@/lib/categories"
 
-import { flawOf } from "./check"
+import { flawOf, withoutNulls } from "./check"
 import { furthestBack } from "./since"
 import type { State } from "./types"
 
@@ -43,6 +43,6 @@ export function readCopy(text: string): { copy: State; problem?: never } | { pro
   const part = flaw?.split(/\W/)[1] ?? ""
   if (flaw) return { problem: `There is something wrong with its ${NAMES[part] ?? part}, so none of it was used.` }
 
-  const copy = found as State
+  const copy = withoutNulls(found as State)
   return holdsTogether(copy) ? { copy } : { problem: "Its parts do not go together, so none of it was used." }
 }
