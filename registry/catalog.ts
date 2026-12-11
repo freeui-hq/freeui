@@ -878,6 +878,75 @@ export default function Spring() {
     tags: ["dock", "magnify", "cursor", "toolbar", "icons"],
     previewHeight: 260,
   },
+  {
+    name: "hotkeys",
+    kind: "component",
+    title: "Hotkeys",
+    description:
+      "Keyboard shortcuts for an app: a hook that runs them, their keys drawn as caps that go down when the real ones do, and a sheet that lists them all.",
+    category: "navigation",
+    file: ui("hotkeys"),
+    example: example("hotkeys"),
+    whenToUse:
+      "An app that people work in all day, such as an inbox, an editor or a list to review. useHotkeys runs something when keys are pressed, Kbd draws the keys, and HotkeySheet lists them all when someone presses ?. Give each a button too: nobody knows a shortcut on the first day, and a phone has no keys, so hide them there with pointer-coarse:hidden.\n\nWrite keys as \"j\", \"?\", \"shift+a\", \"mod+enter\" (Cmd on a Mac, Ctrl elsewhere) or \"g i\", one after the other. A shortcut does nothing while someone types in a field, unless it has mod, while an input method composes, or behind an open dialog, and Enter still presses a button that has focus. One that is held down runs once, unless it is an arrow or named in repeat. Keys that belong to a dialog take within. A cap shows the word for a key until the page knows it is on a Mac, and has room for the sign as well, so nothing moves.\n\nWCAG 2.1.4 asks that single letters can be turned off as shortcuts, because someone who dictates would set them off with every word. enabled is for that: put a switch in your settings and pass what it says, with hotkey={null} on the sheet. The kbd of shadcn/ui draws a key and no more. This file has another name, so it does not overwrite theirs. To find pages and actions by name, use Command Palette.",
+    usage: `// What runs, and what can be turned off in the settings
+const { shortcuts } = useSettings()
+useHotkeys(
+  {
+    j: next,
+    k: previous,
+    "mod+enter": send,
+    "g i": () => router.push("/inbox"),
+  },
+  { enabled: shortcuts, repeat: ["j", "k"] }
+)
+
+// On the button that does the same
+<button onClick={send} aria-keyshortcuts="Meta+Enter Control+Enter">
+  Send <Kbd keys="mod+enter" aria-hidden className="pointer-coarse:hidden" />
+</button>
+
+// Once on the page: ? opens it
+<HotkeySheet
+  hotkey={shortcuts ? "?" : null}
+  groups={[
+    { title: "Messages", items: [{ keys: "j", label: "Next message" }, { keys: "mod+enter", label: "Send" }] },
+    { title: "Go to", items: [{ keys: "g i", label: "Inbox" }] },
+  ]}
+/>`,
+    props: [
+      {
+        name: "useHotkeys(bindings)",
+        type: "Record<string, (event: KeyboardEvent) => void>",
+        description: "What to run, by its keys. The handlers may be new on every render.",
+      },
+      { name: "useHotkeys options.enabled", type: "boolean", default: "true", description: "Turns them all off." },
+      {
+        name: "useHotkeys options.repeat",
+        type: "string[]",
+        description: "Those that go on while they are held down, such as [\"j\", \"k\"] to move through a list. The arrows always do.",
+      },
+      {
+        name: "useHotkeys options.within",
+        type: "RefObject<Element | null>",
+        description: "For keys that belong to a dialog: the dialog, or anything in it. Without it they belong to the page, and wait while a dialog is open.",
+      },
+      { name: "Kbd keys", type: "string", description: "The keys, written the same way. Each gets a cap, and screen readers hear them in words, such as \"Command Enter\"." },
+      { name: "Kbd children", type: "ReactNode", description: "What stands on the cap instead, such as Esc or an icon. Text with no keys is also the key it goes down with." },
+      {
+        name: "HotkeySheet groups",
+        type: "{ title: string; items: { keys: string; label: ReactNode }[] }[]",
+        description: "All of the shortcuts, in groups: two columns of them where there is room.",
+      },
+      { name: "HotkeySheet title", type: "ReactNode", default: '"Keyboard shortcuts"', description: "Heading of the sheet." },
+      { name: "HotkeySheet hotkey", type: "string | null", default: '"?"', description: "What opens the sheet and closes it. null leaves that to the app." },
+      { name: "HotkeySheet open", type: "boolean", description: "Controlled: whether it is open, such as from a button. Escape, a press outside and its own button close it." },
+      { name: "HotkeySheet onOpenChange", type: "(open: boolean) => void", description: "Called when it opens or closes." },
+      { ...classNameProp, description: "Extra classes for a Kbd or the sheet, merged last so they win. Both take the other attributes of a kbd and a dialog." },
+    ],
+    tags: ["hotkeys", "keyboard", "shortcuts", "kbd", "cheat sheet"],
+    previewHeight: 480,
+  },
 
   // ─── Inputs ───────────────────────────────────────────────────────────────
   {
