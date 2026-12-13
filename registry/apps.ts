@@ -17,6 +17,11 @@ export type App = {
   folder: string
   /** What else people search for when they want it. */
   tags: string[]
+  /**
+   * The date of its pictures, public/images/apps/<name>-<shot>-<theme>.webp. Pictures are cached for a
+   * week, so a new picture gets a new date rather than replacing the file.
+   */
+  shot: string
 }
 
 export const apps: App[] = [
@@ -29,6 +34,7 @@ export const apps: App[] = [
     whenToUse:
       "A signed-in product with many pages, such as a finance, banking, budgeting or analytics dashboard. It is a whole Next.js project with its own data layer, tests and sign-in screens, so start a new app from it. To add single dashboard sections to a project you already have, install the Dashboards blocks instead.",
     folder: "my-dashboard",
+    shot: "2026-12-13",
     tags: ["dashboard", "finance", "bank", "banking", "budgeting", "investing", "money", "admin", "template", "starter", "nextjs"],
   },
 ]
