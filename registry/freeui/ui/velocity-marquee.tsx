@@ -65,8 +65,12 @@ export function VelocityMarquee({
   const travelled = React.useRef(0)
 
   useAnimationFrame((_, delta) => {
+    if (reduce || !inView) return
+    // Held still while something in it has focus, so a link stays where people can read it.
+    const box = root.current
+    if (box && (box.contains(document.activeElement) || box.matches(":hover"))) return
     const width = copy.current?.offsetWidth ?? 0
-    if (reduce || !inView || !width) return
+    if (!width) return
     // Capped so a hard fling never turns the row into a blur.
     const limit = Math.max(Math.abs(speed) * 8, 400)
     const pace = Math.min(limit, Math.max(-limit, speed + velocity.get() * sensitivity))
@@ -88,7 +92,7 @@ export function VelocityMarquee({
       data-slot="velocity-marquee"
       className={cn(
         "flex overflow-hidden",
-        fade && "[mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]",
+        fade && "[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]",
         className
       )}
       style={{ "--fui-gap": gap, ...style } as React.CSSProperties}

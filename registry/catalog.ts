@@ -462,7 +462,7 @@ export const registry: RegistryEntry[] = [
     file: ui("letter-swap"),
     example: example("letter-swap"),
     whenToUse:
-      "Put it inside a link, button or nav item, around its label: hover or keyboard focus on that parent plays it (add data-letter-swap-trigger to any other parent). Pure CSS and Server Component friendly. The copies are drawn with CSS, so screen readers and copy and paste get the label once. Short labels only; on touch it simply does nothing. Not for headings or body text.",
+      "Put it inside a link, button or nav item, around its label: hover or keyboard focus on that parent plays it (add data-letter-swap-trigger to any other parent). Pure CSS and Server Component friendly. The copies are drawn with CSS, so screen readers and copy and paste get the label once, but find in page and browser translation do not see the visible letters. Short labels only; on touch it simply does nothing. Not for headings or body text.",
     props: [
       { name: "children", type: "string", description: "The label." },
       { name: "stagger", type: "number", default: "18", description: "Milliseconds between letters." },
@@ -1096,7 +1096,7 @@ export const registry: RegistryEntry[] = [
     example: example("scroll-words"),
     dependencies: ["motion"],
     whenToUse:
-      "One statement on a marketing or about page that people should read slowly, such as a mission or a short manifesto, set large. The words follow the scroll: the first starts as the passage's top passes 85% of the way down the scrollport and the last finishes as its bottom reaches the middle; change offset to move either point. Words go from text-muted-foreground to the passage's own colour, so set the colour with a text class. It takes plain text only. Screen readers get the text once, as plain text. Under reduced motion the whole passage fades to full colour as it starts to enter. Keep it to a few sentences and one per page; never use it for body copy people must read at their own pace. For a heading that animates in once, use Text Reveal.",
+      "One statement on a marketing or about page that people should read slowly, such as a mission or a short manifesto, set large. The words follow the scroll: the first starts as the passage's top passes 85% of the way down the scrollport and the last finishes as its bottom reaches the middle; change offset to move either point, and leave room below it, or near the end of a short page the last words stay muted. Words go from text-muted-foreground to the passage's own colour, so set the colour with a text class. It takes plain text only. Screen readers get the text once, as plain text. Under reduced motion the whole passage fades to full colour as it starts to enter. Keep it to a few sentences and one per page; never use it for body copy people must read at their own pace. For a heading that animates in once, use Text Reveal.",
     props: [
       { name: "children", type: "string", description: "The text. Plain text only." },
       { name: "as", type: '"p" | "h2" | "h3" | "blockquote" | "div"', default: '"p"', description: "Element to render." },
@@ -2217,7 +2217,7 @@ useHotkeys(
     example: example("velocity-marquee"),
     dependencies: ["motion"],
     whenToUse:
-      "A large line of words or logos between sections of a marketing page, where tying it to the scroll makes the page feel responsive. Scrolling down speeds the row along its own direction; a quick scroll up slows it and turns it around; a spring brings it back to speed when the scrolling stops, and the pace is capped so a hard fling never blurs it. To follow a scrolling element instead of the page, pass its ref as container. Rows off-screen skip their frames. Duplicated copies are hidden from screen readers and keyboard focus. Reduced motion holds the row still. It needs JavaScript on every frame; for a steady loop, such as a logo cloud or testimonials, or inside a Server Component, use Marquee, which is CSS only and can pause on hover.",
+      "A large line of words or logos between sections of a marketing page, where tying it to the scroll makes the page feel responsive. Scrolling down speeds the row along its own direction; a quick scroll up slows it and turns it around; a spring brings it back to speed when the scrolling stops, and the pace is capped so a hard fling never blurs it. To follow a scrolling element instead of the page, pass its ref as container. Rows off-screen skip their frames, and a row holds still while hovered or while something in it has focus. Duplicated copies are hidden from screen readers and keyboard focus. Reduced motion holds the row still. It needs JavaScript on every frame; for a steady loop, such as a logo cloud or testimonials, or inside a Server Component, use Marquee, which is CSS only.",
     props: [
       { name: "speed", type: "number", default: "40", description: "Pixels per second while the page is still." },
       { name: "reverse", type: "boolean", default: "false", description: "Drift to the right. Scrolling down then speeds it to the right." },

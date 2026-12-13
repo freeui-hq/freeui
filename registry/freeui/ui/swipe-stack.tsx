@@ -87,7 +87,11 @@ export function SwipeStack({
     busy.current = true
     // Keep keyboard focus on the stack when the card that had it leaves.
     const card = stackRef.current?.querySelector("[data-top]")
-    const hadFocus = !!card && card === document.activeElement
+    // After the last card the buttons are disabled, so focus on them moves to the empty state too.
+    const active = document.activeElement
+    const last = index === cards.length - 1
+    const hadFocus =
+      (!!card && card === active) || (last && !!stackRef.current?.parentElement?.contains(active))
     const sign = direction === "left" ? -1 : 1
     if (reduce) x.jump(sign * FLY)
     else await animate(x, sign * FLY, { ...SPRING, velocity: x.getVelocity() || sign * 800 })

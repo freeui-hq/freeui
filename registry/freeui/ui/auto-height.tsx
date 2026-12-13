@@ -53,7 +53,7 @@ export function AutoHeight({ duration = 0.4, className, children, ...props }: Au
         0
       )
       // Mid-way, start from where it is now; at rest, from where the content was.
-      const from = running ? box.getBoundingClientRect().height : before.height + chrome
+      const from = running ? box.offsetHeight : before.height + chrome
       running?.stop()
 
       // Reflowing to a new width is not a change to show, and reduced motion skips the move.

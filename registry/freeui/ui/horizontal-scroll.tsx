@@ -80,9 +80,9 @@ export function HorizontalScroll({
     }
   }, [container, travel])
 
-  // The server cannot know the reduced-motion preference either, so the first client render matches
-  // it and the choice is made once the measurement arrives.
-  const pinned = !measure || (!reduce && measure.width >= minWidth && measure.travel > 0)
+  // The server cannot know the width or the reduced-motion preference, so the HTML is the plain row,
+  // which works on any screen and without JavaScript, and pinning starts once the measurement arrives.
+  const pinned = !!measure && !reduce && measure.width >= minWidth && measure.travel > 0
 
   const { scrollYProgress } = useScroll({
     target: section,
@@ -123,7 +123,7 @@ export function HorizontalScroll({
     >
       <div
         className={cn(pinned && "sticky top-0 flex flex-col justify-center overflow-x-clip")}
-        style={pinned ? { height: measure?.height ?? "100svh" } : undefined}
+        style={pinned ? { height: measure.height } : undefined}
       >
         <motion.div
           ref={track}
