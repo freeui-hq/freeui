@@ -11,7 +11,7 @@ import { registryItemUrl, siteConfig } from "@/config/site"
 import { llmsIndex } from "@/lib/llms"
 import { sitePrompt } from "@/lib/prompt"
 import { CtaAurora } from "@/registry/freeui/blocks/cta-aurora"
-import { getEntries } from "@/registry/catalog"
+import { getEntries, kinds } from "@/registry/catalog"
 import { CopyButton } from "@/registry/freeui/ui/copy-button"
 import { GridBackground } from "@/registry/freeui/ui/grid-background"
 import { Magnetic } from "@/registry/freeui/ui/magnetic"
@@ -22,7 +22,7 @@ import { TextShimmer } from "@/registry/freeui/ui/text-shimmer"
 const PRINCIPLES = [
   {
     title: "MIT, all of it",
-    body: "Components, blocks and every template we add later. Use them in client work and in products you sell. No tier is held back.",
+    body: "Components, motion, blocks and every template we add later. Use them in client work and in products you sell. No tier is held back.",
   },
   {
     title: "Your theme wins",
@@ -40,6 +40,7 @@ const PRINCIPLES = [
 
 export default async function HomePage() {
   const components = getEntries("component")
+  const motion = getEntries("motion")
   const blocks = getEntries("block")
   const templates = getEntries("template")
   const command = `npx shadcn@latest add ${registryItemUrl("hero-grid")}`
@@ -104,13 +105,13 @@ export default async function HomePage() {
               <CopyPromptButton prompt={sitePrompt} label="Copy prompt for your AI" className="h-11 px-5" />
             </div>
             <p className="mt-6 text-sm text-muted-foreground">
-              {components.length} components, {blocks.length} blocks and {templates.length} site{" "}
-              {templates.length === 1 ? "template" : "templates"} so far. No account, no license key, no paid tier.
+              {components.length} components, {motion.length} motion pieces, {blocks.length} blocks and{" "}
+              {templates.length} site {templates.length === 1 ? "template" : "templates"} so far. No account, no license key, no paid tier.
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 rounded-2xl border bg-muted/40 p-3 shadow-xl shadow-black/5 backdrop-blur-sm">
-            <Tile label="Text Shimmer" href="/components/text-shimmer" className="col-span-2">
+            <Tile label="Text Shimmer" href="/motion/text-shimmer" className="col-span-2">
               <div className="flex w-full max-w-sm flex-col gap-2">
                 <p className="self-end rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm text-primary-foreground">
                   Build me a pricing section
@@ -120,7 +121,7 @@ export default async function HomePage() {
                 </p>
               </div>
             </Tile>
-            <Tile label="Segmented Control and Number Ticker" href="/components/number-ticker">
+            <Tile label="Segmented Control and Number Ticker" href="/motion/number-ticker">
               <PriceTile />
             </Tile>
             <Tile label="Shine Button in Magnetic" href="/components/shine-button">
@@ -135,12 +136,12 @@ export default async function HomePage() {
                 <CopyButton value={command} />
               </div>
             </Tile>
-            <Tile label="Marquee" href="/components/marquee" className="col-span-2 min-h-0">
+            <Tile label="Marquee" href="/motion/marquee" className="col-span-2 min-h-0">
               <Marquee duration={50} gap="0.5rem" className="w-full">
-                {components.map((entry) => (
+                {[...components, ...motion].map((entry) => (
                   <Link
                     key={entry.name}
-                    href={`/components/${entry.name}`}
+                    href={`/${kinds[entry.kind].path}/${entry.name}`}
                     className="rounded-full border bg-background px-3 py-1 text-sm whitespace-nowrap shadow-xs transition-colors hover:bg-muted"
                   >
                     {entry.title}

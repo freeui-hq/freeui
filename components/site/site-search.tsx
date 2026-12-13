@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Box, FileText, LayoutPanelTop, LayoutTemplate } from "lucide-react"
+import { Box, FileText, LayoutPanelTop, LayoutTemplate, Sparkles } from "lucide-react"
 
 import type { SearchEntry } from "@/components/site/search-index"
 import { CommandPalette, CommandPaletteTrigger } from "@/registry/freeui/ui/command-palette"
 
-const icons = { Pages: FileText, Components: Box, Blocks: LayoutPanelTop, Templates: LayoutTemplate }
+const icons = { Pages: FileText, Templates: LayoutTemplate, Components: Box, Motion: Sparkles, Blocks: LayoutPanelTop }
 
 /** The site's ⌘K search: FreeUI's own Command Palette, so the site runs what people install. */
 export function SiteSearch({ entries }: { entries: SearchEntry[] }) {

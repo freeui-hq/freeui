@@ -21,7 +21,7 @@ import path from "node:path"
 import { siteConfig } from "../config/site"
 import { agentSkill } from "../lib/llms"
 import { importPath, withTemplateImports } from "../lib/source"
-import { registry, type RegistryEntry } from "../registry/catalog"
+import { kinds, registry, type RegistryEntry } from "../registry/catalog"
 import { recipes } from "../registry/recipes"
 
 const ROOT = process.cwd()
@@ -130,7 +130,6 @@ async function check(entry: RegistryEntry, names: Set<string>) {
   return problems
 }
 
-const DOCS_PATH = { component: "components", block: "blocks", template: "templates" } as const
 
 function filesOf(entry: RegistryEntry) {
   if (entry.kind === "template") {
@@ -140,11 +139,11 @@ function filesOf(entry: RegistryEntry) {
 }
 
 function toRegistryItems(entry: RegistryEntry) {
-  const docsPath = DOCS_PATH[entry.kind]
+  const docsPath = kinds[entry.kind].path
   return [
     {
       name: entry.name,
-      type: entry.kind === "component" ? "registry:ui" : "registry:block",
+      type: entry.kind === "component" || entry.kind === "motion" ? "registry:ui" : "registry:block",
       title: entry.title,
       description: entry.description,
       author: "FreeUI contributors",
@@ -195,7 +194,9 @@ async function main() {
       if (kindOf(name) !== "block") failures.push(`  recipe ${recipe.id}: "${name}" is not a block`)
     }
     for (const name of recipe.components ?? []) {
-      if (kindOf(name) !== "component") failures.push(`  recipe ${recipe.id}: "${name}" is not a component`)
+      if (kindOf(name) !== "component" && kindOf(name) !== "motion") {
+        failures.push(`  recipe ${recipe.id}: "${name}" is not a component or motion`)
+      }
     }
     if (recipe.template && kindOf(recipe.template) !== "template") {
       failures.push(`  recipe ${recipe.id}: "${recipe.template}" is not a template`)

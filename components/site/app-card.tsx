@@ -2,7 +2,7 @@ import { CopyButton } from "@/registry/freeui/ui/copy-button"
 import { ShineButton } from "@/registry/freeui/ui/shine-button"
 import { type App, appCommand, appDemo, appSource } from "@/registry/apps"
 
-/** A whole app: what it looks like in this theme, how to try it and how to start from it. */
+/** A starter app: what it looks like in this theme, how to try it and how to start from it. */
 export function AppCard({ app }: { app: App }) {
   const command = appCommand(app)
   const picture = (theme: "light" | "dark") => `/images/apps/${app.name}-${theme}.webp`
