@@ -10,7 +10,7 @@
  * Keep it pure data (no imports) so scripts and the site can both read it.
  */
 
-export type ItemKind = "component" | "block" | "template"
+export type ItemKind = "component" | "motion" | "block" | "template"
 
 /** A page a template writes into the app, and where it lands. */
 export type TemplatePage = { path: string; target: string }
@@ -52,10 +52,7 @@ export type RegistryEntry = {
 
 export const componentCategories = [
   { id: "buttons", title: "Buttons" },
-  { id: "text", title: "Text" },
-  { id: "backgrounds", title: "Backgrounds" },
   { id: "cards", title: "Cards" },
-  { id: "motion", title: "Motion" },
   { id: "navigation", title: "Navigation" },
   { id: "inputs", title: "Inputs" },
   { id: "charts", title: "Charts and data" },
@@ -63,6 +60,15 @@ export const componentCategories = [
   { id: "overlays", title: "Overlays" },
   { id: "feedback", title: "Feedback" },
   { id: "layout", title: "Layout" },
+] as const
+
+export const motionCategories = [
+  { id: "scroll", title: "Scroll" },
+  { id: "text", title: "Text" },
+  { id: "pointer", title: "Pointer and gestures" },
+  { id: "layout", title: "Layout and transitions" },
+  { id: "loops", title: "Loops" },
+  { id: "backgrounds", title: "Backgrounds" },
 ] as const
 
 export const blockCategories = [
@@ -97,6 +103,7 @@ export const templateCategories = [
 /** Per kind: the docs path, the section label and its categories. */
 export const kinds = {
   component: { path: "components", label: "Components", categories: componentCategories },
+  motion: { path: "motion", label: "Motion", categories: motionCategories },
   block: { path: "blocks", label: "Blocks", categories: blockCategories },
   template: { path: "templates", label: "Templates", categories: templateCategories },
 } as const satisfies Record<ItemKind, { path: string; label: string; categories: readonly { id: string; title: string }[] }>
@@ -227,7 +234,7 @@ export const registry: RegistryEntry[] = [
   // ─── Text ─────────────────────────────────────────────────────────────────
   {
     name: "text-reveal",
-    kind: "component",
+    kind: "motion",
     title: "Text Reveal",
     description: "Reveals a line of text word by word, or letter by letter, with a soft rise and de-blur.",
     category: "text",
@@ -250,7 +257,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "number-ticker",
-    kind: "component",
+    kind: "motion",
     title: "Number Ticker",
     description: "An odometer-style number whose digits roll to each new value.",
     category: "text",
@@ -277,7 +284,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "text-shimmer",
-    kind: "component",
+    kind: "motion",
     title: "Text Shimmer",
     description: "Muted text with a band of light passing through it, for in-progress labels.",
     category: "text",
@@ -297,7 +304,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "scramble-text",
-    kind: "component",
+    kind: "motion",
     title: "Scramble Text",
     description:
       "Text that resolves out of random characters, left to right, like a display decoding a message.",
@@ -321,7 +328,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "typewriter-text",
-    kind: "component",
+    kind: "motion",
     title: "Typewriter Text",
     description: "Types phrases one after another, deletes them and moves on, with a blinking caret.",
     category: "text",
@@ -348,7 +355,7 @@ export const registry: RegistryEntry[] = [
   // ─── Backgrounds ──────────────────────────────────────────────────────────
   {
     name: "aurora-background",
-    kind: "component",
+    kind: "motion",
     title: "Aurora Background",
     description: "Soft, slowly drifting light behind a section, derived from your theme colour.",
     category: "backgrounds",
@@ -366,7 +373,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "grid-background",
-    kind: "component",
+    kind: "motion",
     title: "Grid Background",
     description: "A quiet grid or dot pattern that fades out toward the edges.",
     category: "backgrounds",
@@ -385,7 +392,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "noise-background",
-    kind: "component",
+    kind: "motion",
     title: "Noise Background",
     description: "Soft glows from the theme colour with fine film grain on top, still or flickering.",
     category: "backgrounds",
@@ -403,7 +410,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "beams-background",
-    kind: "component",
+    kind: "motion",
     title: "Beams Background",
     description: "Soft beams of the theme colour behind the content, tilted, fading at both ends and drifting slowly.",
     category: "backgrounds",
@@ -421,7 +428,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "mesh-gradient",
-    kind: "component",
+    kind: "motion",
     title: "Mesh Gradient",
     description: "A slow, flowing gradient of soft colour glows behind your content, drawn with WebGL in your theme colours.",
     category: "backgrounds",
@@ -446,7 +453,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "dither-background",
-    kind: "component",
+    kind: "motion",
     title: "Dither Background",
     description: "A slowly shifting field of crisp, ordered-dither dots behind your content, drawn with WebGL in a tint of your theme colour.",
     category: "backgrounds",
@@ -467,7 +474,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "shader-background",
-    kind: "component",
+    kind: "motion",
     title: "Shader Background",
     description: "A WebGL background drawn by one GLSL function you write, in your theme's colours, with your content on top.",
     category: "backgrounds",
@@ -500,7 +507,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "contour-background",
-    kind: "component",
+    kind: "motion",
     title: "Contour Background",
     description: "Contour lines of a slowly drifting land behind your content, as on a survey map, drawn with WebGL in a tint of your theme colour.",
     category: "backgrounds",
@@ -521,7 +528,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "silk-background",
-    kind: "component",
+    kind: "motion",
     title: "Silk Background",
     description: "Folds of silk in your theme colour behind your content, moving in a slow draught and lit from one side, drawn with WebGL.",
     category: "backgrounds",
@@ -546,7 +553,7 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "ripple-grid",
-    kind: "component",
+    kind: "motion",
     title: "Ripple Grid",
     description: "A still dot grid that answers the pointer with a faint wake and a press with a ring, drawn with WebGL in your theme colour.",
     category: "backgrounds",
@@ -660,11 +667,11 @@ export const registry: RegistryEntry[] = [
   // ─── Motion ───────────────────────────────────────────────────────────────
   {
     name: "reveal",
-    kind: "component",
+    kind: "motion",
     title: "Reveal",
     description:
       "Plays a named entrance, such as rise, blur or mask, the first time its content scrolls into view, and RevealGroup staggers a row of them.",
-    category: "motion",
+    category: "scroll",
     file: ui("reveal"),
     example: example("reveal"),
     dependencies: ["motion"],
@@ -690,10 +697,10 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "magnetic",
-    kind: "component",
+    kind: "motion",
     title: "Magnetic",
     description: "Wraps any element so it leans toward the cursor and springs back when the cursor leaves.",
-    category: "motion",
+    category: "pointer",
     file: ui("magnetic"),
     example: example("magnetic"),
     dependencies: ["motion"],
@@ -707,10 +714,10 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "parallax",
-    kind: "component",
+    kind: "motion",
     title: "Parallax",
     description: "Moves its content at a different pace from the scroll, so pictures and layers seem nearer or farther than the page.",
-    category: "motion",
+    category: "scroll",
     file: ui("parallax"),
     example: example("parallax"),
     dependencies: ["motion"],
@@ -728,10 +735,10 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "scroll-progress",
-    kind: "component",
+    kind: "motion",
     title: "Scroll Progress",
     description: "A thin bar in the primary colour that fills as the reader scrolls the page, a scrolling container or one element such as an article.",
-    category: "motion",
+    category: "scroll",
     file: ui("scroll-progress"),
     example: example("scroll-progress"),
     dependencies: ["motion"],
@@ -748,10 +755,10 @@ export const registry: RegistryEntry[] = [
   },
   {
     name: "page-transition",
-    kind: "component",
+    kind: "motion",
     title: "Page Transition",
     description: "Animates the change from one page to the next with one of five presets, and lets a cover on one page grow into its place on the next.",
-    category: "motion",
+    category: "layout",
     file: ui("page-transition"),
     example: example("page-transition"),
     whenToUse:
@@ -1637,10 +1644,10 @@ useHotkeys(
   // ─── Layout ───────────────────────────────────────────────────────────────
   {
     name: "marquee",
-    kind: "component",
+    kind: "motion",
     title: "Marquee",
     description: "An endless, seamless loop of content that scrolls horizontally or vertically.",
-    category: "layout",
+    category: "loops",
     file: ui("marquee"),
     example: example("marquee"),
     whenToUse:

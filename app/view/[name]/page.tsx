@@ -24,7 +24,7 @@ export default async function ViewPage({ params }: PageProps<"/view/[name]">) {
   return (
     <FrameHeight>
       <PreviewLinks>
-        {entry.kind !== "component" ? (
+        {entry.kind !== "component" && entry.kind !== "motion" ? (
           <Demo />
         ) : (
           <div className="flex min-h-dvh items-center justify-center p-10">

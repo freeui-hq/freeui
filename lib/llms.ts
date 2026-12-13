@@ -60,6 +60,9 @@ function catalogue(kind: RegistryEntry["kind"]) {
     .join("\n\n")
 }
 
+const MOTION_INTRO =
+  "Motion items install like components, into components/ui/<name>.tsx. They move what you put in them, or they are the moving part: scroll, text, pointer, layout, loops and backgrounds."
+
 const RECIPES_INTRO =
   "Pages made of blocks, top to bottom. Install the blocks, put them in the page in this order, and change the copy through their props. When the navigation links to a section, wrap that block in an element with the id. A page is a Server Component, so functions such as onSubscribe or onVerify come from a client component that renders the block, or are Server Actions."
 
@@ -85,7 +88,7 @@ function pageRecipes() {
     .join("\n\n")
 }
 
-/** Projects to start a new app from, rather than items to add to one. */
+/** Starter apps: projects to start a new app from, rather than items to add to one. */
 function wholeApps() {
   return [
     "Projects of their own, started with one command instead of installed into a project you have.",
@@ -141,7 +144,7 @@ export function agentSkill() {
     "",
     pageRecipes(),
     "",
-    "## Whole apps",
+    "## Starter apps",
     "",
     wholeApps(),
     "",
@@ -157,9 +160,15 @@ export function agentSkill() {
     "",
     skillCatalogue("component"),
     "",
+    "## Motion",
+    "",
+    MOTION_INTRO,
+    "",
+    skillCatalogue("motion"),
+    "",
     "## More",
     "",
-    `- Each item's page: ${siteConfig.url}/components/<name>, ${siteConfig.url}/blocks/<name> or ${siteConfig.url}/templates/<name>.`,
+    `- Each item's page: ${siteConfig.url}/components/<name>, ${siteConfig.url}/motion/<name>, ${siteConfig.url}/blocks/<name> or ${siteConfig.url}/templates/<name>.`,
     `- Props, examples and the full source of every item in one file: ${siteConfig.url}/llms-full.txt`,
     `- To update this skill, run \`npx shadcn@latest add ${registryItemUrl("freeui-skill")}\` again.`,
     "",
@@ -197,6 +206,12 @@ export function llmsIndex() {
     "",
     catalogue("component"),
     "",
+    "## Motion",
+    "",
+    MOTION_INTRO,
+    "",
+    catalogue("motion"),
+    "",
     "## Blocks",
     "",
     catalogue("block"),
@@ -205,7 +220,7 @@ export function llmsIndex() {
     "",
     catalogue("template"),
     "",
-    "## Whole apps",
+    "## Starter apps",
     "",
     wholeApps(),
     "",

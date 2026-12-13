@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import path from "node:path"
 
 import { siteConfig } from "@/config/site"
-import { getEntries } from "@/registry/catalog"
+import { getEntries, type ItemKind } from "@/registry/catalog"
 
 /** Read a catalogue file. Every one lives under registry/, so the read is scoped there for output tracing. */
 export function readSource(file: string) {
@@ -44,7 +44,7 @@ export function toInstalledPaths(code: string) {
 }
 
 /** Where the CLI writes a file. Template pages land in app/ (see each page's target in the catalogue). */
-export function installedPath(file: string, kind: "component" | "block" | "template") {
+export function installedPath(file: string, kind: ItemKind) {
   const base = path.basename(file)
   if (kind === "template") return `app/${base}`
   return kind === "block" ? `components/${base}` : `components/ui/${base}`

@@ -5,12 +5,13 @@ import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 
+/** Templates come first and stand out: most people start from one. */
 const links = [
+  { href: "/templates", label: "Templates", featured: true },
   { href: "/components", label: "Components" },
-  { href: "/blocks", label: "Blocks" },
-  { href: "/templates", label: "Templates" },
-  { href: "/themes", label: "Themes" },
   { href: "/motion", label: "Motion" },
+  { href: "/blocks", label: "Blocks" },
+  { href: "/themes", label: "Themes" },
   { href: "/docs", label: "Docs" },
 ]
 
@@ -19,15 +20,27 @@ export function MainNav({ className }: { className?: string }) {
   return (
     <nav className={cn("flex items-center gap-1 text-sm", className)}>
       {links.map((link) => {
-        const active = pathname === link.href || pathname.startsWith(`${link.href}/`)
+        // The motion guide lives under /docs but belongs with Motion.
+        const active =
+          link.href === "/docs" && pathname.startsWith("/docs/motion")
+            ? false
+            : pathname === link.href ||
+              pathname.startsWith(`${link.href}/`) ||
+              (link.href === "/motion" && pathname.startsWith("/docs/motion"))
         return (
           <Link
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-full px-3 py-1.5 font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              active ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
+              "shrink-0 rounded-full px-3 py-1.5 font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              link.featured
+                ? active
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-primary/10 text-primary hover:bg-primary/15"
+                : active
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
             )}
           >
             {link.label}

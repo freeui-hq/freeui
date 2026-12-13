@@ -15,11 +15,13 @@ const lines = {
     "**Templates:**": `**Templates:** ${titles("template").join(", ")}. One command writes the pages and installs every block they use.`,
     "**Blocks:**": `**Blocks:** ${titles("block").join(", ")}.`,
     "**Components:**": `**Components:** ${titles("component").join(", ")}.`,
+    "**Motion:**": `**Motion:** ${titles("motion").join(", ")}.`,
   },
   "README.zh-CN.md": {
     "**模板**：": `**模板**：${titles("template").join("、")}。一条命令写好页面，并装好用到的全部区块。`,
     "**区块**：": `**区块**：${titles("block").join("、")}。`,
     "**组件**：": `**组件**：${titles("component").join("、")}。`,
+    "**动效**：": `**动效**：${titles("motion").join("、")}。`,
   },
 }
 

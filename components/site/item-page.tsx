@@ -93,7 +93,7 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
         </div>
       </header>
 
-      {entry.kind === "component" ? (
+      {entry.kind === "component" || entry.kind === "motion" ? (
         <ComponentPreview preview={Demo ? <Demo /> : null} code={code} height={entry.previewHeight} />
       ) : (
         <BlockFrame

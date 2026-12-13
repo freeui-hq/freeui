@@ -9,7 +9,7 @@ import { getEntries, getEntry, type RegistryEntry } from "@/registry/catalog"
 export const metadata: Metadata = {
   title: "Templates",
   description:
-    "Whole websites for React and Next.js, assembled from FreeUI blocks. One command installs every page and block. Free.",
+    "Starter apps and whole websites for React and Next.js. Start a new app from a finished one, or install a site made of FreeUI blocks with one command. Free.",
 }
 
 const count = (number: number, noun: string) => `${number} ${noun}${number === 1 ? "" : "s"}`
@@ -21,31 +21,52 @@ function contents({ pages = [], uses = [] }: RegistryEntry) {
   return `${count(screens.length, "page")}, built from ${count(blocks.length, "block")}`
 }
 
+const link =
+  "rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+
 export default function TemplatesPage() {
   const templates = getEntries("template")
 
   return (
-    <div className="flex flex-col gap-14">
+    <div className="flex flex-col gap-16">
       <header className="flex max-w-2xl flex-col gap-3">
         <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Templates</h1>
         <p className="text-lg text-muted-foreground">
-          Finished sites made of FreeUI blocks and, at the end,{" "}
-          <a
-            href="#apps"
-            className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            a whole app
-          </a>
-          . One command, and you start from something whole and change the words.
+          Start from something whole and make it yours: a{" "}
+          <a href="#apps" className={link}>
+            starter app
+          </a>{" "}
+          with every screen, or a{" "}
+          <a href="#sites" className={link}>
+            site
+          </a>{" "}
+          made of FreeUI blocks. One command, then change the words.
         </p>
       </header>
 
+      <section aria-labelledby="apps" className="flex flex-col gap-5">
+        <div className="flex max-w-2xl flex-col gap-1">
+          <p className="text-sm font-medium text-primary">New project</p>
+          <h2 id="apps" className="font-display scroll-mt-24 text-3xl font-semibold tracking-tight">
+            Starter apps
+          </h2>
+          <p className="text-muted-foreground">
+            Whole Next.js projects, with their data, tests and every screen. One command starts a new app from
+            one.
+          </p>
+        </div>
+        {apps.map((app) => (
+          <AppCard key={app.name} app={app} />
+        ))}
+      </section>
+
       <section aria-labelledby="sites" className="grid gap-6">
         <div className="flex max-w-2xl flex-col gap-1">
-          <h2 id="sites" className="font-display scroll-mt-24 text-2xl font-semibold tracking-tight">
-            Sites and pages
+          <p className="text-sm font-medium text-muted-foreground">Into the app you have</p>
+          <h2 id="sites" className="font-display scroll-mt-24 text-3xl font-semibold tracking-tight">
+            Site templates
           </h2>
-          <p className="text-muted-foreground">Written into the app you have, with every block they use.</p>
+          <p className="text-muted-foreground">Written into your Next.js app, with every block they use.</p>
         </div>
         {templates.map((entry) => (
           <Link
@@ -62,20 +83,6 @@ export default function TemplatesPage() {
               <span className="mt-2 text-sm text-muted-foreground">{contents(entry)}</span>
             </div>
           </Link>
-        ))}
-      </section>
-
-      <section aria-labelledby="apps" className="flex flex-col gap-5">
-        <div className="flex max-w-2xl flex-col gap-1">
-          <h2 id="apps" className="font-display scroll-mt-24 text-2xl font-semibold tracking-tight">
-            Whole apps
-          </h2>
-          <p className="text-muted-foreground">
-            Projects of their own, with data, tests and every screen. Start a new app from one.
-          </p>
-        </div>
-        {apps.map((app) => (
-          <AppCard key={app.name} app={app} />
         ))}
       </section>
     </div>
