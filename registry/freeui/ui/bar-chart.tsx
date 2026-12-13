@@ -5,8 +5,12 @@ import { motion, useInView, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
-/** One group of bars on the x axis, such as a month, with a value for each key. */
-export type BarGroup = { label: string; values: Record<string, number> }
+/**
+ * One group of bars on the x axis, such as a month, with a value for each key. A partial group is
+ * a period still under way, such as this month so far: its bars are hatched, and the tooltip and
+ * the table say so.
+ */
+export type BarGroup = { label: string; values: Record<string, number>; partial?: boolean }
 
 /** One series: a bar in every group. Defaults to the theme's chart colours in order. */
 export type BarKey = { id: string; label: string; color?: string }
@@ -26,6 +30,8 @@ export interface BarChartProps extends Omit<React.ComponentProps<"div">, "childr
   currency?: string
   /** Locale of the default format. */
   locale?: string
+  /** What a partial group is called, in the legend and after its name in the tooltip and the table. */
+  partialLabel?: string
 }
 
 type Spot = { left: number; top: number }
@@ -39,6 +45,10 @@ const BAR_WIDTH = 28
 const BAR_GAP = 3
 /** Space between the tooltip and the bars it describes, in px. */
 const OFFSET = 8
+
+/** Stripes of the bar's colour over a pale wash of it, for a period still under way. */
+const hatch = (color: string) =>
+  `repeating-linear-gradient(-45deg, ${color} 0 2px, color-mix(in srgb, ${color} 30%, transparent) 2px 6px)`
 
 // --chart-1 to --chart-5 where the theme has them. Some themes have none, so each falls back to
 // a colour built from tokens every shadcn/ui theme defines.
@@ -140,6 +150,7 @@ export function BarChart({
   height = 240,
   currency = "USD",
   locale = "en-US",
+  partialLabel = "so far",
   className,
   ...props
 }: BarChartProps) {
@@ -210,10 +221,13 @@ export function BarChart({
     return () => document.removeEventListener("pointerdown", onPointerDown)
   }, [current])
 
+  const nameOf = (group: BarGroup) => (group.partial ? `${group.label}, ${partialLabel}` : group.label)
+  const anyPartial = data.some((group) => group.partial)
+
   function show(index: number) {
     const group = data[index]!
     setActive(index)
-    setAnnouncement(`${group.label}: ${keys.map((key) => `${key.label} ${format(valueOf(group, key))}`).join(", ")}`)
+    setAnnouncement(`${nameOf(group)}: ${keys.map((key) => `${key.label} ${format(valueOf(group, key))}`).join(", ")}`)
   }
 
   // The live region empties with the tooltip, so showing the same group again announces it again.
@@ -250,6 +264,12 @@ export function BarChart({
             {key.label}
           </li>
         ))}
+        {anyPartial ? (
+          <li className="flex items-center gap-1.5">
+            <span className="size-2.5 rounded-[3px]" style={{ background: hatch("var(--muted-foreground)") }} />
+            <span className="first-letter:uppercase">{partialLabel}</span>
+          </li>
+        ) : null}
       </ul>
 
       <div className="grid flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto] gap-x-3">
@@ -338,14 +358,16 @@ export function BarChart({
                             the text colour there. */}
                         {value === 0 ? null : (
                           <motion.div
+                            data-partial={group.partial ? "" : undefined}
                             className={cn(
-                              "absolute inset-x-0 min-h-0.5 print:[transform:none]! forced-colors:bg-[CanvasText]!",
+                              "absolute inset-x-0 min-h-0.5 print:[transform:none]! forced-colors:bg-[CanvasText]! forced-colors:bg-none!",
                               value > 0 ? "rounded-t-[4px]" : "rounded-b-[4px]"
                             )}
                             style={{
                               ...(value > 0 ? { bottom: `${zero}%` } : { top: `${round(100 - zero)}%` }),
                               height: size,
-                              background: colors[k],
+                              background: group.partial ? hatch(colors[k]!) : colors[k],
+                              ...(group.partial ? { boxShadow: `inset 0 0 0 1px ${colors[k]}` } : {}),
                               transformOrigin: value > 0 ? "bottom" : "top",
                             }}
                             initial={{ scaleY: 0 }}
@@ -378,7 +400,10 @@ export function BarChart({
               className="pointer-events-none absolute z-10 w-max min-w-36 rounded-lg border bg-popover px-3 py-2 text-popover-foreground shadow-lg transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none"
               style={spot ?? UNPLACED}
             >
-              <p className="mb-1.5 font-medium">{data[current]!.label}</p>
+              <p className="mb-1.5 font-medium">
+                {data[current]!.label}
+                {data[current]!.partial ? <span className="font-normal text-muted-foreground"> · {partialLabel}</span> : null}
+              </p>
               <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-1">
                 {keys.map((key, k) => (
                   <React.Fragment key={key.id}>
@@ -437,7 +462,7 @@ export function BarChart({
             {data.map((group, i) => (
               <tr key={i}>
                 <th scope="row" suppressHydrationWarning>
-                  {group.label}
+                  {nameOf(group)}
                 </th>
                 {keys.map((key) => (
                   <td key={key.id} suppressHydrationWarning>

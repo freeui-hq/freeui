@@ -1209,7 +1209,8 @@ useHotkeys(
       {
         name: "data",
         type: "BarGroup[]",
-        description: "Groups from left to right, such as months: { label, values }, where values maps each key's id to a number.",
+        description:
+          "Groups from left to right, such as months: { label, values, partial? }, where values maps each key's id to a number. Set partial on a period still under way, such as this month so far: its bars are hatched, the legend explains the hatching, and the tooltip and the table add partialLabel to its name.",
       },
       {
         name: "keys",
@@ -1235,6 +1236,12 @@ useHotkeys(
         default: '"en-US"',
         description:
           `Locale of the default format. ${localeNote}`,
+      },
+      {
+        name: "partialLabel",
+        type: "string",
+        default: '"so far"',
+        description: 'What a partial group is called: in the legend, and after its name in the tooltip and the table, as in "Dec, so far".',
       },
       classNameProp,
       { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute, on the root." },
@@ -1298,7 +1305,7 @@ useHotkeys(
     kind: "component",
     title: "Area Chart",
     description:
-      "A responsive chart for one or more series over time, drawn as soft areas or lines, with a crosshair tooltip that lists every series at a date, by pointer or arrow keys.",
+      "A responsive chart for one or more series over time, drawn as soft areas or lines, with a crosshair tooltip that lists every series at a date, by pointer or arrow keys. It can put the period before behind the line and mark what happened on the way.",
     category: "charts",
     file: ui("area-chart"),
     example: example("area-chart"),
@@ -1315,7 +1322,19 @@ useHotkeys(
       { name: "minRange", type: "number", default: "0", description: "The least difference the height stands for, in the values' own units, so a small change looks small. Without it, lines fit the data however close together it is." },
       { name: "yAxis", type: "boolean", default: "true", description: "Value labels on the left." },
       { name: "grid", type: "boolean", default: "true", description: "Horizontal grid lines at each value label. Zero gets a stronger line." },
-      { name: "legend", type: "boolean", description: "A legend above the chart. Shown by default for two or more series." },
+      { name: "legend", type: "boolean", description: "A legend above the chart. Shown by default for two or more series, or with compare." },
+      {
+        name: "compare",
+        type: "{ label: string; points: { date: string; value: number }[] }",
+        description:
+          'The same measure over an earlier period, such as "The 6 months before", drawn behind the first series as a fainter dashed line. Pass its readings with their own dates: the chart moves them forward so the first lines up with its first date, and drops any past its last. The tooltip gives the earlier reading with its date and the change since then, and the screen reader table gets a column for it.',
+      },
+      {
+        name: "annotations",
+        type: "{ date: string; label: string }[]",
+        description:
+          "Moments marked on the first series, such as a bonus or a launch, each at the nearest date the chart shows. Each gets a ring and a dotted line down to the axis, and its words above it once the plot is 24rem wide and the one after it is far enough away. The tooltip and the screen reader table always say them. Keep them few and short.",
+      },
       { name: "currency", type: "string", default: '"USD"', description: "Currency for the default value format." },
       {
         name: "locale",
@@ -2584,8 +2603,9 @@ useHotkeys(
     props: [
       {
         name: "months",
-        type: "{ month: string; income: number; spending: number }[]",
-        description: 'Months, oldest first. month is "2026-06". spending may be negative or positive.',
+        type: "{ month: string; income: number; spending: number; partial?: boolean }[]",
+        description:
+          'Months, oldest first. month is "2026-06". spending may be negative or positive. Mark the month still under way partial: its bars are hatched, it counts in the totals, and the chart name and the announcement add "December so far".',
       },
       { name: "title", type: "string", default: '"Cash flow"', description: "Heading of the card, which also names it for screen readers." },
       { name: "description", type: "ReactNode", description: "A line under the heading, such as which accounts are counted." },
@@ -2604,9 +2624,9 @@ useHotkeys(
       },
       {
         name: "labels",
-        type: "{ income?: string; spending?: string; net?: string; share?: string; over?: string }",
+        type: "{ income?: string; spending?: string; net?: string; share?: string; over?: string; partial?: string }",
         description:
-          'Other names for the figures, such as "Came in" for the income. share follows how much of the income was saved, "23% of income", and over how much more was spent, "12% more than income". Any left out keep theirs.',
+          'Other names for the figures, such as "Came in" for the income. share follows how much of the income was saved, "23% of income", over how much more was spent, "12% more than income", and partial a month still under way, "so far". Any left out keep theirs.',
       },
       { name: "currency", type: "string", default: '"USD"', description: "Currency of every amount." },
       {

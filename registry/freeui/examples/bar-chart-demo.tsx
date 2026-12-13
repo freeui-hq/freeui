@@ -12,6 +12,8 @@ const months: BarGroup[] = [
   { label: "Sep", values: { income: 6420, spending: 5980 } },
   { label: "Oct", values: { income: 6610, spending: 4450 } },
   { label: "Nov", values: { income: 8240, spending: 5130 } },
+  // December has only begun: one paycheck in, rent and a few days out.
+  { label: "Dec", values: { income: 3210, spending: 2480 }, partial: true },
 ]
 
 export default function BarChartDemo() {
@@ -20,11 +22,11 @@ export default function BarChartDemo() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <div>
           <p className="text-sm text-muted-foreground">Saved since June</p>
-          <p className="text-2xl font-semibold tracking-tight tabular-nums">+$10,860</p>
+          <p className="text-2xl font-semibold tracking-tight tabular-nums">+$11,590</p>
         </div>
         <p className="text-sm text-muted-foreground">All Halcyon accounts</p>
       </div>
-      <BarChart label="Income and spending, June to November 2026" data={months} keys={keys} />
+      <BarChart label="Income and spending, June to December 2026, December so far" data={months} keys={keys} />
     </div>
   )
 }

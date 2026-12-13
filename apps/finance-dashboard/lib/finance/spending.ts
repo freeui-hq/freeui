@@ -65,6 +65,13 @@ export const cashFlow = (state: State) =>
     return { month, income, spending }
   })
 
+/** cashFlow, then this month so far, once anything has come in or gone out in it. */
+export function cashFlowSoFar(state: State) {
+  const month = thisMonth(state)
+  const { income, spending } = inAndOut(inMonth(state.transactions, month))
+  return [...cashFlow(state), ...(income || spending ? [{ month, income, spending, partial: true }] : [])]
+}
+
 /** What each category cost. */
 export const costs = (transactions: Transactions) =>
   new Map(inAndOut(transactions).uses.map(({ label, amount }) => [label, amount]))

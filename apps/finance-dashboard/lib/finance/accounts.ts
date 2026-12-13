@@ -43,11 +43,44 @@ export const historyOf = (state: State, account: Account): Point[] =>
   }))
 
 /** The last months of a history. A year of days would be a thicket, so a long one keeps the ends of weeks. */
+/** The least a one-off has to move to be worth marking. */
+const ONE_OFF = 250
+
 export function lastMonths(points: Point[], months: number) {
   const last = points.at(-1)?.date
   const span = last ? lastDays(points, daysBetween(sameDay(last, -months), last)) : points
   return span.length > 100 ? weekly(span) : span
 }
+
+/** As many months as lastMonths, just before them, to compare with. None when the points do not reach back that far. */
+export function monthsBefore(points: Point[], months: number) {
+  const last = points.at(-1)?.date
+  const first = points[0]?.date
+  if (!last || !first) return []
+  const from = sameDay(last, -2 * months)
+  const to = sameDay(last, -months)
+  if (first > from) return []
+  const span = points.filter(({ date }) => date >= from && date <= to)
+  return span.length > 100 ? weekly(span) : span
+}
+
+/**
+ * The largest things that happened once between two days, largest first: not pay, bills, or money
+ * moved between accounts. Small ones are left out, so a quiet stretch has none.
+ */
+export const oneOffs = (state: State, from: string, to: string, count = 3) =>
+  state.transactions
+    .filter(
+      (t) =>
+        t.date >= from &&
+        t.date <= to &&
+        !t.settles &&
+        !t.otherSide &&
+        t.category !== "Transfers" &&
+        Math.abs(t.amount) >= ONE_OFF
+    )
+    .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount) || b.date.localeCompare(a.date))
+    .slice(0, count)
 
 /** Money into and out of an account in a month. */
 export const moved = (state: State, { id }: Account, month = thisMonth(state)) =>

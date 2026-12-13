@@ -12,7 +12,7 @@ import { CURRENCY, LOCALE } from "@/lib/config"
 import { upcomingBills } from "@/lib/finance/bills"
 import { closedOn, watchlist } from "@/lib/finance/investments"
 import { allocation, portfolioHistory } from "@/lib/finance/portfolio"
-import { cashFlow } from "@/lib/finance/spending"
+import { cashFlowSoFar } from "@/lib/finance/spending"
 import { atClose, formatDate } from "@/lib/format"
 import { anchor, billsPath, route } from "@/lib/paths"
 import { useAppState } from "@/lib/store"
@@ -64,7 +64,7 @@ export function Overview() {
     )
   }
 
-  const months = cashFlow(state)
+  const months = cashFlowSoFar(state)
   const bills = upcomingBills(state).map(({ id, recurring, due, amount, status }) => ({
     id,
     name: recurring.name,
@@ -79,7 +79,14 @@ export function Overview() {
     <CashFlowChart
       months={months}
       description="Every account, by month"
-      labels={{ income: "Came in", spending: "Went out", net: "Kept", share: "of what came in", over: "more than came in" }}
+      labels={{
+        income: "Came in",
+        spending: "Went out",
+        net: "Kept",
+        share: "of what came in",
+        over: "more than came in",
+        partial: "so far",
+      }}
       // Not everyone can tell the green of good news from the sand of what went out, so what came in is blue.
       className="flex-1 *:data-[slot=bar-chart]:[--positive:initial]"
       {...money}

@@ -14,6 +14,8 @@ export type CashFlowMonth = {
   income: number
   /** Money out. Either sign works, so -4870 and 4870 both mean 4,870 spent. */
   spending: number
+  /** A month still under way. Its bars are hatched, and the card says it is so far. */
+  partial?: boolean
 }
 
 /** How many of the latest months the card shows. */
@@ -29,6 +31,8 @@ export type CashFlowLabels = {
   share: string
   /** Follows how much more was spent: "12% more than income". */
   over: string
+  /** Follows a month still under way: "December so far". */
+  partial: string
 }
 
 export interface CashFlowChartProps extends Omit<React.ComponentProps<"section">, "title" | "children"> {
@@ -56,6 +60,7 @@ const LABELS: CashFlowLabels = {
   net: "Net saved",
   share: "of income",
   over: "more than income",
+  partial: "so far",
 }
 
 /** The first of the month at midnight UTC, from "2026-06". */
@@ -131,11 +136,18 @@ export function CashFlowChart({
   const groups = shown.map((month) => ({
     label: shortMonth.format(monthStart(month.month)),
     values: { income: month.income, spending: Math.abs(month.spending) },
+    ...(month.partial ? { partial: true } : {}),
   }))
+  const longMonth = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" })
+  const underWay = shown
+    .filter((month) => month.partial)
+    .map((month) => `${longMonth.format(monthStart(month.month))} ${called.partial}`)
+    .join(", ")
+  const covered = underWay ? `${period}, ${underWay}` : period
 
-  const chartLabel = `${called.income} and ${called.spending.toLowerCase()} by month${period ? `, ${period}` : ""}`
+  const chartLabel = `${called.income} and ${called.spending.toLowerCase()} by month${covered ? `, ${covered}` : ""}`
   const summary =
-    `${period || "No months"}: ${called.income.toLowerCase()} ${format(income, money)}, ` +
+    `${covered || "No months"}: ${called.income.toLowerCase()} ${format(income, money)}, ` +
     `${called.spending.toLowerCase()} ${format(spending, money)}, ` +
     `${called.net.toLowerCase()} ${format(net, signed)}${rate === null ? "" : `, ${format(rate, percent)} ${rateLabel}`}.`
 
@@ -220,6 +232,7 @@ export function CashFlowChart({
         height={220}
         currency={currency}
         locale={locale}
+        partialLabel={called.partial}
         className="flex-1"
       />
 
