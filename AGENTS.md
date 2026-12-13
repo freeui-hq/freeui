@@ -20,7 +20,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 FreeUI is a free (MIT) registry of animated React components and page blocks, plus the docs site that shows them. Read `CONTRIBUTING.md` for the quality bar; the essentials:
 
-- `registry/catalog.ts` is the single source of truth. Every component or block has a source file, a `<name>-demo.tsx` in `registry/freeui/examples/`, and a catalogue entry.
+- `registry/catalog.ts` is the single source of truth. Every component, motion piece or block has a source file, a `<name>-demo.tsx` in `registry/freeui/examples/`, and a catalogue entry.
 - `pnpm registry:build` checks imports and regenerates `registry.json`, `__registry__/demos.tsx` and `public/r/`. Never edit those generated files by hand.
 - Registry sources import only `react`, `motion/react`, `@/lib/utils` and other items via `@/registry/freeui/ui/<name>`. No relative imports.
 - Style with shadcn/ui tokens only (`bg-primary`, `text-muted-foreground`, `border-border`, `var(--primary)`). No hex colours.
