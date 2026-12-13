@@ -121,7 +121,7 @@ export function HoverPreview({
     >
       <ul className="flex flex-col">
         {items.map((item, index) => (
-          <li key={item.href} className="border-border border-b last:border-b-0">
+          <li key={`${index}-${item.href}`} className="border-border border-b last:border-b-0">
             <a
               href={item.href}
               data-active={active === index ? "" : undefined}
@@ -159,7 +159,7 @@ export function HoverPreview({
       >
         {items.map((item, index) => (
           <div
-            key={item.href}
+            key={`${index}-${item.href}`}
             className={cn(
               "absolute inset-0 bg-cover bg-center transition-opacity duration-200 motion-reduce:transition-none",
               active === index ? "opacity-100" : "opacity-0"

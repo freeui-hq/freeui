@@ -38,6 +38,7 @@ export function GlowBorder({
     if (!element) return
     let frame = 0
     let last: PointerEvent | null = null
+    let lit = false
 
     function paint() {
       frame = 0
@@ -48,6 +49,9 @@ export function GlowBorder({
       const dx = Math.max(rect.left - last.clientX, 0, last.clientX - rect.right)
       const dy = Math.max(rect.top - last.clientY, 0, last.clientY - rect.bottom)
       const near = Math.hypot(dx, dy) < radius
+      // Far away, and already dark, there is nothing to restyle.
+      if (!near && !lit) return
+      lit = near
       element.style.setProperty("--glow-x", `${x}px`)
       element.style.setProperty("--glow-y", `${y}px`)
       if (near) element.setAttribute("data-glow", "")

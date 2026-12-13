@@ -54,7 +54,7 @@ export function PresenceList({
       data-slot="presence-list"
       className={cn("flex flex-col", className)}
       // The last row's space is not between rows, so the list takes it back.
-      style={{ marginBottom: -gap, ...style }}
+      style={{ marginBottom: rows.length ? -gap : undefined, ...style }}
       {...props}
     >
       <AnimatePresence initial={appear}>

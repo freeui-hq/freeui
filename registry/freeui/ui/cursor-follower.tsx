@@ -120,6 +120,41 @@ export function CursorFollower({
   const visible = shown && !reduce
   const size = target ? (target.label ? LABELLED : RING) : DOT
 
+  const follower = (
+    <motion.div
+      aria-hidden
+      className={cn(
+        "pointer-events-none top-0 left-0 z-50 transition-opacity duration-200 motion-reduce:transition-none",
+        scope === "page" ? "fixed" : "absolute",
+        visible ? "opacity-100" : "opacity-0"
+      )}
+      style={{ x, y }}
+    >
+      <motion.div
+        className={cn(
+          "flex -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full",
+          target && !target.label
+            ? "border-primary bg-primary/10 border-2"
+            : "bg-primary text-primary-foreground text-xs font-medium whitespace-nowrap"
+        )}
+        initial={false}
+        animate={{ width: size, height: size }}
+        transition={reduce ? { duration: 0 } : MORPH}
+      >
+        {target?.label ? (
+          <motion.span
+            key={target.label}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: reduce ? 0 : 0.2, delay: reduce ? 0 : 0.08 }}
+          >
+            {target.label}
+          </motion.span>
+        ) : null}
+      </motion.div>
+    </motion.div>
+  )
+
   return (
     <div
       ref={rootRef}
@@ -140,38 +175,14 @@ export function CursorFollower({
       {...props}
     >
       {children}
-      <motion.div
-        aria-hidden
-        className={cn(
-          "pointer-events-none top-0 left-0 z-50 transition-opacity duration-200 motion-reduce:transition-none",
-          scope === "page" ? "fixed" : "absolute",
-          visible ? "opacity-100" : "opacity-0"
-        )}
-        style={{ x, y }}
-      >
-        <motion.div
-          className={cn(
-            "flex -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full",
-            target && !target.label
-              ? "border-primary bg-primary/10 border-2"
-              : "bg-primary text-primary-foreground text-xs font-medium whitespace-nowrap"
-          )}
-          initial={false}
-          animate={{ width: size, height: size }}
-          transition={reduce ? { duration: 0 } : MORPH}
-        >
-          {target?.label ? (
-            <motion.span
-              key={target.label}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: reduce ? 0 : 0.2, delay: reduce ? 0 : 0.08 }}
-            >
-              {target.label}
-            </motion.span>
-          ) : null}
-        </motion.div>
-      </motion.div>
+      {scope === "page" ? (
+        follower
+      ) : (
+        // Clipped to the box, so the ring near an edge never widens the page.
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-50 overflow-clip">
+          {follower}
+        </div>
+      )}
     </div>
   )
 }
