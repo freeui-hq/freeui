@@ -15,6 +15,8 @@ const MONTHS: CashFlowMonth[] = [
   { month: "2026-09", income: 7000, spending: 4810 },
   { month: "2026-10", income: 7000, spending: 5270 },
   { month: "2026-11", income: 7310, spending: 6020 },
+  // December so far: the first paycheck, rent and a week of everything else.
+  { month: "2026-12", income: 3500, spending: 2870, partial: true },
 ]
 
 export default function CashFlowChartDemo() {

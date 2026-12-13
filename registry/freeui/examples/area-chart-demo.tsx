@@ -34,6 +34,17 @@ const checking: ChartSeries[] = [
   },
 ]
 
+// The same account's 2025, for the dashed line, and what stood out in 2026.
+const lastYear = [32100, 32950, 33480, 32870, 34620, 35110, 35940, 36820, 36210, 37480, 38950, 39870]
+const before = {
+  label: "2025",
+  points: lastYear.map((value, i) => ({ date: `2025-${months[i]!.slice(5, 7)}-01`, value })),
+}
+const moments = [
+  { date: "2026-03-01", label: "Bonus invested" },
+  { date: "2026-08-01", label: "Market dip" },
+]
+
 export default function AreaChartDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-6">
@@ -51,6 +62,24 @@ export default function AreaChartDemo() {
         <AreaChart
           label="Portfolio value against total contributions, January to December 2026"
           series={portfolio}
+        />
+      </section>
+
+      <section className="bg-card text-card-foreground rounded-2xl border p-5 sm:p-6">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+          <div>
+            <p className="text-muted-foreground text-sm">Against last year</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight">+$17,610</p>
+          </div>
+          <p className="text-muted-foreground text-sm">December 2026 against December 2025</p>
+        </div>
+        <AreaChart
+          variant="line"
+          label="Portfolio value in 2026 against 2025"
+          series={portfolio.slice(0, 1)}
+          compare={before}
+          annotations={moments}
+          height={220}
         />
       </section>
 

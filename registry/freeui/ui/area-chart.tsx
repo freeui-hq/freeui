@@ -20,6 +20,16 @@ export type ChartSeries = {
   color?: string
 }
 
+/**
+ * The same measure over an earlier stretch of time, such as the six months before. Its readings
+ * keep their own dates: the chart moves them forward so the first lines up with the first date it
+ * shows, and the tooltip gives each with its own date.
+ */
+export type ChartComparison = { label: string; points: TimePoint[] }
+
+/** Something that happened on a date, such as "Annual bonus", marked on the first series. */
+export type ChartAnnotation = { date: string; label: string }
+
 export interface AreaChartProps extends Omit<React.ComponentProps<"div">, "children"> {
   /** One or more time series, drawn in order. */
   series: ChartSeries[]
@@ -45,6 +55,10 @@ export interface AreaChartProps extends Omit<React.ComponentProps<"div">, "child
   currency?: string
   /** Locale for the default value and date formats. */
   locale?: string
+  /** An earlier period for the first series, drawn behind it as a fainter dashed line. */
+  compare?: ChartComparison
+  /** Moments on the first series, each marked at the nearest date the chart shows. */
+  annotations?: ChartAnnotation[]
 }
 
 type Column = { date: string; time: number; x: number }
@@ -59,6 +73,14 @@ type Plotted = {
   dot: { x: number; y: number } | null
 }
 type Active = { index: number; by: "pointer" | "keyboard" }
+type Compared = {
+  label: string
+  color: string
+  line: string
+  /** The earlier reading nearest each column, with its own date, or undefined past its end. */
+  values: ({ date: string; value: number } | undefined)[]
+}
+type Marked = { index: number; x: number; y: number; label: string; text: boolean }
 
 const EASE = [0.22, 1, 0.36, 1] as const
 /** The band under the plot that holds the date labels, in px. */
@@ -76,6 +98,10 @@ const LABEL_GAP = 12
 const labelWidth = (text: string) => text.length * 7 + 4
 /** The widest tier has no room for more labels than this, however short their text. */
 const MOST_LABELS = 42
+/** Annotations closer together than this share of the plot keep their words for the tooltip. */
+const NOTE_GAP = 0.22
+/** A point higher than this, in px, has its annotation's words below it rather than above. */
+const NOTE_ROOM = 34
 
 // Themes without --chart-N tokens still give each series a distinct colour.
 const FALLBACKS = [
@@ -235,6 +261,8 @@ export function AreaChart({
   legend,
   currency = "USD",
   locale = "en-US",
+  compare,
+  annotations,
   className,
   ...props
 }: AreaChartProps) {
@@ -269,8 +297,19 @@ export function AreaChart({
       x: span ? (time - start) / span : 0.5,
     }))
 
+    // The earlier period moves forward by the gap between the first dates, and stops at the last.
+    const end = times.at(-1) ?? 0
+    const earlier = (compare?.points ?? [])
+      .map((point) => ({ ...point, time: parseDate(point.date) }))
+      .filter((point) => !Number.isNaN(point.time) && Number.isFinite(point.value))
+      .sort((a, b) => a.time - b.time)
+    const shift = times.length && earlier.length ? start - earlier[0]!.time : 0
+    const moved = times.length
+      ? earlier.map((point) => ({ ...point, time: point.time + shift })).filter((point) => point.time <= end)
+      : []
+
     // Areas encode size, so their axis includes zero. Lines fit the data.
-    const values = readings.flatMap((byTime) => [...byTime.values()])
+    const values = [...readings.flatMap((byTime) => [...byTime.values()]), ...moved.map((point) => point.value)]
     let min = Infinity
     let max = -Infinity
     for (const value of values) {
@@ -321,6 +360,51 @@ export function AreaChart({
       }
     })
 
+    const xOf = (time: number) => (span ? (time - start) / span : 0.5)
+    const compared: Compared | null =
+      compare && moved.length
+        ? {
+            label: compare.label,
+            color: lines[0]?.color ?? `var(--chart-1, ${FALLBACKS[0]})`,
+            line:
+              moved.length > 1
+                ? moved.map((p, k) => `${k ? "L" : "M"}${round(xOf(p.time) * VIEW_WIDTH)} ${round(y(p.value))}`).join("")
+                : "",
+            values: columns.map((column) => {
+              const last = moved.at(-1)!
+              if (column.time > last.time + (span / Math.max(1, columns.length - 1)) / 2) return undefined
+              let nearest = moved[0]!
+              for (const point of moved)
+                if (Math.abs(point.time - column.time) < Math.abs(nearest.time - column.time)) nearest = point
+              return { date: nearest.date, value: nearest.value }
+            }),
+          }
+        : null
+
+    // Each annotation sits on the first series at the nearest column with a reading. Going back from
+    // the latest, one too close to the last that kept its words keeps them for the tooltip instead.
+    const firstValues = lines[0]?.values ?? []
+    const marked: Marked[] = []
+    for (const note of annotations ?? []) {
+      const time = parseDate(note.date)
+      if (Number.isNaN(time) || !columns.length) continue
+      const half = span / Math.max(1, columns.length - 1) / 2
+      if (time < start - half || time > end + half) continue
+      let index = -1
+      columns.forEach((column, c) => {
+        if (firstValues[c] === undefined) return
+        if (index < 0 || Math.abs(column.time - time) < Math.abs(columns[index]!.time - time)) index = c
+      })
+      if (index < 0) continue
+      marked.push({ index, x: columns[index]!.x, y: y(firstValues[index]!), label: note.label, text: true })
+    }
+    marked.sort((a, b) => b.x - a.x)
+    let lastText = Infinity
+    for (const note of marked) {
+      note.text = lastText - note.x >= NOTE_GAP
+      if (note.text) lastText = note.x
+    }
+
     const dates = dateFormats(times, locale)
     const axisDate = formatDate ?? dates.axis
     const texts = columns.map((column) => axisDate(column.date))
@@ -343,6 +427,8 @@ export function AreaChart({
       plotHeight,
       columns,
       lines,
+      compared,
+      marked,
       ticks,
       y,
       zero,
@@ -351,12 +437,21 @@ export function AreaChart({
       valueText: formatValue ?? ((n: number) => full.format(n)),
       dateText: formatDate ?? dates.full,
     }
-  }, [series, variant, height, minRange, formatValue, formatDate, currency, locale])
+  }, [series, variant, height, minRange, formatValue, formatDate, currency, locale, compare, annotations])
 
-  const { plotHeight, columns, lines, ticks, y } = chart
+  const { plotHeight, columns, lines, compared, marked, ticks, y } = chart
   const count = columns.length
   const index = active && active.index < count ? active.index : null
-  const showLegend = legend ?? series.length > 1
+  const showLegend = legend ?? (series.length > 1 || compared !== null)
+  const notesAt = (at: number) => marked.filter((note) => note.index === at).map((note) => note.label)
+  const earlierAt = index === null ? undefined : compared?.values[index]
+  const firstAt = index === null ? undefined : lines[0]?.values[index]
+  /** "+$1,250 (+3.2%)" from the earlier reading to the later one. */
+  const changeText = (from: number, to: number) => {
+    const sign = to > from ? "+" : to < from ? "\u2212" : ""
+    const rate = from ? ` (${sign}${Math.abs(((to - from) / from) * 100).toFixed(1)}%)` : ""
+    return `${sign}${chart.valueText(Math.abs(to - from))}${rate}`
+  }
 
   // The tooltip sits beside the crosshair, on the side with room, and never leaves the plot. When
   // neither side has room, it moves above or below the points it describes instead of covering them.
@@ -377,6 +472,8 @@ export function AreaChart({
         const value = line.values[index]
         return value === undefined ? [] : [chart.y(value)]
       })
+      const earlier = chart.compared?.values[index]
+      if (earlier) ys.push(chart.y(earlier.value))
       const fitsAbove = Math.min(...ys) - 10 >= tip.offsetHeight
       const fitsBelow = Math.max(...ys) + 10 + tip.offsetHeight <= chart.plotHeight
       if (!fitsAbove && fitsBelow) top = chart.plotHeight - tip.offsetHeight
@@ -402,7 +499,10 @@ export function AreaChart({
       const value = line.values[at]
       return value === undefined ? [] : [`${line.label} ${chart.valueText(value)}`]
     })
-    return `${chart.dateText(columns[at]!.date)}: ${parts.join(", ")}`
+    const earlier = compared?.values[at]
+    if (earlier && compared) parts.push(`${compared.label} ${chart.valueText(earlier.value)} on ${chart.dateText(earlier.date)}`)
+    const notes = notesAt(at)
+    return `${chart.dateText(columns[at]!.date)}: ${parts.join(", ")}${notes.length ? `. ${notes.join(". ")}` : ""}`
   }
 
   function pointAt(event: React.PointerEvent<HTMLDivElement>) {
@@ -466,6 +566,16 @@ export function AreaChart({
               {line.label}
             </li>
           ))}
+          {compared ? (
+            <li className="flex items-center gap-1.5">
+              <span
+                aria-hidden
+                className="w-3 border-t-2 border-dashed opacity-60"
+                style={{ borderColor: compared.color }}
+              />
+              {compared.label}
+            </li>
+          ) : null}
         </ul>
       ) : null}
 
@@ -514,7 +624,7 @@ export function AreaChart({
           }
         }}
         onBlur={() => setActive(null)}
-        className="focus-visible:ring-ring/50 relative touch-pan-y touch-pinch-zoom rounded-sm outline-none focus-visible:ring-[3px]"
+        className="focus-visible:ring-ring/50 @container/plot relative touch-pan-y touch-pinch-zoom rounded-sm outline-none focus-visible:ring-[3px]"
         style={{ height: plotHeight }}
       >
         {grid
@@ -563,6 +673,20 @@ export function AreaChart({
             preserveAspectRatio="none"
             className="absolute inset-0 size-full overflow-visible"
           >
+            {compared?.line ? (
+              <path
+                data-compare
+                d={compared.line}
+                fill="none"
+                style={{ stroke: compared.color }}
+                strokeOpacity={0.55}
+                strokeWidth={1.5}
+                strokeDasharray="4 4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            ) : null}
             {lines.map((line) =>
               line.line ? (
                 <path
@@ -591,7 +715,55 @@ export function AreaChart({
               />
             ) : null
           )}
+          {marked.map((note) => (
+            <React.Fragment key={`${note.index}-${note.label}`}>
+              <span
+                className="absolute bottom-0 border-l border-dotted"
+                style={{
+                  left: `calc(${note.x * 100}% - 0.5px)`,
+                  top: round(note.y),
+                  borderColor: lines[0]?.color,
+                }}
+              />
+              <span
+                data-annotation
+                className="bg-background absolute size-2.5 -translate-1/2 rounded-full border-2"
+                style={{ left: `${note.x * 100}%`, top: round(note.y), borderColor: lines[0]?.color }}
+              />
+            </React.Fragment>
+          ))}
         </motion.div>
+
+        {/* The words come once the line has drawn, and step aside for the tooltip. On a narrow
+            plot they wait for the tooltip, where every annotation is read out. */}
+        {marked.some((note) => note.text) ? (
+          <motion.div
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute inset-0 transition-opacity duration-150 motion-reduce:transition-none print:opacity-100!",
+              index !== null && "opacity-0!"
+            )}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: inView ? 1 : 0 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.3, delay: 0.6 }}
+          >
+            {marked.map((note) =>
+              note.text ? (
+                <span
+                  key={`${note.index}-${note.label}`}
+                  className={cn(
+                    "bg-foreground text-background absolute hidden max-w-48 truncate rounded-full px-2 py-0.5 text-[11px] leading-4 font-medium tabular-nums @min-[24rem]/plot:block",
+                    note.x < 0.15 ? "-translate-x-2" : note.x > 0.85 ? "-translate-x-[calc(100%-0.5rem)]" : "-translate-x-1/2",
+                    note.y < NOTE_ROOM ? "translate-y-2.5" : "-translate-y-[calc(100%+0.625rem)]"
+                  )}
+                  style={{ left: `${note.x * 100}%`, top: round(note.y) }}
+                >
+                  {note.label}
+                </span>
+              ) : null
+            )}
+          </motion.div>
+        ) : null}
 
         {index !== null ? (
           <>
@@ -633,7 +805,38 @@ export function AreaChart({
                     </li>
                   )
                 })}
+                {compared && earlierAt ? (
+                  <li className="flex items-center gap-2">
+                    <span
+                      className="w-3 shrink-0 border-t-2 border-dashed opacity-60"
+                      style={{ borderColor: compared.color }}
+                    />
+                    <span className="text-muted-foreground">
+                      {compared.label}
+                      <span className="text-muted-foreground/80 block text-[11px]">
+                        {chart.dateText(earlierAt.date)}
+                      </span>
+                    </span>
+                    <span className="text-foreground ml-auto self-start pl-4 font-medium tabular-nums">
+                      {chart.valueText(earlierAt.value)}
+                    </span>
+                  </li>
+                ) : null}
               </ul>
+              {compared && earlierAt && firstAt !== undefined ? (
+                <p className="text-muted-foreground mt-1.5 border-t pt-1.5 tabular-nums">
+                  <span className="text-foreground font-medium">{changeText(earlierAt.value, firstAt)}</span> since then
+                </p>
+              ) : null}
+              {notesAt(index).map((note) => (
+                <p key={note} className="mt-1.5 flex items-center gap-2 border-t pt-1.5 font-medium tabular-nums">
+                  <span
+                    className="bg-background size-2 shrink-0 rounded-full border-2"
+                    style={{ borderColor: lines[0]?.color }}
+                  />
+                  {note}
+                </p>
+              ))}
             </div>
           </>
         ) : null}
@@ -693,6 +896,8 @@ export function AreaChart({
                       {line.label}
                     </th>
                   ))}
+                  {compared ? <th scope="col">{compared.label}</th> : null}
+                  {marked.length ? <th scope="col">Note</th> : null}
                 </tr>
               </thead>
               <tbody>
@@ -709,6 +914,14 @@ export function AreaChart({
                         </td>
                       )
                     })}
+                    {compared ? (
+                      <td suppressHydrationWarning>
+                        {compared.values[c]
+                          ? `${chart.valueText(compared.values[c]!.value)} (${chart.dateText(compared.values[c]!.date)})`
+                          : ""}
+                      </td>
+                    ) : null}
+                    {marked.length ? <td>{notesAt(c).join(". ")}</td> : null}
                   </tr>
                 ))}
               </tbody>
