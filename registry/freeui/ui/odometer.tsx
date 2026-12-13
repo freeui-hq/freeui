@@ -43,6 +43,15 @@ type Glyph = { key: string; char: string; position: number | null }
  * number grows a digit. Each digit's wheel position is the number made of it and every digit to its
  * left: the tens wheel of 1,284 stands at 128, so going to 1,302 turns it 2 steps, not 8 back.
  */
+const subscribeNothing = () => () => {}
+
+/** The figure on the page and its text, read from the server's HTML while React hydrates it. */
+function servedFigure(id: string) {
+  if (typeof document === "undefined") return null
+  const element = document.getElementById(id)
+  return element && { figure: element.dataset.figure, text: element.dataset.text }
+}
+
 function toGlyphs(text: string): Glyph[] {
   const chars = Array.from(text)
   const digits = chars.filter((c) => c >= "0" && c <= "9").join("")
@@ -113,8 +122,20 @@ export function Odometer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [locales, formatKey]
   )
+  // A browser may write a number another way than the server did, with another symbol or one more.
+  // React has to find the wheels that are on the page, so they keep the server's text until the
+  // value changes. While React hydrates, the current figure is the server's.
+  const id = React.useId()
+  const figure = `${value} ${String(locales)} ${formatKey}`
+  const [served, setServed] = React.useState(() => servedFigure(id))
+  const current = React.useSyncExternalStore(
+    subscribeNothing,
+    () => figure,
+    () => served?.figure ?? figure
+  )
+  if (served && served.figure !== current) setServed(null)
   // A true minus is as wide as the plus, and is read out as minus.
-  const text = formatter.format(value).replace("-", "−")
+  const text = served?.text ?? formatter.format(value).replace("-", "−")
   const glyphs = toGlyphs(text)
   const cells = variant === "cells"
 
@@ -122,6 +143,9 @@ export function Odometer({
   // figure. dir="ltr" keeps them in order and isolates the figure from the words around it.
   return (
     <span
+      id={id}
+      data-figure={figure}
+      data-text={text}
       data-slot="odometer"
       dir="ltr"
       className={cn("inline-flex tabular-nums", cells && "gap-[0.08em]", className)}
