@@ -52,7 +52,7 @@ export function IconBrowser({ icons }: { icons: IconEntry[] }) {
   }
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="order-2 flex flex-col gap-5 lg:order-1">
         <div className="flex flex-col gap-3">
           <label className="sr-only" htmlFor="icon-search">
