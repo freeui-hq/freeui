@@ -1,0 +1,41 @@
+"use client"
+
+/*
+ * Shapes from Lucide (https://lucide.dev), ISC License.
+ * Copyright (c) 2026 Lucide Icons and Contributors
+ *
+ * Permission to use, copy, modify, and/or distribute this software for any purpose with or without
+ * fee is hereby granted, provided that the above copyright notice and this permission notice appear
+ * in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS
+ * SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE
+ * AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
+ * NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE
+ * OF THIS SOFTWARE.
+ */
+
+import { motion, type Variants } from "motion/react"
+
+import { AnimatedIcon, type AnimatedIconProps } from "@/registry/freeui/ui/animated-icon"
+
+// The pencil rocks on its tip, as if writing a short stroke.
+const write: Variants = {
+  normal: { rotate: 0 },
+  animate: {
+    rotate: [0, -7, 4, -2, 0],
+    transition: { duration: 0.7, ease: "easeInOut" },
+  },
+}
+
+export function PencilIcon(props: AnimatedIconProps) {
+  return (
+    <AnimatedIcon data-slot="pencil-icon" {...props}>
+      <motion.g variants={write} style={{ originX: "0%", originY: "100%" }}>
+        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+        <path d="m15 5 4 4" />
+      </motion.g>
+    </AnimatedIcon>
+  )
+}
