@@ -30,6 +30,8 @@ export type AnimatedIconProps = Omit<
 /** The pause between two plays of a looping icon, in ms. */
 const LOOP_REST = 400
 
+const subscribeNothing = () => () => {}
+
 /** The element around an icon that plays it: a control people point at or focus. */
 const TRIGGER =
   "a,button,summary,label,[role=button],[role=link],[role=menuitem],[role=tab],[role=option],[data-icon-trigger]"
@@ -82,8 +84,12 @@ export function AnimatedIcon({
     }
   }, [trigger])
 
+  // The server cannot know the reduced-motion setting, so nothing plays in its HTML or while React
+  // hydrates it, or a loop would hydrate as playing for people who turned motion off.
+  const hydrated = React.useSyncExternalStore(subscribeNothing, () => true, () => false)
   // Reduced motion keeps every icon at rest: the shape already says what it means.
-  const playing = !reduce && (animate ?? (trigger === "loop" || (trigger === "hover" && hovered)))
+  const playing =
+    hydrated && !reduce && (animate ?? (trigger === "loop" || (trigger === "hover" && hovered)))
   const looping = playing && trigger === "loop" && animate === undefined
 
   // Controls rather than a variant label, so a loop can play its motion again and again.

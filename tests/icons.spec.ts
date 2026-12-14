@@ -30,6 +30,10 @@ test.describe("icons with full motion", () => {
     await page.goto("/icons", { waitUntil: "networkidle" })
     await expect(page.locator("li[id] button")).toHaveCount(icons.length)
     expect(errors).toEqual([])
+    // Loops start once the page has hydrated.
+    for (const icon of icons.filter((icon) => icon.loop)) {
+      await expect(page.locator(`li#${icon.name} svg`), `${icon.name} loops`).toHaveAttribute("data-animating", "true")
+    }
   })
 
   test("every icon plays on hover and comes back to rest", async ({ page }) => {
@@ -50,6 +54,9 @@ test.describe("icons with full motion", () => {
 
 test("with reduced motion, icons keep still", async ({ page }) => {
   await page.goto("/icons", { waitUntil: "networkidle" })
+  // Nothing says it plays: not the HTML, which cannot know the setting, and not a loop once hydrated.
+  expect(await (await page.request.get("/icons")).text()).not.toContain("data-animating")
+  await expect(page.locator("svg[data-animating]")).toHaveCount(0)
   for (const icon of icons) {
     const tile = page.locator(`li#${icon.name} button`)
     await tile.scrollIntoViewIfNeeded()
