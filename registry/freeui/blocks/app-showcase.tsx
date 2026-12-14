@@ -22,8 +22,10 @@ export interface AppShowcaseProps extends Omit<React.ComponentProps<"section">, 
   description?: string
   /** Download buttons. Defaults to iOS and Android. */
   stores?: StoreLink[]
-  /** Store rating out of 5, such as 4.8 from 2,000 reviews. null hides it. */
+  /** Your store rating out of 5, such as 4.8 from 2,000 reviews. Only a real one; null, the default, hides it. */
   rating?: { value: string; label: string } | null
+  /** A soft light of the primary colour behind the phones. Off unless this hero is the page's one decoration. */
+  glow?: boolean
 }
 
 const STORES: StoreLink[] = [
@@ -69,7 +71,8 @@ export function AppShowcase({
   title = "Launch day in your pocket",
   description = "Kite puts the checklist, the timeline and every owner on your phone. Tick off tasks between meetings and get a nudge the moment something slips.",
   stores = STORES,
-  rating = { value: "4.8", label: "from 2,000 reviews" },
+  rating = null,
+  glow = false,
   className,
   onPointerMove,
   onPointerLeave,
@@ -151,10 +154,12 @@ export function AppShowcase({
           aria-label="The Kite app on three phones: today's launch checklist with the owner of each task, the launch day timeline, and launch notifications on the lock screen."
           className="relative mx-auto grid w-full max-w-[40rem] place-items-center [--drop:1.5rem] [--phone:14.75rem] [--spread:3.75rem] perspective-distant sm:[--phone:16rem] sm:[--spread:10rem] md:[--spread:11.5rem] lg:[--phone:15rem] lg:[--spread:10rem] xl:[--phone:17rem] xl:[--spread:12.5rem]"
         >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[130%] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_22%,transparent),transparent)]"
-          />
+          {glow ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[130%] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_22%,transparent),transparent)]"
+            />
+          ) : null}
           <motion.div
             aria-hidden
             initial="hidden"

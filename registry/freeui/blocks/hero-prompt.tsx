@@ -21,6 +21,8 @@ export interface HeroPromptProps {
   submitLabel?: string
   /** Small print under the suggestions. */
   note?: string
+  /** A wash of the primary colour behind the top. Off unless this hero is the page's one decoration. */
+  glow?: boolean
 }
 
 /** One line for the status: collapse whitespace and cut long prompts. */
@@ -54,6 +56,7 @@ export function HeroPrompt({
   onSubmit,
   submitLabel = "Write the plan",
   note = "Free for small teams. No card needed.",
+  glow = false,
 }: HeroPromptProps) {
   const [value, setValue] = React.useState("")
   const [sent, setSent] = React.useState<string | null>(null)
@@ -78,10 +81,12 @@ export function HeroPrompt({
 
   return (
     <section className="relative isolate overflow-hidden">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem] bg-[radial-gradient(55%_50%_at_50%_0%,color-mix(in_oklch,var(--primary)_14%,transparent),transparent)]"
-      />
+      {glow ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem] bg-[radial-gradient(55%_50%_at_50%_0%,color-mix(in_oklch,var(--primary)_14%,transparent),transparent)]"
+        />
+      ) : null}
       <div className="mx-auto flex max-w-3xl flex-col items-center px-6 pt-24 pb-24 text-center sm:pt-32">
         <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">{title}</h1>
         <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{description}</p>

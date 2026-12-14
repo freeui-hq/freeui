@@ -4,26 +4,36 @@ import { TextReveal } from "@/registry/freeui/ui/text-reveal"
 
 type Action = { label: string; href: string }
 
+/** Someone the proof line is about. */
+export type HeroGridPerson = { name: string; image?: string }
+
 export interface HeroGridProps {
   announcement?: Action & { badge?: string }
   title?: string
   description?: string
   primaryAction?: Action
   secondaryAction?: Action
-  /** Short line of social proof under the actions. Pass null to hide it. */
+  /** A short line of proof under the actions, such as who uses the product. Only when it is true. */
   proof?: string | null
+  /** The people the proof line is about, as a row of faces beside it: a photo, or initials without one. */
+  people?: HeroGridPerson[]
+  /** A wash of the primary colour behind the top. Off unless this hero is the page's one decoration. */
+  glow?: boolean
 }
 
-const AVATARS = [
-  { initials: "AM", image: "/images/people/amara-mensah.webp", tint: "oklch(from var(--primary) calc(l + 0.25) calc(c * 0.4) h)" },
-  { initials: "JT", image: "/images/people/jonas-tamm.webp", tint: "oklch(from var(--primary) calc(l + 0.22) calc(c * 0.4) calc(h + 60))" },
-  { initials: "RS", image: "/images/people/rhea-sato.webp", tint: "oklch(from var(--primary) calc(l + 0.24) calc(c * 0.4) calc(h - 60))" },
-  { initials: "KL", image: "/images/people/kofi-larbi.webp", tint: "oklch(from var(--primary) calc(l + 0.2) calc(c * 0.4) calc(h + 120))" },
-]
+// Each face without a photo gets its own turn of the theme colour.
+const HUES = [0, 60, -60, 120]
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
 
 /**
  * A centred hero on a fading grid: announcement pill, a headline that reveals word by word,
- * one primary and one secondary action, and a line of social proof.
+ * one primary and one secondary action, and a line of proof when there is some.
  */
 export function HeroGrid({
   announcement = { badge: "New", label: "Launch checklists are here", href: "#" },
@@ -31,15 +41,19 @@ export function HeroGrid({
   description = "Kite turns a launch into a shared checklist, a timeline and a page your customers can follow. No spreadsheets, no status meetings.",
   primaryAction = { label: "Start for free", href: "#" },
   secondaryAction = { label: "Book a demo", href: "#" },
-  proof = "Used by 2,000+ product teams",
+  proof = null,
+  people = [],
+  glow = false,
 }: HeroGridProps) {
   return (
     <section className="relative isolate overflow-hidden">
       <GridBackground fade="top" size={48} />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(50%_60%_at_50%_0%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent)]"
-      />
+      {glow ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(50%_60%_at_50%_0%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent)]"
+        />
+      ) : null}
       <div className="mx-auto flex max-w-3xl flex-col items-center px-6 pt-24 pb-24 text-center sm:pt-32">
         {announcement ? (
           <a
@@ -94,18 +108,24 @@ export function HeroGrid({
 
         {proof ? (
           <div className="mt-12 flex items-center gap-3 text-sm text-muted-foreground">
-            <div className="flex -space-x-2" aria-hidden>
-              {AVATARS.map((avatar) => (
-                <span
-                  key={avatar.initials}
-                  className="relative grid size-8 place-items-center overflow-hidden rounded-full text-xs font-semibold text-foreground ring-2 ring-background"
-                  style={{ background: avatar.tint }}
-                >
-                  {avatar.initials}
-                  <span className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${avatar.image}")` }} />
-                </span>
-              ))}
-            </div>
+            {people.length ? (
+              <div className="flex -space-x-2" aria-hidden>
+                {people.map((person, index) => (
+                  <span
+                    key={person.name}
+                    className="relative grid size-8 place-items-center overflow-hidden rounded-full text-xs font-semibold text-foreground ring-2 ring-background"
+                    style={{
+                      background: `oklch(from var(--primary) calc(l + 0.24) calc(c * 0.4) calc(h + ${HUES[index % HUES.length]}))`,
+                    }}
+                  >
+                    {initials(person.name)}
+                    {person.image ? (
+                      <span className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${person.image}")` }} />
+                    ) : null}
+                  </span>
+                ))}
+              </div>
+            ) : null}
             {proof}
           </div>
         ) : null}

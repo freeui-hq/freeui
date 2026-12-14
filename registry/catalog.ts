@@ -2512,20 +2512,22 @@ useHotkeys(
     kind: "block",
     title: "Hero with Grid",
     description:
-      "A centred hero on a fading grid: announcement pill, a headline that reveals word by word, two actions and social proof.",
+      "A centred hero on a fading grid: announcement pill, a headline that reveals word by word, two actions and, when there is some, a line of proof.",
     category: "hero",
     file: block("hero-grid"),
     example: example("hero-grid"),
     uses: ["grid-background", "shine-button", "text-reveal"],
     whenToUse:
-      "The top of a product or SaaS landing page. Keep the title under ten words and the description under thirty; set `proof` to null if you have no numbers to show yet.",
+      "The top of a product or SaaS landing page. Keep the title under ten words and the description under thirty. Pass `proof` only when it is true, with the faces of the `people` it is about if you have them. The grid is the hero's decoration, so it counts as the site's one decorative background; `glow` adds a wash of the primary colour behind it.",
     props: [
       { name: "announcement", type: "{ label: string; href: string; badge?: string }", description: "Pill above the title." },
       { name: "title", type: "string", description: "Headline, revealed word by word on load." },
       { name: "description", type: "string", description: "One or two sentences under the headline." },
       { name: "primaryAction", type: "{ label: string; href: string }", description: "Shine button." },
       { name: "secondaryAction", type: "{ label: string; href: string }", description: "Outline button." },
-      { name: "proof", type: "string | null", description: "Social proof line next to avatars. null hides it." },
+      { name: "proof", type: "string | null", default: "null", description: "A line of proof under the actions, such as who uses the product. Only when it is true." },
+      { name: "people", type: "{ name: string; image?: string }[]", default: "[]", description: "The people the proof is about, as faces beside it: their photo, or initials without one." },
+      { name: "glow", type: "boolean", default: "false", description: "A wash of the primary colour behind the top." },
     ],
     tags: ["landing", "saas", "above-the-fold"],
   },
@@ -2534,14 +2536,14 @@ useHotkeys(
     kind: "block",
     title: "Hero with Product Showcase",
     description:
-      "A centred hero above a product window that starts tilted back and settles flat as the page scrolls.",
+      "A hero above a product window that starts tilted back and settles flat as the page scrolls, its words centred or along the window's left edge.",
     category: "hero",
     file: block("hero-showcase"),
     example: example("hero-showcase"),
     dependencies: ["motion"],
     uses: ["shine-button"],
     whenToUse:
-      "The top of a landing page when the product itself is the best argument. Pass your screenshot, video or live UI as children; a sample launch timeline fills the window until you do. The tilt follows the window's scroll, or the nearest scrolling container, and stays flat for reduced motion. Prefer Hero with Grid when you have nothing to show yet.",
+      "The top of a landing page when the product itself is the best argument. Pass your screenshot, video or live UI as children; a sample launch timeline fills the window until you do. align=\"start\" sets the words along the window's left edge, which reads less like a template than a centred stack. The tilt follows the window's scroll, or the nearest scrolling container, and stays flat for reduced motion. Prefer Hero with Grid when you have nothing to show yet.",
     props: [
       { name: "title", type: "string", description: "Headline." },
       { name: "description", type: "string", description: "One or two sentences under the headline." },
@@ -2549,6 +2551,8 @@ useHotkeys(
       { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "Outline button. null hides it." },
       { name: "windowTitle", type: "string", description: "Text in the window's title bar." },
       { name: "children", type: "ReactNode", description: "What the window shows. Defaults to a sample timeline." },
+      { name: "align", type: '"center" | "start"', default: '"center"', description: "Words centred over the window, or along its left edge." },
+      { name: "glow", type: "boolean", default: "false", description: "A wash of the primary colour behind the top." },
     ],
     tags: ["landing", "saas", "screenshot", "scroll"],
   },
@@ -2573,6 +2577,7 @@ useHotkeys(
       { name: "onSubmit", type: "(prompt: string) => void", description: "Handle the text yourself instead." },
       { name: "submitLabel", type: "string", default: '"Write the plan"', description: "Accessible name of the send button." },
       { name: "note", type: "string", description: "Small print under the suggestions." },
+      { name: "glow", type: "boolean", default: "false", description: "A wash of the primary colour behind the top." },
     ],
     tags: ["ai", "prompt", "landing", "input"],
   },
@@ -2598,7 +2603,8 @@ useHotkeys(
         type: '{ label: string; sublabel?: string; href: string; platform: "ios" | "android" }[]',
         description: "Download buttons. The label is the small first line and the sublabel, usually the store's name, sits below it. Defaults to iOS and Android.",
       },
-      { name: "rating", type: "{ value: string; label: string } | null", description: "Store rating out of 5 under the buttons, with stars. null hides it." },
+      { name: "rating", type: "{ value: string; label: string } | null", default: "null", description: "Your store rating out of 5 under the buttons, with stars. Only a real one." },
+      { name: "glow", type: "boolean", default: "false", description: "A soft light of the primary colour behind the phones." },
       classNameProp,
       { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
     ],
@@ -2637,10 +2643,10 @@ useHotkeys(
     example: example("logo-marquee"),
     uses: ["marquee"],
     whenToUse:
-      "Directly under the hero, to show who already uses the product. Replace the placeholder glyphs with real logos (monochrome works best).",
+      "Directly under the hero, to show who already uses the product, and only with logos of customers who agreed to be named (monochrome works best). Until you pass logos it shows placeholders that say so; with no real customers yet, leave the strip out rather than invent some.",
     props: [
       { name: "title", type: "string", description: "Line above the logos." },
-      { name: "logos", type: "{ name: string; glyph: string }[]", description: "Name plus SVG path data in a 24×24 box." },
+      { name: "logos", type: "{ name: string; glyph: string }[]", description: "Name plus SVG path data in a 24×24 box. Defaults to placeholders." },
     ],
     tags: ["social-proof", "customers"],
   },
@@ -2770,7 +2776,7 @@ useHotkeys(
     example: example("testimonials-wall"),
     uses: ["marquee"],
     whenToUse:
-      "When you have six or more short quotes. Fewer than that reads better as a static grid. Phones get a single column with every quote.",
+      "When you have six or more short quotes from named people who agreed to be quoted. Fewer than that reads better as a static grid, and none reads better than invented ones. The sample quotes are about a made-up product and show initials; give each real quote the person's photo. Phones get a single column with every quote.",
     props: [
       { name: "title", type: "string", description: "Section heading." },
       { name: "description", type: "string", description: "Line under the heading." },
@@ -2859,7 +2865,7 @@ useHotkeys(
     kind: "block",
     title: "Waitlist Sign-up",
     description:
-      "A waitlist form: an email field and a button that shows its progress, with a count of people already waiting that ticks up when someone joins.",
+      "A waitlist form: an email field and a button that shows its progress and, when you pass it, a count of people already waiting that ticks up when someone joins.",
     category: "forms",
     file: block("waitlist-signup"),
     example: example("waitlist-signup"),
@@ -2870,7 +2876,7 @@ useHotkeys(
       { name: "title", type: "string", description: "Heading." },
       { name: "description", type: "string", description: "Line under the heading." },
       { name: "onJoin", type: "(email: string) => Promise<unknown>", description: "Sends the address. Reject to show the error line." },
-      { name: "count", type: "number", default: "4120", description: "People already waiting; goes up by one on success." },
+      { name: "count", type: "number | null", default: "null", description: "People already waiting, the real number; goes up by one on success. Hidden until you pass it." },
       { name: "countLabel", type: "string", default: '"people are waiting"', description: "Text after the count." },
       { name: "buttonLabel", type: "string", default: '"Join the waitlist"', description: "Button text." },
       { name: "successLabel", type: "string", default: '"You\'re on the list"', description: "Button text after joining." },
@@ -3942,7 +3948,7 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     file: block("team-grid"),
     example: example("team-grid"),
     whenToUse:
-      "An about or careers page. Pass image for real portraits; without one, each person gets their initials on a tint of your theme colour. A line about what each person does beats a list of past employers. Hide the hiring tile with hiring={null} when there are no open roles.",
+      "An about or careers page, with the real team. Pass image for their own portraits; without one, each person gets their initials on a tint of your theme colour, as the sample team does. A line about what each person does beats a list of past employers. Hide the hiring tile with hiring={null} when there are no open roles.",
     props: [
       { name: "title", type: "string", description: "Heading." },
       { name: "description", type: "string", description: "Line under the heading." },
@@ -4042,14 +4048,14 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     name: "cta-aurora",
     kind: "block",
     title: "Call to Action with Aurora",
-    description: "A closing call to action on soft drifting light, with a primary button that leans toward the cursor.",
+    description: "A closing call to action on soft drifting light, or on a plain panel, with a primary button that leans toward the cursor.",
     category: "cta",
     file: block("cta-aurora"),
     example: example("cta-aurora"),
     dependencies: ["motion"],
     uses: ["aurora-background", "magnetic", "shine-button"],
     whenToUse:
-      "The last section before the footer, repeating the page's main action in one sentence. One action should lead, with a quieter link beside it. When two are ways to the same thing and neither should lead, such as the two app stores, pass them as actions instead.",
+      "The last section before the footer, repeating the page's main action in one sentence. One action should lead, with a quieter link beside it. When two are ways to the same thing and neither should lead, such as the two app stores, pass them as actions instead. The aurora is a decorative background, and a site has one at most: pass aurora={false} for a plain panel when the page has its decoration elsewhere, or none.",
     props: [
       { name: "title", type: "string", description: "Heading." },
       { name: "description", type: "string", description: "Supporting line." },
@@ -4061,6 +4067,7 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
         description:
           "Buttons of the same size and weight, in place of primaryAction and secondaryAction. hint is a small line above the label, such as \"Download for iOS\" over \"App Store\".",
       },
+      { name: "aurora", type: "boolean", default: "true", description: "The drifting light behind it. false leaves a plain panel." },
     ],
     tags: ["cta", "conversion", "app store"],
   },

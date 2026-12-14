@@ -16,14 +16,15 @@ export interface TeamGridProps {
   hiring?: { title: string; description: string; label: string; href: string } | null
 }
 
+// A sample team for a made-up product, shown as initials: give the real team their own photos.
 const MEMBERS: TeamMember[] = [
-  { name: "Lena Okafor", role: "Co-founder, CEO", bio: "Ran launches at two startups before deciding there had to be a calmer way.", location: "Lagos", image: "/images/people/lena-okafor.webp" },
-  { name: "Mateo Ruiz", role: "Co-founder, engineering", bio: "Builds the timeline, and believes every date picker can be better.", location: "Valencia", image: "/images/people/mateo-ruiz.webp" },
-  { name: "Hana Kim", role: "Design", bio: "Draws the product, and most of our own launch pages.", location: "Seoul", image: "/images/people/hana-kim.webp" },
-  { name: "Tomás Silva", role: "Engineering", bio: "Makes the sync with GitHub, Linear and Jira feel instant.", location: "Porto", image: "/images/people/tomas-silva.webp" },
-  { name: "Freya Holm", role: "Customer success", bio: "Talks to teams before and after every big launch.", location: "Copenhagen", image: "/images/people/freya-holm.webp" },
-  { name: "Yusuf Demir", role: "Engineering", bio: "Keeps Kite fast for launches with thousands of tasks.", location: "Istanbul", image: "/images/people/yusuf-demir.webp" },
-  { name: "Nina Petrova", role: "Marketing", bio: "Launches Kite with Kite, every two weeks.", location: "Sofia", image: "/images/people/nina-petrova.webp" },
+  { name: "Lena Okafor", role: "Co-founder, CEO", bio: "Ran launches at two startups before deciding there had to be a calmer way.", location: "Lagos" },
+  { name: "Mateo Ruiz", role: "Co-founder, engineering", bio: "Builds the timeline, and believes every date picker can be better.", location: "Valencia" },
+  { name: "Hana Kim", role: "Design", bio: "Draws the product, and most of our own launch pages.", location: "Seoul" },
+  { name: "Tomás Silva", role: "Engineering", bio: "Makes the sync with GitHub, Linear and Jira feel instant.", location: "Porto" },
+  { name: "Freya Holm", role: "Customer success", bio: "Talks to teams before and after every big launch.", location: "Copenhagen" },
+  { name: "Yusuf Demir", role: "Engineering", bio: "Keeps Kite fast for launches with thousands of tasks.", location: "Istanbul" },
+  { name: "Nina Petrova", role: "Marketing", bio: "Launches Kite with Kite, every two weeks.", location: "Sofia" },
 ]
 
 const initials = (name: string) =>

@@ -442,6 +442,7 @@ export default function Page() {
             primaryAction={{ label: "Get tickets", href: "#tickets" }}
             secondaryAction={{ label: "See the schedule", href: "#schedule" }}
             proof={`${SPEAKERS.length} speakers from Kite, Fernhill, Lumio and more`}
+            people={SPEAKERS.slice(0, 4)}
           />
         </DitherBackground>
         <StatsTicker
@@ -496,6 +497,8 @@ export default function Page() {
           description="May 13 and 14, 2027, in Wrenhaven. Seats in the room and in the workshops are limited."
           primaryAction={{ label: "Get tickets", href: "#tickets" }}
           secondaryAction={{ label: "See the schedule", href: "#schedule" }}
+          // The dither behind the hero is this page's decoration, so the ending stays plain.
+          aurora={false}
         />
       </main>
       <FooterColumns
