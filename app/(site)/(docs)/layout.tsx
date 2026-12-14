@@ -21,6 +21,7 @@ function sections(): SidebarSection[] {
         { href: "/templates", label: "All templates" },
         { href: "/components", label: "All components" },
         { href: "/motion", label: "All motion" },
+        { href: "/icons", label: "Icons" },
         { href: "/blocks", label: "All blocks" },
         { href: "/themes", label: "Themes" },
         { href: "/docs/motion", label: "How FreeUI moves" },

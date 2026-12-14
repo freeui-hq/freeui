@@ -6,6 +6,7 @@ import { readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 
 import { registry, type ItemKind } from "../registry/catalog"
+import { icons } from "../registry/icons"
 
 const ROOT = process.cwd()
 const titles = (kind: ItemKind) => registry.filter((entry) => entry.kind === kind).map((entry) => entry.title)
@@ -16,12 +17,14 @@ const lines = {
     "**Blocks:**": `**Blocks:** ${titles("block").join(", ")}.`,
     "**Components:**": `**Components:** ${titles("component").join(", ")}.`,
     "**Motion:**": `**Motion:** ${titles("motion").join(", ")}.`,
+    "**Icons:**": `**Icons:** ${icons.length} animated icons from Lucide's shapes: ${icons.map((icon) => icon.title).join(", ")}.`,
   },
   "README.zh-CN.md": {
     "**模板**：": `**模板**：${titles("template").join("、")}。一条命令写好页面，并装好用到的全部区块。`,
     "**区块**：": `**区块**：${titles("block").join("、")}。`,
     "**组件**：": `**组件**：${titles("component").join("、")}。`,
     "**动效**：": `**动效**：${titles("motion").join("、")}。`,
+    "**图标**：": `**图标**：${icons.length} 个会动的图标，形状来自 Lucide：${icons.map((icon) => icon.title).join("、")}。`,
   },
 }
 

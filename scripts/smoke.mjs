@@ -22,7 +22,7 @@ const engines = (process.argv[2] ?? "webkit,firefox").split(",")
 // without editing this list.
 const registryIndex = JSON.parse(await readFile(path.join(OUT, "r", "registry.json"), "utf8"))
 const fullPageItems = registryIndex.items
-  .filter((item) => item.type === "registry:block" || item.type === "registry:ui")
+  .filter((item) => (item.type === "registry:block" || item.type === "registry:ui") && item.meta?.kind !== "icon")
   .map((item) => `/view/${item.name}`)
 
 // The projects in apps/, when `pnpm build:apps` has put their demos in out/.
@@ -41,6 +41,9 @@ const PAGES = [
   "/docs",
   "/themes",
   "/motion",
+  "/templates",
+  "/icons",
+  "/docs/motion",
   "/motion/number-ticker",
   "/motion/aurora-background",
   "/blocks/pricing-toggle",

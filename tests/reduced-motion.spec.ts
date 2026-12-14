@@ -8,11 +8,13 @@ import { expect, test, type Browser } from "@playwright/test"
 // still settle where full motion settles: nothing left blurred, moved or faded that full motion
 // clears. Neither mode may log an error. Each page is scrolled through first, so content that waits
 // to be in view is checked too.
-type Item = { name: string; type: string }
+type Item = { name: string; type: string; meta?: { kind?: string } }
 type Leftover = { key: string; text: string }
 
 const index = JSON.parse(readFileSync(path.resolve("out/r/registry.json"), "utf8")) as { items: Item[] }
-const items = index.items.filter((item) => item.type === "registry:ui" || item.type === "registry:block")
+const items = index.items.filter(
+  (item) => (item.type === "registry:ui" || item.type === "registry:block") && item.meta?.kind !== "icon"
+)
 
 async function settle(browser: Browser, url: string, reducedMotion: "reduce" | "no-preference") {
   const context = await browser.newContext({ reducedMotion, viewport: { width: 1280, height: 800 } })

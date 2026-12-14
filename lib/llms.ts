@@ -5,6 +5,7 @@ import { registryItemUrl, siteConfig } from "@/config/site"
 import { readSource, toInstalledPaths } from "@/lib/source"
 import { appCommand, appDemo, apps, appSource } from "@/registry/apps"
 import { kinds, registry, type RegistryEntry } from "@/registry/catalog"
+import { iconCategories, iconComponent, iconItemName, icons } from "@/registry/icons"
 import { recipes } from "@/registry/recipes"
 
 const docsUrl = (entry: RegistryEntry) =>
@@ -62,6 +63,20 @@ function catalogue(kind: RegistryEntry["kind"]) {
 
 const MOTION_INTRO =
   "Motion items install like components, into components/ui/<name>.tsx. They move what you put in them, or they are the moving part: scroll, text, pointer, layout, loops and backgrounds."
+
+/** Every icon by category: install names only, because there are many and each works the same way. */
+function iconCatalogue() {
+  return [
+    `Animated icons: Lucide's shapes, each with its own motion. Install one with \`npx shadcn@latest add ${registryItemUrl("<name>-icon")}\`; it lands in components/ui/<name>-icon.tsx and exports <Name>Icon, such as \`import { ${iconComponent(icons[0]!)} } from "@/components/ui/${iconItemName(icons[0]!)}"\`. Inside a link or button it plays when that is hovered or focused; \`trigger="loop"\` plays it over and over, and \`animate\` plays it while true. It takes size and strokeWidth like a Lucide icon, so it can replace one.`,
+    "",
+    ...iconCategories
+      .map((category) => {
+        const names = icons.filter((icon) => icon.category === category.id).map(iconItemName)
+        return names.length ? `- ${category.title}: ${names.map((name) => `\`${name}\``).join(", ")}` : null
+      })
+      .filter(Boolean),
+  ].join("\n")
+}
 
 const RECIPES_INTRO =
   "Pages made of blocks, top to bottom. Install the blocks, put them in the page in this order, and change the copy through their props. When the navigation links to a section, wrap that block in an element with the id. A page is a Server Component, so functions such as onSubscribe or onVerify come from a client component that renders the block, or are Server Actions."
@@ -152,6 +167,10 @@ export function agentSkill() {
     "",
     skillCatalogue("template"),
     "",
+    "## Icons",
+    "",
+    iconCatalogue(),
+    "",
     "## Blocks",
     "",
     skillCatalogue("block"),
@@ -211,6 +230,10 @@ export function llmsIndex() {
     MOTION_INTRO,
     "",
     catalogue("motion"),
+    "",
+    "## Icons",
+    "",
+    iconCatalogue(),
     "",
     "## Blocks",
     "",

@@ -68,6 +68,8 @@ Blocks and templates that show people or photos come with sample images. They ar
 
 **Motion:** Text Reveal, Number Ticker, Text Shimmer, Scramble Text, Typewriter Text, Rotating Text, Split Text, Highlight Text, Underline Link, Letter Swap, Odometer, Aurora Background, Grid Background, Noise Background, Beams Background, Mesh Gradient, Dither Background, Shader Background, Contour Background, Silk Background, Ripple Grid, Reveal, Magnetic, Cursor Follower, Hover Preview, Swipe Stack, Draggable, Glow Border, Press Ripple, Parallax, Scroll Progress, Scroll Scale, Sticky Stack, Horizontal Scroll, Scroll Words, Clip Reveal, Scroll Timeline, Page Transition, Reorder List, Filter Grid, Auto Height, Presence List, Marquee, Orbit, Float, Pulse Ring, Velocity Marquee, Loader.
 
+**Icons:** 5 animated icons from Lucide's shapes: Arrow Right, Copy, Check, Loader, Bell.
+
 Most blocks share one fictional product, Kite, so they sit together on one page. SaaS Landing Page is that page; other templates show the same blocks as an AI product, a changelog and more.
 
 ## Develop

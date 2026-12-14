@@ -6,10 +6,12 @@ import { expect, test } from "@playwright/test"
 // One screenshot per preview page, for every item in the built registry. Components are small
 // and centred, so a small viewport is enough; blocks and templates are checked at desktop width,
 // first screen only, so the committed baselines stay small.
-type Item = { name: string; type: string }
+type Item = { name: string; type: string; meta?: { kind?: string } }
 
 const index = JSON.parse(readFileSync(path.resolve("out/r/registry.json"), "utf8")) as { items: Item[] }
-const items = index.items.filter((item) => item.type === "registry:ui" || item.type === "registry:block")
+const items = index.items.filter(
+  (item) => (item.type === "registry:ui" || item.type === "registry:block") && item.meta?.kind !== "icon"
+)
 
 for (const item of items) {
   const viewport = item.type === "registry:ui" ? { width: 900, height: 560 } : { width: 1280, height: 800 }

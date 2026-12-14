@@ -1,11 +1,12 @@
 import { apps } from "@/registry/apps"
 import { kinds, registry } from "@/registry/catalog"
+import { iconCategories, iconItemName, icons } from "@/registry/icons"
 
 export type SearchEntry = {
   href: string
   title: string
   description: string
-  group: "Pages" | (typeof kinds)[keyof typeof kinds]["label"]
+  group: "Pages" | "Icons" | (typeof kinds)[keyof typeof kinds]["label"]
   /** Words that should match but are not shown: install name, category, tags. */
   keywords: string
 }
@@ -18,6 +19,7 @@ const pages: SearchEntry[] = [
   { href: "/docs#contributing", title: "Contributing", description: "The quality bar, and how to add an item.", group: "Pages", keywords: "contribute pull request github" },
   { href: "/components", title: "All components", description: "Buttons, cards, inputs, overlays, charts and AI.", group: "Pages", keywords: "ui list" },
   { href: "/motion", title: "All motion", description: "Scroll effects, moving text, pointer effects, transitions, loops and backgrounds.", group: "Pages", keywords: "motion animation animate scroll parallax text effects backgrounds loops gestures list" },
+  { href: "/icons", title: "Icons", description: "Animated icons: Lucide's shapes, each with its own motion.", group: "Pages", keywords: "icon icons lucide svg animated hover" },
   { href: "/blocks", title: "All blocks", description: "Page sections: heroes, features, pricing, forms and footers.", group: "Pages", keywords: "sections list" },
   { href: "/templates", title: "All templates", description: "Starter apps, and whole sites made of blocks.", group: "Pages", keywords: "site page list starter app project" },
   { href: "/themes", title: "Themes", description: "Pick a colour, greys and corners, then copy the CSS variables.", group: "Pages", keywords: "theme colour color palette dark mode radius css variables" },
@@ -44,5 +46,12 @@ export const searchEntries: SearchEntry[] = [
     description: app.description,
     group: kinds.template.label,
     keywords: [app.name, "starter app project demo", ...app.tags].join(" "),
+  })),
+  ...icons.map((icon) => ({
+    href: `/icons#${icon.name}`,
+    title: `${icon.title} Icon`,
+    description: icon.motion,
+    group: "Icons" as const,
+    keywords: [iconItemName(icon), icon.lucide, iconCategories.find((c) => c.id === icon.category)?.title ?? "", ...(icon.tags ?? [])].join(" "),
   })),
 ]

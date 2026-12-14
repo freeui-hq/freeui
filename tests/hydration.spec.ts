@@ -7,10 +7,12 @@ import { expect, test, type Page } from "@playwright/test"
 // while it hydrates the page. The two know different things about a locale, such as where its currency
 // symbol goes, and React throws away HTML that differs from what it renders. So here the browser
 // disagrees about every number, date and list, and each preview page must hydrate without an error.
-type Item = { name: string; type: string }
+type Item = { name: string; type: string; meta?: { kind?: string } }
 
 const index = JSON.parse(readFileSync(path.resolve("out/r/registry.json"), "utf8")) as { items: Item[] }
-const items = index.items.filter((item) => item.type === "registry:ui" || item.type === "registry:block")
+const items = index.items.filter(
+  (item) => (item.type === "registry:ui" || item.type === "registry:block") && item.meta?.kind !== "icon"
+)
 
 /**
  * Runs in the browser before the page does. "$1,234.50" becomes "1’234.50$········", so much longer
