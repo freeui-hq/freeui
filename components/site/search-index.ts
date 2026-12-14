@@ -22,7 +22,7 @@ const pages: SearchEntry[] = [
   { href: "/icons", title: "Icons", description: "Animated icons: Lucide's shapes, each with its own motion.", group: "Pages", keywords: "icon icons lucide svg animated hover" },
   { href: "/blocks", title: "All blocks", description: "Page sections: heroes, features, pricing, forms and footers.", group: "Pages", keywords: "sections list" },
   { href: "/templates", title: "All templates", description: "Starter apps, and whole sites made of blocks.", group: "Pages", keywords: "site page list starter app project" },
-  { href: "/themes", title: "Themes", description: "Pick a colour, greys and corners, then copy the CSS variables.", group: "Pages", keywords: "theme colour color palette dark mode radius css variables" },
+  { href: "/themes", title: "Themes", description: "Pick a colour, greys, corners and typefaces, then copy the CSS variables and the next/font code.", group: "Pages", keywords: "theme colour color palette dark mode radius css variables font typeface next/font" },
   { href: "/docs/motion", title: "How FreeUI moves", description: "Try the Reveal presets, then see the ease, durations and spring every item shares.", group: "Pages", keywords: "motion animation animate transition ease easing curve cubic-bezier spring duration delay stagger presets reveal entrance reduced motion" },
 ]
 

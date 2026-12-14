@@ -28,7 +28,7 @@ export const sitePrompt = [
   `Build this site with FreeUI (${siteConfig.url}), a free library of animated React components and page blocks.`,
   "",
   `1. Read ${siteConfig.url}/llms.txt to see every component and block, with notes on when to use each, and its rules for pages that do not look generated.`,
-  `2. Decide the look first: the brand's colour as --primary (${siteConfig.url}/themes writes the CSS) and a typeface that suits the product.`,
+  `2. Decide the look first: the brand's colour as --primary and a typeface that suits the product; ${siteConfig.url}/themes writes the CSS and the next/font code for both.`,
   "3. Install what you need with the shadcn CLI, e.g. npx shadcn@latest add " + registryItemUrl("marquee"),
   "4. Compose pages from blocks first, then adjust copy and layout. Keep the shadcn/ui theme tokens so colours stay consistent.",
   "5. Show logos, figures, quotes and photos only when they are real; otherwise leave those sections out.",
