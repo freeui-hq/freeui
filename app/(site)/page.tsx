@@ -10,15 +10,17 @@ import { Tile } from "@/components/site/home/tile"
 import { registryItemUrl, siteConfig } from "@/config/site"
 import { llmsIndex } from "@/lib/llms"
 import { sitePrompt } from "@/lib/prompt"
-import { CtaAurora } from "@/registry/freeui/blocks/cta-aurora"
 import { getEntries, kinds } from "@/registry/catalog"
 import { icons } from "@/registry/icons"
 import { CopyButton } from "@/registry/freeui/ui/copy-button"
 import { GridBackground } from "@/registry/freeui/ui/grid-background"
-import { Magnetic } from "@/registry/freeui/ui/magnetic"
+import { HoldButton } from "@/registry/freeui/ui/hold-button"
 import { Marquee } from "@/registry/freeui/ui/marquee"
-import { ShineButton } from "@/registry/freeui/ui/shine-button"
 import { TextShimmer } from "@/registry/freeui/ui/text-shimmer"
+
+// The page's buttons are plain: the one decoration on it is the grid behind the hero.
+const primaryButton =
+  "inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 const PRINCIPLES = [
   {
@@ -103,9 +105,9 @@ export default async function HomePage() {
               installed with the shadcn CLI, and documented so your AI agent can use them as well as you can.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-3">
-              <ShineButton asChild className="h-11 px-6">
-                <Link href="/components">Browse components</Link>
-              </ShineButton>
+              <Link href="/components" className={primaryButton}>
+                Browse components
+              </Link>
               <CopyPromptButton prompt={sitePrompt} label="Copy prompt for your AI" className="h-11 px-5" />
             </div>
             <p className="mt-6 text-sm text-muted-foreground">
@@ -115,7 +117,7 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 rounded-2xl border bg-muted/40 p-3 shadow-xl shadow-black/5 backdrop-blur-sm">
+          <div className="grid grid-cols-2 gap-3 rounded-2xl border bg-muted/40 p-3">
             <Tile label="Text Shimmer" href="/motion/text-shimmer" className="col-span-2">
               <div className="flex w-full max-w-sm flex-col gap-2">
                 <p className="self-end rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm text-primary-foreground">
@@ -129,10 +131,10 @@ export default async function HomePage() {
             <Tile label="Segmented Control and Number Ticker" href="/motion/number-ticker">
               <PriceTile />
             </Tile>
-            <Tile label="Shine Button in Magnetic" href="/components/shine-button">
-              <Magnetic strength={0.35}>
-                <ShineButton>Start for free</ShineButton>
-              </Magnetic>
+            <Tile label="Hold Button" href="/components/hold-button">
+              <HoldButton confirmedLabel="Published" duration={900}>
+                Hold to publish
+              </HoldButton>
             </Tile>
             <Tile label="Copy Button" href="/components/copy-button" className="col-span-2 min-h-0">
               <div className="flex w-full items-center gap-2 rounded-full border bg-background py-1 pr-1 pl-4 font-mono text-xs shadow-xs">
@@ -230,12 +232,32 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <CtaAurora
-        title="Build something that looks expensive."
-        description="Browse the components, take what you need, and send us the ones you build."
-        primaryAction={{ label: "Browse components", href: "/components" }}
-        secondaryAction={{ label: "Star on GitHub", href: siteConfig.github }}
-      />
+      {/* ─── Closing ──────────────────────────────────────────────────── */}
+      <section>
+        <div className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
+          <div className="flex flex-col gap-10 border-t pt-12 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-3xl">
+              <h2 className="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+                Start with one block, or a whole site.
+              </h2>
+              <p className="mt-4 max-w-xl text-lg text-pretty text-muted-foreground">
+                Every piece installs with one shadcn command and becomes your code. Send us the ones you build.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <Link href="/templates" className={primaryButton}>
+                See the templates
+              </Link>
+              <a
+                href={siteConfig.github}
+                className="inline-flex h-11 items-center rounded-full px-4 text-sm font-medium text-muted-foreground underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                Star on GitHub
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   )
 }
