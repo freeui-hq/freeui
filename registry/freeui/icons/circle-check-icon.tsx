@@ -23,9 +23,9 @@ import { AnimatedIcon, type AnimatedIconProps } from "@/registry/freeui/ui/anima
 // The circle draws itself round, then the tick draws inside it.
 // pathSpacing leaves a gap longer than the path, so no round cap shows as a dot at its far end.
 const ring: Variants = {
-  normal: { pathLength: 1, pathSpacing: 2, opacity: 1 },
+  normal: { pathLength: 1.05, pathSpacing: 2, opacity: 1 },
   animate: {
-    pathLength: [0, 1],
+    pathLength: [0, 1.05],
     pathSpacing: 2,
     opacity: [0, 1],
     transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1], opacity: { duration: 0.1 } },
@@ -33,12 +33,17 @@ const ring: Variants = {
 }
 
 const tick: Variants = {
-  normal: { pathLength: 1, pathSpacing: 2, opacity: 1 },
+  normal: { pathLength: 1.05, pathSpacing: 2, opacity: 1 },
   animate: {
-    pathLength: [0, 1],
+    pathLength: [0, 1.05],
     pathSpacing: 2,
     opacity: [0, 1],
-    transition: { duration: 0.4, delay: 0.3, ease: [0.22, 1, 0.36, 1], opacity: { duration: 0.1, delay: 0.3 } },
+    transition: {
+      duration: 0.4,
+      delay: 0.3,
+      ease: [0.22, 1, 0.36, 1],
+      opacity: { duration: 0.1, delay: 0.3 },
+    },
   },
 }
 

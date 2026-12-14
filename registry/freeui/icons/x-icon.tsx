@@ -40,18 +40,20 @@ import { AnimatedIcon, type AnimatedIconProps } from "@/registry/freeui/ui/anima
 
 // The two strokes draw in, one after the other.
 const first: Variants = {
-  normal: { pathLength: 1, strokeOpacity: 1 },
+  normal: { pathLength: 1.05, pathSpacing: 2, strokeOpacity: 1 },
   animate: {
-    pathLength: [0, 1],
+    pathLength: [0, 1.05],
+    pathSpacing: 2,
     strokeOpacity: [0, 1],
     transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1], strokeOpacity: { duration: 0.1 } },
   },
 }
 
 const second: Variants = {
-  normal: { pathLength: 1, strokeOpacity: 1 },
+  normal: { pathLength: 1.05, pathSpacing: 2, strokeOpacity: 1 },
   animate: {
-    pathLength: [0, 0, 1],
+    pathLength: [0, 0, 1.05],
+    pathSpacing: 2,
     strokeOpacity: [0, 0, 1],
     transition: { duration: 0.55, times: [0, 0.35, 1], ease: [0.22, 1, 0.36, 1] },
   },

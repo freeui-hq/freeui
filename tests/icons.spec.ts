@@ -51,8 +51,10 @@ test.describe("icons with full motion", () => {
 test("with reduced motion, icons keep still", async ({ page }) => {
   await page.goto("/icons", { waitUntil: "networkidle" })
   for (const icon of icons) {
+    const tile = page.locator(`li#${icon.name} button`)
+    await tile.scrollIntoViewIfNeeded()
     const rest = await shapes(page, icon.name)
-    await page.locator(`li#${icon.name} button`).hover()
+    await tile.hover()
     await page.waitForTimeout(50)
     expect(await shapes(page, icon.name), `${icon.name} keeps still`).toEqual(rest)
   }

@@ -22,13 +22,18 @@ import { AnimatedIcon, type AnimatedIconProps } from "@/registry/freeui/ui/anima
 
 // The line draws itself across the chart from left to right.
 const draw: Variants = {
-  normal: { pathLength: 1, pathSpacing: 1, opacity: 1 },
+  normal: { pathLength: 1.05, pathSpacing: 1, opacity: 1 },
   animate: {
-    pathLength: [0, 1],
+    pathLength: [0, 1.05],
     // A wider gap while drawing, so the next dash cannot show as a dot at the far end.
     pathSpacing: 2,
     opacity: [0, 1],
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1], pathSpacing: { duration: 0 }, opacity: { duration: 0.05 } },
+    transition: {
+      duration: 0.7,
+      ease: [0.22, 1, 0.36, 1],
+      pathSpacing: { duration: 0 },
+      opacity: { duration: 0.05 },
+    },
   },
 }
 

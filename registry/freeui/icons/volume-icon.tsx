@@ -23,18 +23,20 @@ import { AnimatedIcon, type AnimatedIconProps } from "@/registry/freeui/ui/anima
 // The sound waves draw out from the speaker in turn, the near one first. The far wave's path is
 // reversed from Lucide's so both draw top to bottom.
 const near: Variants = {
-  normal: { pathLength: 1, strokeOpacity: 1 },
+  normal: { pathLength: 1.05, pathSpacing: 2, strokeOpacity: 1 },
   animate: {
-    pathLength: [0, 1],
+    pathLength: [0, 1.05],
+    pathSpacing: 2,
     strokeOpacity: [0, 1],
     transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1], strokeOpacity: { duration: 0.1 } },
   },
 }
 
 const far: Variants = {
-  normal: { pathLength: 1, strokeOpacity: 1 },
+  normal: { pathLength: 1.05, pathSpacing: 2, strokeOpacity: 1 },
   animate: {
-    pathLength: [0, 0, 1],
+    pathLength: [0, 0, 1.05],
+    pathSpacing: 2,
     strokeOpacity: [0, 0, 1],
     transition: { duration: 0.65, times: [0, 0.3, 1], ease: [0.22, 1, 0.36, 1] },
   },

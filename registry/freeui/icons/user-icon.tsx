@@ -40,7 +40,11 @@ const body: Variants = {
 export function UserIcon(props: AnimatedIconProps) {
   return (
     <AnimatedIcon data-slot="user-icon" {...props}>
-      <motion.path variants={body} style={{ originX: "50%", originY: "100%" }} d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <motion.path
+        variants={body}
+        style={{ originX: "50%", originY: "100%" }}
+        d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+      />
       <motion.circle variants={head} cx="12" cy="7" r="4" />
     </AnimatedIcon>
   )

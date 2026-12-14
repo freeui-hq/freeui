@@ -56,8 +56,20 @@ export function PercentIcon(props: AnimatedIconProps) {
   return (
     <AnimatedIcon data-slot="percent-icon" {...props}>
       <line x1="19" x2="5" y1="5" y2="19" />
-      <motion.circle variants={first} style={{ originX: "50%", originY: "50%" }} cx="6.5" cy="6.5" r="2.5" />
-      <motion.circle variants={second} style={{ originX: "50%", originY: "50%" }} cx="17.5" cy="17.5" r="2.5" />
+      <motion.circle
+        variants={first}
+        style={{ originX: "50%", originY: "50%" }}
+        cx="6.5"
+        cy="6.5"
+        r="2.5"
+      />
+      <motion.circle
+        variants={second}
+        style={{ originX: "50%", originY: "50%" }}
+        cx="17.5"
+        cy="17.5"
+        r="2.5"
+      />
     </AnimatedIcon>
   )
 }
