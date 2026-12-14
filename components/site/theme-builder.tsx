@@ -4,6 +4,7 @@ import * as React from "react"
 import { Check, TriangleAlert } from "lucide-react"
 import { useTheme } from "next-themes"
 
+import { GEIST, THEME_FONTS, themeFontClasses, type ThemeFont } from "@/components/site/theme-fonts"
 import {
   buildTheme,
   contrast,
@@ -44,6 +45,90 @@ const RADIUS_OPTIONS = [0, 0.375, 0.5, 0.75, 1].map((rem) => ({ value: String(re
 
 const subscribeNever = () => () => {}
 
+type Fonts = { heading: string; text: string }
+
+const fontOf = (id: string) => THEME_FONTS.find((entry) => entry.id === id) ?? GEIST
+
+/** The preview's typefaces: the text font for everything, the heading font for its headings. */
+function scopedFontCss(text: ThemeFont, heading: ThemeFont) {
+  return `${PREVIEW}{font-family:${text.preview}}${PREVIEW} :is(h1,h2,h3,[data-heading]){font-family:${heading.preview}}`
+}
+
+/** The code for a project's app/layout.tsx and globals.css, or null when it already has these fonts. */
+function fontCode(text: ThemeFont, heading: ThemeFont) {
+  if (text.id === GEIST.id && heading.id === GEIST.id) return null
+  const fonts = text.id === heading.id ? [text] : [text, heading]
+  const imports = fonts.map((entry) => entry.loader).sort()
+  const className =
+    fonts.length === 1 ? `{${fonts[0]!.constant}.variable}` : `{\`${fonts.map((entry) => `\${${entry.constant}.variable}`).join(" ")}\`}`
+  const layout = [
+    `import { ${imports.join(", ")} } from "next/font/google"`,
+    "",
+    ...fonts.flatMap((entry) => [
+      `const ${entry.constant} = ${entry.loader}({`,
+      '  subsets: ["latin"],',
+      `  variable: "${entry.variable}",`,
+      "})",
+      "",
+    ]),
+    "export default function RootLayout({ children }: { children: React.ReactNode }) {",
+    "  return (",
+    `    <html lang="en" className=${className}>`,
+    '      <body className="font-sans antialiased">{children}</body>',
+    "    </html>",
+    "  )",
+    "}",
+    "",
+  ].join("\n")
+  const headings = heading.id !== text.id
+  const css = [
+    "@theme inline {",
+    `  --font-sans: var(${text.variable});`,
+    ...(headings ? [`  --font-heading: var(${heading.variable});`] : []),
+    "}",
+    ...(headings ? ["", "@layer base {", "  h1,", "  h2,", "  h3 {", "    font-family: var(--font-heading);", "  }", "}"] : []),
+    "",
+  ].join("\n")
+  return { layout, css }
+}
+
+function FontSelect({ label, value, onChange }: { label: string; value: string; onChange: (id: string) => void }) {
+  return (
+    <Field label={label}>
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-9 w-full cursor-pointer rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        {(["sans", "serif"] as const).map((kind) => (
+          <optgroup key={kind} label={kind === "sans" ? "Sans-serif" : "Serif"}>
+            {THEME_FONTS.filter((entry) => entry.kind === kind).map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.name}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    </Field>
+  )
+}
+
+function CodeFile({ file, code, copyLabel }: { file: string; code: string; copyLabel: string }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-mono text-sm">{file}</p>
+        <CopyButton value={code} label={copyLabel} copiedLabel="Copied" className="border" />
+      </div>
+      <pre className="overflow-auto rounded-xl border bg-muted/40 p-4 font-mono text-xs leading-relaxed">
+        <code>{code}</code>
+      </pre>
+    </div>
+  )
+}
+
 const range =
   "h-2 w-full cursor-pointer appearance-none rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-background [&::-moz-range-thumb]:bg-foreground [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-background [&::-webkit-slider-thumb]:bg-foreground [&::-webkit-slider-thumb]:shadow"
 
@@ -78,6 +163,16 @@ const Preview = React.memo(function Preview() {
   const [billing, setBilling] = React.useState("yearly")
   return (
     <div data-theme-preview className="grid grid-cols-1 gap-4 rounded-2xl border bg-background p-4 text-foreground @xl:grid-cols-2 sm:p-6">
+      <div className="flex flex-col gap-3 px-1 pt-2 pb-4 @xl:col-span-2">
+        {/* A heading in the page's own outline would sit above the page's h2, so this one is marked instead. */}
+        <p data-heading className="text-3xl font-semibold tracking-tight text-balance @xl:text-4xl">
+          Every launch on one timeline
+        </p>
+        <p className="max-w-xl leading-7 text-muted-foreground">
+          Kite lines up design, copy, engineering and the announcement, so everyone can see what ships when, and what is
+          in the way.
+        </p>
+      </div>
       <div className="flex flex-col rounded-xl border bg-card p-5 text-card-foreground shadow-xs">
         <div className="flex items-center justify-between gap-2">
           <p className="font-medium">Team</p>
@@ -168,11 +263,15 @@ const Preview = React.memo(function Preview() {
   )
 })
 
-/** Pick a colour, greys and corners; the preview restyles live and the CSS is ready to paste. */
+/** Pick a colour, greys, corners and typefaces; the preview restyles live and the code is ready to paste. */
 export function ThemeBuilder() {
   const [input, setInput] = React.useState<ThemeInput>(DEFAULT_THEME)
+  const [fonts, setFonts] = React.useState<Fonts>({ heading: GEIST.id, text: GEIST.id })
   const theme = React.useMemo(() => buildTheme(input), [input])
   const css = React.useMemo(() => themeCss(theme), [theme])
+  const text = fontOf(fonts.text)
+  const heading = fontOf(fonts.heading)
+  const code = fontCode(text, heading)
   const { resolvedTheme, setTheme } = useTheme()
   const mounted = React.useSyncExternalStore(subscribeNever, () => true, () => false)
   const set = (patch: Partial<ThemeInput>) => setInput((current) => ({ ...current, ...patch }))
@@ -180,10 +279,12 @@ export function ThemeBuilder() {
   const track = Array.from({ length: 13 }, (_, i) => oklch([0.68, Math.min(Math.max(input.chroma, 0.12), 0.2), i * 30])).join(", ")
 
   return (
-    <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[20rem_minmax(0,1fr)]">
-      <style>{scopedThemeCss(theme, PREVIEW)}</style>
+    <div className={cn("grid grid-cols-1 items-start gap-10 xl:grid-cols-[20rem_minmax(0,1fr)]", themeFontClasses)}>
+      <style>{scopedThemeCss(theme, PREVIEW) + scopedFontCss(text, heading)}</style>
 
-      <div className="grid grid-cols-1 gap-7 md:grid-cols-2 md:gap-x-10 xl:sticky xl:top-24 xl:flex xl:flex-col">
+      {/* On a short screen the controls scroll on their own, so the last of them stays in reach while the
+          preview beside them stays put. The padding keeps focus rings clear of the scrolling edge. */}
+      <div className="grid grid-cols-1 gap-7 md:grid-cols-2 md:gap-x-10 xl:sticky xl:top-24 xl:-mx-1 xl:flex xl:max-h-[calc(100dvh-7rem)] xl:flex-col xl:overflow-y-auto xl:overscroll-contain xl:px-1 xl:pb-1">
         <fieldset className="flex flex-col gap-2.5">
           <legend className="mb-2.5 flex w-full items-baseline justify-between text-sm">
             <span className="font-medium">Colour</span>
@@ -256,6 +357,10 @@ export function ThemeBuilder() {
           />
         </Field>
 
+        <FontSelect label="Headings" value={fonts.heading} onChange={(id) => setFonts((current) => ({ ...current, heading: id }))} />
+
+        <FontSelect label="Text" value={fonts.text} onChange={(id) => setFonts((current) => ({ ...current, text: id }))} />
+
         <Field label="Preview">
           <SegmentedControl
             aria-label="Preview mode"
@@ -282,10 +387,13 @@ export function ThemeBuilder() {
 
         <button
           type="button"
-          onClick={() => setInput(DEFAULT_THEME)}
+          onClick={() => {
+            setInput(DEFAULT_THEME)
+            setFonts({ heading: GEIST.id, text: GEIST.id })
+          }}
           className="self-start justify-self-start text-sm text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          Reset to FreeUI blue
+          Reset to FreeUI blue and Geist
         </button>
       </div>
 
@@ -315,6 +423,42 @@ export function ThemeBuilder() {
             <code className="text-foreground">oklch(0.76 0.13 163)</code> in{" "}
             <code className="text-foreground">.dark</code>. Those greens pass 4.5:1 on the cards of any theme made here.
           </p>
+        </section>
+
+        <section aria-labelledby="theme-fonts" className="flex flex-col gap-4">
+          <h2 id="theme-fonts" className="font-display text-2xl font-semibold tracking-tight">
+            Your fonts
+          </h2>
+          {code ? (
+            <>
+              <p className="max-w-2xl leading-7 text-muted-foreground">
+                In <code className="text-foreground">app/layout.tsx</code>, load {text.id === heading.id ? "it" : "them"}{" "}
+                with next/font in place of Geist and put the {text.id === heading.id ? "variable" : "variables"} on{" "}
+                <code className="text-foreground">&lt;html&gt;</code>. Keep the rest of your layout, and your font for
+                code. next/font downloads the files when you build and serves them from your own site.
+              </p>
+              <CodeFile file="app/layout.tsx" code={code.layout} copyLabel="Copy layout" />
+              <p className="max-w-2xl leading-7 text-muted-foreground">
+                In <code className="text-foreground">globals.css</code>, these lines take the place of{" "}
+                <code className="text-foreground">--font-sans</code> in <code className="text-foreground">@theme inline</code>
+                {text.id === heading.id ? (
+                  "."
+                ) : (
+                  <>
+                    . Headings take the second typeface, and <code className="text-foreground">font-heading</code> gives it
+                    to anything else.
+                  </>
+                )}
+              </p>
+              <CodeFile file="globals.css" code={code.css} copyLabel="Copy CSS" />
+            </>
+          ) : (
+            <p className="max-w-2xl leading-7 text-muted-foreground">
+              This is Geist, which create-next-app sets up for every new project, so there is nothing to change, and
+              nothing that sets your site apart. Pick a typeface for headings, text or both, and the code to load it
+              appears here.
+            </p>
+          )}
         </section>
       </div>
     </div>
