@@ -32,3 +32,11 @@ for (const item of items) {
     await expect(page).toHaveScreenshot(`${item.name}.png`)
   })
 }
+
+// Every icon at rest on one sheet, so a changed shape shows up.
+test("icons", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto("/view/icons", { waitUntil: "networkidle" })
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page).toHaveScreenshot("icons.png", { fullPage: true })
+})
