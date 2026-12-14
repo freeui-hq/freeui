@@ -19,6 +19,8 @@ export interface HeroGridProps {
   people?: HeroGridPerson[]
   /** A wash of the primary colour behind the top. Off unless this hero is the page's one decoration. */
   glow?: boolean
+  /** Makes the primary action a Shine Button, with a band of light across it on hover. Off unless it is the site's one shine. */
+  shine?: boolean
 }
 
 // Each face without a photo gets its own turn of the theme colour.
@@ -44,6 +46,7 @@ export function HeroGrid({
   proof = null,
   people = [],
   glow = false,
+  shine = false,
 }: HeroGridProps) {
   return (
     <section className="relative isolate overflow-hidden">
@@ -95,9 +98,18 @@ export function HeroGrid({
         <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{description}</p>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <ShineButton asChild className="h-11 px-6">
-            <a href={primaryAction.href}>{primaryAction.label}</a>
-          </ShineButton>
+          {shine ? (
+            <ShineButton asChild className="h-11 px-6">
+              <a href={primaryAction.href}>{primaryAction.label}</a>
+            </ShineButton>
+          ) : (
+            <a
+              href={primaryAction.href}
+              className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium whitespace-nowrap text-primary-foreground shadow-xs transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {primaryAction.label}
+            </a>
+          )}
           <a
             href={secondaryAction.href}
             className="inline-flex h-11 items-center rounded-full border bg-background px-6 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
