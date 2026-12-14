@@ -94,6 +94,21 @@ for (const name of engines) {
     await context.close()
   }
 
+  // The header at 1024px, the narrowest width with the whole menu in one row: everything in it has
+  // to fit inside its padding, or a new menu link pushes the buttons off the screen.
+  {
+    const narrow = await browser.newContext({ viewport: { width: 1024, height: 768 } })
+    const page = await narrow.newPage()
+    await page.goto(`${base}/`, { waitUntil: "networkidle" })
+    const over = await page.evaluate(() => {
+      const row = document.querySelector("[data-site-header] > div")
+      const end = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight)
+      return Math.ceil(Math.max(...[...row.children].map((child) => child.getBoundingClientRect().right)) - end)
+    })
+    report(over <= 0, `the header fits at 1024px${over > 0 ? ` (${over}px too wide)` : ""}`)
+    await narrow.close()
+  }
+
   const context = await browser.newContext({ viewport: VIEWPORTS[0] })
   const page = await context.newPage()
 
