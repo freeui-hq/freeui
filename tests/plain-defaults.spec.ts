@@ -33,3 +33,27 @@ test("blocks claim no proof by default", async ({ page }) => {
   await expect(sentence).toContainText("Customer name")
   await expect(sentence).not.toContainText(/Fernhill|Northpeak|Lumio|Kestrel|Brightline|Monolith|Parallax|Tidewater/)
 })
+
+// A shine across a button is decoration a site has in one place at most, so the blocks that have a
+// main button leave it plain until they are given shine, and templates built on them stay plain.
+// At rest a Shine Button looks almost like a plain one, so the screenshots cannot tell them apart.
+test("blocks shine only when asked", async ({ page }) => {
+  const shine = page.locator('[data-slot="shine-button"]')
+  for (const name of [
+    "navbar-floating",
+    "hero-grid",
+    "hero-showcase",
+    "pricing-toggle",
+    "not-found-scramble",
+    "saas-landing",
+    "mobile-app",
+  ]) {
+    await page.goto(`/view/${name}`, { waitUntil: "networkidle" })
+    await expect(shine, name).toHaveCount(0)
+  }
+
+  // The demo gives its first panel shine and leaves the second plain.
+  await page.goto("/view/cta-aurora", { waitUntil: "networkidle" })
+  await expect(shine).toHaveCount(1)
+  await expect(shine).toHaveText("Start for free")
+})
