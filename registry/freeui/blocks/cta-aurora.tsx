@@ -22,6 +22,8 @@ export interface CtaAuroraProps {
   secondaryAction?: Action | null
   /** Buttons of the same size and weight, for ways to the same thing, such as two app stores. They take the place of primaryAction and secondaryAction. */
   actions?: CtaAction[]
+  /** The drifting light behind it. false leaves a plain panel, for a page whose one decorative background is elsewhere, or that has none. */
+  aurora?: boolean
 }
 
 /** Buttons as wide and as tall as each other: side by side, and stacked on phones. */
@@ -54,7 +56,8 @@ function EqualActions({ actions }: { actions: CtaAction[] }) {
 }
 
 /**
- * A closing call to action on soft drifting light, with a primary button that leans toward the cursor.
+ * A closing call to action on soft drifting light, or on a plain panel, with a primary button that
+ * leans toward the cursor.
  */
 export function CtaAurora({
   title = "Make your next launch the calm one.",
@@ -62,11 +65,17 @@ export function CtaAurora({
   primaryAction = { label: "Start for free", href: "#" },
   secondaryAction = { label: "See how it works", href: "#" },
   actions,
+  aurora = true,
 }: CtaAuroraProps) {
   return (
     <section className="px-6 py-24">
-      <div className="relative isolate mx-auto flex max-w-5xl flex-col items-center overflow-hidden rounded-2xl border bg-background px-6 py-20 text-center sm:py-24">
-        <AuroraBackground intensity={0.5} />
+      <div
+        className={cn(
+          "relative isolate mx-auto flex max-w-5xl flex-col items-center overflow-hidden rounded-2xl border px-6 py-20 text-center sm:py-24",
+          aurora ? "bg-background" : "bg-muted/50"
+        )}
+      >
+        {aurora ? <AuroraBackground intensity={0.5} /> : null}
         <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{title}</h2>
         <p className="mt-4 max-w-xl text-lg text-muted-foreground">{description}</p>
         {actions?.length ? (

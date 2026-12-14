@@ -12,6 +12,8 @@ export default function CtaAuroraDemo() {
           { hint: "For iPhone and iPad", label: "App Store", href: "#" },
           { hint: "For Android", label: "Google Play", href: "#" },
         ]}
+        // A plain panel, for a page whose one decorative background is elsewhere.
+        aurora={false}
       />
     </>
   )

@@ -11,8 +11,8 @@ export interface WaitlistSignupProps {
   placeholder?: string
   buttonLabel?: string
   successLabel?: string
-  /** People already on the list. It goes up by one when someone joins. */
-  count?: number
+  /** People already on the list, the real number. It goes up by one when someone joins. Hidden until you pass it. */
+  count?: number | null
   /** Line after the count. */
   countLabel?: string
   /** Small print under the form. */
@@ -21,18 +21,19 @@ export interface WaitlistSignupProps {
   onJoin?: (email: string) => Promise<unknown>
 }
 
+// Initials stand for the people waiting, so no one's face is borrowed to make the list look longer.
 const AVATARS = [
-  { initials: "WH", image: "/images/people/wen-hao.webp", hue: 0 },
-  { initials: "SL", image: "/images/people/sara-lindqvist.webp", hue: 70 },
-  { initials: "DO", image: "/images/people/daniel-okafor.webp", hue: -60 },
-  { initials: "PR", image: "/images/people/priya-raman.webp", hue: 140 },
+  { initials: "WH", hue: 0 },
+  { initials: "SL", hue: 70 },
+  { initials: "DO", hue: -60 },
+  { initials: "PR", hue: 140 },
 ]
 
 const pretendToJoin = () => new Promise((resolve) => setTimeout(resolve, 1200))
 
 /**
- * A waitlist form: an email field and a button that shows its progress, with a count of
- * people already waiting that ticks up when someone joins.
+ * A waitlist form: an email field and a button that shows its progress and, once you pass the
+ * real number, a count of people already waiting that ticks up when someone joins.
  */
 export function WaitlistSignup({
   title = "Get Kite before your next launch",
@@ -40,7 +41,7 @@ export function WaitlistSignup({
   placeholder = "you@company.com",
   buttonLabel = "Join the waitlist",
   successLabel = "You're on the list",
-  count = 4120,
+  count = null,
   countLabel = "people are waiting",
   note = "One email when your invite is ready. Nothing else.",
   onJoin = pretendToJoin,
@@ -101,23 +102,24 @@ export function WaitlistSignup({
           {error}
         </p>
 
-        <div className="mt-6 flex items-center gap-3 text-sm text-muted-foreground">
-          <div className="flex -space-x-1" aria-hidden>
-            {AVATARS.map((avatar) => (
-              <span
-                key={avatar.initials}
-                className="relative grid size-7 place-items-center overflow-hidden rounded-full text-[0.625rem] font-semibold text-foreground ring-2 ring-background"
-                style={{ background: `oklch(from var(--primary) calc(l + 0.24) calc(c * 0.4) calc(h + ${avatar.hue}))` }}
-              >
-                {avatar.initials}
-                <span className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${avatar.image}")` }} />
-              </span>
-            ))}
+        {count === null ? null : (
+          <div className="mt-6 flex items-center gap-3 text-sm text-muted-foreground">
+            <div className="flex -space-x-1" aria-hidden>
+              {AVATARS.map((avatar) => (
+                <span
+                  key={avatar.initials}
+                  className="grid size-7 place-items-center rounded-full text-[0.625rem] font-semibold text-foreground ring-2 ring-background"
+                  style={{ background: `oklch(from var(--primary) calc(l + 0.24) calc(c * 0.4) calc(h + ${avatar.hue}))` }}
+                >
+                  {avatar.initials}
+                </span>
+              ))}
+            </div>
+            <p>
+              <NumberTicker value={count + joined} className="font-medium text-foreground" /> {countLabel}
+            </p>
           </div>
-          <p>
-            <NumberTicker value={count + joined} className="font-medium text-foreground" /> {countLabel}
-          </p>
-        </div>
+        )}
 
         {note ? <p className="mt-4 text-xs text-muted-foreground">{note}</p> : null}
       </div>

@@ -17,6 +17,10 @@ export interface HeroShowcaseProps {
   windowTitle?: string
   /** What the window shows: a screenshot, a video or live UI. Defaults to a sample timeline. */
   children?: React.ReactNode
+  /** Where the words sit: centred over the window, or along its left edge. */
+  align?: "center" | "start"
+  /** A wash of the primary colour behind the top. Off unless this hero is the page's one decoration. */
+  glow?: boolean
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -32,8 +36,8 @@ function getScrollParent(node: HTMLElement | null): HTMLElement | null {
 }
 
 /**
- * A centred hero above a product window that starts tilted back and settles flat as the
- * page scrolls. Put your own screenshot or UI inside; a sample launch timeline fills it by default.
+ * A hero above a product window that starts tilted back and settles flat as the page scrolls.
+ * Put your own screenshot or UI inside; a sample launch timeline fills it by default.
  */
 export function HeroShowcase({
   title = "Every launch on one timeline",
@@ -42,6 +46,8 @@ export function HeroShowcase({
   secondaryAction = { label: "See how it works", href: "#" },
   windowTitle = "Spring release",
   children,
+  align = "center",
+  glow = false,
 }: HeroShowcaseProps) {
   const sectionRef = React.useRef<HTMLElement>(null)
   const windowRef = React.useRef<HTMLDivElement>(null)
@@ -65,14 +71,22 @@ export function HeroShowcase({
 
   return (
     <section ref={sectionRef} className="relative isolate overflow-x-clip">
+      {glow ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[36rem] bg-[radial-gradient(60%_50%_at_50%_0%,color-mix(in_oklch,var(--primary)_14%,transparent),transparent)]"
+        />
+      ) : null}
       <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[36rem] bg-[radial-gradient(60%_50%_at_50%_0%,color-mix(in_oklch,var(--primary)_14%,transparent),transparent)]"
-      />
-      <div className="mx-auto flex max-w-3xl flex-col items-center px-6 pt-24 text-center sm:pt-32">
-        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">{title}</h1>
+        className={cn(
+          "mx-auto flex flex-col pt-24 sm:pt-32",
+          // Along the left edge, the words line up with the window under them.
+          align === "start" ? "max-w-5xl items-start px-4 sm:px-6" : "max-w-3xl items-center px-6 text-center"
+        )}
+      >
+        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">{title}</h1>
         <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{description}</p>
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <div className={cn("mt-10 flex flex-wrap items-center gap-3", align === "center" && "justify-center")}>
           <ShineButton asChild className="h-11 px-6">
             <a href={primaryAction.href}>{primaryAction.label}</a>
           </ShineButton>
