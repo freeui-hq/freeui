@@ -8,7 +8,7 @@ test("blocks claim no proof by default", async ({ page }) => {
   page.on("request", (request) => {
     if (request.url().includes("/images/people/")) faces.push(`${page.url()} ${new URL(request.url()).pathname}`)
   })
-  for (const name of ["hero-grid", "testimonials-wall", "team-grid", "waitlist-signup"]) {
+  for (const name of ["hero-grid", "testimonials-wall", "testimonial-quote", "team-grid", "waitlist-signup"]) {
     await page.goto(`/view/${name}`, { waitUntil: "networkidle" })
   }
   expect(faces).toEqual([])
@@ -26,4 +26,10 @@ test("blocks claim no proof by default", async ({ page }) => {
   const strip = page.getByLabel("Customer logos")
   await expect(strip).toContainText("Customer logo")
   await expect(strip).not.toContainText(/Fernhill|Northpeak|Lumio|Kestrel|Brightline|Monolith|Parallax|Tidewater/)
+
+  // The sentence that names customers in words says what goes there, too. The demo's first one is the default.
+  await page.goto("/view/customers-sentence", { waitUntil: "networkidle" })
+  const sentence = page.locator('[data-slot="customers-sentence"]').first()
+  await expect(sentence).toContainText("Customer name")
+  await expect(sentence).not.toContainText(/Fernhill|Northpeak|Lumio|Kestrel|Brightline|Monolith|Parallax|Tidewater/)
 })

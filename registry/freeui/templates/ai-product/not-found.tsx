@@ -4,7 +4,6 @@ import { NotFoundScramble } from "@/registry/freeui/blocks/not-found-scramble"
 
 const NAVIGATION = [
   { label: "How it works", href: "/#how" },
-  { label: "Customers", href: "/#customers" },
   { label: "Pricing", href: "/#pricing" },
   { label: "FAQ", href: "/#faq" },
 ]

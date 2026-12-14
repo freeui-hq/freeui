@@ -52,12 +52,18 @@ const SAMPLE_PHOTOS = `${new URL(siteConfig.url).host}/images`
 /** A search that finds the sample content a project still has to replace. */
 export const sampleSearch = `grep -rnE "\\b(${sampleNames.join("|")})\\b|${SAMPLE_PHOTOS.replaceAll(".", "\\.")}" app components`
 
-/** The backgrounds, and the blocks drawn on one: a site has one of them at most. */
+/**
+ * The backgrounds and the blocks drawn on one, of which a site has one at most; the other pieces
+ * marked as decoration; and the plain blocks that say the same with nothing drawn around them.
+ */
 function decoration() {
   const backgrounds = registry.filter((entry) => entry.kind === "motion" && entry.category === "backgrounds")
   const names = new Set(backgrounds.map((entry) => entry.name))
   const blocks = registry.filter((entry) => entry.kind === "block" && entry.uses?.some((name) => names.has(name)))
-  return { backgrounds: backgrounds.map((entry) => entry.title), blocks: blocks.map((entry) => entry.title) }
+  const effects = registry.filter((entry) => entry.decorative && !names.has(entry.name))
+  const plain = registry.filter((entry) => entry.kind === "block" && entry.tags?.includes("plain"))
+  const titles = (entries: RegistryEntry[]) => entries.map((entry) => entry.title)
+  return { backgrounds: titles(backgrounds), blocks: titles(blocks), effects: titles(effects), plain: titles(plain) }
 }
 
 const LOOK_INTRO =
@@ -65,14 +71,17 @@ const LOOK_INTRO =
 
 /** Rules that keep a page from reading as generated, in llms.txt, the skill and the docs. */
 export function lookRules() {
-  const { backgrounds, blocks } = decoration()
-  const proof = Object.entries(proofBlocks).map(([name, needs]) => `${titleOf(name)} only with ${needs}`)
+  const { backgrounds, blocks, effects, plain } = decoration()
+  // Blocks that need the same thing share a clause: "Stats Row and Stats with Ticker only with figures…".
+  const needs = new Map<string, string[]>()
+  for (const [name, need] of Object.entries(proofBlocks)) needs.set(need, [...(needs.get(need) ?? []), titleOf(name)])
+  const proof = [...needs].map(([need, titles]) => `${list(titles)} only with ${need}`)
   return [
-    `Decide the look before the blocks. Set the brand's colour as --primary, with greys and corners to match (${siteConfig.url}/themes writes the CSS), and choose a typeface for the subject. Geist, which create-next-app sets up, and the neutral shadcn/ui theme are what generated pages already wear; keep them only when they are the brand's.`,
+    `Decide the look before the blocks. Set the brand's colour as --primary, with greys and corners to match, and choose a typeface for the subject; ${siteConfig.url}/themes writes the CSS and the next/font code for both. Geist, which create-next-app sets up, and the neutral shadcn/ui theme are what generated pages already wear; keep them only when they are the brand's.`,
     `Show proof only when it is real: ${proof.join("; ")}. The same goes for Hero with Grid's proof line and Waitlist Sign-up's count. Without the real thing, leave it out: a page with no proof reads better than one with invented proof.`,
     `Replace every sample. Blocks and templates come filled with a made-up product, ${sampleProduct}, made-up companies (${list(sampleCompanies)}), people, places, figures and photos that load from ${SAMPLE_PHOTOS}. None of it may ship: put the product's own in its place, or take it out.`,
-    `Use one decorative background on a site at most. These count: ${list(backgrounds)}, and the blocks drawn on one, ${list(blocks)}. Heroes show their glow only when you pass glow, and Call to Action with Aurora drops its aurora with aurora={false}.`,
-    "Let the product carry the page. Where a generated page puts decoration, put the product: a real screenshot in Hero with Product Showcase, its real objects in the feature illustrations. Not every heading needs centring, and not every section needs a grid of cards.",
+    `Use one decorative background on a site at most. These count: ${list(backgrounds)}, and the blocks drawn on one, ${list(blocks)}. Heroes show their glow only when you pass glow. To end a page with nothing behind it, use Plain Call to Action, or pass aurora={false} to Call to Action with Aurora. ${list(effects)} are decoration too: add each in one place at most, if at all.`,
+    `Let the product carry the page. Where a generated page puts decoration, put the product: a real screenshot in Hero with Product Showcase, its real objects in the feature illustrations. Not every heading needs centring, and not every section needs a grid of cards: ${list(plain)} say what the other blocks of their kind say, with nothing drawn around it.`,
     "Write about this product only: what it does, for whom, and what changes for them. Leave out the words generated pages are full of (seamless, supercharge, unlock, elevate, effortless, next-level, all-in-one) and claims nobody can check (trusted by thousands, loved by teams everywhere).",
   ]
 }

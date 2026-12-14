@@ -48,6 +48,8 @@ export type RegistryEntry = {
   previewHeight?: number
   /** Templates only: every page file and where it lands in a Next.js app. `file` is the first. */
   pages?: TemplatePage[]
+  /** Decoration that people now read as AI-made. Set through decorative(), which also says so in whenToUse; the agent rules count these. */
+  decorative?: boolean
 }
 
 export const componentCategories = [
@@ -128,6 +130,14 @@ const dateNote =
 // What whenToUse goes on to say where gains or money in have a colour.
 const positiveNote = "If your theme defines --positive, such as a green, gains and money in take it."
 
+// What whenToUse says first for decoration: the backgrounds and the effects people now take for a
+// page an AI made. The rules agents get list the same items, so a site keeps to one of them.
+const DECORATIVE =
+  "Decorative, and the kind of effect people now read as AI-made: use it in one place on a site at most."
+
+/** Marks an item as decoration: whenToUse says so first, and the agent rules count it. */
+const decorative = (whenToUse: string) => ({ decorative: true, whenToUse: `${DECORATIVE} ${whenToUse}` })
+
 export const registry: RegistryEntry[] = [
   // ─── Buttons ──────────────────────────────────────────────────────────────
   {
@@ -138,8 +148,9 @@ export const registry: RegistryEntry[] = [
     category: "buttons",
     file: ui("shine-button"),
     example: example("shine-button"),
-    whenToUse:
-      "The single most important action in a hero or pricing card. Use one per view; secondary actions should be plain or outline buttons. Pure CSS, so it also works in React Server Components.",
+    ...decorative(
+      "The single most important action on a site, such as the one in the hero. Every other action should be a plain or outline button. Pure CSS, so it also works in React Server Components."
+    ),
     props: [
       {
         name: "asChild",
@@ -511,8 +522,9 @@ export const registry: RegistryEntry[] = [
     category: "backgrounds",
     file: ui("aurora-background"),
     example: example("aurora-background"),
-    whenToUse:
-      "Behind a hero or a closing call to action, inside a `relative` parent. One per page is plenty. CSS-only and paused for reduced motion.",
+    ...decorative(
+      "Behind a hero or a closing call to action, inside a `relative` parent. CSS-only and paused for reduced motion."
+    ),
     props: [
       { name: "colors", type: "[string, string?, string?]", description: "Up to three CSS colours. Defaults derive from --primary." },
       { name: "intensity", type: "number", default: "0.55", description: "Overall strength, 0 to 1." },
@@ -529,8 +541,9 @@ export const registry: RegistryEntry[] = [
     category: "backgrounds",
     file: ui("grid-background"),
     example: example("grid-background"),
-    whenToUse:
-      "Gives a hero or a feature section structure without adding content. Pair with a strong headline; keep it faint.",
+    ...decorative(
+      "Gives a hero or a feature section structure without adding content. Pair with a strong headline; keep it faint."
+    ),
     props: [
       { name: "variant", type: '"lines" | "dots"', default: '"lines"', description: "Pattern style." },
       { name: "size", type: "number", default: "40", description: "Cell size in px." },
@@ -548,8 +561,9 @@ export const registry: RegistryEntry[] = [
     category: "backgrounds",
     file: ui("noise-background"),
     example: example("noise-background"),
-    whenToUse:
-      "Gives a flat hero, card or call to action a printed, tactile surface without an image. Keep the grain low behind text. Turn off glow to put grain on a background you already have, and turn on animated only for one hero-sized surface per page; the flicker stops for visitors who prefer reduced motion. CSS-only, so it works in Server Components. For moving colour instead of texture, use Aurora Background.",
+    ...decorative(
+      "Gives a flat hero, card or call to action a printed, tactile surface without an image. Keep the grain low behind text. Turn off glow to put grain on a background you already have, and turn on animated only for one hero-sized surface; the flicker stops for visitors who prefer reduced motion. CSS-only, so it works in Server Components. For moving colour instead of texture, use Aurora Background."
+    ),
     props: [
       { name: "grain", type: "number", default: "0.35", description: "Strength of the grain, from 0 to 1." },
       { name: "glow", type: "boolean", default: "true", description: "Soft glows from the theme colour under the grain." },
@@ -566,8 +580,9 @@ export const registry: RegistryEntry[] = [
     category: "backgrounds",
     file: ui("beams-background"),
     example: example("beams-background"),
-    whenToUse:
-      "Lights a hero or a launch announcement with a sense of occasion. Use one per page, behind a short headline; the beams fade at the top and bottom, so the section edges stay clean. The drift stops for visitors who prefer reduced motion, and animated={false} keeps them still for everyone. CSS-only, so it works in Server Components. For a softer wash of colour use Aurora Background; for structure without colour use Grid Background.",
+    ...decorative(
+      "Lights a hero or a launch announcement with a sense of occasion. Put it behind a short headline; the beams fade at the top and bottom, so the section edges stay clean. The drift stops for visitors who prefer reduced motion, and animated={false} keeps them still for everyone. CSS-only, so it works in Server Components. For a softer wash of colour use Aurora Background; for structure without colour use Grid Background."
+    ),
     props: [
       { name: "count", type: "number", default: "7", description: "How many beams." },
       { name: "angle", type: "number", default: "14", description: "Tilt of the beams, in degrees." },
@@ -585,8 +600,9 @@ export const registry: RegistryEntry[] = [
     file: ui("mesh-gradient"),
     example: example("mesh-gradient"),
     uses: ["shader-background"],
-    whenToUse:
-      "A rich, moving backdrop for one hero or call-to-action panel per page. Wrap the content in it and keep text on a calm area or on a soft scrim of the background colour. The server renders the same colours as a CSS gradient, and that gradient stays where WebGL is missing. The flow pauses off screen and holds still for visitors who prefer reduced motion. Pass two to five colours to leave the theme palette. For a backdrop that text can sit on anywhere, use Contour Background; for one strong colour under text-primary-foreground, use Silk Background; for a CSS-only wash that also works in Server Components, use Aurora Background.",
+    ...decorative(
+      "A rich, moving backdrop for one hero or call-to-action panel. Wrap the content in it and keep text on a calm area or on a soft scrim of the background colour. The server renders the same colours as a CSS gradient, and that gradient stays where WebGL is missing. The flow pauses off screen and holds still for visitors who prefer reduced motion. Pass two to five colours to leave the theme palette. For a backdrop that text can sit on anywhere, use Contour Background; for one strong colour under text-primary-foreground, use Silk Background; for a CSS-only wash that also works in Server Components, use Aurora Background."
+    ),
     props: [
       {
         name: "colors",
@@ -610,8 +626,9 @@ export const registry: RegistryEntry[] = [
     file: ui("dither-background"),
     example: example("dither-background"),
     uses: ["shader-background"],
-    whenToUse:
-      "A retro, print-like texture behind one hero or section break per page, the crisp counterpart to Mesh Gradient. Wrap the content in it. The dots are a light tint of --primary over --background, so foreground text stays readable on top. Each cell is pixelSize CSS pixels, snapped to whole device pixels, so it stays a sharp square at any pixel ratio or zoom. The server renders an even pattern of the same dots in CSS, and that pattern stays where WebGL is missing. The field pauses off screen and holds still for visitors who prefer reduced motion. For soft, flowing colour use Mesh Gradient; for fine lines in place of dots, use Contour Background; for dots that move only when the visitor does, use Ripple Grid; for a static dot grid that works in Server Components, use Grid Background.",
+    ...decorative(
+      "A retro, print-like texture behind one hero or section break, the crisp counterpart to Mesh Gradient. Wrap the content in it. The dots are a light tint of --primary over --background, so foreground text stays readable on top. Each cell is pixelSize CSS pixels, snapped to whole device pixels, so it stays a sharp square at any pixel ratio or zoom. The server renders an even pattern of the same dots in CSS, and that pattern stays where WebGL is missing. The field pauses off screen and holds still for visitors who prefer reduced motion. For soft, flowing colour use Mesh Gradient; for fine lines in place of dots, use Contour Background; for dots that move only when the visitor does, use Ripple Grid; for a static dot grid that works in Server Components, use Grid Background."
+    ),
     props: [
       { name: "pixelSize", type: "number", default: "3", description: "CSS pixels per dither cell. Cells snap to whole device pixels, so they stay square and sharp." },
       { name: "speed", type: "number", default: "1", description: "How fast the field moves. 0 holds it still." },
@@ -630,8 +647,9 @@ export const registry: RegistryEntry[] = [
     category: "backgrounds",
     file: ui("shader-background"),
     example: example("shader-background"),
-    whenToUse:
-      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, draws as finely as the screen does, up to two dots a CSS pixel, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, keep text on a calm area and use one per page. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour, Dither Background for crisp dots, Contour Background for map lines, Silk Background for folds of cloth or Ripple Grid for dots that answer the pointer. For CSS only, use Aurora Background.",
+    ...decorative(
+      "For a picture no ready-made background draws, when you can write a little GLSL. You write vec3 paint(vec2 p), the colour at a point, and the component does the rest. It reads theme colours, draws as finely as the screen does, up to two dots a CSS pixel, pauses off screen and in hidden tabs, draws one still frame for visitors who prefer reduced motion and recovers a lost WebGL context. Wrap the content in it, and keep text on a calm area. Pass fallback CSS that looks like the first frame: the server renders it, the canvas fades in over it, and it stays where WebGL is missing. A shader that does not compile leaves the fallback and logs the reason in development. If you would rather not write GLSL, use Mesh Gradient for soft colour, Dither Background for crisp dots, Contour Background for map lines, Silk Background for folds of cloth or Ripple Grid for dots that answer the pointer. For CSS only, use Aurora Background."
+    ),
     props: [
       {
         name: "paint",
@@ -664,8 +682,9 @@ export const registry: RegistryEntry[] = [
     file: ui("contour-background"),
     example: example("contour-background"),
     uses: ["shader-background"],
-    whenToUse:
-      "A calm, precise backdrop for one hero or section per page, at home with maps, travel, planning and data. Wrap the content in it and set the text in text-foreground, which reads at 4.5:1 or better on every line; muted text does not. The server renders the lines as rings in CSS, the hills rise out of them once, and the rings stay where WebGL is missing. The land pauses off screen and holds still for visitors who prefer reduced motion. For straight lines that stay still and work in Server Components, use Grid Background; for soft, flowing colour, use Mesh Gradient.",
+    ...decorative(
+      "A calm, precise backdrop for one hero or section, at home with maps, travel, planning and data. Wrap the content in it and set the text in text-foreground, which reads at 4.5:1 or better on every line; muted text does not. The server renders the lines as rings in CSS, the hills rise out of them once, and the rings stay where WebGL is missing. The land pauses off screen and holds still for visitors who prefer reduced motion. For straight lines that stay still and work in Server Components, use Grid Background; for soft, flowing colour, use Mesh Gradient."
+    ),
     props: [
       { name: "spacing", type: "number", default: "26", description: "CSS pixels between lines, about: steep ground draws them closer, flat ground further apart." },
       { name: "speed", type: "number", default: "1", description: "How fast the land drifts. 0 holds it still." },
@@ -685,8 +704,9 @@ export const registry: RegistryEntry[] = [
     file: ui("silk-background"),
     example: example("silk-background"),
     uses: ["shader-background"],
-    whenToUse:
-      "The one panel a page is remembered by: a closing call to action, a hero or the top plan. Wrap the content in it and set the text in text-primary-foreground. The cloth takes its hue from --primary and is deep under light text and pale under dark, so that text reads on all of it, at 4.5:1 or better in FreeUI's theme and in each of shadcn/ui's. With colors of your own, check that the text reads on each of them. The cloth is strong, so use one per page. The server renders the same folds as a CSS gradient, the draught bends them, and the gradient stays where WebGL is missing. The cloth pauses off screen and holds still for visitors who prefer reduced motion. For soft colour under text in text-foreground, use Mesh Gradient.",
+    ...decorative(
+      "The one panel a page is remembered by: a closing call to action, a hero or the top plan. Wrap the content in it and set the text in text-primary-foreground. The cloth takes its hue from --primary and is deep under light text and pale under dark, so that text reads on all of it, at 4.5:1 or better in FreeUI's theme and in each of shadcn/ui's. With colors of your own, check that the text reads on each of them. The server renders the same folds as a CSS gradient, the draught bends them, and the gradient stays where WebGL is missing. The cloth pauses off screen and holds still for visitors who prefer reduced motion. For soft colour under text in text-foreground, use Mesh Gradient."
+    ),
     props: [
       {
         name: "colors",
@@ -710,8 +730,9 @@ export const registry: RegistryEntry[] = [
     file: ui("ripple-grid"),
     example: example("ripple-grid"),
     uses: ["shader-background"],
-    whenToUse:
-      "For a hero or an empty canvas that should respond to the visitor without moving by itself. At rest it is a quiet grid and nothing runs. Wrap the content in it: links and fields work as usual, and on a touch screen a press sends out a ring and the page still scrolls. The rings are decoration, so let nothing depend on them: keyboard users, visitors who prefer reduced motion and browsers without WebGL see the still grid. Set the text in text-foreground, which reads at 4.5:1 or better while a ring passes. For dots that never move and work in Server Components, use Grid Background; for a field that moves by itself, use Dither Background.",
+    ...decorative(
+      "For a hero or an empty canvas that should respond to the visitor without moving by itself. At rest it is a quiet grid and nothing runs. Wrap the content in it: links and fields work as usual, and on a touch screen a press sends out a ring and the page still scrolls. The rings are decoration, so let nothing depend on them: keyboard users, visitors who prefer reduced motion and browsers without WebGL see the still grid. Set the text in text-foreground, which reads at 4.5:1 or better while a ring passes. For dots that never move and work in Server Components, use Grid Background; for a field that moves by itself, use Dither Background."
+    ),
     props: [
       { name: "gap", type: "number", default: "20", description: "CSS pixels from one dot to the next." },
       { name: "dotSize", type: "number", default: "2", description: "CSS pixels across a dot at rest. A ring grows dots to as much as three times this." },
@@ -732,8 +753,9 @@ export const registry: RegistryEntry[] = [
     category: "cards",
     file: ui("spotlight-card"),
     example: example("spotlight-card"),
-    whenToUse:
-      "Feature grids and bento layouts where cards are interactive or link somewhere. The light follows the pointer through CSS variables, so it never re-renders React.",
+    ...decorative(
+      "Feature grids and bento layouts where cards are interactive or link somewhere. The light follows the pointer through CSS variables, so it never re-renders React."
+    ),
     props: [
       { name: "radius", type: "number", default: "360", description: "Radius of the light in px." },
       { name: "color", type: "string", default: '"var(--primary)"', description: "Any CSS colour." },
@@ -752,8 +774,9 @@ export const registry: RegistryEntry[] = [
     file: ui("tilt-card"),
     example: example("tilt-card"),
     dependencies: ["motion"],
-    whenToUse:
-      "One or two showcase objects: a pricing pass, a product card, an app icon, a book cover. Too many tilting cards on one page feels restless; for a grid of features prefer Spotlight Card. Mouse only: touch screens and reduced motion get a still card.",
+    ...decorative(
+      "One or two showcase objects: a pricing pass, a product card, an app icon, a book cover. Too many tilting cards on one page feels restless; for a grid of features prefer Spotlight Card. Mouse only: touch screens and reduced motion get a still card."
+    ),
     props: [
       { name: "maxTilt", type: "number", default: "8", description: "Most the card leans at its edges, in degrees." },
       { name: "glare", type: "boolean", default: "true", description: "A soft highlight that follows the cursor." },
@@ -949,8 +972,9 @@ export const registry: RegistryEntry[] = [
     category: "pointer",
     file: ui("glow-border"),
     example: example("glow-border"),
-    whenToUse:
-      "A row or grid of feature, pricing or integration cards on a marketing page, where a quiet response to the mouse makes the cards feel alive. The light is only on the border and follows the pointer even just outside the card, so neighbouring cards light their nearest edges together; radius sets how far it reaches. It renders a card (bg-card, rounded-xl, a 1px border), so add padding and layout with className, and set borderWidth if you thicken the border. Touch and keyboard users see a plain border, and reduced motion drops the fade. Use one row of these per page; for a single call-to-action button, use Shine Button.",
+    ...decorative(
+      "A row or grid of feature, pricing or integration cards on a marketing page, where a quiet response to the mouse makes the cards feel alive. The light is only on the border and follows the pointer even just outside the card, so neighbouring cards light their nearest edges together; radius sets how far it reaches. It renders a card (bg-card, rounded-xl, a 1px border), so add padding and layout with className, and set borderWidth if you thicken the border. Touch and keyboard users see a plain border, and reduced motion drops the fade. Use one row of these; for a single call-to-action button, use Shine Button."
+    ),
     props: [
       { name: "radius", type: "number", default: "160", description: "How far from the pointer the border lights up, in px." },
       { name: "borderWidth", type: "number", default: "1", description: "The border's width in px. The highlight follows it." },
@@ -2486,6 +2510,27 @@ useHotkeys(
 
   // ─── Blocks ───────────────────────────────────────────────────────────────
   {
+    name: "navbar-plain",
+    kind: "block",
+    title: "Plain Navbar",
+    description:
+      "A navigation bar that stays a bar: the name, a row of links and one action on a ruled line, with a Menu button that lists the links on small screens.",
+    category: "navigation",
+    file: block("navbar-plain"),
+    example: example("navbar-plain"),
+    whenToUse:
+      "The top of any site, when the bar should not draw attention to itself: a portfolio, a studio, docs, or a product site that keeps to its own look. It takes the same brand, links, signIn and cta as Floating Navbar, so either can replace the other. Keep it to five links or fewer. sticky keeps it at the top of the window and gives html the scroll padding that anchor links need; without it the bar scrolls away with the page. On small screens a Menu button lists the links under the bar, and the list closes on Escape, on a click or focus outside it and when the screen widens. Prefer Floating Navbar when the bar should change as the page scrolls.",
+    props: [
+      { name: "brand", type: "{ label: string; href: string }", description: "The name; links home." },
+      { name: "logo", type: "ReactNode", description: "A mark before the name, about 20px square." },
+      { name: "links", type: "{ label: string; href: string }[]", description: "Main navigation links." },
+      { name: "signIn", type: "{ label: string; href: string } | null", description: "Quiet link before the main action. null hides it." },
+      { name: "cta", type: "{ label: string; href: string } | null", description: "The main action, a plain button. null hides it." },
+      { name: "sticky", type: "boolean", default: "false", description: "Keep the bar at the top of the window as the page scrolls." },
+    ],
+    tags: ["header", "navigation", "plain", "mobile-menu"],
+  },
+  {
     name: "navbar-floating",
     kind: "block",
     title: "Floating Navbar",
@@ -2497,7 +2542,7 @@ useHotkeys(
     dependencies: ["motion"],
     uses: ["shine-button"],
     whenToUse:
-      "The top of a marketing site, above the hero. Keep it to five links or fewer plus one main action. It follows the window, or the nearest scrolling container if it sits inside one. It sets scroll-padding-top on html to 5rem, its height plus a small gap, so anchor links and keyboard focus land below the bar instead of under it. Sections need no scroll margin of their own. Inside a scrolling container, give that container scroll-pt-20. The menu closes on Escape, on a click or focus outside it and when the screen widens.",
+      "The top of a marketing site, above the hero. Keep it to five links or fewer plus one main action. It follows the window, or the nearest scrolling container if it sits inside one. It sets scroll-padding-top on html to 5rem, its height plus a small gap, so anchor links and keyboard focus land below the bar instead of under it. Sections need no scroll margin of their own. Inside a scrolling container, give that container scroll-pt-20. The menu closes on Escape, on a click or focus outside it and when the screen widens. For a bar that stays a bar, with the same props, use Plain Navbar.",
     props: [
       { name: "brand", type: "{ label: string; href: string }", description: "Name next to the mark; links home." },
       { name: "links", type: "{ label: string; href: string }[]", description: "Main navigation links." },
@@ -2567,7 +2612,7 @@ useHotkeys(
     example: example("hero-prompt"),
     uses: ["text-shimmer", "typewriter-text"],
     whenToUse:
-      "AI products and anything that starts from a sentence: the first thing a visitor does is type. Pass action to send the text to a page as ?prompt=, or onSubmit to handle it yourself; with neither, it shows a demo status line. Enter sends, Shift+Enter adds a line, and an input method that is still composing (Chinese, Japanese) never sends early.",
+      "AI products and anything that starts from a sentence: the first thing a visitor does is type. Pass action to send the text to a page as ?prompt=, or onSubmit to handle it yourself; with neither, it shows a demo status line. Enter sends, Shift+Enter adds a line, and an input method that is still composing (Chinese, Japanese) never sends early. align=\"start\" sets the words along the left edge with the box beside them on wide screens, which reads less like a template than a centred stack.",
     props: [
       { name: "title", type: "string", description: "Headline, ideally a question." },
       { name: "description", type: "string", description: "One or two sentences under it." },
@@ -2577,6 +2622,7 @@ useHotkeys(
       { name: "onSubmit", type: "(prompt: string) => void", description: "Handle the text yourself instead." },
       { name: "submitLabel", type: "string", default: '"Write the plan"', description: "Accessible name of the send button." },
       { name: "note", type: "string", description: "Small print under the suggestions." },
+      { name: "align", type: '"center" | "start"', default: '"center"', description: "Words centred over the box, or along the left edge with the box beside them on wide screens." },
       { name: "glow", type: "boolean", default: "false", description: "A wash of the primary colour behind the top." },
     ],
     tags: ["ai", "prompt", "landing", "input"],
@@ -2634,6 +2680,27 @@ useHotkeys(
     tags: ["studio", "agency", "portfolio", "editorial", "typography", "above-the-fold"],
   },
   {
+    name: "customers-sentence",
+    kind: "block",
+    title: "Customers in a Sentence",
+    description:
+      "Customers named in one sentence where a logo strip would go, such as \"Launch teams at A, B and C plan their launches in Kite.\"",
+    category: "logos",
+    file: block("customers-sentence"),
+    example: example("customers-sentence"),
+    whenToUse:
+      "Under the hero, to say who uses the product without a strip of logos, and only with customers who agreed to be named. Three to six names read best, and a name can link to its case study. They are joined as the locale writes a list. Until you pass customers it shows placeholders that say so; with no real customers yet, leave it out rather than invent some. Prefer Logo Marquee when people would know the customers by their logos.",
+    props: [
+      { name: "before", type: "string", description: "The words before the names." },
+      { name: "customers", type: "{ name: string; href?: string }[]", description: "The customers, in the order they are named. href links a name, such as to its case study. Defaults to placeholders." },
+      { name: "after", type: "string", description: "The words after the names, with the full stop." },
+      { name: "locale", type: "string", default: '"en-US"', description: "The language the names are joined in, with Intl.ListFormat." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["social-proof", "customers", "plain", "typography"],
+  },
+  {
     name: "logo-marquee",
     kind: "block",
     title: "Logo Marquee",
@@ -2643,12 +2710,32 @@ useHotkeys(
     example: example("logo-marquee"),
     uses: ["marquee"],
     whenToUse:
-      "Directly under the hero, to show who already uses the product, and only with logos of customers who agreed to be named (monochrome works best). Until you pass logos it shows placeholders that say so; with no real customers yet, leave the strip out rather than invent some.",
+      "Directly under the hero, to show who already uses the product, and only with logos of customers who agreed to be named (monochrome works best). Until you pass logos it shows placeholders that say so; with no real customers yet, leave the strip out rather than invent some. To name customers in words instead, use Customers in a Sentence.",
     props: [
       { name: "title", type: "string", description: "Line above the logos." },
       { name: "logos", type: "{ name: string; glyph: string }[]", description: "Name plus SVG path data in a 24×24 box. Defaults to placeholders." },
     ],
     tags: ["social-proof", "customers"],
+  },
+  {
+    name: "features-list",
+    kind: "block",
+    title: "Features List",
+    description:
+      "What a product does in words only: the heading on the left, and the features on the right in ruled pairs of a short title and a sentence.",
+    category: "features",
+    file: block("features-list"),
+    example: example("features-list"),
+    whenToUse:
+      "Four to eight capabilities that each fit a title and a sentence, when a picture for each would be invented rather than a screenshot of the product. No icons and no cards, so it sits quietly between sections that carry pictures. Title each by what changes for the reader rather than by the feature's name. Phones get one column. Prefer Features with Tabs when each feature has a real screenshot, and Services List for what a studio offers.",
+    props: [
+      { name: "title", type: "string", description: "Section heading." },
+      { name: "description", type: "string", description: "Line under the heading. Empty hides it." },
+      { name: "features", type: "{ title: string; description: string }[]", description: "The features, in reading order. Titles are unique." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["features", "list", "plain", "text"],
   },
   {
     name: "features-bento",
@@ -2661,7 +2748,7 @@ useHotkeys(
     dependencies: ["motion"],
     uses: ["marquee", "number-ticker", "spotlight-card", "text-shimmer"],
     whenToUse:
-      "Explaining three to five capabilities after the hero. Edit the illustrations to show your product's real objects: tasks, numbers, messages, integrations.",
+      "Explaining three to five capabilities after the hero. Edit the illustrations to show your product's real objects: tasks, numbers, messages, integrations. When you have no real objects to draw, Features List says the same in words.",
     props: [
       { name: "title", type: "string", description: "Section heading." },
       { name: "description", type: "string", description: "Line under the heading." },
@@ -2744,6 +2831,29 @@ useHotkeys(
     tags: ["services", "studio", "agency", "freelance", "disclosure", "accordion", "editorial"],
   },
   {
+    name: "stats-row",
+    kind: "block",
+    title: "Stats Row",
+    description: "Figures set still in a ruled row, each with what it counts and where it comes from.",
+    category: "stats",
+    file: block("stats-row"),
+    example: example("stats-row"),
+    whenToUse:
+      "Proof in numbers when you have two to four figures you can back up, and would rather they were read than watched: nothing rolls or counts up. Write each value as it should read, such as \"1 in 12\" or \"3 days\", and say in source where it comes from. The sample figures are about a made-up product; without real ones, leave the section out. Prefer Stats with Ticker when the count itself is the moment.",
+    props: [
+      { name: "title", type: "string", description: "Section heading. Empty leaves it out with the description." },
+      { name: "description", type: "string", description: "Line under the heading." },
+      {
+        name: "stats",
+        type: "{ value: string; label: string; source?: string }[]",
+        description: "The figures, as they should read. source says where each comes from. Labels are unique.",
+      },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["stats", "numbers", "social-proof", "plain"],
+  },
+  {
     name: "stats-ticker",
     kind: "block",
     title: "Stats with Ticker",
@@ -2753,7 +2863,7 @@ useHotkeys(
     example: example("stats-ticker"),
     uses: ["number-ticker"],
     whenToUse:
-      "Proof in numbers between features and testimonials: customers, uptime, time saved. Use real, checkable figures, three or four of them; a caption under each says where it comes from. Percentages use { style: \"percent\" } with values from 0 to 1.",
+      "Proof in numbers between features and testimonials: customers, uptime, time saved. Use real, checkable figures, three or four of them; a caption under each says where it comes from. Percentages use { style: \"percent\" } with values from 0 to 1. For figures that stand still and say where they come from, use Stats Row.",
     props: [
       { name: "title", type: "string", description: "Section heading." },
       { name: "description", type: "string", description: "Line under the heading." },
@@ -2767,6 +2877,26 @@ useHotkeys(
     tags: ["stats", "numbers", "social-proof"],
   },
   {
+    name: "testimonial-quote",
+    kind: "block",
+    title: "Testimonial Quote",
+    description: "One quote set large under a ruled line, with the person who said it beneath.",
+    category: "testimonials",
+    file: block("testimonial-quote"),
+    example: example("testimonial-quote"),
+    whenToUse:
+      "When you have one strong quote from a named person who agreed to be quoted: alone and large, it is read, where a wall of them is skimmed. Keep it under forty words. The sample quote is about a made-up product and shows initials; give a real one the person's photo. Without a real quote, leave it out. Prefer Testimonials Wall for six or more short quotes.",
+    props: [
+      { name: "quote", type: "string", description: "The quote, without quotation marks." },
+      { name: "name", type: "string", description: "Who said it." },
+      { name: "role", type: "string", description: "Their role and company." },
+      { name: "image", type: "string", description: "Photo URL. Without one, or while it loads, the initials are shown." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["social-proof", "quote", "testimonial", "plain"],
+  },
+  {
     name: "testimonials-wall",
     kind: "block",
     title: "Testimonials Wall",
@@ -2776,7 +2906,7 @@ useHotkeys(
     example: example("testimonials-wall"),
     uses: ["marquee"],
     whenToUse:
-      "When you have six or more short quotes from named people who agreed to be quoted. Fewer than that reads better as a static grid, and none reads better than invented ones. The sample quotes are about a made-up product and show initials; give each real quote the person's photo. Phones get a single column with every quote.",
+      "When you have six or more short quotes from named people who agreed to be quoted. One strong quote reads better alone, in Testimonial Quote, and none reads better than invented ones. The sample quotes are about a made-up product and show initials; give each real quote the person's photo. Phones get a single column with every quote.",
     props: [
       { name: "title", type: "string", description: "Section heading." },
       { name: "description", type: "string", description: "Line under the heading." },
@@ -4045,6 +4175,33 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     previewHeight: 800,
   },
   {
+    name: "cta-plain",
+    kind: "block",
+    title: "Plain Call to Action",
+    description:
+      "A closing call to action with nothing behind it: a ruled line, the heading and a sentence on the left, and the buttons on the right.",
+    category: "cta",
+    file: block("cta-plain"),
+    example: example("cta-plain"),
+    whenToUse:
+      "The last section before the footer, repeating the page's main action in one sentence. It draws nothing behind itself, so it fits any page, including one whose decoration is elsewhere. One action leads, with a quieter link beside it. When two are ways to the same thing and neither should lead, such as the two app stores, pass them as actions instead. Works in Server Components. Prefer Call to Action with Aurora only when the ending is the site's one decoration.",
+    props: [
+      { name: "title", type: "string", description: "Heading." },
+      { name: "description", type: "string", description: "Supporting line. Empty hides it." },
+      { name: "primaryAction", type: "{ label: string; href: string }", description: "The main button." },
+      { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "Text link. null hides it." },
+      {
+        name: "actions",
+        type: "{ label: string; href: string; hint?: string; icon?: ReactNode }[]",
+        description:
+          "Buttons of the same size and weight, in place of primaryAction and secondaryAction. hint is a small line above the label, such as \"Download for iOS\" over \"App Store\".",
+      },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["cta", "conversion", "plain", "app store"],
+  },
+  {
     name: "cta-aurora",
     kind: "block",
     title: "Call to Action with Aurora",
@@ -4055,7 +4212,7 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     dependencies: ["motion"],
     uses: ["aurora-background", "magnetic", "shine-button"],
     whenToUse:
-      "The last section before the footer, repeating the page's main action in one sentence. One action should lead, with a quieter link beside it. When two are ways to the same thing and neither should lead, such as the two app stores, pass them as actions instead. The aurora is a decorative background, and a site has one at most: pass aurora={false} for a plain panel when the page has its decoration elsewhere, or none.",
+      "The last section before the footer, repeating the page's main action in one sentence. One action should lead, with a quieter link beside it. When two are ways to the same thing and neither should lead, such as the two app stores, pass them as actions instead. The aurora is a decorative background, and a site has one at most: for an ending with nothing behind it, use Plain Call to Action, or pass aurora={false} for a plain panel.",
     props: [
       { name: "title", type: "string", description: "Heading." },
       { name: "description", type: "string", description: "Supporting line." },
@@ -4133,18 +4290,15 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     uses: [
       "navbar-floating",
       "hero-showcase",
-      "logo-marquee",
-      "features-bento",
-      "stats-ticker",
-      "testimonials-wall",
+      "features-list",
       "pricing-toggle",
       "faq-accordion",
-      "cta-aurora",
+      "cta-plain",
       "footer-columns",
       "not-found-scramble",
     ],
     whenToUse:
-      "Starting a product site from nothing in a Next.js App Router project. One command writes app/page.tsx and app/not-found.tsx (the CLI asks before replacing your page) and installs every block into components/. Then replace Kite's copy section by section; the navigation already links to #features, #customers, #pricing and #faq.",
+      "Starting a product site from nothing in a Next.js App Router project. One command writes app/page.tsx and app/not-found.tsx (the CLI asks before replacing your page) and installs every block into components/. The hero sets its words along the left edge over a window for your product: put a real screenshot in it, then replace Kite's copy section by section. The navigation already links to #features, #pricing and #faq. There are no customers, figures or quotes until you have real ones; then Customers in a Sentence goes under the hero and Testimonial Quote after the features.",
     tags: ["landing", "saas", "template", "nextjs"],
   },
   {
@@ -4152,7 +4306,7 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     kind: "template",
     title: "AI Product Page",
     description:
-      "A landing page for an AI product built around a prompt box: features one tab at a time, results, pricing and a matching not-found page.",
+      "A landing page for an AI product built around a prompt box beside its headline: features one tab at a time, pricing, questions and a matching not-found page.",
     category: "landing",
     file: templatePage("ai-product", "page"),
     pages: [
@@ -4163,18 +4317,15 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     uses: [
       "navbar-floating",
       "hero-prompt",
-      "logo-marquee",
       "features-tabs",
-      "stats-ticker",
-      "testimonials-wall",
       "pricing-toggle",
       "faq-accordion",
-      "cta-aurora",
+      "cta-plain",
       "footer-columns",
       "not-found-scramble",
     ],
     whenToUse:
-      "Starting the site for an AI product or feature, where trying it is the pitch. The hero is a prompt box that types example requests and answers on its own until you give Hero Prompt an action URL (the request arrives as ?prompt=) or an onSubmit handler from a client component. One command writes app/page.tsx and app/not-found.tsx and installs every block. The FAQ starts with what people ask about AI first, such as training on their data and changes made without approval; keep the questions and write your own answers. For a product that is not AI-first, SaaS Landing Page leads with a product picture instead.",
+      "Starting the site for an AI product or feature, where trying it is the pitch. The hero is a prompt box that types example requests and answers on its own until you give Hero Prompt an action URL (the request arrives as ?prompt=) or an onSubmit handler from a client component. One command writes app/page.tsx and app/not-found.tsx and installs every block. There are no customers, figures or quotes until you have real ones. The FAQ starts with what people ask about AI first, such as training on their data and changes made without approval; keep the questions and write your own answers. For a product that is not AI-first, SaaS Landing Page leads with a product picture instead.",
     tags: ["landing", "ai", "template", "nextjs", "prompt"],
   },
   {
@@ -4182,7 +4333,7 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     kind: "template",
     title: "Event",
     description:
-      "The site of a conference or launch event: a hero on a dither field, the speakers, a schedule by day and track, tickets side by side, questions and a matching not-found page.",
+      "The site of a conference or launch event: its name set as large as a poster with when and where under it, the speakers, a schedule by day and track, tickets side by side, questions and a matching not-found page.",
     category: "landing",
     file: templatePage("event", "page"),
     pages: [
@@ -4192,19 +4343,16 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     example: example("event"),
     uses: [
       "navbar-floating",
-      "dither-background",
-      "hero-grid",
-      "stats-ticker",
+      "hero-statement",
       "team-grid",
       "event-schedule",
       "comparison-table",
       "faq-accordion",
-      "cta-aurora",
+      "cta-plain",
       "footer-columns",
-      "not-found-scramble",
     ],
     whenToUse:
-      "The site for a conference, a summit or a launch event with talks over one or more days. One command writes app/page.tsx and app/not-found.tsx and installs ten blocks and Dither Background. The programme lives in DAYS at the top of the page. The speaker grid, the speaker count and the session and track numbers are read from it, so a change to the schedule shows up everywhere. Tickets compare what each one includes, with one ticket at a time on phones; point each cta at your checkout. The navigation links to #speakers, #schedule, #tickets and #faq. For a single talk or a webinar, a hero and Waitlist Sign-up are enough.",
+      "The site for a conference, a summit or a launch event with talks over one or more days. One command writes app/page.tsx and app/not-found.tsx and installs eight blocks. The programme lives in DAYS at the top of the page. The speaker grid and the session and track numbers under the event's name are read from it, so a change to the schedule shows up everywhere. Tickets compare what each one includes, with one ticket at a time on phones; point each cta at your checkout. The navigation links to #speakers, #schedule, #tickets and #faq. For a single talk or a webinar, a hero and Waitlist Sign-up are enough.",
     tags: ["event", "conference", "summit", "schedule", "tickets", "template", "nextjs"],
   },
   {
@@ -4240,7 +4388,7 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     kind: "template",
     title: "Portfolio",
     description:
-      "A one-page portfolio for a designer, developer or studio: selected work in a bento gallery, kind words, how you work, writing and a contact form.",
+      "One person's portfolio on a single page: what you do in one sentence set large, the work as large pictures, how you work, writing and a contact form.",
     category: "landing",
     file: templatePage("portfolio", "page"),
     pages: [
@@ -4249,21 +4397,17 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     ],
     example: example("portfolio"),
     uses: [
-      "navbar-floating",
-      "hero-grid",
-      "logo-marquee",
-      "bento-gallery",
-      "stats-ticker",
-      "testimonials-wall",
-      "faq-accordion",
+      "navbar-plain",
+      "hero-statement",
+      "work-grid",
+      "features-list",
       "blog-cards",
       "contact-form",
       "footer-columns",
-      "not-found-scramble",
     ],
     whenToUse:
-      "A personal or studio site whose job is to show the work and start a conversation. One command writes app/page.tsx and app/not-found.tsx and installs eleven blocks. Put your project images in the gallery's media, choosing each span by the image's shape (normal and large tiles are 4:3, wide about 11:4, tall about 2:3), then replace the copy section by section. Connect Contact Form's onSend to your inbox. For a product rather than a person, start from SaaS Landing Page; for a studio with case studies, from Studio.",
-    tags: ["portfolio", "personal", "designer", "template", "nextjs"],
+      "A designer's or developer's own site, whose job is to show the work and start a conversation. One command writes app/page.tsx and app/not-found.tsx and installs seven blocks. Put your projects in PROJECTS at the top of the page, the best first, with a photo of the work and an href to where its story is told. Then say how you work, list what you have written and connect Contact Form's onSend to your inbox. It has no logos, figures or quotes: the work is the proof. For a product rather than a person, start from SaaS Landing Page; for a studio with a page for each project, from Studio.",
+    tags: ["portfolio", "personal", "designer", "editorial", "template", "nextjs"],
   },
   {
     name: "studio",
