@@ -48,9 +48,11 @@ export function HeroShowcase({
   const containerRef = React.useRef<HTMLElement | null>(null)
   const reduce = useReducedMotion()
 
-  // Must run before useScroll's own layout effect reads the container.
+  // Must run before useScroll's own layout effect reads the container. With no scrolling ancestor it
+  // is the page's own scroller, which Motion follows through the window; left empty, Motion waits for
+  // the ref forever and the window never settles flat.
   React.useLayoutEffect(() => {
-    containerRef.current = getScrollParent(sectionRef.current)
+    containerRef.current = getScrollParent(sectionRef.current) ?? (document.scrollingElement as HTMLElement | null)
   }, [])
 
   const { scrollYProgress } = useScroll({
