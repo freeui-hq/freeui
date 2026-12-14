@@ -7,8 +7,10 @@ export type PageRecipe = {
   title: string
   /** What the page is for, in one sentence. */
   description: string
-  /** Blocks by install name, top to bottom. */
+  /** Blocks by install name, top to bottom. Proof blocks keep their place but go in only with the real thing. */
   blocks: string[]
+  /** Props a block needs on this page, written as JSX, where its defaults do not suit it. */
+  props?: Record<string, string>
   /** Components that go with them, by install name. */
   components?: string[]
   /** A template that already is this page, when there is one. */
@@ -16,6 +18,27 @@ export type PageRecipe = {
   /** What to change first. */
   notes: string
 }
+
+/**
+ * Blocks that show proof, and what each needs before it goes on a page. Invented logos, figures and
+ * quotes are what make a page read as generated, so without the real thing the block stays out.
+ */
+export const proofBlocks: Record<string, string> = {
+  "logo-marquee": "logos of customers who agreed to be named",
+  "stats-ticker": "figures you can back up",
+  "testimonials-wall": "quotes from named people who agreed to be quoted",
+}
+
+export const isProof = (block: string) => Object.hasOwn(proofBlocks, block)
+
+/** What one install command adds: every block but the proof, which waits for the real thing. */
+export const installNames = (recipe: PageRecipe) => [
+  ...recipe.blocks.filter((block) => !isProof(block)),
+  ...(recipe.components ?? []),
+]
+
+// A closing call to action on a plain panel: the aurora is a page's one decorative background at most.
+const PLAIN_ENDING = { "cta-aurora": "aurora={false}" }
 
 export const recipes: PageRecipe[] = [
   {
@@ -34,8 +57,10 @@ export const recipes: PageRecipe[] = [
       "cta-aurora",
       "footer-columns",
     ],
+    props: { "hero-showcase": 'align="start"', ...PLAIN_ENDING },
     template: "saas-landing",
-    notes: "Start from the template. Put a screenshot of your product inside Hero Showcase (its children), then replace the copy section by section.",
+    notes:
+      "Put a real screenshot of your product inside Hero Showcase (its children): the product is the argument, so it goes where a generated page puts decoration. Then replace the copy section by section, and take Features Bento's illustrations from your product's own objects.",
   },
   {
     id: "ai-product",
@@ -53,8 +78,9 @@ export const recipes: PageRecipe[] = [
       "cta-aurora",
       "footer-columns",
     ],
+    props: PLAIN_ENDING,
     template: "ai-product",
-    notes: "Give Hero Prompt an action URL or an onSubmit handler so the prompt reaches your product. Keep the FAQ's questions about data and approvals.",
+    notes: "Give Hero Prompt an action URL or an onSubmit handler so the prompt reaches your product, and write its examples and suggestions from what your users really ask. Keep the FAQ's questions about data and approvals.",
   },
   {
     id: "mobile-app",
@@ -70,6 +96,7 @@ export const recipes: PageRecipe[] = [
       "cta-aurora",
       "footer-columns",
     ],
+    props: PLAIN_ENDING,
     template: "mobile-app",
     notes:
       "Start from the template and put your store links in APP_STORE and GOOGLE_PLAY at the top of app/page.tsx; the hero and the closing call to action share them. The phone screens and feature pictures are drawn in code, so swap each for a screenshot of your app. Scroll Story carries the five features with a pinned picture beside each; Features with Tabs fits three tabs on a phone, so it holds the setup steps.",
@@ -89,9 +116,10 @@ export const recipes: PageRecipe[] = [
       "cta-aurora",
       "footer-columns",
     ],
+    props: PLAIN_ENDING,
     template: "event",
     notes:
-      "Start from the template. Its sessions live in one list of days at the top of app/page.tsx, and the speakers and the numbers are worked out from that list, so edit the sessions first. Tickets use Comparison Table so each tier lists what it includes; point the ticket links at your checkout. Dither Background sits behind the hero; take it out for a plain one.",
+      "Start from the template. Its sessions live in one list of days at the top of app/page.tsx, and the speakers and the numbers are worked out from that list, so edit the sessions first. Tickets use Comparison Table so each tier lists what it includes; point the ticket links at your checkout. Dither Background sits behind the hero, so keep every other section plain, or take it out for a plain hero.",
   },
   {
     id: "ai-chat-app",
@@ -149,7 +177,8 @@ export const recipes: PageRecipe[] = [
       "footer-columns",
     ],
     template: "portfolio",
-    notes: "Start from the template. Choose each gallery span by the image's shape, and use the FAQ for how you work: process, price and time zones.",
+    notes:
+      "The work is the proof here: fill Bento Gallery with real projects, choosing each span by the image's shape, and add logos, numbers or quotes only from clients who agreed. Use the FAQ for how you work: process, price and time zones. For a studio's site, the Studio recipe below shows the work with less around it.",
   },
   {
     id: "studio",
@@ -165,13 +194,15 @@ export const recipes: PageRecipe[] = [
     title: "Waitlist page",
     description: "A page for a product that is not out yet: one promise and one email field.",
     blocks: ["navbar-floating", "hero-grid", "waitlist-signup", "faq-accordion", "footer-columns"],
-    notes: "Point the hero's main action at the sign-up section and connect Waitlist Sign-up's onJoin to your mailing list. Drop navbar links to pages you do not have yet.",
+    notes:
+      "Point the hero's main action at the sign-up section and connect Waitlist Sign-up's onJoin to your mailing list. Pass the real number of people waiting as its count once there is one worth showing; until then it stays hidden. Drop navbar links to pages you do not have yet.",
   },
   {
     id: "pricing",
     title: "Pricing page",
     description: "A page that answers what it costs and what each plan includes.",
     blocks: ["navbar-floating", "pricing-toggle", "comparison-table", "logo-marquee", "faq-accordion", "cta-aurora", "footer-columns"],
+    props: PLAIN_ENDING,
     notes: "Set Comparison Table's stickyTop to the navbar's height, and write the FAQ about billing: trials, refunds, seats and invoices.",
   },
   {
@@ -179,7 +210,8 @@ export const recipes: PageRecipe[] = [
     title: "About page",
     description: "Who is behind the product, and why they built it.",
     blocks: ["navbar-floating", "hero-grid", "stats-ticker", "team-grid", "testimonials-wall", "cta-aurora", "footer-columns"],
-    notes: "Use the hero for the company's reason to exist, and put real photos of the team in Team Grid.",
+    props: PLAIN_ENDING,
+    notes: "Use the hero for the company's reason to exist, and put the real team in Team Grid: their own photos, or their initials until you have photos.",
   },
   {
     id: "sign-in",
