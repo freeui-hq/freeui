@@ -42,6 +42,9 @@ const PRINCIPLES = [
 export default async function HomePage() {
   const components = getEntries("component")
   const motion = getEntries("motion")
+  // A chip is about 120px wide, so three seconds each keeps the marquee near 40px a second, however
+  // long the catalogue grows.
+  const marquee = [...components, ...motion]
   const blocks = getEntries("block")
   const templates = getEntries("template")
   const command = `npx shadcn@latest add ${registryItemUrl("hero-grid")}`
@@ -139,8 +142,8 @@ export default async function HomePage() {
               </div>
             </Tile>
             <Tile label="Marquee" href="/motion/marquee" className="col-span-2 min-h-0">
-              <Marquee duration={50} gap="0.5rem" className="w-full">
-                {[...components, ...motion].map((entry) => (
+              <Marquee duration={marquee.length * 3} gap="0.5rem" className="w-full">
+                {marquee.map((entry) => (
                   <Link
                     key={entry.name}
                     href={`/${kinds[entry.kind].path}/${entry.name}`}
