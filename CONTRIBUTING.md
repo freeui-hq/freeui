@@ -19,6 +19,15 @@ Open an issue with the "Propose a component, block or template" form. Describe t
 
 A template is a whole site made of blocks. Put its pages in `registry/freeui/templates/<name>/` (`page.tsx`, and `not-found.tsx` if it has one), importing blocks as `@/registry/freeui/blocks/<name>`. In the catalogue, give it `kind: "template"`, list each page with the path it lands at in the app (`pages: [{ path, target: "app/page.tsx" }]`), and list every block in `uses`. The registry build writes install-ready copies whose imports point at the installed blocks. To share a module such as sample data between a template's files, list it in `pages` with its target (`app/dashboard/data.ts`) and import it as `@/registry/freeui/templates/<name>/data`. The copies import it from its target as `@/app/dashboard/data`, and the build rejects imports of another template's files. Templates use the blocks' props for their copy; if a template needs a layout a block cannot do, improve the block.
 
+## Add an icon
+
+Icons are Lucide's shapes (https://lucide.dev) with motion of our own. Add one to `registry/icons.ts` (name, the Lucide icon it comes from, title, category, what the motion does, tags) and write `registry/freeui/icons/<name>-icon.tsx`, exporting `<Name>Icon` with `data-slot="<name>-icon"`. Draw inside `AnimatedIcon` from `@/registry/freeui/ui/animated-icon`, which sets the grid, the stroke and what plays the motion; the shapes are motion elements with a `normal` and an `animate` variant.
+
+- **Shapes stay Lucide's.** Copy the geometry from `node_modules/lucide-react/dist/esm/icons/<name>.mjs`. You may split a path, group paths or reverse a path's direction so it draws the right way, but the icon at rest must look exactly like Lucide's.
+- **Rest is the icon.** The `normal` variant is the plain shape, and `animate` ends where it started, so an icon never stops halfway. Reduced motion keeps icons still, which the shell does for you.
+- **Motion says what the icon means**: a bell rings, a trash lid lifts, a download arrow drops. Keep it short (0.4 to 0.9 s) and small, within a few units of the grid.
+- **The notice travels with the file.** Every icon carries Lucide's ISC notice in a comment at the top, and icons Lucide lists as derived from Feather also carry Feather's MIT notice. `pnpm registry:build` checks both. This is the one place FreeUI reuses another library's work, because Lucide's licence allows it and shadcn/ui projects already use these shapes.
+
 ## The quality bar
 
 **One self-contained file.** Import only from `react`, `motion/react`, `@/lib/utils` and other FreeUI items through `@/registry/freeui/ui/...`. No relative imports: they break after `shadcn add`. Keep keyframes inside the file (see `marquee.tsx`: a React 19 `<style href precedence>` tag is hoisted and de-duplicated).

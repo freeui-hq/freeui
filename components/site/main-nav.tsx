@@ -10,6 +10,7 @@ const links = [
   { href: "/templates", label: "Templates", featured: true },
   { href: "/components", label: "Components" },
   { href: "/motion", label: "Motion" },
+  { href: "/icons", label: "Icons" },
   { href: "/blocks", label: "Blocks" },
   { href: "/themes", label: "Themes" },
   { href: "/docs", label: "Docs" },

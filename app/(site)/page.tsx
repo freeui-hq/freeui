@@ -12,6 +12,7 @@ import { llmsIndex } from "@/lib/llms"
 import { sitePrompt } from "@/lib/prompt"
 import { CtaAurora } from "@/registry/freeui/blocks/cta-aurora"
 import { getEntries, kinds } from "@/registry/catalog"
+import { icons } from "@/registry/icons"
 import { CopyButton } from "@/registry/freeui/ui/copy-button"
 import { GridBackground } from "@/registry/freeui/ui/grid-background"
 import { Magnetic } from "@/registry/freeui/ui/magnetic"
@@ -105,7 +106,8 @@ export default async function HomePage() {
               <CopyPromptButton prompt={sitePrompt} label="Copy prompt for your AI" className="h-11 px-5" />
             </div>
             <p className="mt-6 text-sm text-muted-foreground">
-              {components.length} components, {motion.length} motion pieces, {blocks.length} blocks and{" "}
+              {components.length} components, {motion.length} motion pieces, {icons.length} icons, {blocks.length}{" "}
+              blocks and{" "}
               {templates.length} site {templates.length === 1 ? "template" : "templates"} so far. No account, no license key, no paid tier.
             </p>
           </div>

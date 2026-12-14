@@ -68,6 +68,8 @@ npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/f
 
 **动效**：Text Reveal、Number Ticker、Text Shimmer、Scramble Text、Typewriter Text、Rotating Text、Split Text、Highlight Text、Underline Link、Letter Swap、Odometer、Aurora Background、Grid Background、Noise Background、Beams Background、Mesh Gradient、Dither Background、Shader Background、Contour Background、Silk Background、Ripple Grid、Reveal、Magnetic、Cursor Follower、Hover Preview、Swipe Stack、Draggable、Glow Border、Press Ripple、Parallax、Scroll Progress、Scroll Scale、Sticky Stack、Horizontal Scroll、Scroll Words、Clip Reveal、Scroll Timeline、Page Transition、Reorder List、Filter Grid、Auto Height、Presence List、Marquee、Orbit、Float、Pulse Ring、Velocity Marquee、Loader。
 
+**图标**：5 个会动的图标，形状来自 Lucide：Arrow Right、Copy、Check、Loader、Bell。
+
 大部分区块都用同一个虚构产品 Kite 的文案，放在同一页上很协调；SaaS Landing Page 就是把它们拼成的那一页，其他模板用同样的区块拼出 AI 产品页、更新日志等页面。
 
 ## 本地开发

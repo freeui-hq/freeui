@@ -22,6 +22,7 @@ import { siteConfig } from "../config/site"
 import { agentSkill } from "../lib/llms"
 import { importPath, withTemplateImports } from "../lib/source"
 import { kinds, registry, type RegistryEntry } from "../registry/catalog"
+import { iconCategories, iconComponent, iconFile, iconItemName, icons } from "../registry/icons"
 import { recipes } from "../registry/recipes"
 
 const ROOT = process.cwd()
@@ -176,6 +177,87 @@ function toRegistryItems(entry: RegistryEntry) {
   ]
 }
 
+const ICON_BASE = "animated-icon"
+const ICON_BASE_FILE = `registry/freeui/ui/${ICON_BASE}.tsx`
+// Imports an icon may have: its shell, motion and React.
+const ICON_IMPORTS = new Set(["react", "motion/react", `@/registry/freeui/ui/${ICON_BASE}`, "@/lib/utils"])
+
+/** Lucide icons that come from Feather, which also carry Feather's MIT notice. */
+function featherIcons() {
+  const licence = readFileSync(path.join(ROOT, "node_modules/lucide-react/LICENSE"), "utf8")
+  const list = licence.split("derived from the Feather project:")[1]?.split("The MIT License")[0] ?? ""
+  return new Set(list.split(",").map((name) => name.trim()).filter(Boolean))
+}
+
+async function checkIcons(names: Set<string>) {
+  const failures: string[] = []
+  const feather = featherIcons()
+  const seen = new Set<string>()
+  for (const icon of icons) {
+    const name = iconItemName(icon)
+    const problems: string[] = []
+    if (seen.has(icon.name)) problems.push("is listed twice")
+    seen.add(icon.name)
+    if (names.has(name)) problems.push(`shares its install name with a catalogue item`)
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(icon.name)) problems.push("is not kebab-case")
+    if (!iconCategories.some((category) => category.id === icon.category)) problems.push(`has an unknown category`)
+    const file = path.join(ROOT, iconFile(icon))
+    if (!existsSync(file)) problems.push(`missing file ${iconFile(icon)}`)
+    else {
+      const source = await readFile(file, "utf8")
+      for (const specifier of importsOf(source)) {
+        if (!ICON_IMPORTS.has(specifier)) problems.push(`imports "${specifier}"; icons import only react, motion/react and ${ICON_BASE}`)
+      }
+      if (!source.includes(`export function ${iconComponent(icon)}(`)) problems.push(`does not export ${iconComponent(icon)}`)
+      if (!source.includes(`data-slot="${name}"`)) problems.push(`has no data-slot="${name}"`)
+      if (!source.includes("Lucide (https://lucide.dev), ISC License")) problems.push("lacks Lucide's ISC notice")
+      if (feather.has(icon.lucide) && !source.includes("Cole Bemis")) problems.push("comes from Feather, so it needs Feather's MIT notice too")
+      if (/#[0-9a-f]{3,8}\b/i.test(source)) problems.push("uses a hex colour")
+    }
+    if (!existsSync(path.join(ROOT, "node_modules/lucide-react/dist/esm/icons", `${icon.lucide}.mjs`))) {
+      problems.push(`names "${icon.lucide}", which is not a Lucide icon`)
+    }
+    for (const problem of problems) failures.push(`  icon ${icon.name}: ${problem}`)
+  }
+  return failures
+}
+
+function iconItems() {
+  const base = {
+    name: ICON_BASE,
+    type: "registry:ui",
+    title: "Animated Icon",
+    description: "The shell every FreeUI icon draws in: Lucide's grid and stroke in currentColor, and what plays the motion.",
+    author: "FreeUI contributors",
+    dependencies: ["motion"],
+    registryDependencies: [],
+    files: [{ path: ICON_BASE_FILE, type: "registry:ui" }],
+    categories: ["icons"],
+    meta: { kind: "icon", docs: `${siteConfig.url}/icons` },
+  }
+  return [
+    base,
+    ...icons.map((icon) => ({
+      name: iconItemName(icon),
+      type: "registry:ui",
+      title: `${icon.title} Icon`,
+      description: `Lucide's ${icon.title.toLowerCase()} icon, animated: ${icon.motion.charAt(0).toLowerCase()}${icon.motion.slice(1)}`,
+      author: "FreeUI contributors",
+      dependencies: ["motion"],
+      registryDependencies: [itemUrl(ICON_BASE)],
+      files: [{ path: iconFile(icon), type: "registry:ui" }],
+      categories: [icon.category],
+      meta: {
+        kind: "icon",
+        component: iconComponent(icon),
+        lucide: icon.lucide,
+        tags: icon.tags ?? [],
+        docs: `${siteConfig.url}/icons#${icon.name}`,
+      },
+    })),
+  ]
+}
+
 async function main() {
   const names = new Set<string>()
   for (const entry of registry) {
@@ -202,6 +284,7 @@ async function main() {
       failures.push(`  recipe ${recipe.id}: "${recipe.template}" is not a template`)
     }
   }
+  failures.push(...(await checkIcons(names)))
   if (failures.length) {
     console.error(`Registry check failed:\n${failures.join("\n")}`)
     process.exit(1)
@@ -238,7 +321,7 @@ async function main() {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "freeui",
     homepage: siteConfig.url,
-    items: [...registry.flatMap(toRegistryItems), skillItem],
+    items: [...registry.flatMap(toRegistryItems), ...iconItems(), skillItem],
   }
   await writeFile(path.join(ROOT, "registry.json"), `${JSON.stringify(manifest, null, 2)}\n`)
 
@@ -257,9 +340,24 @@ async function main() {
   await mkdir(path.join(ROOT, "__registry__"), { recursive: true })
   await writeFile(path.join(ROOT, "__registry__/demos.tsx"), demos)
 
+  // Every icon, imported statically, so the icons page draws them all in its HTML.
+  const iconMap = [
+    "// Generated by scripts/build-registry.ts. Do not edit by hand.",
+    'import type { ComponentType } from "react"',
+    "",
+    'import type { AnimatedIconProps } from "@/registry/freeui/ui/animated-icon"',
+    ...icons.map((icon) => `import { ${iconComponent(icon)} } from "@/${iconFile(icon).replace(/\.tsx$/, "")}"`),
+    "",
+    "export const iconComponents: Record<string, ComponentType<AnimatedIconProps>> = {",
+    ...icons.map((icon) => `  "${icon.name}": ${iconComponent(icon)},`),
+    "}",
+    "",
+  ].join("\n")
+  await writeFile(path.join(ROOT, "__registry__/icons.tsx"), iconMap)
+
   const counts = registry.reduce<Record<string, number>>((acc, e) => ({ ...acc, [e.kind]: (acc[e.kind] ?? 0) + 1 }), {})
   console.log(
-    `registry.json: ${counts.component ?? 0} components, ${counts.block ?? 0} blocks, ${counts.template ?? 0} templates (dependency base ${BASE_URL})`
+    `registry.json: ${counts.component ?? 0} components, ${counts.motion ?? 0} motion, ${counts.block ?? 0} blocks, ${counts.template ?? 0} templates, ${icons.length} icons (dependency base ${BASE_URL})`
   )
 }
 
