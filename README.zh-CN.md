@@ -47,7 +47,7 @@ npx shadcn@latest add https://freeui.dev/r/saas-landing.json
 npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/freeui/tree/main/apps/finance-dashboard
 ```
 
-其他模板和落地页用法相同：`ai-product`、`portfolio` 和 `studio` 替换首页，`changelog-page` 新增 `app/changelog`，`docs-site` 新增 `app/docs`。想一次换掉整体风格，可以在 [freeui.dev/themes](https://freeui.dev/themes) 选颜色、灰色和圆角，把生成的 CSS 粘进 `globals.css`。
+其他模板和落地页用法相同：`ai-product`、`portfolio` 和 `studio` 替换首页，`changelog-page` 新增 `app/changelog`，`docs-site` 新增 `app/docs`。想一次换掉整体风格，可以在 [freeui.dev/themes](https://freeui.dev/themes) 选颜色、灰色、圆角和字体，把生成的代码粘进 `globals.css` 和 `app/layout.tsx`。
 
 带人物或照片的区块和模板自带示例图片。这些图都由 AI 生成，里面没有真人；在你换成自己的图片之前，它们会从 freeui.dev 加载。
 
@@ -62,7 +62,7 @@ npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/f
 
 **模板**：SaaS Landing Page、AI Product Page、Event、Mobile App、Portfolio、Studio、Changelog Page、Blog、Docs Site、AI Chat App。一条命令写好页面，并装好用到的全部区块。
 
-**区块**：Floating Navbar、Hero with Grid、Hero with Product Showcase、Hero with Prompt、App Showcase、Hero with Statement、Logo Marquee、Features Bento、Features with Tabs、Scroll Story、Services List、Stats with Ticker、Testimonials Wall、Pricing with Toggle、Comparison Table、FAQ with Accordion、Waitlist Sign-up、Newsletter Sign-up、Contact Form、Sign-in Card、Chat Thread、Prompt Composer、AI Answer、Agent Steps、Voice Mode、Dashboard Shell、Cash Flow、Spending Breakdown、Stat Cards、Watchlist、Transactions Table、Accounts Overview、Budget Progress、Upcoming Bills、Portfolio Performance、Holdings、Event Calendar、Review Queue、Changelog Timeline、Blog Cards、Article、Case Study、Docs Shell、Team Grid、Event Schedule、Bento Gallery、Work Grid、Call to Action with Aurora、Footer with Columns、Not Found with Scramble。
+**区块**：Plain Navbar、Floating Navbar、Hero with Grid、Hero with Product Showcase、Hero with Prompt、App Showcase、Hero with Statement、Customers in a Sentence、Logo Marquee、Features List、Features Bento、Features with Tabs、Scroll Story、Services List、Stats Row、Stats with Ticker、Testimonial Quote、Testimonials Wall、Pricing with Toggle、Comparison Table、FAQ with Accordion、Waitlist Sign-up、Newsletter Sign-up、Contact Form、Sign-in Card、Chat Thread、Prompt Composer、AI Answer、Agent Steps、Voice Mode、Dashboard Shell、Cash Flow、Spending Breakdown、Stat Cards、Watchlist、Transactions Table、Accounts Overview、Budget Progress、Upcoming Bills、Portfolio Performance、Holdings、Event Calendar、Review Queue、Changelog Timeline、Blog Cards、Article、Case Study、Docs Shell、Team Grid、Event Schedule、Bento Gallery、Work Grid、Plain Call to Action、Call to Action with Aurora、Footer with Columns、Not Found with Scramble。
 
 **组件**：Shine Button、Copy Button、Async Button、Hold to Confirm Button、Spotlight Card、Tilt Card、Image Compare、Flip Card、Segmented Control、Animated Tabs、Dock、Hotkeys、Stepper、OTP Field、Animated Input、Animated Combobox、Filter Bar、Mix Slider、Animated Checkbox、Animated Switch、Bar Chart、Donut Chart、Area Chart、Sparkline、Data Table、Animated Tooltip、Animated Popover、Morph Dialog、Animated Drawer、Toast Stack、Command Palette、Status Badge、Auto Skeleton、Animated Accordion、Split View、Streaming Text、Model Picker、Voice Orb、Text Diff、Citation Editor。
 

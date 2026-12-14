@@ -3,7 +3,7 @@ import {
   type ComparisonPlan,
   type ComparisonSection,
 } from "@/registry/freeui/blocks/comparison-table"
-import { CtaAurora } from "@/registry/freeui/blocks/cta-aurora"
+import { CtaPlain } from "@/registry/freeui/blocks/cta-plain"
 import {
   EventSchedule,
   type ScheduleDay,
@@ -11,11 +11,9 @@ import {
 } from "@/registry/freeui/blocks/event-schedule"
 import { FaqAccordion, type FaqItem } from "@/registry/freeui/blocks/faq-accordion"
 import { FooterColumns, type FooterColumn } from "@/registry/freeui/blocks/footer-columns"
-import { HeroGrid } from "@/registry/freeui/blocks/hero-grid"
+import { HeroStatement, type HeroStatementFact } from "@/registry/freeui/blocks/hero-statement"
 import { NavbarFloating } from "@/registry/freeui/blocks/navbar-floating"
-import { StatsTicker, type Stat } from "@/registry/freeui/blocks/stats-ticker"
 import { TeamGrid, type TeamMember } from "@/registry/freeui/blocks/team-grid"
-import { DitherBackground } from "@/registry/freeui/ui/dither-background"
 
 export const metadata = {
   title: "Kite Launch Summit 2027: May 13 and 14, Wrenhaven",
@@ -36,7 +34,7 @@ const person = (name: string, role: string, photo: string): ScheduleSpeaker => (
   image: `/images/people/${photo}.webp`,
 })
 
-// The programme. The speakers and the numbers further down are read from it, so edit it here.
+// The programme. The speakers and the facts under the name are read from it, so edit it here.
 const DAYS: ScheduleDay[] = [
   {
     id: "day-1",
@@ -264,28 +262,6 @@ const SPEAKERS: TeamMember[] = APPEARANCES.filter(
 
 const TRACKS = new Set(SESSIONS.flatMap(({ session }) => session.track ?? []))
 
-const STATS: Stat[] = [
-  {
-    value: SPEAKERS.length,
-    label: "speakers",
-    caption: "From Kite and the teams that plan their launches in it.",
-  },
-  {
-    value: SESSIONS.length,
-    label: "sessions",
-    caption: "Keynotes, talks, a panel and hands-on workshops.",
-  },
-  {
-    value: TRACKS.size,
-    label: "tracks",
-    caption: "Product, engineering and marketing, side by side.",
-  },
-  {
-    value: 600,
-    label: "attendees",
-    caption: "In the room at the Ropeworks, and more on the livestream.",
-  },
-]
 
 const TICKETS: ComparisonPlan[] = [
   {
@@ -311,6 +287,14 @@ const TICKETS: ComparisonPlan[] = [
     cta: { label: "Book five seats", href: "#" },
     badge: "Save 20%",
   },
+]
+
+// What people look for first, under the event's name.
+const FACTS: HeroStatementFact[] = [
+  { label: "When", value: "May 13 and 14, 2027" },
+  { label: "Where", value: "The Ropeworks, Wrenhaven" },
+  { label: "Programme", value: `${SESSIONS.length} sessions in ${TRACKS.size} tracks` },
+  { label: "Tickets", value: `From ${TICKETS[0]!.price}, online` },
 ]
 
 const INCLUDED: ComparisonSection[] = [
@@ -412,7 +396,8 @@ const FOOTER: FooterColumn[] = [
 
 /**
  * The site of a conference or launch event, assembled from FreeUI blocks. The schedule in DAYS is
- * the source for the speakers and the numbers, so a change to the programme shows up everywhere.
+ * the source for the speakers and the facts under the name, so a change to the programme shows up
+ * everywhere.
  * Point each ticket's cta at your checkout, and open a block in components/ to change its layout.
  */
 export default function Page() {
@@ -425,30 +410,11 @@ export default function Page() {
         cta={{ label: "Get tickets", href: "#tickets" }}
       />
       <main>
-        <DitherBackground className="border-b">
-          {/* The background colour under the text, so the dots show around the words, not behind them. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_540px_52%_at_50%_55%,var(--background)_55%,transparent),linear-gradient(to_bottom,var(--background),transparent_40%)]"
-          />
-          <HeroGrid
-            announcement={{
-              badge: "May 13 and 14",
-              label: "The Ropeworks, Wrenhaven",
-              href: "#faq",
-            }}
-            title="Kite Launch Summit 2027"
-            description="Two days of talks and workshops on planning launches that land, from the people who run them. Join us in Wrenhaven, or watch live from anywhere."
-            primaryAction={{ label: "Get tickets", href: "#tickets" }}
-            secondaryAction={{ label: "See the schedule", href: "#schedule" }}
-            proof={`${SPEAKERS.length} speakers from Kite, Fernhill, Lumio and more`}
-            people={SPEAKERS.slice(0, 4)}
-          />
-        </DitherBackground>
-        <StatsTicker
-          title="Two days with the people who ship"
-          description="Talks for product, engineering and marketing, with the keynotes and the breaks shared by everyone."
-          stats={STATS}
+        <HeroStatement
+          statement="Kite Launch Summit 2027"
+          facts={FACTS}
+          action={{ label: "Get tickets", href: "#tickets" }}
+          light={false}
         />
         <div id="speakers">
           <TeamGrid
@@ -492,13 +458,11 @@ export default function Page() {
             }}
           />
         </div>
-        <CtaAurora
+        <CtaPlain
           title="See you at the Ropeworks"
           description="May 13 and 14, 2027, in Wrenhaven. Seats in the room and in the workshops are limited."
           primaryAction={{ label: "Get tickets", href: "#tickets" }}
           secondaryAction={{ label: "See the schedule", href: "#schedule" }}
-          // The dither behind the hero is this page's decoration, so the ending stays plain.
-          aurora={false}
         />
       </main>
       <FooterColumns

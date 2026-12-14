@@ -24,8 +24,11 @@ export type PageRecipe = {
  * quotes are what make a page read as generated, so without the real thing the block stays out.
  */
 export const proofBlocks: Record<string, string> = {
+  "customers-sentence": "customers who agreed to be named",
   "logo-marquee": "logos of customers who agreed to be named",
+  "stats-row": "figures you can back up",
   "stats-ticker": "figures you can back up",
+  "testimonial-quote": "a quote from a named person who agreed to be quoted",
   "testimonials-wall": "quotes from named people who agreed to be quoted",
 }
 
@@ -37,9 +40,6 @@ export const installNames = (recipe: PageRecipe) => [
   ...(recipe.components ?? []),
 ]
 
-// A closing call to action on a plain panel: the aurora is a page's one decorative background at most.
-const PLAIN_ENDING = { "cta-aurora": "aurora={false}" }
-
 export const recipes: PageRecipe[] = [
   {
     id: "product-landing",
@@ -48,19 +48,18 @@ export const recipes: PageRecipe[] = [
     blocks: [
       "navbar-floating",
       "hero-showcase",
-      "logo-marquee",
-      "features-bento",
-      "stats-ticker",
-      "testimonials-wall",
+      "customers-sentence",
+      "features-list",
+      "testimonial-quote",
       "pricing-toggle",
       "faq-accordion",
-      "cta-aurora",
+      "cta-plain",
       "footer-columns",
     ],
-    props: { "hero-showcase": 'align="start"', ...PLAIN_ENDING },
+    props: { "hero-showcase": 'align="start"' },
     template: "saas-landing",
     notes:
-      "Put a real screenshot of your product inside Hero Showcase (its children): the product is the argument, so it goes where a generated page puts decoration. Then replace the copy section by section, and take Features Bento's illustrations from your product's own objects.",
+      "Put a real screenshot of your product inside Hero Showcase (its children): the product is the argument, so it goes where a generated page puts decoration. Then replace the copy section by section. Features List says what the product does in words; once you have a screenshot for each feature, Features with Tabs can show them.",
   },
   {
     id: "ai-product",
@@ -69,16 +68,15 @@ export const recipes: PageRecipe[] = [
     blocks: [
       "navbar-floating",
       "hero-prompt",
-      "logo-marquee",
+      "customers-sentence",
       "features-tabs",
-      "stats-ticker",
-      "testimonials-wall",
+      "testimonial-quote",
       "pricing-toggle",
       "faq-accordion",
-      "cta-aurora",
+      "cta-plain",
       "footer-columns",
     ],
-    props: PLAIN_ENDING,
+    props: { "hero-prompt": 'align="start"' },
     template: "ai-product",
     notes: "Give Hero Prompt an action URL or an onSubmit handler so the prompt reaches your product, and write its examples and suggestions from what your users really ask. Keep the FAQ's questions about data and approvals.",
   },
@@ -93,13 +91,12 @@ export const recipes: PageRecipe[] = [
       "features-tabs",
       "testimonials-wall",
       "faq-accordion",
-      "cta-aurora",
+      "cta-plain",
       "footer-columns",
     ],
-    props: PLAIN_ENDING,
     template: "mobile-app",
     notes:
-      "Start from the template and put your store links in APP_STORE and GOOGLE_PLAY at the top of app/page.tsx; the hero and the closing call to action share them. The phone screens and feature pictures are drawn in code, so swap each for a screenshot of your app. Scroll Story carries the five features with a pinned picture beside each; Features with Tabs fits three tabs on a phone, so it holds the setup steps.",
+      "Start from the template and put your store links in APP_STORE and GOOGLE_PLAY at the top of app/page.tsx; the hero and the closing call to action share them, as two equal actions. The phone screens and feature pictures are drawn in code, so swap each for a screenshot of your app. Scroll Story carries the five features with a pinned picture beside each; Features with Tabs fits three tabs on a phone, so it holds the setup steps.",
   },
   {
     id: "event",
@@ -107,19 +104,17 @@ export const recipes: PageRecipe[] = [
     description: "The site of a conference or launch event: who speaks, when and where, and how to get a ticket.",
     blocks: [
       "navbar-floating",
-      "hero-grid",
-      "stats-ticker",
+      "hero-statement",
       "team-grid",
       "event-schedule",
       "comparison-table",
       "faq-accordion",
-      "cta-aurora",
+      "cta-plain",
       "footer-columns",
     ],
-    props: PLAIN_ENDING,
     template: "event",
     notes:
-      "Start from the template. Its sessions live in one list of days at the top of app/page.tsx, and the speakers and the numbers are worked out from that list, so edit the sessions first. Tickets use Comparison Table so each tier lists what it includes; point the ticket links at your checkout. Dither Background sits behind the hero, so keep every other section plain, or take it out for a plain hero.",
+      "Start from the template. Its sessions live in one list of days at the top of app/page.tsx, and the speakers and the facts under the event's name are worked out from that list, so edit the sessions first. The name is the statement, set as large as a poster, with when, where and the programme in its facts. Tickets use Comparison Table so each tier lists what it includes; point the ticket links at your checkout.",
   },
   {
     id: "ai-chat-app",
@@ -165,20 +160,18 @@ export const recipes: PageRecipe[] = [
     title: "Portfolio",
     description: "A personal or studio site that shows the work and starts a conversation.",
     blocks: [
-      "navbar-floating",
-      "hero-grid",
-      "logo-marquee",
-      "bento-gallery",
-      "stats-ticker",
-      "testimonials-wall",
-      "faq-accordion",
+      "navbar-plain",
+      "hero-statement",
+      "work-grid",
+      "features-list",
+      "testimonial-quote",
       "blog-cards",
       "contact-form",
       "footer-columns",
     ],
     template: "portfolio",
     notes:
-      "The work is the proof here: fill Bento Gallery with real projects, choosing each span by the image's shape, and add logos, numbers or quotes only from clients who agreed. Use the FAQ for how you work: process, price and time zones. For a studio's site, the Studio recipe below shows the work with less around it.",
+      "The work is the proof here: put real projects in Work Grid, the best first, each linking to where its story is told. Use Features List for how you work: process, price and time zones. A quote goes in only from a client who agreed. For a studio with a page for each project, the Studio recipe below.",
   },
   {
     id: "studio",
@@ -201,17 +194,16 @@ export const recipes: PageRecipe[] = [
     id: "pricing",
     title: "Pricing page",
     description: "A page that answers what it costs and what each plan includes.",
-    blocks: ["navbar-floating", "pricing-toggle", "comparison-table", "logo-marquee", "faq-accordion", "cta-aurora", "footer-columns"],
-    props: PLAIN_ENDING,
+    blocks: ["navbar-floating", "pricing-toggle", "comparison-table", "customers-sentence", "faq-accordion", "cta-plain", "footer-columns"],
     notes: "Set Comparison Table's stickyTop to the navbar's height, and write the FAQ about billing: trials, refunds, seats and invoices.",
   },
   {
     id: "about",
     title: "About page",
     description: "Who is behind the product, and why they built it.",
-    blocks: ["navbar-floating", "hero-grid", "stats-ticker", "team-grid", "testimonials-wall", "cta-aurora", "footer-columns"],
-    props: PLAIN_ENDING,
-    notes: "Use the hero for the company's reason to exist, and put the real team in Team Grid: their own photos, or their initials until you have photos.",
+    blocks: ["navbar-plain", "hero-statement", "stats-row", "team-grid", "testimonial-quote", "cta-plain", "footer-columns"],
+    notes:
+      "Say the company's reason to exist in one sentence, the statement of Hero with Statement, with facts under it such as where you are and how many. Put the real team in Team Grid: their own photos, or their initials until you have photos.",
   },
   {
     id: "sign-in",

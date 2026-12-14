@@ -1,13 +1,10 @@
-import { CtaAurora } from "@/registry/freeui/blocks/cta-aurora"
+import { CtaPlain } from "@/registry/freeui/blocks/cta-plain"
 import { FaqAccordion } from "@/registry/freeui/blocks/faq-accordion"
 import { FeaturesTabs } from "@/registry/freeui/blocks/features-tabs"
 import { FooterColumns } from "@/registry/freeui/blocks/footer-columns"
 import { HeroPrompt } from "@/registry/freeui/blocks/hero-prompt"
-import { LogoMarquee } from "@/registry/freeui/blocks/logo-marquee"
 import { NavbarFloating } from "@/registry/freeui/blocks/navbar-floating"
 import { PricingToggle, type PricingTier } from "@/registry/freeui/blocks/pricing-toggle"
-import { StatsTicker } from "@/registry/freeui/blocks/stats-ticker"
-import { TestimonialsWall } from "@/registry/freeui/blocks/testimonials-wall"
 
 export const metadata = {
   title: "Kite Assistant: describe a launch, get the plan",
@@ -17,7 +14,6 @@ export const metadata = {
 
 const NAVIGATION = [
   { label: "How it works", href: "#how" },
-  { label: "Customers", href: "#customers" },
   { label: "Pricing", href: "#pricing" },
   { label: "FAQ", href: "#faq" },
 ]
@@ -144,27 +140,7 @@ const FEATURES = [
   },
 ]
 
-const STATS = [
-  { value: 6, suffix: " hrs", label: "saved per launch", caption: "Median across 400 teams" },
-  { value: 91, suffix: "%", label: "of drafted tasks kept", caption: "Teams edit the rest" },
-  { value: 38000, label: "plans written", caption: "Since the beta opened" },
-  {
-    value: 1.4,
-    suffix: " s",
-    format: { minimumFractionDigits: 1, maximumFractionDigits: 1 },
-    label: "to the first draft",
-    caption: "Median, from Enter",
-  },
-]
 
-const TESTIMONIALS = [
-  { quote: "I described the launch in one sentence and had a plan the team agreed on before lunch.", name: "Amara Mensah", role: "Head of Product, Fernhill", image: "/images/people/amara-mensah.webp" },
-  { quote: "It remembered that legal needs two days. None of us had written that down anywhere.", name: "Jonas Tamm", role: "PM, Northpeak", image: "/images/people/jonas-tamm.webp" },
-  { quote: "The changelog, the blog post and the customer email finally say the same thing.", name: "Rhea Sato", role: "COO, Lumio", image: "/images/people/rhea-sato.webp" },
-  { quote: "We approve every change and it shows exactly what it did. That is why the team trusts it.", name: "Kofi Larbi", role: "Engineering Manager, Kestrel", image: "/images/people/kofi-larbi.webp" },
-  { quote: "Our launch checklist used to be a copied spreadsheet. Now it writes itself and we fix two lines.", name: "Lena Brandt", role: "Operations Lead, Brightline", image: "/images/people/lena-brandt.webp" },
-  { quote: "Six hours back on every launch is the number I show our CFO.", name: "Tomás Rivera", role: "VP Product, Tidewater", image: "/images/people/tomas-rivera.webp" },
-]
 
 const TIERS: PricingTier[] = [
   {
@@ -221,7 +197,8 @@ const QUESTIONS = [
 /**
  * A landing page for an AI product, assembled from FreeUI blocks around a prompt box. The hero
  * answers on its own until you give it an `action` URL or an `onSubmit` handler. Change the copy
- * through props here, or open a block in components/ to change its layout.
+ * through props here, or open a block in components/ to change its layout. There are no customers,
+ * figures or quotes yet: add Customers in a Sentence or Testimonial Quote once you have real ones.
  */
 export default function Page() {
   return (
@@ -233,28 +210,16 @@ export default function Page() {
       />
       <main>
         <HeroPrompt
+          align="start"
           title="Describe the launch. Get the plan."
           description="Kite Assistant turns one sentence into a checklist with owners and dates, a timeline, and the announcement. It learns from the launches your team already shipped."
           note="Free while in beta. Your plans stay private to your team."
         />
-        <LogoMarquee title="Planning launches at teams like these" />
         <div id="how">
           <FeaturesTabs
             title="From one sentence to a launch your team can run"
             description="The assistant drafts and your team decides. Every step stays editable."
             features={FEATURES}
-          />
-        </div>
-        <StatsTicker
-          title="What teams get back"
-          description="From teams who planned their last quarter with the assistant."
-          stats={STATS}
-        />
-        <div id="customers">
-          <TestimonialsWall
-            title="Teams that plan in a sentence"
-            description="Product, engineering and marketing on what changed."
-            testimonials={TESTIMONIALS}
           />
         </div>
         <div id="pricing">
@@ -271,7 +236,7 @@ export default function Page() {
             items={QUESTIONS}
           />
         </div>
-        <CtaAurora
+        <CtaPlain
           title="Plan your next launch in one sentence"
           description="Free while in beta. Bring the team when you are ready."
           primaryAction={{ label: "Try Kite Assistant", href: "#pricing" }}

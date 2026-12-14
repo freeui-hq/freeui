@@ -80,8 +80,9 @@ export function HeroShowcase({
       <div
         className={cn(
           "mx-auto flex flex-col pt-24 sm:pt-32",
-          // Along the left edge, the words line up with the window under them.
-          align === "start" ? "max-w-5xl items-start px-4 sm:px-6" : "max-w-3xl items-center px-6 text-center"
+          // Along the left edge, the words and the window under them take the width other sections
+          // take, so the hero lines up with the rest of the page.
+          align === "start" ? "max-w-6xl items-start px-6" : "max-w-3xl items-center px-6 text-center"
         )}
       >
         <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">{title}</h1>
@@ -101,7 +102,10 @@ export function HeroShowcase({
         </div>
       </div>
 
-      <div className="mx-auto max-w-5xl px-4 pt-16 pb-24 sm:px-6 sm:pt-20" style={{ perspective: 1600 }}>
+      <div
+        className={cn("mx-auto pt-16 pb-24 sm:pt-20", align === "start" ? "max-w-6xl px-6" : "max-w-5xl px-4 sm:px-6")}
+        style={{ perspective: 1600 }}
+      >
         <motion.div
           ref={windowRef}
           initial={{ opacity: 0, y: reduce ? 0 : 32 }}

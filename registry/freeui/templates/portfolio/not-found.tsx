@@ -1,30 +1,29 @@
 import { FooterColumns } from "@/registry/freeui/blocks/footer-columns"
-import { NavbarFloating } from "@/registry/freeui/blocks/navbar-floating"
-import { NotFoundScramble } from "@/registry/freeui/blocks/not-found-scramble"
+import { HeroStatement } from "@/registry/freeui/blocks/hero-statement"
+import { NavbarPlain } from "@/registry/freeui/blocks/navbar-plain"
 
 const NAVIGATION = [
   { label: "Work", href: "/#work" },
-  { label: "About", href: "/#about" },
+  { label: "How I work", href: "/#about" },
   { label: "Writing", href: "/#writing" },
   { label: "Contact", href: "/#contact" },
 ]
 
-/** The not-found page for the portfolio template: same navigation and footer, scrambled 404. */
+/** The not-found page for the portfolio template: the same bar and footer, and one sentence. */
 export default function NotFound() {
   return (
     <>
-      <NavbarFloating
+      <NavbarPlain
         brand={{ label: "Mara Okafor", href: "/" }}
         links={NAVIGATION}
         signIn={null}
         cta={{ label: "Get in touch", href: "/#contact" }}
       />
       <main>
-        <NotFoundScramble
-          description="This page is not here. The work, the writing and the way to reach me are."
-          primaryAction={{ label: "See the work", href: "/#work" }}
-          secondaryAction={{ label: "Get in touch", href: "/#contact" }}
-          links={NAVIGATION}
+        <HeroStatement
+          statement="This page is not here. The work is."
+          facts={[{ label: "Error", value: "404" }]}
+          action={{ label: "See the work", href: "/#work" }}
         />
       </main>
       <FooterColumns brand="Mara Okafor" tagline="Product designer in Lisbon." legal="Mara Okafor. All rights reserved." />
