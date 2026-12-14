@@ -149,7 +149,7 @@ export const registry: RegistryEntry[] = [
     file: ui("shine-button"),
     example: example("shine-button"),
     ...decorative(
-      "The single most important action on a site, such as the one in the hero. Every other action should be a plain or outline button. Pure CSS, so it also works in React Server Components."
+      "The single most important action on a site, such as the one in the hero. Every other action should be a plain or outline button. Blocks built on it, such as the heroes and Floating Navbar, leave their main button plain until you pass them `shine`. Pure CSS, so it also works in React Server Components."
     ),
     props: [
       {
@@ -2542,13 +2542,14 @@ useHotkeys(
     dependencies: ["motion"],
     uses: ["shine-button"],
     whenToUse:
-      "The top of a marketing site, above the hero. Keep it to five links or fewer plus one main action. It follows the window, or the nearest scrolling container if it sits inside one. It sets scroll-padding-top on html to 5rem, its height plus a small gap, so anchor links and keyboard focus land below the bar instead of under it. Sections need no scroll margin of their own. Inside a scrolling container, give that container scroll-pt-20. The menu closes on Escape, on a click or focus outside it and when the screen widens. For a bar that stays a bar, with the same props, use Plain Navbar.",
+      "The top of a marketing site, above the hero. Keep it to five links or fewer plus one main action. It follows the window, or the nearest scrolling container if it sits inside one. It sets scroll-padding-top on html to 5rem, its height plus a small gap, so anchor links and keyboard focus land below the bar instead of under it. Sections need no scroll margin of their own. Inside a scrolling container, give that container scroll-pt-20. The menu closes on Escape, on a click or focus outside it and when the screen widens. The main action is a plain button; `shine` makes it a Shine Button, which is decoration: use it in one place on a site at most. For a bar that stays a bar, with the same props, use Plain Navbar.",
     props: [
       { name: "brand", type: "{ label: string; href: string }", description: "Name next to the mark; links home." },
       { name: "links", type: "{ label: string; href: string }[]", description: "Main navigation links." },
       { name: "signIn", type: "{ label: string; href: string } | null", description: "Quiet link before the main action. null hides it." },
-      { name: "cta", type: "{ label: string; href: string }", description: "Main action, a Shine Button." },
+      { name: "cta", type: "{ label: string; href: string }", description: "Main action, a plain button." },
       { name: "threshold", type: "number", default: "24", description: "Pixels scrolled before the bar floats." },
+      { name: "shine", type: "boolean", default: "false", description: "Makes the main action a Shine Button, with a band of light across it on hover." },
     ],
     tags: ["header", "navigation", "sticky", "mobile-menu"],
   },
@@ -2563,16 +2564,17 @@ useHotkeys(
     example: example("hero-grid"),
     uses: ["grid-background", "shine-button", "text-reveal"],
     whenToUse:
-      "The top of a product or SaaS landing page. Keep the title under ten words and the description under thirty. Pass `proof` only when it is true, with the faces of the `people` it is about if you have them. The grid is the hero's decoration, so it counts as the site's one decorative background; `glow` adds a wash of the primary colour behind it.",
+      "The top of a product or SaaS landing page. Keep the title under ten words and the description under thirty. Pass `proof` only when it is true, with the faces of the `people` it is about if you have them. The grid is the hero's decoration, so it counts as the site's one decorative background; `glow` adds a wash of the primary colour behind it. The primary button is plain; `shine` makes it a Shine Button, which is decoration: use it in one place on a site at most.",
     props: [
       { name: "announcement", type: "{ label: string; href: string; badge?: string }", description: "Pill above the title." },
       { name: "title", type: "string", description: "Headline, revealed word by word on load." },
       { name: "description", type: "string", description: "One or two sentences under the headline." },
-      { name: "primaryAction", type: "{ label: string; href: string }", description: "Shine button." },
+      { name: "primaryAction", type: "{ label: string; href: string }", description: "The main button." },
       { name: "secondaryAction", type: "{ label: string; href: string }", description: "Outline button." },
       { name: "proof", type: "string | null", default: "null", description: "A line of proof under the actions, such as who uses the product. Only when it is true." },
       { name: "people", type: "{ name: string; image?: string }[]", default: "[]", description: "The people the proof is about, as faces beside it: their photo, or initials without one." },
       { name: "glow", type: "boolean", default: "false", description: "A wash of the primary colour behind the top." },
+      { name: "shine", type: "boolean", default: "false", description: "Makes the primary button a Shine Button, with a band of light across it on hover." },
     ],
     tags: ["landing", "saas", "above-the-fold"],
   },
@@ -2588,16 +2590,17 @@ useHotkeys(
     dependencies: ["motion"],
     uses: ["shine-button"],
     whenToUse:
-      "The top of a landing page when the product itself is the best argument. Pass your screenshot, video or live UI as children; a sample launch timeline fills the window until you do. align=\"start\" sets the words along the window's left edge, which reads less like a template than a centred stack. The tilt follows the window's scroll, or the nearest scrolling container, and stays flat for reduced motion. Prefer Hero with Grid when you have nothing to show yet.",
+      "The top of a landing page when the product itself is the best argument. Pass your screenshot, video or live UI as children; a sample launch timeline fills the window until you do. align=\"start\" sets the words along the window's left edge, which reads less like a template than a centred stack. The tilt follows the window's scroll, or the nearest scrolling container, and stays flat for reduced motion. The primary button is plain; `shine` makes it a Shine Button, which is decoration: use it in one place on a site at most. Prefer Hero with Grid when you have nothing to show yet.",
     props: [
       { name: "title", type: "string", description: "Headline." },
       { name: "description", type: "string", description: "One or two sentences under the headline." },
-      { name: "primaryAction", type: "{ label: string; href: string }", description: "Shine button." },
+      { name: "primaryAction", type: "{ label: string; href: string }", description: "The main button." },
       { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "Outline button. null hides it." },
       { name: "windowTitle", type: "string", description: "Text in the window's title bar." },
       { name: "children", type: "ReactNode", description: "What the window shows. Defaults to a sample timeline." },
       { name: "align", type: '"center" | "start"', default: '"center"', description: "Words centred over the window, or along its left edge." },
       { name: "glow", type: "boolean", default: "false", description: "A wash of the primary colour behind the top." },
+      { name: "shine", type: "boolean", default: "false", description: "Makes the primary button a Shine Button, with a band of light across it on hover." },
     ],
     tags: ["landing", "saas", "screenshot", "scroll"],
   },
@@ -2929,7 +2932,7 @@ useHotkeys(
     dependencies: ["motion"],
     uses: ["number-ticker", "segmented-control", "shine-button"],
     whenToUse:
-      "A pricing page or section with up to three plans. Highlight one tier at most. Prices are formatted with Intl.NumberFormat, so pass `currency` for anything other than USD.",
+      "A pricing page or section with up to three plans. Highlight one tier at most. Prices are formatted with Intl.NumberFormat, so pass `currency` for anything other than USD. The highlighted tier's button is plain; `shine` makes it a Shine Button, which is decoration: use it in one place on a site at most.",
     props: [
       { name: "title", type: "string", description: "Section heading." },
       { name: "description", type: "string", description: "Line under the heading." },
@@ -2940,6 +2943,7 @@ useHotkeys(
       },
       { name: "yearlyHint", type: "string", default: '"−20%"', description: "Badge on the yearly option." },
       { name: "currency", type: "string", default: '"USD"', description: "ISO currency code." },
+      { name: "shine", type: "boolean", default: "false", description: "Makes the highlighted tier's button a Shine Button, with a band of light across it on hover." },
     ],
     tags: ["pricing", "plans", "toggle"],
   },
@@ -4212,11 +4216,11 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     dependencies: ["motion"],
     uses: ["aurora-background", "magnetic", "shine-button"],
     whenToUse:
-      "The last section before the footer, repeating the page's main action in one sentence. One action should lead, with a quieter link beside it. When two are ways to the same thing and neither should lead, such as the two app stores, pass them as actions instead. The aurora is a decorative background, and a site has one at most: for an ending with nothing behind it, use Plain Call to Action, or pass aurora={false} for a plain panel.",
+      "The last section before the footer, repeating the page's main action in one sentence. One action should lead, with a quieter link beside it. When two are ways to the same thing and neither should lead, such as the two app stores, pass them as actions instead. The aurora is a decorative background, and a site has one at most: for an ending with nothing behind it, use Plain Call to Action, or pass aurora={false} for a plain panel. The buttons are plain and lean toward the cursor; `shine` makes them Shine Buttons, which are decoration: use them in one place on a site at most.",
     props: [
       { name: "title", type: "string", description: "Heading." },
       { name: "description", type: "string", description: "Supporting line." },
-      { name: "primaryAction", type: "{ label: string; href: string }", description: "Shine button." },
+      { name: "primaryAction", type: "{ label: string; href: string }", description: "The main button." },
       { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "Text link. null hides it." },
       {
         name: "actions",
@@ -4225,6 +4229,7 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
           "Buttons of the same size and weight, in place of primaryAction and secondaryAction. hint is a small line above the label, such as \"Download for iOS\" over \"App Store\".",
       },
       { name: "aurora", type: "boolean", default: "true", description: "The drifting light behind it. false leaves a plain panel." },
+      { name: "shine", type: "boolean", default: "false", description: "Makes the buttons Shine Buttons, with a band of light across them on hover." },
     ],
     tags: ["cta", "conversion", "app store"],
   },
@@ -4261,14 +4266,15 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     example: example("not-found-scramble"),
     uses: ["scramble-text", "shine-button"],
     whenToUse:
-      "Your app's not-found page, e.g. app/not-found.tsx in Next.js. Link to the three or four places people most often look for. Pass code=\"500\" and a different title for a server error page.",
+      "Your app's not-found page, e.g. app/not-found.tsx in Next.js. Link to the three or four places people most often look for. Pass code=\"500\" and a different title for a server error page. The primary button is plain; `shine` makes it a Shine Button, which is decoration: use it in one place on a site at most.",
     props: [
       { name: "code", type: "string", default: '"404"', description: "The status code shown large." },
       { name: "title", type: "string", description: "What happened, in plain words." },
       { name: "description", type: "string", description: "What to do next." },
-      { name: "primaryAction", type: "{ label: string; href: string }", description: "Shine button, usually home." },
+      { name: "primaryAction", type: "{ label: string; href: string }", description: "The main button, usually home." },
       { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "Outline button. null hides it." },
       { name: "links", type: "{ label: string; href: string }[]", description: "Likely destinations. Empty hides the list." },
+      { name: "shine", type: "boolean", default: "false", description: "Makes the primary button a Shine Button, with a band of light across it on hover." },
     ],
     tags: ["404", "not-found", "error"],
   },

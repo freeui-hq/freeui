@@ -26,6 +26,8 @@ export interface PricingToggleProps {
   /** Badge on the yearly option, e.g. "−20%". */
   yearlyHint?: string
   currency?: string
+  /** Makes the highlighted tier's button a Shine Button, with a band of light across it on hover. Off unless it is the site's one shine. */
+  shine?: boolean
 }
 
 const TIERS: PricingTier[] = [
@@ -74,6 +76,7 @@ export function PricingToggle({
   tiers = TIERS,
   yearlyHint = "−20%",
   currency = "USD",
+  shine = false,
 }: PricingToggleProps) {
   const [period, setPeriod] = React.useState<"monthly" | "yearly">("yearly")
 
@@ -121,14 +124,19 @@ export function PricingToggle({
                 />
                 {tier.unit ? <span className="text-sm text-muted-foreground">{tier.unit}</span> : null}
               </div>
-              {tier.highlighted ? (
+              {tier.highlighted && shine ? (
                 <ShineButton asChild className="w-full">
                   <a href={tier.cta.href}>{tier.cta.label}</a>
                 </ShineButton>
               ) : (
                 <a
                   href={tier.cta.href}
-                  className="inline-flex h-10 w-full items-center justify-center rounded-full border bg-background text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className={cn(
+                    "inline-flex h-10 w-full items-center justify-center rounded-full text-sm font-medium shadow-xs transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    tier.highlighted
+                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                      : "border bg-background hover:bg-muted"
+                  )}
                 >
                   {tier.cta.label}
                 </a>

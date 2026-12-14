@@ -13,9 +13,12 @@ export interface NavbarFloatingProps {
   links?: NavLink[]
   /** A quiet link before the main action. Pass null to hide it. */
   signIn?: NavLink | null
+  /** The main action, a plain button. */
   cta?: NavLink
   /** Pixels scrolled before the bar tucks into a floating pill. */
   threshold?: number
+  /** Makes the main action a Shine Button, with a band of light across it on hover. Off unless it is the site's one shine. */
+  shine?: boolean
 }
 
 const LINKS: NavLink[] = [
@@ -48,6 +51,7 @@ export function NavbarFloating({
   signIn = { label: "Sign in", href: "#" },
   cta = { label: "Start for free", href: "#" },
   threshold = 24,
+  shine = false,
 }: NavbarFloatingProps) {
   const ref = React.useRef<HTMLElement>(null)
   const toggleRef = React.useRef<HTMLButtonElement>(null)
@@ -149,9 +153,18 @@ export function NavbarFloating({
               {signIn.label}
             </a>
           ) : null}
-          <ShineButton asChild className="h-9 px-4">
-            <a href={cta.href}>{cta.label}</a>
-          </ShineButton>
+          {shine ? (
+            <ShineButton asChild className="h-9 px-4">
+              <a href={cta.href}>{cta.label}</a>
+            </ShineButton>
+          ) : (
+            <a
+              href={cta.href}
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-primary px-4 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {cta.label}
+            </a>
+          )}
           <button
             ref={toggleRef}
             type="button"

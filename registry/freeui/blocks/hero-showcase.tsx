@@ -21,6 +21,8 @@ export interface HeroShowcaseProps {
   align?: "center" | "start"
   /** A wash of the primary colour behind the top. Off unless this hero is the page's one decoration. */
   glow?: boolean
+  /** Makes the primary action a Shine Button, with a band of light across it on hover. Off unless it is the site's one shine. */
+  shine?: boolean
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -48,6 +50,7 @@ export function HeroShowcase({
   children,
   align = "center",
   glow = false,
+  shine = false,
 }: HeroShowcaseProps) {
   const sectionRef = React.useRef<HTMLElement>(null)
   const windowRef = React.useRef<HTMLDivElement>(null)
@@ -88,9 +91,18 @@ export function HeroShowcase({
         <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">{title}</h1>
         <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{description}</p>
         <div className={cn("mt-10 flex flex-wrap items-center gap-3", align === "center" && "justify-center")}>
-          <ShineButton asChild className="h-11 px-6">
-            <a href={primaryAction.href}>{primaryAction.label}</a>
-          </ShineButton>
+          {shine ? (
+            <ShineButton asChild className="h-11 px-6">
+              <a href={primaryAction.href}>{primaryAction.label}</a>
+            </ShineButton>
+          ) : (
+            <a
+              href={primaryAction.href}
+              className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium whitespace-nowrap text-primary-foreground shadow-xs transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {primaryAction.label}
+            </a>
+          )}
           {secondaryAction ? (
             <a
               href={secondaryAction.href}

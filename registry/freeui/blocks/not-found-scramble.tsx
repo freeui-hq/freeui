@@ -12,6 +12,8 @@ export interface NotFoundScrambleProps {
   secondaryAction?: Action | null
   /** A few likely destinations. Pass an empty array to hide them. */
   links?: Action[]
+  /** Makes the primary action a Shine Button, with a band of light across it on hover. Off unless it is the site's one shine. */
+  shine?: boolean
 }
 
 const LINKS: Action[] = [
@@ -32,6 +34,7 @@ export function NotFoundScramble({
   primaryAction = { label: "Back to home", href: "/" },
   secondaryAction = { label: "Search the docs", href: "#" },
   links = LINKS,
+  shine = false,
 }: NotFoundScrambleProps) {
   return (
     <section className="flex min-h-[80vh] items-center justify-center px-6 py-24">
@@ -50,7 +53,16 @@ export function NotFoundScramble({
         <p className="mt-4 text-lg text-pretty text-muted-foreground">{description}</p>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <ShineButton className="h-11 px-6" render={<a href={primaryAction.href} />}>{primaryAction.label}</ShineButton>
+          {shine ? (
+            <ShineButton className="h-11 px-6" render={<a href={primaryAction.href} />}>{primaryAction.label}</ShineButton>
+          ) : (
+            <a
+              href={primaryAction.href}
+              className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium whitespace-nowrap text-primary-foreground shadow-xs transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {primaryAction.label}
+            </a>
+          )}
           {secondaryAction ? (
             <a
               href={secondaryAction.href}

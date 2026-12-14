@@ -3,7 +3,10 @@ import { CtaAurora } from "@/registry/freeui/blocks/cta-aurora"
 export default function CtaAuroraDemo() {
   return (
     <>
-      <CtaAurora />
+      <CtaAurora
+        // The site's one Shine Button. Without shine, the buttons are plain.
+        shine
+      />
       <CtaAurora
         title="Take it with you"
         description="The app is free with every plan. Sign in, and your launches are already there."
