@@ -26,7 +26,9 @@ export function SiteHeader() {
       data-site-header
       className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 [&_:is(a,button):not(dialog_*)]:-scroll-mt-30 [&_:is(a,button):not(dialog_*)]:scroll-mb-30"
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:gap-8 sm:px-6">
+      {/* The whole menu joins this row at 1024px, so the gaps and the search box stay narrow until
+          xl. Below lg only the logo and the buttons share it, far apart. */}
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 xl:gap-8">
         <Link
           href="/"
           className="flex items-center gap-2 rounded-lg font-display text-lg font-semibold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
