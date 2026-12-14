@@ -4,9 +4,10 @@ import path from "node:path"
 import { registryItemUrl, siteConfig } from "@/config/site"
 import { readSource, toInstalledPaths } from "@/lib/source"
 import { appCommand, appDemo, apps, appSource } from "@/registry/apps"
-import { kinds, registry, type RegistryEntry } from "@/registry/catalog"
+import { getEntry, kinds, registry, type RegistryEntry } from "@/registry/catalog"
 import { iconCategories, iconComponent, iconItemName, icons } from "@/registry/icons"
-import { recipes } from "@/registry/recipes"
+import { installNames, isProof, proofBlocks, recipes, type PageRecipe } from "@/registry/recipes"
+import { sampleCompanies, sampleNames, sampleProduct } from "@/registry/samples"
 
 const docsUrl = (entry: RegistryEntry) =>
   `${siteConfig.url}/${kinds[entry.kind].path}/${entry.name}`
@@ -20,7 +21,7 @@ const RULES = [
   "Every item is one TypeScript file written into the project (components/ui/<name>.tsx, blocks in components/<name>.tsx). Edit it freely after install.",
   "Templates write whole pages into a Next.js App Router project (app/page.tsx, app/not-found.tsx) and install every block they use. The CLI asks before replacing an existing page.",
   "Items are styled only with shadcn/ui theme tokens (bg-background, text-foreground, bg-primary, text-muted-foreground, border-border). Keep them; never hardcode colours, so the project's theme keeps working.",
-  "For a new site, start from a template and replace its copy. Otherwise prefer a block for a whole section, then replace its copy. Use components inside your own layouts.",
+  "For a new site, start from a page recipe or a template, then make it the product's own: its copy, its proof and its look, as the rules on the generated look below say. Otherwise prefer a block for a whole section, then replace its copy. Use components inside your own layouts.",
   "Keep motion restrained: one orchestrated moment per page (for example a Text Reveal headline), plus motion that answers user actions. Do not wrap every section in Reveal.",
   "Reduced motion is handled inside each component. Do not remove those branches.",
 ]
@@ -41,6 +42,60 @@ export function agentRules() {
     ...RULES,
     `${list(serverItems())} work in React Server Components as they are. Everything else starts with "use client", so from a Server Component pass it only props that can be serialized, not functions.`,
   ]
+}
+
+const titleOf = (name: string) => getEntry(name)?.title ?? name
+
+/** Where installed blocks load their sample photos from. */
+const SAMPLE_PHOTOS = `${new URL(siteConfig.url).host}/images`
+
+/** A search that finds the sample content a project still has to replace. */
+export const sampleSearch = `grep -rnE "\\b(${sampleNames.join("|")})\\b|${SAMPLE_PHOTOS.replaceAll(".", "\\.")}" app components`
+
+/** The backgrounds, and the blocks drawn on one: a site has one of them at most. */
+function decoration() {
+  const backgrounds = registry.filter((entry) => entry.kind === "motion" && entry.category === "backgrounds")
+  const names = new Set(backgrounds.map((entry) => entry.name))
+  const blocks = registry.filter((entry) => entry.kind === "block" && entry.uses?.some((name) => names.has(name)))
+  return { backgrounds: backgrounds.map((entry) => entry.title), blocks: blocks.map((entry) => entry.title) }
+}
+
+const LOOK_INTRO =
+  "People now recognise the page an AI writes by default: a centred headline over a glow of the brand colour, a row of logos nobody has heard of, numbers that count up, a wall of testimonials and a gradient call to action at the end, in the default font and colours. FreeUI has a block for each of those, so its defaults build that page unless you decide otherwise."
+
+/** Rules that keep a page from reading as generated, in llms.txt, the skill and the docs. */
+export function lookRules() {
+  const { backgrounds, blocks } = decoration()
+  const proof = Object.entries(proofBlocks).map(([name, needs]) => `${titleOf(name)} only with ${needs}`)
+  return [
+    `Decide the look before the blocks. Set the brand's colour as --primary, with greys and corners to match (${siteConfig.url}/themes writes the CSS), and choose a typeface for the subject. Geist, which create-next-app sets up, and the neutral shadcn/ui theme are what generated pages already wear; keep them only when they are the brand's.`,
+    `Show proof only when it is real: ${proof.join("; ")}. The same goes for Hero with Grid's proof line and Waitlist Sign-up's count. Without the real thing, leave it out: a page with no proof reads better than one with invented proof.`,
+    `Replace every sample. Blocks and templates come filled with a made-up product, ${sampleProduct}, made-up companies (${list(sampleCompanies)}), people, places, figures and photos that load from ${SAMPLE_PHOTOS}. None of it may ship: put the product's own in its place, or take it out.`,
+    `Use one decorative background on a site at most. These count: ${list(backgrounds)}, and the blocks drawn on one, ${list(blocks)}. Heroes show their glow only when you pass glow, and Call to Action with Aurora drops its aurora with aurora={false}.`,
+    "Let the product carry the page. Where a generated page puts decoration, put the product: a real screenshot in Hero with Product Showcase, its real objects in the feature illustrations. Not every heading needs centring, and not every section needs a grid of cards.",
+    "Write about this product only: what it does, for whom, and what changes for them. Leave out the words generated pages are full of (seamless, supercharge, unlock, elevate, effortless, next-level, all-in-one) and claims nobody can check (trusted by thousands, loved by teams everywhere).",
+  ]
+}
+
+/** The checks an agent runs before it says the page is done. */
+export function lookChecks() {
+  return [
+    `Search for samples you have not replaced, and replace or delete everything it finds: \`${sampleSearch}\`. Add src if your code lives there.`,
+    "Check that every logo, figure, quote, face and name on the page is real. Take out what is not.",
+    "Count the decorative backgrounds and glows across the site: one at most.",
+  ]
+}
+
+function generatedLook() {
+  return [
+    LOOK_INTRO,
+    "",
+    ...lookRules().map((rule) => `- ${rule}`),
+    "",
+    "Before you finish:",
+    "",
+    ...lookChecks().map((check, index) => `${index + 1}. ${check}`),
+  ].join("\n")
 }
 
 function catalogue(kind: RegistryEntry["kind"]) {
@@ -79,27 +134,38 @@ function iconCatalogue() {
 }
 
 const RECIPES_INTRO =
-  "Pages made of blocks, top to bottom. Install the blocks, put them in the page in this order, and change the copy through their props. When the navigation links to a section, wrap that block in an element with the id. A page is a Server Component, so functions such as onSubscribe or onVerify come from a client component that renders the block, or are Server Actions."
+  "Pages made of blocks, top to bottom. Install the blocks, put them in the page in this order with the props the recipe gives, and change the copy through their props. A proof block, marked with what it needs, goes in only when you have the real thing; otherwise leave it out. When the navigation links to a section, wrap that block in an element with the id. A page is a Server Component, so functions such as onSubscribe or onVerify come from a client component that renders the block, or are Server Actions."
+
+/** A block in a recipe's list: its name, the props this page sets and, for proof, what it needs. */
+function recipeBlock(recipe: PageRecipe, name: string) {
+  const props = recipe.props?.[name]
+  const needs = proofBlocks[name]
+  return `\`${name}\`${props ? ` with \`${props}\`` : ""}${needs ? ` (proof: only with ${needs})` : ""}`
+}
 
 function pageRecipes() {
   return recipes
-    .map((recipe) =>
-      [
+    .map((recipe) => {
+      const proof = recipe.blocks.filter(isProof)
+      return [
         `### ${recipe.title}`,
         "",
         recipe.description,
         "",
-        `- Blocks, top to bottom: ${recipe.blocks.map((name) => `\`${name}\``).join(", ")}`,
+        `- Blocks, top to bottom: ${recipe.blocks.map((name) => recipeBlock(recipe, name)).join(", ")}`,
         ...(recipe.components
           ? [`- Components with them: ${recipe.components.map((name) => `\`${name}\``).join(", ")}`]
           : []),
-        `- Install them: \`npx shadcn@latest add ${[...recipe.blocks, ...(recipe.components ?? [])].map(registryItemUrl).join(" ")}\``,
+        `- Install them: \`npx shadcn@latest add ${installNames(recipe).map(registryItemUrl).join(" ")}\``,
+        ...(proof.length
+          ? [`- The proof, once you have the real thing: \`npx shadcn@latest add ${proof.map(registryItemUrl).join(" ")}\``]
+          : []),
         ...(recipe.template
           ? [`- Or start from the \`${recipe.template}\` template: \`npx shadcn@latest add ${registryItemUrl(recipe.template)}\``]
           : []),
         `- First: ${recipe.notes}`,
       ].join("\n")
-    )
+    })
     .join("\n\n")
 }
 
@@ -152,6 +218,10 @@ export function agentSkill() {
     "## Rules",
     "",
     ...agentRules().map((rule) => `- ${rule}`),
+    "",
+    "## Avoid the generated look",
+    "",
+    generatedLook(),
     "",
     "## Page recipes",
     "",
@@ -214,6 +284,10 @@ export function llmsIndex() {
     "## Rules for agents",
     "",
     ...agentRules().map((rule) => `- ${rule}`),
+    "",
+    "## Avoid the generated look",
+    "",
+    generatedLook(),
     "",
     "## Page recipes",
     "",

@@ -160,6 +160,16 @@ for (const name of engines) {
   await browser.close()
 }
 
+// What agents read: llms.txt and the skill each carry the rules on the generated look with the search
+// for samples, and a recipe's install command leaves its proof blocks for when the real thing exists.
+const skill = JSON.parse(await readFile(path.join(OUT, "r", "freeui-skill.json"), "utf8")).files[0].content
+for (const [name, text] of [["llms.txt", await readFile(path.join(OUT, "llms.txt"), "utf8")], ["skill", skill]]) {
+  const look = text.split("## Avoid the generated look")[1]?.split("\n## ")[0] ?? ""
+  report(look.includes("grep -rnE") && look.includes("Kite"), `${name}: the rules on the generated look, with the search for samples`)
+  const install = text.split("### Product landing page")[1]?.split("- Install them:")[1]?.split("\n")[0] ?? ""
+  report(install.includes("hero-showcase") && !install.includes("logo-marquee"), `${name}: a recipe installs its proof blocks apart`)
+}
+
 close()
 console.log(failures ? `\n${failures} check(s) failed` : "\nall checks passed")
 process.exit(failures ? 1 : 0)

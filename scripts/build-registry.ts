@@ -15,7 +15,7 @@
  * instead, such as `@/app/dashboard/data`.
  */
 import { existsSync, readFileSync } from "node:fs"
-import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 
 import { siteConfig } from "../config/site"
@@ -23,7 +23,8 @@ import { agentSkill } from "../lib/llms"
 import { importPath, withTemplateImports } from "../lib/source"
 import { kinds, registry, type RegistryEntry } from "../registry/catalog"
 import { iconCategories, iconComponent, iconFile, iconItemName, icons } from "../registry/icons"
-import { recipes } from "../registry/recipes"
+import { proofBlocks, recipes } from "../registry/recipes"
+import { sampleNames } from "../registry/samples"
 
 const ROOT = process.cwd()
 const BASE_URL = (process.env.REGISTRY_URL ?? siteConfig.url).replace(/\/$/, "")
@@ -177,6 +178,17 @@ function toRegistryItems(entry: RegistryEntry) {
   ]
 }
 
+/** The agent rules tell agents to search for these names, so each must still be in a source. */
+async function checkSamples() {
+  const files = await readdir(path.join(ROOT, "registry/freeui"), { recursive: true })
+  const sources = await Promise.all(
+    files.filter((file) => /\.tsx?$/.test(file)).map((file) => readFile(path.join(ROOT, "registry/freeui", file), "utf8"))
+  )
+  return sampleNames
+    .filter((name) => !sources.some((source) => new RegExp(`\\b${name}\\b`).test(source)))
+    .map((name) => `  samples: "${name}" no longer appears in registry/freeui; take it out of registry/samples.ts`)
+}
+
 const ICON_BASE = "animated-icon"
 const ICON_BASE_FILE = `registry/freeui/ui/${ICON_BASE}.tsx`
 // Imports an icon may have: its shell, motion and React.
@@ -283,7 +295,14 @@ async function main() {
     if (recipe.template && kindOf(recipe.template) !== "template") {
       failures.push(`  recipe ${recipe.id}: "${recipe.template}" is not a template`)
     }
+    for (const name of Object.keys(recipe.props ?? {})) {
+      if (!recipe.blocks.includes(name)) failures.push(`  recipe ${recipe.id}: sets props on "${name}", which it does not use`)
+    }
   }
+  for (const name of Object.keys(proofBlocks)) {
+    if (kindOf(name) !== "block") failures.push(`  proof: "${name}" is not a block`)
+  }
+  failures.push(...(await checkSamples()))
   failures.push(...(await checkIcons(names)))
   if (failures.length) {
     console.error(`Registry check failed:\n${failures.join("\n")}`)

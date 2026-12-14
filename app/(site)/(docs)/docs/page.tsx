@@ -5,10 +5,11 @@ import Link from "next/link"
 import { CodeBlock } from "@/components/site/code-block"
 import { CopyPromptButton } from "@/components/site/copy-prompt-button"
 import { registryItemUrl, siteConfig } from "@/config/site"
-import { agentRules } from "@/lib/llms"
+import { agentRules, lookChecks, lookRules } from "@/lib/llms"
+import { cn } from "@/lib/utils"
 import { sitePrompt } from "@/lib/prompt"
 import { getEntry } from "@/registry/catalog"
-import { recipes } from "@/registry/recipes"
+import { installNames, isProof, proofBlocks, recipes } from "@/registry/recipes"
 
 export const metadata: Metadata = {
   title: "Getting started",
@@ -25,6 +26,19 @@ function H2({ id, children }: { id: string; children: React.ReactNode }) {
 
 const prose = "max-w-2xl leading-7 text-muted-foreground"
 const code = "font-mono text-sm text-foreground"
+
+/** A rule written for agents, with the parts between backticks set as code. */
+function Rule({ text }: { text: string }) {
+  return text.split("`").map((part, index) =>
+    index % 2 ? (
+      <code key={index} className={cn(code, "[overflow-wrap:anywhere]")}>
+        {part}
+      </code>
+    ) : (
+      part
+    )
+  )
+}
 
 export default function DocsPage() {
   return (
@@ -79,8 +93,16 @@ export default function DocsPage() {
       <section className="flex flex-col gap-4">
         <H2 id="recipes">Page recipes</H2>
         <p className={prose}>
-          The blocks that make a whole page, top to bottom. One command installs them all; put them in your page in
-          this order and change the copy through their props.
+          The blocks that make a whole page, top to bottom. One command installs them; put them in your page in
+          this order and change the copy through their props. The dashed ones show proof, and go in only with the
+          real thing:{" "}
+          {Object.entries(proofBlocks).map(([name, needs], index, all) => (
+            <Fragment key={name}>
+              {index ? (index === all.length - 1 ? " and " : ", ") : ""}
+              {getEntry(name)?.title} with {needs}
+            </Fragment>
+          ))}
+          .
         </p>
         <div className="flex flex-col gap-10 pt-2">
           {recipes.map((recipe) => (
@@ -94,7 +116,10 @@ export default function DocsPage() {
                   <li key={name}>
                     <Link
                       href={`/blocks/${name}`}
-                      className="inline-flex items-center gap-2 rounded-full border px-3 py-1 transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                      className={cn(
+                        "inline-flex items-center gap-2 rounded-full border px-3 py-1 transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                        isProof(name) && "border-dashed text-muted-foreground"
+                      )}
                     >
                       <span className="text-muted-foreground tabular-nums">{index + 1}</span>
                       {getEntry(name)?.title ?? name}
@@ -102,6 +127,18 @@ export default function DocsPage() {
                   </li>
                 ))}
               </ol>
+              {recipe.props ? (
+                <p className="text-sm text-muted-foreground">
+                  On this page:{" "}
+                  {Object.entries(recipe.props).map(([name, props], index) => (
+                    <Fragment key={name}>
+                      {index ? ", " : ""}
+                      <code className={code}>{props}</code> on {getEntry(name)?.title}
+                    </Fragment>
+                  ))}
+                  .
+                </p>
+              ) : null}
               {recipe.components ? (
                 <p className="text-sm text-muted-foreground">
                   With{" "}
@@ -122,10 +159,10 @@ export default function DocsPage() {
                   <Link href={`/templates/${recipe.template}`} className="text-foreground underline underline-offset-4">
                     {getEntry(recipe.template)?.title}
                   </Link>{" "}
-                  template, which is this page already.
+                  template, which is this page with a sample in every block.
                 </p>
               ) : null}
-              <CodeBlock lang="bash" code={`npx shadcn@latest add ${[...recipe.blocks, ...(recipe.components ?? [])].map(registryItemUrl).join(" ")}`} />
+              <CodeBlock lang="bash" code={`npx shadcn@latest add ${installNames(recipe).map(registryItemUrl).join(" ")}`} />
             </div>
           ))}
         </div>
@@ -179,6 +216,22 @@ export default function DocsPage() {
             <li key={rule}>{rule}</li>
           ))}
         </ul>
+        <p className={prose}>
+          And the rules that keep a page from looking generated. Agents get the same list in llms.txt and the skill.
+        </p>
+        <ul className="flex max-w-2xl list-disc flex-col gap-2 pl-5 text-muted-foreground marker:text-border">
+          {lookRules().map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+        <p className={prose}>Before they finish, they check their work:</p>
+        <ol className="flex max-w-2xl list-decimal flex-col gap-2 pl-5 text-muted-foreground marker:text-muted-foreground">
+          {lookChecks().map((check) => (
+            <li key={check}>
+              <Rule text={check} />
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="flex flex-col gap-4">

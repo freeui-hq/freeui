@@ -55,7 +55,7 @@ Blocks and templates that show people or photos come with sample images. They ar
 
 - **MCP:** after registering the namespace, run `npx shadcn@latest mcp init --client claude` (or `cursor`, `vscode`, `codex`, `opencode`). Then ask for "a pricing section from @freeui".
 - **Skill:** `npx shadcn@latest add https://freeui.dev/r/freeui-skill.json` writes `.claude/skills/freeui/SKILL.md`, so Claude Code knows every item, when to use it, and which blocks make which page.
-- **llms.txt:** point your agent at `https://freeui.dev/llms.txt` (catalogue and page recipes) or `/llms-full.txt` (with props and full source).
+- **llms.txt:** point your agent at `https://freeui.dev/llms.txt` (catalogue, page recipes and the rules that keep a page from looking generated) or `/llms-full.txt` (with props and full source).
 - **Prompts:** every component page has a **Copy prompt for AI** button.
 
 ## What's inside
