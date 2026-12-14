@@ -1,0 +1,29 @@
+import { expect, test } from "@playwright/test"
+
+// What a block shows without props is what an agent ships, so the defaults claim nothing a site
+// would have to back up: no sample faces vouching for it, no made-up customers, no rating and no
+// count. These changes are too small for the screenshots to catch.
+test("blocks claim no proof by default", async ({ page }) => {
+  const faces: string[] = []
+  page.on("request", (request) => {
+    if (request.url().includes("/images/people/")) faces.push(`${page.url()} ${new URL(request.url()).pathname}`)
+  })
+  for (const name of ["hero-grid", "testimonials-wall", "team-grid", "waitlist-signup"]) {
+    await page.goto(`/view/${name}`, { waitUntil: "networkidle" })
+  }
+  expect(faces).toEqual([])
+
+  await page.goto("/view/hero-grid", { waitUntil: "networkidle" })
+  await expect(page.getByText(/\d[\d,]*\+/)).toHaveCount(0)
+
+  await page.goto("/view/app-showcase", { waitUntil: "networkidle" })
+  await expect(page.getByText(/\d[\d,]* reviews/)).toHaveCount(0)
+
+  await page.goto("/view/waitlist-signup", { waitUntil: "networkidle" })
+  await expect(page.getByText(/waiting/)).toHaveCount(0)
+
+  await page.goto("/view/logo-marquee", { waitUntil: "networkidle" })
+  const strip = page.getByLabel("Customer logos")
+  await expect(strip).toContainText("Customer logo")
+  await expect(strip).not.toContainText(/Fernhill|Northpeak|Lumio|Kestrel|Brightline|Monolith|Parallax|Tidewater/)
+})
