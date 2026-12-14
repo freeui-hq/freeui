@@ -37,10 +37,42 @@ const fourth = tile(0.24)
 export function LayoutGridIcon(props: AnimatedIconProps) {
   return (
     <AnimatedIcon data-slot="layout-grid-icon" {...props}>
-      <motion.rect variants={first} style={{ originX: "50%", originY: "50%" }} width="7" height="7" x="3" y="3" rx="1" />
-      <motion.rect variants={second} style={{ originX: "50%", originY: "50%" }} width="7" height="7" x="14" y="3" rx="1" />
-      <motion.rect variants={third} style={{ originX: "50%", originY: "50%" }} width="7" height="7" x="14" y="14" rx="1" />
-      <motion.rect variants={fourth} style={{ originX: "50%", originY: "50%" }} width="7" height="7" x="3" y="14" rx="1" />
+      <motion.rect
+        variants={first}
+        style={{ originX: "50%", originY: "50%" }}
+        width="7"
+        height="7"
+        x="3"
+        y="3"
+        rx="1"
+      />
+      <motion.rect
+        variants={second}
+        style={{ originX: "50%", originY: "50%" }}
+        width="7"
+        height="7"
+        x="14"
+        y="3"
+        rx="1"
+      />
+      <motion.rect
+        variants={third}
+        style={{ originX: "50%", originY: "50%" }}
+        width="7"
+        height="7"
+        x="14"
+        y="14"
+        rx="1"
+      />
+      <motion.rect
+        variants={fourth}
+        style={{ originX: "50%", originY: "50%" }}
+        width="7"
+        height="7"
+        x="3"
+        y="14"
+        rx="1"
+      />
     </AnimatedIcon>
   )
 }

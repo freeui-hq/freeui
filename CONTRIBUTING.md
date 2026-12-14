@@ -26,6 +26,7 @@ Icons are Lucide's shapes (https://lucide.dev) with motion of our own. Add one t
 - **Shapes stay Lucide's.** Copy the geometry from `node_modules/lucide-react/dist/esm/icons/<name>.mjs`. You may split a path, group paths or reverse a path's direction so it draws the right way, but the icon at rest must look exactly like Lucide's.
 - **Rest is the icon.** The `normal` variant is the plain shape, and `animate` ends where it started, so an icon never stops halfway. Reduced motion keeps icons still, which the shell does for you.
 - **Motion says what the icon means**: a bell rings, a trash lid lifts, a download arrow drops. Keep it short (0.4 to 0.9 s) and small, within a few units of the grid.
+- **Draw-ins** animate `pathLength` up to 1.05 rather than 1, with `pathSpacing: 2`: browsers measure curves a little short, so a dash of exactly 1 can stop before the end, and a short gap lets the next dash show as a dot at the far end.
 - **The notice travels with the file.** Every icon carries Lucide's ISC notice in a comment at the top, and icons Lucide lists as derived from Feather also carry Feather's MIT notice. `pnpm registry:build` checks both. This is the one place FreeUI reuses another library's work, because Lucide's licence allows it and shadcn/ui projects already use these shapes.
 
 ## The quality bar

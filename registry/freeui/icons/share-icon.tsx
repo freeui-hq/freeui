@@ -30,9 +30,10 @@ const source: Variants = {
 }
 
 const link: Variants = {
-  normal: { pathLength: 1 },
+  normal: { pathLength: 1.05, pathSpacing: 2 },
   animate: {
-    pathLength: [1, 0, 1],
+    pathLength: [1.05, 0, 1.05],
+    pathSpacing: 2,
     transition: { duration: 0.6, times: [0, 0.2, 1], ease: [0.22, 1, 0.36, 1] },
   },
 }

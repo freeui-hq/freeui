@@ -29,7 +29,12 @@ const letter: Variants = {
     // A wider gap while drawing, so the next dash cannot show as a dot at the far end.
     pathSpacing: 2,
     opacity: [0, 1],
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1], pathSpacing: { duration: 0 }, opacity: { duration: 0.05 } },
+    transition: {
+      duration: 0.6,
+      ease: [0.22, 1, 0.36, 1],
+      pathSpacing: { duration: 0 },
+      opacity: { duration: 0.05 },
+    },
   },
 }
 

@@ -45,7 +45,13 @@ export function SparklesIcon(props: AnimatedIconProps) {
         <path d="M20 2v4" />
         <path d="M22 4h-4" />
       </motion.g>
-      <motion.circle variants={dot} style={{ originX: "50%", originY: "50%" }} cx="4" cy="20" r="2" />
+      <motion.circle
+        variants={dot}
+        style={{ originX: "50%", originY: "50%" }}
+        cx="4"
+        cy="20"
+        r="2"
+      />
     </AnimatedIcon>
   )
 }

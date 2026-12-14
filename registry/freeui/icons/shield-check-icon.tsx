@@ -31,12 +31,17 @@ const raise: Variants = {
 
 // pathSpacing leaves a gap longer than the path, so no round cap shows as a dot at its far end.
 const tick: Variants = {
-  normal: { pathLength: 1, pathSpacing: 2, opacity: 1 },
+  normal: { pathLength: 1.05, pathSpacing: 2, opacity: 1 },
   animate: {
-    pathLength: [0, 1],
+    pathLength: [0, 1.05],
     pathSpacing: 2,
     opacity: [0, 1],
-    transition: { duration: 0.4, delay: 0.15, ease: [0.22, 1, 0.36, 1], opacity: { duration: 0.1, delay: 0.15 } },
+    transition: {
+      duration: 0.4,
+      delay: 0.15,
+      ease: [0.22, 1, 0.36, 1],
+      opacity: { duration: 0.1, delay: 0.15 },
+    },
   },
 }
 

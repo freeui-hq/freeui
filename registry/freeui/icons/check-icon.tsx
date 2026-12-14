@@ -40,9 +40,10 @@ import { AnimatedIcon, type AnimatedIconProps } from "@/registry/freeui/ui/anima
 
 // The tick draws itself from the short stroke to the long one.
 const draw: Variants = {
-  normal: { pathLength: 1, opacity: 1 },
+  normal: { pathLength: 1.05, pathSpacing: 2, opacity: 1 },
   animate: {
-    pathLength: [0, 1],
+    pathLength: [0, 1.05],
+    pathSpacing: 2,
     opacity: [0, 1],
     transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], opacity: { duration: 0.1 } },
   },
