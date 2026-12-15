@@ -79,6 +79,13 @@ export default function DocsPage() {
           you have not set up shadcn/ui yet:
         </p>
         <CodeBlock lang="bash" code="npx shadcn@latest init" />
+        <p className={prose}>
+          On a new Next.js app, init can leave the page in a serif face: <code className={code}>app/globals.css</code>{" "}
+          gets <code className={code}>--font-sans: var(--font-sans)</code> while{" "}
+          <code className={code}>app/layout.tsx</code> still names its font{" "}
+          <code className={code}>--font-geist-sans</code>. Rename that one to{" "}
+          <code className={code}>--font-sans</code> and Geist comes back.
+        </p>
         <p className={prose}>Then add any component or block by its URL:</p>
         <CodeBlock lang="bash" code={`npx shadcn@latest add ${registryItemUrl("shine-button")}`} />
         <p className={prose}>
