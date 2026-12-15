@@ -123,7 +123,8 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
                 {count} {noun} into <Code>{dir}</Code>
               </span>
             ))}
-            .
+            . If the page shows in a serif face, rename <Code>--font-geist-sans</Code> to <Code>--font-sans</Code>{" "}
+            in <Code>app/layout.tsx</Code>: a new app&apos;s font and the name init gives it do not match.
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">

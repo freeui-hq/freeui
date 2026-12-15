@@ -20,7 +20,7 @@ shadcn 生态里已有几百个组件库。免费的大多只给“零件”，�
 
 ## 快速开始
 
-前提：React 19、Tailwind CSS v4，并已初始化 shadcn/ui（`npx shadcn@latest init`）。Next.js 和 Vite 都支持。
+前提：React 19、Tailwind CSS v4，并已初始化 shadcn/ui（`npx shadcn@latest init`）。Next.js 和 Vite 都支持。新建的 Next.js 项目跑完 init 后如果字体变成衬线体，把 `app/layout.tsx` 里的 `--font-geist-sans` 改成 `--font-sans`。
 
 ```bash
 npx shadcn@latest add https://freeui.dev/r/pricing-toggle.json

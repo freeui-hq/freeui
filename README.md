@@ -20,7 +20,7 @@ There are hundreds of component registries. The free ones mostly give you parts;
 
 ## Quick start
 
-You need React 19, Tailwind CSS v4 and shadcn/ui (`npx shadcn@latest init`). Next.js and Vite both work.
+You need React 19, Tailwind CSS v4 and shadcn/ui (`npx shadcn@latest init`). Next.js and Vite both work. On a new Next.js app, if the page turns serif after init, rename `--font-geist-sans` to `--font-sans` in `app/layout.tsx`.
 
 ```bash
 npx shadcn@latest add https://freeui.dev/r/pricing-toggle.json
