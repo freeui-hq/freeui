@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { ItemGrid } from "@/components/site/item-grid"
+import { LibraryTabs } from "@/components/site/library-tabs"
 import { getEntries } from "@/registry/catalog"
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default function ComponentsPage() {
   return (
     <div className="flex flex-col gap-14">
       <header className="flex max-w-2xl flex-col gap-3">
+        <LibraryTabs current="/components" />
         <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Components</h1>
         <p className="text-lg text-muted-foreground">
           {entries.length} small, reusable pieces. Every preview is live: hover, click and copy them here,
@@ -24,6 +26,13 @@ export default function ComponentsPage() {
             className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             Motion
+          </Link>
+          ; whole page sections built from them are in{" "}
+          <Link
+            href="/blocks"
+            className="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            Blocks
           </Link>
           .
         </p>
