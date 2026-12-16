@@ -54,178 +54,182 @@ export function HeroBuilder() {
   return (
     <div className="grid min-h-[calc(100dvh-7rem)] lg:grid-cols-[22rem_1fr]">
       <aside className="flex flex-col border-b lg:sticky lg:top-28 lg:h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:border-r lg:border-b-0">
-        <div className="flex items-center gap-2 border-b p-4">
-          <h1 className="font-display text-lg font-semibold tracking-tight">Hero Builder</h1>
-          <button
-            type="button"
-            onClick={() => setConfig((current) => shuffle(current))}
-            className="ml-auto inline-flex h-8 items-center rounded-full border px-3 text-sm transition-colors hover:bg-muted"
-          >
-            Surprise me
-          </button>
-        </div>
+        {/* Until the starting hero is read from the link, input would land on the default and be
+            thrown away, so the controls wait for it. */}
+        <fieldset disabled={!ready} className="contents">
+          <div className="flex items-center gap-2 border-b p-4">
+            <h1 className="font-display text-lg font-semibold tracking-tight">Hero Builder</h1>
+            <button
+              type="button"
+              onClick={() => setConfig((current) => shuffle(current))}
+              className="ml-auto inline-flex h-8 items-center rounded-full border px-3 text-sm transition-colors hover:bg-muted"
+            >
+              Surprise me
+            </button>
+          </div>
 
-        <Section title="Photo">
-          <Field label="Start from a set (its photos, words and look)">
-            <select className={input} value={config.set ?? ""} onChange={(e) => e.target.value && setConfig((c) => ({ ...openingFor(e.target.value), motion: c.motion }))}>
-              {photoSets.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title}: {s.mood.toLowerCase()}
-                </option>
+          <Section title="Photo">
+            <Field label="Start from a set (its photos, words and look)">
+              <select className={input} value={config.set ?? ""} onChange={(e) => e.target.value && setConfig((c) => ({ ...openingFor(e.target.value), motion: c.motion }))}>
+                {photoSets.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}: {s.mood.toLowerCase()}
+                  </option>
+                ))}
+                {config.set === null ? <option value="">Your own photo</option> : null}
+              </select>
+            </Field>
+            {set ? (
+              <div className="grid grid-cols-2 gap-2">
+                {heroPhotos(set).map((photo) => {
+                  const active = config.photo.src === photoPath(set.id, photo.id)
+                  return (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => update({ photo: { ...setPhoto(set, photo.id), position: config.photo.position } })}
+                      className={cn("overflow-hidden rounded-md ring-offset-2 ring-offset-background", active ? "ring-2 ring-foreground" : "opacity-80 hover:opacity-100")}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a static export has no image optimiser */}
+                      <img src={photoPath(set.id, photo.id)} alt={photo.alt} className="aspect-[21/9] w-full bg-muted object-cover" />
+                    </button>
+                  )
+                })}
+              </div>
+            ) : null}
+            <Field label="Or your own photo's URL">
+              <input
+                className={input}
+                placeholder="https://…"
+                value={config.set === null ? config.photo.src : ""}
+                onChange={(e) =>
+                  e.target.value
+                    ? update({ set: null, photo: { src: e.target.value, alt: config.photo.alt, position: config.photo.position } })
+                    : setConfig(openingFor(photoSets[0]!.id))
+                }
+              />
+            </Field>
+            <Field label="Alt text">
+              <input className={input} value={config.photo.alt} onChange={(e) => update({ photo: { ...config.photo, alt: e.target.value } })} />
+            </Field>
+            <Field label="Keep in frame">
+              <Segmented
+                value={config.photo.position}
+                options={[["left", "Left"], ["center", "Centre"], ["right", "Right"]]}
+                onChange={(position) => update({ photo: { ...config.photo, position } })}
+              />
+            </Field>
+          </Section>
+
+          <Section title="Layout">
+            <div className="grid grid-cols-3 gap-1.5">
+              {layouts.map((layout) => (
+                <button
+                  key={layout.id}
+                  type="button"
+                  title={layout.description}
+                  aria-pressed={config.layout === layout.id}
+                  onClick={() => update({ layout: layout.id })}
+                  className={cn(chip, config.layout === layout.id && chipOn)}
+                >
+                  {layout.name}
+                </button>
               ))}
-              {config.set === null ? <option value="">Your own photo</option> : null}
-            </select>
-          </Field>
-          {set ? (
-            <div className="grid grid-cols-2 gap-2">
-              {heroPhotos(set).map((photo) => {
-                const active = config.photo.src === photoPath(set.id, photo.id)
-                return (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => update({ photo: { ...setPhoto(set, photo.id), position: config.photo.position } })}
-                    className={cn("overflow-hidden rounded-md ring-offset-2 ring-offset-background", active ? "ring-2 ring-foreground" : "opacity-80 hover:opacity-100")}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- a static export has no image optimiser */}
-                    <img src={photoPath(set.id, photo.id)} alt={photo.alt} className="aspect-[21/9] w-full bg-muted object-cover" />
-                  </button>
-                )
-              })}
             </div>
-          ) : null}
-          <Field label="Or your own photo's URL">
-            <input
-              className={input}
-              placeholder="https://…"
-              value={config.set === null ? config.photo.src : ""}
-              onChange={(e) =>
-                e.target.value
-                  ? update({ set: null, photo: { src: e.target.value, alt: config.photo.alt, position: config.photo.position } })
-                  : setConfig(openingFor(photoSets[0]!.id))
-              }
-            />
-          </Field>
-          <Field label="Alt text">
-            <input className={input} value={config.photo.alt} onChange={(e) => update({ photo: { ...config.photo, alt: e.target.value } })} />
-          </Field>
-          <Field label="Keep in frame">
-            <Segmented
-              value={config.photo.position}
-              options={[["left", "Left"], ["center", "Centre"], ["right", "Right"]]}
-              onChange={(position) => update({ photo: { ...config.photo, position } })}
-            />
-          </Field>
-        </Section>
-
-        <Section title="Layout">
-          <div className="grid grid-cols-3 gap-1.5">
-            {layouts.map((layout) => (
-              <button
-                key={layout.id}
-                type="button"
-                title={layout.description}
-                aria-pressed={config.layout === layout.id}
-                onClick={() => update({ layout: layout.id })}
-                className={cn(chip, config.layout === layout.id && chipOn)}
-              >
-                {layout.name}
-              </button>
-            ))}
-          </div>
-          {config.layout === "split" ? (
-            <Field label="Photo on the">
-              <Segmented value={config.photoSide} options={[["start", "Left"], ["end", "Right"]]} onChange={(photoSide) => update({ photoSide })} />
-            </Field>
-          ) : (
-            <Field label="Words">
-              <Segmented value={config.align} options={[["start", "Left"], ["center", "Centre"], ["end", "Right"]]} onChange={(align) => update({ align })} />
-            </Field>
-          )}
-          {config.layout !== "editorial" ? <Range label="Height" value={config.height} min={55} max={100} step={1} unit="%" onChange={(height) => update({ height })} /> : null}
-        </Section>
-
-        <Section title="Words">
-          <Field label="Name in the menu (empty hides the menu)">
-            <input className={input} value={config.brand} onChange={(e) => update({ brand: e.target.value })} />
-          </Field>
-          <Field label="Menu links, comma separated">
-            <input
-              className={input}
-              value={config.links.join(", ")}
-              onChange={(e) => update({ links: e.target.value.split(",").map((l) => l.trim()).filter(Boolean) })}
-            />
-          </Field>
-          <Field label="Eyebrow">
-            <input className={input} value={config.eyebrow} onChange={(e) => update({ eyebrow: e.target.value })} />
-          </Field>
-          <Field label="Title">
-            <textarea className={cn(input, "h-auto py-2")} rows={2} value={config.title} onChange={(e) => update({ title: e.target.value })} />
-          </Field>
-          <Field label="Description">
-            <textarea className={cn(input, "h-auto py-2")} rows={3} value={config.description} onChange={(e) => update({ description: e.target.value })} />
-          </Field>
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="Main button">
-              <input className={input} value={config.primary} onChange={(e) => update({ primary: e.target.value })} />
-            </Field>
-            <Field label="Second button">
-              <input className={input} value={config.secondary} onChange={(e) => update({ secondary: e.target.value })} />
-            </Field>
-          </div>
-          <Field label="Caption">
-            <input className={input} value={config.caption} onChange={(e) => update({ caption: e.target.value })} />
-          </Field>
-        </Section>
-
-        <Section title="Look">
-          <div className="grid grid-cols-3 gap-1.5">
-            {looks.map((look) => (
-              <button key={look.id} type="button" onClick={() => setConfig((c) => withLook(c, look))} className={chip}>
-                {look.name}
-              </button>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="Headings">
-              <FontSelect value={config.headingFont} onChange={(headingFont) => update({ headingFont })} />
-            </Field>
-            <Field label="Text">
-              <FontSelect value={config.bodyFont} onChange={(bodyFont) => update({ bodyFont })} />
-            </Field>
-          </div>
-          <Range label="Title size" value={config.titleSize} min={1} max={5} step={0.5} onChange={(titleSize) => update({ titleSize })} />
-          <Range label="Title weight" value={config.titleWeight} min={300} max={800} step={100} onChange={(titleWeight) => update({ titleWeight })} />
-          <Range label="Letter spacing" value={config.tracking} min={-0.06} max={0.12} step={0.01} unit="em" onChange={(tracking) => update({ tracking })} />
-          <Range label="Line height" value={config.leading} min={0.85} max={1.3} step={0.01} onChange={(leading) => update({ leading })} />
-          <Toggle label="Uppercase title" checked={config.uppercase} onChange={(uppercase) => update({ uppercase })} />
-        </Section>
-
-        <Section title="Colour">
-          <div className="grid grid-cols-2 gap-2">
-            <Colour label="Ground" value={config.ground} onChange={(ground) => update({ ground })} />
-            <Colour label="Text" value={config.text} onChange={(text) => update({ text })} />
-            <Colour label="Button" value={config.accent} onChange={(accent) => update({ accent })} />
-            <Colour label="Button text" value={config.accentText} onChange={(accentText) => update({ accentText })} />
-          </div>
-          {config.layout === "overlay" || config.layout === "poster" ? (
-            <>
-              <Field label="Words on the photo">
-                <Segmented value={config.onPhoto} options={[["light", "Light"], ["dark", "Dark"]]} onChange={(onPhoto) => update({ onPhoto })} />
+            {config.layout === "split" ? (
+              <Field label="Photo on the">
+                <Segmented value={config.photoSide} options={[["start", "Left"], ["end", "Right"]]} onChange={(photoSide) => update({ photoSide })} />
               </Field>
-              <Range label="Wash behind the words" value={config.wash} min={0} max={0.9} step={0.05} onChange={(wash) => update({ wash })} />
-            </>
-          ) : null}
-        </Section>
+            ) : (
+              <Field label="Words">
+                <Segmented value={config.align} options={[["start", "Left"], ["center", "Centre"], ["end", "Right"]]} onChange={(align) => update({ align })} />
+              </Field>
+            )}
+            {config.layout !== "editorial" ? <Range label="Height" value={config.height} min={55} max={100} step={1} unit="%" onChange={(height) => update({ height })} /> : null}
+          </Section>
 
-        <Section title="Buttons and motion">
-          <Range label="Corners" value={Math.min(config.radius, 2)} min={0} max={2} step={0.125} unit="rem" onChange={(radius) => update({ radius: radius >= 2 ? 99 : radius })} />
-          <Field label="Second button">
-            <Segmented value={config.secondaryStyle} options={[["outline", "Outline"], ["text", "Link"]]} onChange={(secondaryStyle) => update({ secondaryStyle })} />
-          </Field>
-          <Toggle label="Entrance motion (off for reduced motion)" checked={config.motion} onChange={(motion) => update({ motion })} />
-        </Section>
+          <Section title="Words">
+            <Field label="Name in the menu (empty hides the menu)">
+              <input className={input} value={config.brand} onChange={(e) => update({ brand: e.target.value })} />
+            </Field>
+            <Field label="Menu links, comma separated">
+              <input
+                className={input}
+                value={config.links.join(", ")}
+                onChange={(e) => update({ links: e.target.value.split(",").map((l) => l.trim()).filter(Boolean) })}
+              />
+            </Field>
+            <Field label="Eyebrow">
+              <input className={input} value={config.eyebrow} onChange={(e) => update({ eyebrow: e.target.value })} />
+            </Field>
+            <Field label="Title">
+              <textarea className={cn(input, "h-auto py-2")} rows={2} value={config.title} onChange={(e) => update({ title: e.target.value })} />
+            </Field>
+            <Field label="Description">
+              <textarea className={cn(input, "h-auto py-2")} rows={3} value={config.description} onChange={(e) => update({ description: e.target.value })} />
+            </Field>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Main button">
+                <input className={input} value={config.primary} onChange={(e) => update({ primary: e.target.value })} />
+              </Field>
+              <Field label="Second button">
+                <input className={input} value={config.secondary} onChange={(e) => update({ secondary: e.target.value })} />
+              </Field>
+            </div>
+            <Field label="Caption">
+              <input className={input} value={config.caption} onChange={(e) => update({ caption: e.target.value })} />
+            </Field>
+          </Section>
+
+          <Section title="Look">
+            <div className="grid grid-cols-3 gap-1.5">
+              {looks.map((look) => (
+                <button key={look.id} type="button" onClick={() => setConfig((c) => withLook(c, look))} className={chip}>
+                  {look.name}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Headings">
+                <FontSelect value={config.headingFont} onChange={(headingFont) => update({ headingFont })} />
+              </Field>
+              <Field label="Text">
+                <FontSelect value={config.bodyFont} onChange={(bodyFont) => update({ bodyFont })} />
+              </Field>
+            </div>
+            <Range label="Title size" value={config.titleSize} min={1} max={5} step={0.5} onChange={(titleSize) => update({ titleSize })} />
+            <Range label="Title weight" value={config.titleWeight} min={300} max={800} step={100} onChange={(titleWeight) => update({ titleWeight })} />
+            <Range label="Letter spacing" value={config.tracking} min={-0.06} max={0.12} step={0.01} unit="em" onChange={(tracking) => update({ tracking })} />
+            <Range label="Line height" value={config.leading} min={0.85} max={1.3} step={0.01} onChange={(leading) => update({ leading })} />
+            <Toggle label="Uppercase title" checked={config.uppercase} onChange={(uppercase) => update({ uppercase })} />
+          </Section>
+
+          <Section title="Colour">
+            <div className="grid grid-cols-2 gap-2">
+              <Colour label="Ground" value={config.ground} onChange={(ground) => update({ ground })} />
+              <Colour label="Text" value={config.text} onChange={(text) => update({ text })} />
+              <Colour label="Button" value={config.accent} onChange={(accent) => update({ accent })} />
+              <Colour label="Button text" value={config.accentText} onChange={(accentText) => update({ accentText })} />
+            </div>
+            {config.layout === "overlay" || config.layout === "poster" ? (
+              <>
+                <Field label="Words on the photo">
+                  <Segmented value={config.onPhoto} options={[["light", "Light"], ["dark", "Dark"]]} onChange={(onPhoto) => update({ onPhoto })} />
+                </Field>
+                <Range label="Wash behind the words" value={config.wash} min={0} max={0.9} step={0.05} onChange={(wash) => update({ wash })} />
+              </>
+            ) : null}
+          </Section>
+
+          <Section title="Buttons and motion">
+            <Range label="Corners" value={Math.min(config.radius, 2)} min={0} max={2} step={0.125} unit="rem" onChange={(radius) => update({ radius: radius >= 2 ? 99 : radius })} />
+            <Field label="Second button">
+              <Segmented value={config.secondaryStyle} options={[["outline", "Outline"], ["text", "Link"]]} onChange={(secondaryStyle) => update({ secondaryStyle })} />
+            </Field>
+            <Toggle label="Entrance motion (off for reduced motion)" checked={config.motion} onChange={(motion) => update({ motion })} />
+          </Section>
+        </fieldset>
       </aside>
 
       <div className="flex min-w-0 flex-col">
