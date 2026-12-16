@@ -40,6 +40,9 @@ const PAGES = [
   "/blocks",
   "/docs",
   "/themes",
+  "/scenes",
+  "/scenes/hero-builder",
+  "/scenes/colour-studio",
   "/motion",
   "/templates",
   "/icons",
@@ -50,6 +53,9 @@ const PAGES = [
   ...fullPageItems,
   ...demos,
 ]
+// SMOKE_ONLY=<regex> checks only the pages it matches, to go over new items quickly before the full run.
+const only = process.env.SMOKE_ONLY ? new RegExp(process.env.SMOKE_ONLY) : null
+const ROUTES = only ? PAGES.filter((page) => only.test(page)) : PAGES
 const VIEWPORTS = [
   { label: "desktop", width: 1440, height: 900 },
   { label: "phone", width: 390, height: 844 },
@@ -75,7 +81,7 @@ for (const name of engines) {
 
   for (const viewport of VIEWPORTS) {
     const context = await browser.newContext({ viewport, reducedMotion: "no-preference" })
-    for (const route of PAGES) {
+    for (const route of ROUTES) {
       const page = await context.newPage()
       const problems = []
       page.on("console", (message) => message.type() === "error" && problems.push(`console: ${message.text()}`))

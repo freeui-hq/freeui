@@ -14,6 +14,7 @@
     "visual": "playwright test",
     "registry:build": "tsx scripts/build-registry.ts && shadcn build --output public/r && tsx scripts/registry-images.ts",
     "readme": "tsx scripts/readme.ts",
+    "photos": "tsx scripts/photos.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint registry/freeui",
     "format": "prettier --write ."

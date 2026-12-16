@@ -7,7 +7,7 @@ export const dynamic = "force-static"
 
 /** Every public page: the overviews, the docs and one page per component, motion piece, block and template. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const overviews = ["", "/templates", "/components", "/motion", "/icons", "/blocks", "/themes", "/docs", "/docs/motion"].map((path) => ({
+  const overviews = ["", "/templates", "/components", "/motion", "/icons", "/blocks", "/themes", "/scenes", "/scenes/hero-builder", "/docs", "/docs/motion"].map((path) => ({
     url: `${siteConfig.url}${path}`,
     priority: path === "" ? 1 : 0.8,
   }))

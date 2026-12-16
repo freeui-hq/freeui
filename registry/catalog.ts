@@ -91,6 +91,7 @@ export const blockCategories = [
   { id: "team", title: "Team" },
   { id: "events", title: "Events" },
   { id: "gallery", title: "Gallery" },
+  { id: "visits", title: "Menus and visits" },
   { id: "cta", title: "Call to action" },
   { id: "footer", title: "Footer" },
   { id: "errors", title: "Error pages" },
@@ -98,6 +99,7 @@ export const blockCategories = [
 
 export const templateCategories = [
   { id: "landing", title: "Landing pages" },
+  { id: "places", title: "Places and makers" },
   { id: "apps", title: "Apps" },
   { id: "docs", title: "Docs, blogs and changelogs" },
 ] as const
@@ -2350,6 +2352,26 @@ useHotkeys(
     previewHeight: 560,
   },
 
+  // ─── Media ────────────────────────────────────────────────────────────────
+  {
+    name: "photo",
+    kind: "component",
+    title: "Photo",
+    description:
+      "A photo that fills its box, with a night version for dark mode and a tall crop for phones, that never shows a broken image.",
+    category: "media",
+    file: ui("photo"),
+    example: example("photo"),
+    whenToUse:
+      "Any photo that fills a box of its own size, such as a hero, a card or a tile, where an img would need object-fit and a fallback. Pass night for a version shot in the evening, which dark mode shows in place of the day photo: a photo made darker is not the same, and reads as a mistake. Pass portrait for a tall crop on phones, below 640px wide. Only the version on screen is downloaded, and one that fails to load leaves the muted fill. Give the box its size with classes, such as aspect-[4/3] or absolute inset-0, and set position to the point that should stay in frame when it crops. With alt it is announced as an image; without, it is decoration, which suits a photo beside words that say the same. Pass priority to the one photo on the first screen. Works in Server Components. For photos people page through or open larger, use Bento Gallery.",
+    props: [
+      { name: "photo", type: "{ src: string; night?: string; portrait?: string; alt?: string; position?: string }", description: "The photo, its night and phone versions, what it shows, and the point to keep in frame as background-position." },
+      { name: "priority", type: "boolean", default: "false", description: "Loads the photo with high priority before the stylesheet asks for it. For the one photo on the first screen." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any native div attribute." },
+    ],
+    tags: ["image", "photo", "dark mode", "responsive", "background"],
+  },
   // ─── AI ───────────────────────────────────────────────────────────────────
   {
     name: "streaming-text",
@@ -4279,6 +4301,223 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     tags: ["404", "not-found", "error"],
   },
 
+  // ─── Blocks with photos ───────────────────────────────────────────────────
+  {
+    name: "hero-photo",
+    kind: "block",
+    title: "Hero with Photo",
+    description:
+      "A photo from edge to edge with the words on it: a line about the place, the title, a sentence and one or two actions, darkened behind the words so they stay readable.",
+    category: "hero",
+    file: block("hero-photo"),
+    example: example("hero-photo"),
+    uses: ["photo"],
+    whenToUse:
+      "The top of a site that sells with a picture: a stay, a restaurant, a place, a brand made outdoors. Use a photo with a calm third where the words go, such as sky, water or a wall, and give it a night version for dark mode and a tall crop for phones. The darkening sits behind the words and leaves the rest of the photo alone. The section is most of a screen tall with the words at its foot, so a navbar fits above it. With no good photo, use Hero with Statement: a stock photo of a laptop is worse than none. For software, show the product with Hero with Product Showcase instead. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
+    props: [
+      { name: "photo", type: "{ src: string; night?: string; portrait?: string; alt?: string; position?: string }", description: "The photo behind everything, with its night version, phone crop and the point to keep in frame." },
+      { name: "eyebrow", type: "string", description: "A short line above the title, such as the place and the country. Empty hides it." },
+      { name: "title", type: "string", description: "The page's h1." },
+      { name: "description", type: "string", description: "A sentence under the title. Empty hides it." },
+      { name: "primaryAction", type: "{ label: string; href: string } | null", description: "The main button. null hides it." },
+      { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "An outlined button beside it. null hides it." },
+      { name: "align", type: "\"start\" | \"center\"", default: "\"start\"", description: "Where the words sit: the lower left, or the middle." },
+      { name: "caption", type: "string", description: "A small line in the corner about the photo, from tablets up. Empty hides it." },
+      { name: "link", type: "ElementType", default: "\"a\"", description: "The component the links render as, such as Link from next/link." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["hero", "photo", "full-bleed", "hospitality", "travel", "above-the-fold"],
+  },
+  {
+    name: "hero-editorial",
+    kind: "block",
+    title: "Hero with Editorial Photo",
+    description:
+      "A magazine's opening page: a large title across the top, a framed photo with a caption, and beside it a sentence, a few facts and one link.",
+    category: "hero",
+    file: block("hero-editorial"),
+    example: example("hero-editorial"),
+    uses: ["photo"],
+    whenToUse:
+      "The top of a site where a photo and some facts sell it together: a development of homes, a studio, an exhibition, a shop with one product. The title spans the page, so keep it to one line or two. Facts are what people look for first, such as the price, the size and when. The photo has a caption, as in print, and sits on either side. It draws nothing behind itself, so it is the plain choice beside Hero with Photo, which puts the words on the photo. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
+    props: [
+      { name: "eyebrow", type: "string", description: "A short line above the title. Empty hides it." },
+      { name: "title", type: "string", description: "The page's h1." },
+      { name: "photo", type: "{ src: string; night?: string; portrait?: string; alt?: string; position?: string }", description: "The photo in the frame." },
+      { name: "caption", type: "string", description: "A line under the photo saying what it shows. Empty hides it." },
+      { name: "description", type: "string", description: "A sentence beside the photo." },
+      { name: "facts", type: "{ label: string; value: string }[]", description: "Two to four facts in a ruled list. An empty array hides them." },
+      { name: "action", type: "{ label: string; href: string } | null", description: "The one link, under the facts. null hides it." },
+      { name: "photoSide", type: "\"start\" | \"end\"", default: "\"start\"", description: "Which side the photo sits on, from wide screens up." },
+      { name: "link", type: "ElementType", default: "\"a\"", description: "The component the links render as, such as Link from next/link." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["hero", "photo", "editorial", "real estate", "plain", "above-the-fold"],
+  },
+  {
+    name: "process-tiles",
+    kind: "block",
+    title: "Process Tiles",
+    description:
+      "How something is made or done, as three photos side by side that step down the page, each with a small card inside it naming the step and a few points.",
+    category: "features",
+    file: block("process-tiles"),
+    example: example("process-tiles"),
+    uses: ["photo"],
+    whenToUse:
+      "A section on how something is made, tested or delivered, where a photo of each step says more than an icon would: a workshop, a kitchen, a build. Three steps read best. Give each a word or two and up to four short points, or one sentence. The cards take your theme's background, so they follow light and dark. On phones the tiles stack and stop stepping. For steps that are about software, use Agent Steps; for features with no photos, use Features List. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
+    props: [
+      { name: "title", type: "string", description: "Heading. Empty hides it." },
+      { name: "description", type: "string", description: "A sentence under it. Empty hides it." },
+      { name: "tiles", type: "{ title: string; points?: string[]; text?: string; photo: { src: string; night?: string; portrait?: string; alt?: string; position?: string } }[]", description: "The steps, in order. Each card shows its number, its title and its points or its sentence." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["process", "how it works", "photo", "steps", "craft"],
+  },
+  {
+    name: "image-split",
+    kind: "block",
+    title: "Image Split",
+    description:
+      "Photos and words side by side, a row at a time, the photo changing sides on each row.",
+    category: "features",
+    file: block("image-split"),
+    example: example("image-split"),
+    uses: ["photo"],
+    whenToUse:
+      "The parts of a place, a product or a way of working that a picture explains best: the kitchen and the bread, the rooms and the garden, the cloth and the workshop. Two to four rows read best, each with a title and a few sentences, and a link where there is more to read. On phones the photo goes above its words. For a list of features with no photos, use Features List; to show a set of things to choose from, such as rooms, use Photo Cards. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
+    props: [
+      { name: "title", type: "string", default: "\"\"", description: "A heading over all the rows. Empty leaves it out." },
+      { name: "rows", type: "{ eyebrow?: string; title: string; text: string; photo: { src: string; night?: string; portrait?: string; alt?: string; position?: string }; action?: { label: string; href: string } }[]", description: "The rows, in order." },
+      { name: "firstPhoto", type: "\"start\" | \"end\"", default: "\"start\"", description: "Which side the first row's photo sits on. The rows after it alternate." },
+      { name: "link", type: "ElementType", default: "\"a\"", description: "The component the links render as, such as Link from next/link." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["features", "photo", "story", "about", "alternating"],
+  },
+  {
+    name: "photo-cards",
+    kind: "block",
+    title: "Photo Cards",
+    description:
+      "Photo cards in a grid, each with a title, a line of facts and a price, for rooms, homes, dishes or products.",
+    category: "gallery",
+    file: block("photo-cards"),
+    example: example("photo-cards"),
+    uses: ["photo"],
+    whenToUse:
+      "A set of things to choose between, each best shown by a photo: the rooms of a stay, the homes of a development, the products of a small shop. Two to six cards read best. The meta line holds the facts people compare, such as the size and who it sleeps, and the price is written as people say it. A badge is for something true and short, such as Two left. The whole card is one link. For projects or case studies, use Work Grid; to open photos larger, use Bento Gallery. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
+    props: [
+      { name: "title", type: "string", description: "Heading. Empty hides it." },
+      { name: "description", type: "string", description: "A sentence under it. Empty hides it." },
+      { name: "cards", type: "{ title: string; meta?: string; price?: string; badge?: string; photo: { src: string; night?: string; portrait?: string; alt?: string; position?: string }; href?: string }[]", description: "The cards, in order." },
+      { name: "action", type: "{ label: string; href: string } | null", description: "A link beside the heading to all of them. null hides it." },
+      { name: "link", type: "ElementType", default: "\"a\"", description: "The component the links render as, such as Link from next/link." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["cards", "photo", "rooms", "products", "listings", "hospitality"],
+  },
+  {
+    name: "menu-list",
+    kind: "block",
+    title: "Menu List",
+    description:
+      "A restaurant's menu: sections of dishes with what is in them, prices and marks such as V or GF, a note at the foot, and a photo that stays beside it.",
+    category: "visits",
+    file: block("menu-list"),
+    example: example("menu-list"),
+    uses: ["photo"],
+    whenToUse:
+      "The menu of a restaurant, a café or a bar, as text people can read and search rather than a PDF. Sections are courses or times of day, with a note for how a section is served. Prices are written as on the printed menu; marks are short and explained in the note. If the menu changes daily, say so in the description. The photo stays in view beside the menu on wide screens and is left out on phones; pass photo={null} for none. For prices of plans, use Pricing with Toggle.",
+    props: [
+      { name: "title", type: "string", description: "Heading. Empty hides it." },
+      { name: "description", type: "string", description: "A sentence under it, such as how often it changes. Empty hides it." },
+      { name: "sections", type: "{ title: string; note?: string; items: { name: string; description?: string; price?: string; marks?: string[] }[] }[]", description: "The courses, in order." },
+      { name: "note", type: "string", description: "A line under the menu, such as what the marks mean. Empty hides it." },
+      { name: "photo", type: "{ src: string; night?: string; portrait?: string; alt?: string; position?: string } | null", description: "A photo beside the menu on wide screens. null leaves it out." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["menu", "restaurant", "cafe", "food", "prices"],
+  },
+  {
+    name: "visit-details",
+    kind: "block",
+    title: "Visit Details",
+    description:
+      "Where a place is and when it is open: the address with a link to a map, the hours by day, how to get in touch and the main action, beside a photo.",
+    category: "visits",
+    file: block("visit-details"),
+    example: example("visit-details"),
+    uses: ["photo"],
+    whenToUse:
+      "The section people look for before they come: a restaurant, a shop, a stay, a gallery, a viewing. Hours are a row per run of days, written as people say them, with closures in the note under them. Contact lines become links when you give them an href, such as tel: or mailto:. Pass photo={null} to leave the photo out. For a form people fill in, use Contact Form.",
+    props: [
+      { name: "title", type: "string", description: "Heading. Empty hides it." },
+      { name: "address", type: "string[]", description: "The address, a line each." },
+      { name: "directions", type: "{ label: string; href: string } | null", description: "A link to the address on a map. null hides it." },
+      { name: "hours", type: "{ days: string; time: string }[]", description: "When it is open. An empty array hides the hours." },
+      { name: "hoursNote", type: "string", description: "A line under the hours. Empty hides it." },
+      { name: "contact", type: "{ label: string; value: string; href?: string }[]", description: "How to get in touch." },
+      { name: "action", type: "{ label: string; href: string } | null", description: "The main action, such as booking. null hides it." },
+      { name: "photo", type: "{ src: string; night?: string; portrait?: string; alt?: string; position?: string } | null", description: "A photo of the place. null leaves it out." },
+      { name: "link", type: "ElementType", default: "\"a\"", description: "The component the links render as, such as Link from next/link." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["contact", "hours", "address", "location", "restaurant", "shop"],
+  },
+  {
+    name: "photo-band",
+    kind: "block",
+    title: "Photo Band",
+    description:
+      "A wide photo on its own between two sections, edge to edge or inside the column, with a short caption, drifting a little slower than the page.",
+    category: "gallery",
+    file: block("photo-band"),
+    example: example("photo-band"),
+    uses: ["photo", "parallax"],
+    whenToUse:
+      "A pause between two sections of a page that sells with pictures: a landscape, a texture, the place itself. Use a quiet, wide photo with nothing to read in it. One or two on a page are enough. The photo drifts a little slower than the page as it scrolls; reduced motion and parallax={false} hold it still. On phones the band is 4:3 rather than 21:9, so give the photo room at the sides. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
+    props: [
+      { name: "photo", type: "{ src: string; night?: string; portrait?: string; alt?: string; position?: string }", description: "A wide, quiet photo." },
+      { name: "caption", type: "string", description: "A short line on the photo. Empty hides it." },
+      { name: "width", type: "\"full\" | \"contained\"", default: "\"full\"", description: "Edge to edge, or inside the page's column with rounded corners." },
+      { name: "parallax", type: "boolean", default: "true", description: "The photo drifts a little slower than the page as it scrolls." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["photo", "divider", "parallax", "full-bleed"],
+  },
+  {
+    name: "cta-photo",
+    kind: "block",
+    title: "Call to Action with Photo",
+    description:
+      "A closing call to action on a photo: the heading, a sentence and the buttons on a wide photo, darkened behind the words.",
+    category: "cta",
+    file: block("cta-photo"),
+    example: example("cta-photo"),
+    uses: ["photo"],
+    whenToUse:
+      "The last section before the footer on a site that sells with pictures, such as booking a table or a stay. Use a calm photo with room on the left, ideally a different one from the hero, with a night version for dark mode. For a page whose ending should draw nothing, use Plain Call to Action. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
+    props: [
+      { name: "photo", type: "{ src: string; night?: string; portrait?: string; alt?: string; position?: string }", description: "The photo behind the words." },
+      { name: "title", type: "string", description: "Heading." },
+      { name: "description", type: "string", description: "A sentence under it. Empty hides it." },
+      { name: "primaryAction", type: "{ label: string; href: string }", description: "The main button." },
+      { name: "secondaryAction", type: "{ label: string; href: string } | null", description: "An outlined button beside it. null hides it." },
+      { name: "link", type: "ElementType", default: "\"a\"", description: "The component the links render as, such as Link from next/link." },
+      classNameProp,
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
+    ],
+    tags: ["cta", "photo", "booking", "hospitality"],
+  },
   // ─── Templates ────────────────────────────────────────────────────────────
   {
     name: "saas-landing",
@@ -4414,6 +4653,66 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     whenToUse:
       "A designer's or developer's own site, whose job is to show the work and start a conversation. One command writes app/page.tsx and app/not-found.tsx and installs seven blocks. Put your projects in PROJECTS at the top of the page, the best first, with a photo of the work and an href to where its story is told. Then say how you work, list what you have written and connect Contact Form's onSend to your inbox. It has no logos, figures or quotes: the work is the proof. For a product rather than a person, start from SaaS Landing Page; for a studio with a page for each project, from Studio.",
     tags: ["portfolio", "personal", "designer", "editorial", "template", "nextjs"],
+  },
+  {
+    name: "restaurant",
+    kind: "template",
+    title: "Restaurant",
+    description:
+      "The site of a restaurant: the room in a photo from edge to edge, the kitchen and the bread, the menu as text, the harbour, how to find it and when it is open, and private dining.",
+    category: "places",
+    file: templatePage("restaurant", "page"),
+    pages: [{ path: templatePage("restaurant", "page"), target: "app/page.tsx" }],
+    example: example("restaurant"),
+    uses: ["navbar-plain", "hero-photo", "image-split", "menu-list", "photo-band", "visit-details", "cta-photo", "footer-columns"],
+    whenToUse:
+      "The one-page site of a restaurant, a café or a bar. One command writes app/page.tsx and installs eight blocks. The navbar's links scroll to the menu, the kitchen and how to find you, and booking goes to the address and hours, so connect it to your booking service when you have one. Put the menu in as text, which people can read on a phone and search engines can index. The photos are from the FreeUI photo sets, free under CC0: keep the ones that fit, copied into public/images/scenes, and replace the rest with your own. For a site that sells software, use SaaS Landing Page.",
+    tags: ["restaurant", "cafe", "bar", "menu", "hospitality", "photo", "template", "nextjs"],
+  },
+  {
+    name: "stay",
+    kind: "template",
+    title: "Stay",
+    description:
+      "The site of a small hotel, cabins or a guest house: the place at first sight, the rooms with their prices, mornings and the lake, a pause on the forest, answers before you come, and booking.",
+    category: "places",
+    file: templatePage("stay", "page"),
+    pages: [{ path: templatePage("stay", "page"), target: "app/page.tsx" }],
+    example: example("stay"),
+    uses: ["navbar-plain", "hero-photo", "photo-cards", "image-split", "photo-band", "faq-accordion", "cta-photo", "footer-columns"],
+    whenToUse:
+      "The one-page site of a small stay: cabins, a guest house, a small hotel or a holiday let. One command writes app/page.tsx and installs eight blocks. Each room is a card with what people compare, such as who it sleeps and the size, and the price as you would say it. Answer the questions guests write in with before they book, such as getting there, pets and cancelling. The booking buttons are links, so point them at your booking service. The photos are from the FreeUI photo sets, free under CC0: keep the ones that fit, copied into public/images/scenes, and replace the rest with your own. For a restaurant, use Restaurant.",
+    tags: ["hotel", "cabins", "guest house", "holiday let", "hospitality", "photo", "template", "nextjs"],
+  },
+  {
+    name: "homes",
+    kind: "template",
+    title: "Homes for Sale",
+    description:
+      "The site of a small development of homes: an editorial opening with the facts, the houses still for sale, how they are built, the garden, viewings and buyers' questions.",
+    category: "places",
+    file: templatePage("homes", "page"),
+    pages: [{ path: templatePage("homes", "page"), target: "app/page.tsx" }],
+    example: example("homes"),
+    uses: ["navbar-plain", "hero-editorial", "photo-cards", "process-tiles", "photo-band", "image-split", "visit-details", "faq-accordion", "footer-columns"],
+    whenToUse:
+      "The site of a few homes for sale or to let: a small development, a conversion, a single house. One command writes app/page.tsx and installs nine blocks. Each house is a card with its bedrooms, size and price, and a badge for whether it is for sale. Show how they are built with photos of the materials, and give viewing times and a number to call. Say what the pictures show in the footer, as the template does. The photos are from the FreeUI photo sets, free under CC0: keep the ones that fit, copied into public/images/scenes, and replace the rest with your own. For a stay people book by the night, use Stay.",
+    tags: ["real estate", "homes", "property", "development", "architecture", "photo", "template", "nextjs"],
+  },
+  {
+    name: "outdoor-shop",
+    kind: "template",
+    title: "Outdoor Brand",
+    description:
+      "The site of a small maker of outdoor gear: the hills at first sight, the range with prices, how it is made, where it is tested, repairs for life, and a walk a month by email.",
+    category: "places",
+    file: templatePage("outdoor-shop", "page"),
+    pages: [{ path: templatePage("outdoor-shop", "page"), target: "app/page.tsx" }],
+    example: example("outdoor-shop"),
+    uses: ["navbar-plain", "hero-photo", "photo-cards", "process-tiles", "photo-band", "image-split", "cta-plain", "footer-columns"],
+    whenToUse:
+      "The home page of a small brand that makes things to use outdoors, or any maker whose products are best shown where they are used. One command writes app/page.tsx and installs eight blocks. The range is a card per product with its price, linking to your shop; the cart and checkout stay with your shop's own platform. Tell how it is made in three steps with photos, and what happens when it breaks. The photos are from the FreeUI photo sets, free under CC0: keep the ones that fit, copied into public/images/scenes, and replace the rest with your own. For a software product, use SaaS Landing Page.",
+    tags: ["shop", "brand", "outdoor", "products", "maker", "photo", "template", "nextjs"],
   },
   {
     name: "studio",

@@ -89,7 +89,7 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
         <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{entry.title}</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">{entry.description}</p>
         <div className="flex flex-wrap gap-2 pt-1">
-          <CopyPromptButton prompt={promptFor(entry)} />
+          <CopyPromptButton prompt={promptFor(entry, sources.join("\n"))} />
         </div>
       </header>
 
