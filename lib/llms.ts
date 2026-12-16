@@ -7,7 +7,7 @@ import { appCommand, appDemo, apps, appSource } from "@/registry/apps"
 import { getEntry, kinds, registry, type RegistryEntry } from "@/registry/catalog"
 import { iconCategories, iconComponent, iconItemName, icons } from "@/registry/icons"
 import { installNames, isProof, proofBlocks, recipes, type PageRecipe } from "@/registry/recipes"
-import { sampleCompanies, sampleNames, sampleProduct } from "@/registry/samples"
+import { sampleCompanies, sampleNames, samplePlaces, sampleProduct } from "@/registry/samples"
 
 const docsUrl = (entry: RegistryEntry) =>
   `${siteConfig.url}/${kinds[entry.kind].path}/${entry.name}`
@@ -69,6 +69,9 @@ function decoration() {
 const LOOK_INTRO =
   "People now recognise the page an AI writes by default: a centred headline over a glow of the brand colour, a row of logos nobody has heard of, numbers that count up, a wall of testimonials and a gradient call to action at the end, in the default font and colours. FreeUI has a block for each of those, so its defaults build that page unless you decide otherwise."
 
+/** The blocks made around photos, by title: the ones that use Photo. */
+const photoBlocks = () => registry.filter((entry) => entry.kind === "block" && entry.uses?.includes("photo")).map((entry) => entry.title)
+
 /** Rules that keep a page from reading as generated, in llms.txt, the skill and the docs. */
 export function lookRules() {
   const { backgrounds, blocks, effects, plain } = decoration()
@@ -79,9 +82,10 @@ export function lookRules() {
   return [
     `Decide the look before the blocks. Set the brand's colour as --primary, with greys and corners to match, and choose a typeface for the subject; ${siteConfig.url}/themes writes the CSS and the next/font code for both. Geist, which create-next-app sets up, and the neutral shadcn/ui theme are what generated pages already wear; keep them only when they are the brand's.`,
     `Show proof only when it is real: ${proof.join("; ")}. The same goes for Hero with Grid's proof line, App Showcase's store rating and Waitlist Sign-up's count. Without the real thing, leave it out: a page with no proof reads better than one with invented proof.`,
-    `Replace every sample. Blocks and templates come filled with a made-up product, ${sampleProduct}, made-up companies (${list(sampleCompanies)}), people, places, figures and photos that load from ${SAMPLE_PHOTOS}. None of it may ship: put the product's own in its place, or take it out.`,
+    `Replace every sample. Blocks and templates come filled with a made-up product, ${sampleProduct}, made-up companies (${list(sampleCompanies)}), made-up places and makers (${list(samplePlaces)}), people, figures and photos that load from ${SAMPLE_PHOTOS}. None of the words may ship: put the product's own in their place, or take them out. Photos of people and the covers are samples too. The photos in ${SAMPLE_PHOTOS}/scenes are free under CC0 and may stay when they fit the site, copied into its own public folder rather than loaded from ${new URL(siteConfig.url).host}; the site's own photos are better still.`,
     `Use one decorative background on a site at most. These count: ${list(backgrounds)}, and the blocks drawn on one, ${list(blocks)}. Heroes show their glow only when you pass glow, and a block's main button is a Shine Button only when you pass shine. To end a page with nothing behind it, use Plain Call to Action, or pass aurora={false} to Call to Action with Aurora. ${list(effects)} are decoration too: add each in one place at most, if at all.`,
     `Let the product carry the page. Where a generated page puts decoration, put the product: a real screenshot in Hero with Product Showcase, its real objects in the feature illustrations. Not every heading needs centring, and not every section needs a grid of cards: ${list(plain)} say what the other blocks of their kind say, with nothing drawn around it.`,
+    `Show a business that sells with pictures in photos. A restaurant, a stay, a home for sale or a maker needs its own photos, and the blocks with photos (${list(photoBlocks())}) are made for them. Until it has its own, the CC0 sets at ${siteConfig.url}/scenes are one art direction each across every shape a page needs, in looks from film-grain hospitality to flash-lit studio colour, neon nights and abstract glass; use one set per site. Each set's page has a prompt that says where each photo goes, and ${siteConfig.url}/scenes/hero-builder composes a first screen from one and writes it as plain HTML, React, Vue or Svelte. A gradient, a glow or a stock photo of a laptop in a photo's place reads as generated. Give a full-bleed photo a night version for dark mode rather than darkening it, and keep a calm third of it for the words.`,
     "Write about this product only: what it does, for whom, and what changes for them. Leave out the words generated pages are full of (seamless, supercharge, unlock, elevate, effortless, next-level, all-in-one) and claims nobody can check (trusted by thousands, loved by teams everywhere).",
   ]
 }

@@ -259,4 +259,40 @@ export const recipes: PageRecipe[] = [
     blocks: ["navbar-floating", "not-found-scramble", "footer-columns"],
     notes: "In Next.js this is app/not-found.tsx. List the pages people most often look for.",
   },
+  {
+    id: "restaurant",
+    title: "Restaurant",
+    description: "The site of a restaurant, a café or a bar: the room, the food, the menu and how to come.",
+    blocks: ["navbar-plain", "hero-photo", "image-split", "menu-list", "photo-band", "visit-details", "cta-photo", "footer-columns"],
+    template: "restaurant",
+    notes:
+      "Photos carry this page, so start with yours: the room for Hero with Photo, with an evening one for dark mode, and the food and kitchen for Image Split. Without good photos of your own, the coastal-kitchen set is free to use. Then put the menu in as text and the hours as people say them.",
+  },
+  {
+    id: "stay",
+    title: "Stay",
+    description: "The site of cabins, a guest house or a small hotel: the place, the rooms, what is included and booking.",
+    blocks: ["navbar-plain", "hero-photo", "photo-cards", "image-split", "photo-band", "faq-accordion", "cta-photo", "footer-columns"],
+    template: "stay",
+    notes:
+      "Use a photo of the place itself for Hero with Photo, not a room. Each room is a card with who it sleeps, its size and its price. Answer the questions guests ask by email in the FAQ. The pine-cabins set is free to use until you have your own photos.",
+  },
+  {
+    id: "homes",
+    title: "Homes for sale",
+    description: "The site of a small development or a single home: the facts first, the homes, how they are built and viewings.",
+    blocks: ["navbar-plain", "hero-editorial", "photo-cards", "process-tiles", "photo-band", "image-split", "visit-details", "faq-accordion", "footer-columns"],
+    template: "homes",
+    notes:
+      "Lead with the facts buyers look for in Hero with Editorial Photo: how many homes, their size and when they are ready. Mark each home's card as for sale or sold, and never show a price you would not accept. Say in the footer what the pictures show.",
+  },
+  {
+    id: "maker",
+    title: "Maker or outdoor brand",
+    description: "The home page of a small brand that makes things: the products where they are used, how they are made, and the range.",
+    blocks: ["navbar-plain", "hero-photo", "photo-cards", "process-tiles", "photo-band", "image-split", "cta-plain", "footer-columns"],
+    template: "outdoor-shop",
+    notes:
+      "Show the products where they are used in Hero with Photo, and on a plain wall in Photo Cards. Process Tiles tells how they are made in three steps. Link the cards to your shop; the checkout stays on its own platform.",
+  },
 ]

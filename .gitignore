@@ -16,3 +16,6 @@ next-env.d.ts
 /visual-report
 /tests/visual-baselines/darwin
 /tests/visual-baselines/win32
+
+# originals from `pnpm photos`, before they are encoded into public/images/scenes
+/.photos

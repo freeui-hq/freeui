@@ -4,4 +4,6 @@
 // item names (Monolith, Parallax) are left out, because a search for them finds real code.
 export const sampleProduct = "Kite"
 export const sampleCompanies = ["Fernhill", "Northpeak", "Lumio", "Kestrel", "Brightline", "Tidewater"]
-export const sampleNames = [sampleProduct, ...sampleCompanies]
+// The made-up places and makers that the blocks with photos are about.
+export const samplePlaces = ["Ostra", "Hollow Pines", "Alder Row", "Fellwalk"]
+export const sampleNames = [sampleProduct, ...sampleCompanies, ...samplePlaces]

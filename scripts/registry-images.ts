@@ -10,7 +10,7 @@ import path from "node:path"
 import { siteConfig } from "../config/site"
 import { withImageOrigin } from "../lib/source"
 import { proofBlocks } from "../registry/recipes"
-import { sampleNames, sampleProduct } from "../registry/samples"
+import { sampleNames, samplePlaces, sampleProduct } from "../registry/samples"
 
 const OUT = path.join(process.cwd(), "public/r")
 const ORIGIN = (process.env.REGISTRY_URL ?? siteConfig.url).replace(/\/$/, "")
@@ -18,15 +18,26 @@ const SAMPLES = new RegExp(`\\b(${sampleNames.join("|")})\\b`)
 
 type Item = { name: string; title?: string; files?: { content?: string }[]; docs?: string; meta?: { kind?: string } }
 
-function note(item: Item, samples: boolean, photos: boolean) {
+/** What a sample name is, for the note: the product, a place or maker, or a company. */
+function sampleOf(name: string) {
+  if (name === sampleProduct) return `${name}, a made-up product`
+  if (samplePlaces.includes(name)) return `${name}, a made-up place`
+  return `${name}, a made-up company`
+}
+
+// Photos of people and covers are samples to replace. The photo sets in /images/scenes are CC0 and
+// may stay, so the note only asks for them to be copied into the project.
+function note(item: Item, sample: string | null, photos: boolean, scenes: boolean) {
   const what = [
-    samples ? `its copy is a sample about ${sampleProduct}, a made-up product` : null,
+    sample ? `its copy is a sample about ${sampleOf(sample)}` : null,
     photos ? `its photos are AI-generated samples from ${ORIGIN}` : null,
   ].filter(Boolean)
   const needs = proofBlocks[item.name]
+  const keep = `its scene photos are free under CC0: keep them if they fit, but copy them from ${ORIGIN}/images/scenes into public/images/scenes rather than loading them from there.`
+  const title = item.title ?? item.name
   return [
-    `${item.title ?? item.name}: ${what.join(", and ")}.`,
-    `Replace ${photos ? "them" : "it"} before you ship.`,
+    what.length ? `${title}: ${what.join(", and ")}. Replace ${what.length > 1 || photos ? "them" : "it"} before you ship.` : null,
+    scenes ? (what.length ? `${keep[0]!.toUpperCase()}${keep.slice(1)}` : `${title}: ${keep}`) : null,
     needs ? `Show it only with ${needs}.` : null,
   ]
     .filter(Boolean)
@@ -42,19 +53,19 @@ async function main() {
     // The skill names the samples in its rules; it has none of its own.
     if (item.meta?.kind === "skill") continue
     let photos = false
-    let samples = false
+    let scenes = false
+    let sample: string | null = null
     for (const entry of item.files ?? []) {
       if (typeof entry.content !== "string") continue
-      samples ||= SAMPLES.test(entry.content)
-      const content = withImageOrigin(entry.content, ORIGIN)
-      if (content === entry.content) continue
-      entry.content = content
-      photos = true
+      sample ??= SAMPLES.exec(entry.content)?.[1] ?? null
+      photos ||= /["'`(]\/images\/(?!scenes\/)/.test(entry.content)
+      scenes ||= /["'`(]\/images\/scenes\//.test(entry.content)
+      entry.content = withImageOrigin(entry.content, ORIGIN)
     }
-    if (!photos && !samples) continue
-    item.docs = note(item, samples, photos)
+    if (!photos && !scenes && !sample) continue
+    item.docs = note(item, sample, photos, scenes)
     await writeFile(file, JSON.stringify(item, null, 2))
-    if (photos) changed++
+    if (photos || scenes) changed++
   }
   console.log(`Photo URLs point at ${ORIGIN} in ${changed} registry items.`)
 }

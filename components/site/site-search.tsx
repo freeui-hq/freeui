@@ -38,7 +38,7 @@ export function SiteSearch({ entries }: { entries: SearchEntry[] }) {
     >
       <CommandPaletteTrigger
         label="Search FreeUI"
-        className="mr-1 max-lg:size-9 max-lg:justify-center max-lg:border-0 max-lg:bg-transparent max-lg:px-0 max-lg:shadow-none lg:w-48 xl:w-56 max-lg:[&>kbd]:hidden max-lg:[&>span]:sr-only"
+        className="mr-1 max-lg:size-9 max-lg:justify-center max-lg:border-0 max-lg:bg-transparent max-lg:px-0 max-lg:shadow-none lg:w-32 xl:w-56 max-xl:[&>kbd]:hidden max-lg:[&>span]:sr-only"
       />
     </CommandPalette>
   )

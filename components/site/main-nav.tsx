@@ -13,6 +13,7 @@ const links = [
   { href: "/icons", label: "Icons" },
   { href: "/blocks", label: "Blocks" },
   { href: "/themes", label: "Themes" },
+  { href: "/scenes", label: "Scenes" },
   { href: "/docs", label: "Docs" },
 ]
 
