@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 const library = [
   { href: "/components", label: "Components", also: ["/blocks"] },
   { href: "/motion", label: "Motion", also: ["/docs/motion"] },
-  { href: "/templates", label: "Templates", featured: true },
+  { href: "/templates", label: "Templates" },
   { href: "/icons", label: "Icons" },
   { href: "/themes", label: "Themes" },
 ]
@@ -39,13 +39,7 @@ export function MainNav({ className }: { className?: string }) {
             aria-current={active ? "page" : undefined}
             className={cn(
               pill,
-              link.featured
-                ? active
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-primary/10 text-primary hover:bg-primary/15"
-                : active
-                  ? "bg-muted text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+              active ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
             {link.label}
