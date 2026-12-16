@@ -110,6 +110,102 @@ const openings: Record<string, Opening> = {
     primary: "Book a visit", secondary: "Treatments", caption: "The studio, nine in the morning",
     layout: "overlay", align: "center", onPhoto: "light", wash: 0.35, look: "soft", photo: "plaster-room",
   },
+  "morning-cafe": {
+    brand: "Early Bird", links: ["Menu", "Beans", "Find us"], eyebrow: "Coffee and bread from 7am",
+    title: "Open before the town wakes", description: "Sourdough from our own oven, coffee from a roaster down the road, and the best window seat in the street.",
+    primary: "See the menu", secondary: "Find us", caption: "The counter at opening time",
+    layout: "overlay", align: "start", onPhoto: "light", wash: 0.5, look: "soft", photo: "counter",
+  },
+  "clean-clinic": {
+    brand: "Mint Dental", links: ["Treatments", "Prices", "Our team"], eyebrow: "Family dentist, Leeds",
+    title: "The calm kind of dentist", description: "Unhurried appointments, prices on the wall and a team that explains everything before they start.",
+    primary: "Book a check-up", secondary: "See prices", caption: "",
+    layout: "split", align: "start", onPhoto: "dark", wash: 0.3, look: "classic", photo: "reception",
+  },
+  "desert-modern": {
+    brand: "Casa Mesa", links: ["Projects", "Studio", "Contact"], eyebrow: "Architecture, Marfa and Tucson",
+    title: "Houses that keep the sun out", description: "Thick clay walls, deep windows and courtyards: buildings made for the heat they stand in.",
+    primary: "See projects", secondary: "The studio", caption: "House on the Mesa, 2025",
+    layout: "editorial", align: "start", onPhoto: "light", wash: 0.4, look: "swiss", photo: "house",
+  },
+  playroom: {
+    brand: "Little Arc", links: ["Toys", "Ages", "Gifts"], eyebrow: "Wooden toys for 0 to 6",
+    title: "Toys that last longer than childhood", description: "Solid wood, water-based colours and nothing that beeps. Made to be handed down.",
+    primary: "Shop toys", secondary: "Gift ideas", caption: "",
+    layout: "card", align: "start", onPhoto: "dark", wash: 0.25, look: "playful", photo: "playroom",
+  },
+  "good-dog": {
+    brand: "Muddy Paws", links: ["Walks", "Shop", "About"], eyebrow: "Dog walking and kit, Brighton",
+    title: "Long walks, happy dogs", description: "Small-group walks on the Downs every weekday, and the leads and beds we use ourselves.",
+    primary: "Book a walk", secondary: "Shop the kit", caption: "Out on the Downs, September",
+    layout: "overlay", align: "start", onPhoto: "light", wash: 0.45, look: "soft", photo: "meadow",
+  },
+  "liquid-chrome": {
+    brand: "MERCURY", links: ["Drop", "Tour", "Store"], eyebrow: "New album, out 14 May",
+    title: "Liquid hours", description: "Eleven tracks, a world tour and a limited chrome vinyl pressing.",
+    primary: "Pre-save", secondary: "Tour dates", caption: "",
+    layout: "poster", align: "start", onPhoto: "light", wash: 0.4, look: "tech", photo: "pool",
+  },
+  "film-wedding": {
+    brand: "Ivy and Thread", links: ["Weddings", "Flowers", "Enquire"], eyebrow: "Wedding flowers, the Cotswolds",
+    title: "Flowers that look picked that morning", description: "Garden roses, wild grasses and whatever is best that week, arranged loose and left to move.",
+    primary: "Enquire for your date", secondary: "See weddings", caption: "A September table at Hill Barn",
+    layout: "overlay", align: "center", onPhoto: "light", wash: 0.45, look: "luxury", photo: "table",
+  },
+  greenhouse: {
+    brand: "Glasshouse", links: ["Plants", "Care", "Visit"], eyebrow: "Plants and pots, open Thursday to Sunday",
+    title: "Grown here, under glass", description: "Ferns, palms and cuttings raised in a Victorian glasshouse, with advice on keeping them alive at home.",
+    primary: "Shop plants", secondary: "Plan a visit", caption: "",
+    layout: "card", align: "start", onPhoto: "light", wash: 0.3, look: "classic", photo: "glasshouse",
+  },
+  workshop: {
+    brand: "Oak and Iron", links: ["Furniture", "Commissions", "Workshop"], eyebrow: "Made to order in Sheffield",
+    title: "Furniture made one piece at a time", description: "Chairs and tables in walnut and oak, built by two people in one workshop and signed underneath.",
+    primary: "Commission a piece", secondary: "See the work", caption: "The bench, late afternoon",
+    layout: "editorial", align: "start", onPhoto: "light", wash: 0.45, look: "brutal", photo: "bench",
+  },
+  alpine: {
+    brand: "Hochweiss", links: ["Courses", "Guides", "Stay"], eyebrow: "Ski school, Tyrol",
+    title: "First tracks before nine", description: "Small groups, mountain guides and lessons that start where the lifts end.",
+    primary: "Book a course", secondary: "Meet the guides", caption: "",
+    layout: "overlay", align: "start", onPhoto: "dark", wash: 0.3, look: "swiss", photo: "peaks",
+  },
+  "tropical-resort": {
+    brand: "Palmera", links: ["Rooms", "Pools", "Getting here"], eyebrow: "Twelve rooms on the Caribbean",
+    title: "The water is right there", description: "White rooms, a pool on the edge of the sea and nothing on the schedule.",
+    primary: "Check availability", secondary: "See rooms", caption: "",
+    layout: "overlay", align: "center", onPhoto: "light", wash: 0.3, look: "playful", photo: "pool",
+  },
+  "paper-craft": {
+    brand: "Penny Jar", links: ["How it works", "Pricing", "For schools"], eyebrow: "Pocket money, made simple",
+    title: "Saving, made something to see", description: "Kids set a goal, parents add to it, and the jar fills up as they go.",
+    primary: "Start a jar", secondary: "How it works", caption: "",
+    layout: "split", align: "start", onPhoto: "dark", wash: 0.25, look: "soft", photo: "landscape",
+  },
+  "dark-still-life": {
+    brand: "Vigna Scura", links: ["Wines", "Visit", "Club"], eyebrow: "Family winery since 1921",
+    title: "Wines for long evenings", description: "Four reds from old vines on one hillside, aged slowly in the cellar beneath the house.",
+    primary: "Shop wines", secondary: "Book a tasting", caption: "",
+    layout: "overlay", align: "start", onPhoto: "light", wash: 0.3, look: "luxury", photo: "table",
+  },
+  "concrete-gym": {
+    brand: "IRONWORKS", links: ["Training", "Coaches", "Join"], eyebrow: "Strength gym, open 5am to 11pm",
+    title: "Lift heavy. Show up again.", description: "Platforms, real iron and coaches who write your program and watch you run it.",
+    primary: "Book a free session", secondary: "Meet the coaches", caption: "",
+    layout: "poster", align: "start", onPhoto: "light", wash: 0.45, look: "poster", photo: "floor",
+  },
+  "bright-office": {
+    brand: "Fieldnote", links: ["Product", "Customers", "Careers"], eyebrow: "We're hiring in Berlin",
+    title: "Meetings that end with a decision", description: "Fieldnote turns every meeting into a short list of who does what, by when, and checks in when it is due.",
+    primary: "Try it free", secondary: "Open roles", caption: "",
+    layout: "split", align: "start", onPhoto: "dark", wash: 0.3, look: "classic", photo: "studio",
+  },
+  "deep-space": {
+    brand: "Orbitall", links: ["Model", "API", "Research"], eyebrow: "Now with a million-token context",
+    title: "Ask it anything bigger", description: "A model for long documents, whole codebases and questions that take more than one step.",
+    primary: "Get an API key", secondary: "Read the research", caption: "",
+    layout: "overlay", align: "start", onPhoto: "light", wash: 0.3, look: "tech", photo: "horizon",
+  },
 }
 
 /** The wide photos of a set, which can open a page, and its tall one for phones. */
@@ -156,7 +252,9 @@ export const withLook = (config: HeroConfig, look: Look): HeroConfig => ({ ...co
 /** The starting hero for a set: its made-up business, its photo and its look. */
 export function openingFor(setId: string): HeroConfig {
   const set = photoSets.find((s) => s.id === setId) ?? photoSets[0]!
-  const { look, photo, ...opening } = openings[set.id] ?? openings["coastal-kitchen"]!
+  const found = openings[set.id]
+  if (!found) throw new Error(`No opening hero for the photo set "${set.id}" in lib/scenes/looks.ts`)
+  const { look, photo, ...opening } = found
   const config: HeroConfig = { ...base, ...opening, set: set.id, photo: setPhoto(set, photo) }
   const chosen = getLook(look)
   // The look's layout gives way to the opening's: the opening was composed for its photo.

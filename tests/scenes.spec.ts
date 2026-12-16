@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test"
 
+import { openingFor } from "@/lib/scenes/looks"
+import { photoSets } from "@/registry/photos"
+
 // Scenes stands apart from the library: its code must run anywhere, so these check what the
 // exported code does on a blank page, not how the builder draws it.
 
@@ -56,4 +59,15 @@ test("a copied link opens the same hero", async ({ page }) => {
   const preview = page.frameLocator('iframe[title="Hero preview"]')
   await expect(preview.getByRole("heading", { level: 1 })).toHaveText("Shared hills")
   await expect(preview.locator(".scene-hero--card")).toHaveCount(1)
+})
+
+test("every set opens the builder on its own photo", () => {
+  for (const set of photoSets) {
+    const hero = openingFor(set.id)
+    expect(hero.set, set.id).toBe(set.id)
+    expect(hero.photo.src, set.id).toContain(`/${set.id}/`)
+    // The opening photo must be one that can fill a first screen.
+    expect(hero.photo.src, set.id).toMatch(new RegExp(`/(${set.photos.filter((p) => p.aspect === "21:9" || p.aspect === "16:9").map((p) => p.id).join("|")})\\.webp$`))
+    expect(hero.photo.portrait, set.id).toBeTruthy()
+  }
 })
