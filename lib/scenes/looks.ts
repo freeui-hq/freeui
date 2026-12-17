@@ -2,7 +2,7 @@
 // the words alone, so any look goes with any set. Each set also has a starting hero: a made-up
 // business that fits the set, with words and a look chosen for it.
 
-import type { HeroConfig } from "@/lib/scenes/hero"
+import { layouts, type ExtraPhoto, type HeroConfig } from "@/lib/scenes/hero"
 import { photoPath, photoSets, type PhotoSet } from "@/registry/photos"
 
 export type Look = { id: string; name: string; config: Partial<HeroConfig> }
@@ -114,13 +114,13 @@ const openings: Record<string, Opening> = {
     brand: "Early Bird", links: ["Menu", "Beans", "Find us"], eyebrow: "Coffee and bread from 7am",
     title: "Open before the town wakes", description: "Sourdough from our own oven, coffee from a roaster down the road, and the best window seat in the street.",
     primary: "See the menu", secondary: "Find us", caption: "The counter at opening time",
-    layout: "overlay", align: "start", onPhoto: "light", wash: 0.5, look: "soft", photo: "counter",
+    layout: "collage", align: "start", onPhoto: "light", wash: 0.5, look: "soft", photo: "counter",
   },
   "clean-clinic": {
     brand: "Mint Dental", links: ["Treatments", "Prices", "Our team"], eyebrow: "Family dentist, Leeds",
     title: "The calm kind of dentist", description: "Unhurried appointments, prices on the wall and a team that explains everything before they start.",
     primary: "Book a check-up", secondary: "See prices", caption: "",
-    layout: "split", align: "start", onPhoto: "dark", wash: 0.3, look: "classic", photo: "reception",
+    layout: "panel", align: "start", onPhoto: "dark", wash: 0.3, look: "classic", photo: "reception",
   },
   "desert-modern": {
     brand: "Casa Mesa", links: ["Projects", "Studio", "Contact"], eyebrow: "Architecture, Marfa and Tucson",
@@ -150,7 +150,7 @@ const openings: Record<string, Opening> = {
     brand: "Ivy and Thread", links: ["Weddings", "Flowers", "Enquire"], eyebrow: "Wedding flowers, the Cotswolds",
     title: "Flowers that look picked that morning", description: "Garden roses, wild grasses and whatever is best that week, arranged loose and left to move.",
     primary: "Enquire for your date", secondary: "See weddings", caption: "A September table at Hill Barn",
-    layout: "overlay", align: "center", onPhoto: "light", wash: 0.45, look: "luxury", photo: "table",
+    layout: "arch", align: "center", onPhoto: "light", wash: 0.45, look: "luxury", photo: "table",
   },
   greenhouse: {
     brand: "Glasshouse", links: ["Plants", "Care", "Visit"], eyebrow: "Plants and pots, open Thursday to Sunday",
@@ -211,6 +211,14 @@ const openings: Record<string, Opening> = {
 /** The wide photos of a set, which can open a page, and its tall one for phones. */
 export const heroPhotos = (set: PhotoSet) => set.photos.filter((photo) => photo.aspect === "21:9" || photo.aspect === "16:9")
 export const portraitOf = (set: PhotoSet) => set.photos.find((photo) => photo.aspect === "9:16")
+/** The rest of a set: details and moments that suit the Collage's small tiles. */
+export const tilePhotos = (set: PhotoSet) => set.photos.filter((photo) => !heroPhotos(set).includes(photo) && photo !== portraitOf(set))
+
+/** A photo of a set as one of the Collage's small tiles. */
+export function setExtra(set: PhotoSet, id: string): ExtraPhoto {
+  const photo = set.photos.find((p) => p.id === id)!
+  return { src: photoPath(set.id, photo.id), night: photo.night ? photoPath(set.id, photo.id, true) : undefined, alt: photo.alt }
+}
 
 /** The photo part of a config for a photo in a set. */
 export function setPhoto(set: PhotoSet, id: string): HeroConfig["photo"] {
@@ -225,7 +233,7 @@ export function setPhoto(set: PhotoSet, id: string): HeroConfig["photo"] {
   }
 }
 
-const base: Omit<HeroConfig, keyof Opening | "photo" | "set"> = {
+const base: Omit<HeroConfig, keyof Opening | "photo" | "set" | "extras"> = {
   photoSide: "end",
   height: 92,
   headingFont: "inter",
@@ -255,7 +263,8 @@ export function openingFor(setId: string): HeroConfig {
   const found = openings[set.id]
   if (!found) throw new Error(`No opening hero for the photo set "${set.id}" in lib/scenes/looks.ts`)
   const { look, photo, ...opening } = found
-  const config: HeroConfig = { ...base, ...opening, set: set.id, photo: setPhoto(set, photo) }
+  const extras = tilePhotos(set).slice(0, 2).map((tile) => setExtra(set, tile.id))
+  const config: HeroConfig = { ...base, ...opening, set: set.id, photo: setPhoto(set, photo), extras }
   const chosen = getLook(look)
   // The look's layout gives way to the opening's: the opening was composed for its photo.
   return chosen ? { ...withLook(config, chosen), layout: opening.layout, onPhoto: opening.onPhoto, wash: opening.wash } : config
@@ -267,7 +276,8 @@ const pick = <T,>(items: readonly T[]) => items[Math.floor(Math.random() * items
 export function shuffle(current: HeroConfig): HeroConfig {
   const set = pick(photoSets)
   const opening = openingFor(set.id)
-  const layout = pick(["overlay", "card", "split", "poster", "editorial"] as const)
-  const align = layout === "split" || layout === "editorial" ? "start" : pick(["start", "center", "start"] as const)
+  const layout = pick(layouts.map((l) => l.id))
+  // Centred words suit the layouts whose words float over the photo; the rest read from the left.
+  const align = ["overlay", "card", "poster"].includes(layout) ? pick(["start", "center", "start"] as const) : "start"
   return { ...withLook(opening, pick(looks)), layout, align, photoSide: pick(["start", "end"] as const), motion: current.motion }
 }
