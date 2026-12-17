@@ -5,8 +5,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { siteConfig } from "@/config/site"
 import { sceneFonts } from "@/lib/scenes/fonts"
 import { exportFiles, formats, heroDocument, type Format } from "@/lib/scenes/export"
-import { layouts, type HeroConfig } from "@/lib/scenes/hero"
-import { heroPhotos, looks, openingFor, setPhoto, shuffle, withLook } from "@/lib/scenes/looks"
+import { getLayout, layouts, wordsOnPhoto, type HeroConfig } from "@/lib/scenes/hero"
+import { heroPhotos, looks, openingFor, setExtra, setPhoto, shuffle, tilePhotos, withLook } from "@/lib/scenes/looks"
 import { cn } from "@/lib/utils"
 import { photoPath, photoSets } from "@/registry/photos"
 
@@ -22,7 +22,10 @@ const encode = (config: HeroConfig) => btoa(unescape(encodeURIComponent(JSON.str
 function decode(hash: string): HeroConfig | null {
   try {
     const value = JSON.parse(decodeURIComponent(escape(atob(hash)))) as HeroConfig
-    return typeof value.title === "string" && value.photo?.src ? { ...openingFor(value.set ?? photoSets[0]!.id), ...value } : null
+    if (typeof value.title !== "string" || !value.photo?.src) return null
+    // Links from before a field existed take it from the set's opening; a hero on the visitor's own
+    // photo has no set to borrow tiles from.
+    return { ...openingFor(value.set ?? photoSets[0]!.id), ...(value.set === null ? { extras: [] } : {}), ...value }
   } catch {
     return null
   }
@@ -105,7 +108,7 @@ export function HeroBuilder() {
                 value={config.set === null ? config.photo.src : ""}
                 onChange={(e) =>
                   e.target.value
-                    ? update({ set: null, photo: { src: e.target.value, alt: config.photo.alt, position: config.photo.position } })
+                    ? update({ set: null, photo: { src: e.target.value, alt: config.photo.alt, position: config.photo.position }, extras: config.set === null ? config.extras : [] })
                     : setConfig(openingFor(photoSets[0]!.id))
                 }
               />
@@ -137,7 +140,52 @@ export function HeroBuilder() {
                 </button>
               ))}
             </div>
-            {config.layout === "split" ? (
+            {config.layout === "collage" && set ? (
+              <div role="group" aria-label="Small photos (two)" className="flex flex-col gap-1.5 text-sm">
+                <span className="text-muted-foreground">Small photos (two)</span>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {tilePhotos(set).map((photo) => {
+                    const src = photoPath(set.id, photo.id)
+                    const active = config.extras.some((extra) => extra.src === src)
+                    return (
+                      <button
+                        key={photo.id}
+                        type="button"
+                        title={photo.alt}
+                        aria-pressed={active}
+                        onClick={() =>
+                          update({
+                            extras: active
+                              ? config.extras.filter((extra) => extra.src !== src)
+                              : [...config.extras, setExtra(set, photo.id)].slice(-2),
+                          })
+                        }
+                        className={cn("overflow-hidden rounded-md ring-offset-2 ring-offset-background", active ? "ring-2 ring-foreground" : "opacity-70 hover:opacity-100")}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element -- a static export has no image optimiser */}
+                        <img src={src} alt={photo.alt} className="aspect-square w-full bg-muted object-cover" />
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ) : null}
+            {config.layout === "collage" && !set ? (
+              <Field label="Small photos' URLs">
+                {[0, 1].map((i) => (
+                  <input
+                    key={i}
+                    className={cn(input, i > 0 && "mt-1.5")}
+                    placeholder="https://…"
+                    value={config.extras[i]?.src ?? ""}
+                    onChange={(e) =>
+                      update({ extras: [0, 1].map((j) => (j === i ? { src: e.target.value, alt: "" } : (config.extras[j] ?? { src: "", alt: "" }))) })
+                    }
+                  />
+                ))}
+              </Field>
+            ) : null}
+            {getLayout(config.layout).sided ? (
               <Field label="Photo on the">
                 <Segmented value={config.photoSide} options={[["start", "Left"], ["end", "Right"]]} onChange={(photoSide) => update({ photoSide })} />
               </Field>
@@ -146,7 +194,7 @@ export function HeroBuilder() {
                 <Segmented value={config.align} options={[["start", "Left"], ["center", "Centre"], ["end", "Right"]]} onChange={(align) => update({ align })} />
               </Field>
             )}
-            {config.layout !== "editorial" ? <Range label="Height" value={config.height} min={55} max={100} step={1} unit="%" onChange={(height) => update({ height })} /> : null}
+            {getLayout(config.layout).tall ? <Range label="Height" value={config.height} min={55} max={100} step={1} unit="%" onChange={(height) => update({ height })} /> : null}
           </Section>
 
           <Section title="Words">
@@ -212,7 +260,7 @@ export function HeroBuilder() {
               <Colour label="Button" value={config.accent} onChange={(accent) => update({ accent })} />
               <Colour label="Button text" value={config.accentText} onChange={(accentText) => update({ accentText })} />
             </div>
-            {config.layout === "overlay" || config.layout === "poster" ? (
+            {wordsOnPhoto(config) ? (
               <>
                 <Field label="Words on the photo">
                   <Segmented value={config.onPhoto} options={[["light", "Light"], ["dark", "Dark"]]} onChange={(onPhoto) => update({ onPhoto })} />

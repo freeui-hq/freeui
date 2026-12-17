@@ -2,7 +2,7 @@
 // they look the same; only the syntax around them changes.
 
 import { getFont } from "@/lib/scenes/fonts"
-import { heroCss, heroTree, layouts, type HeroConfig, type HeroNode } from "@/lib/scenes/hero"
+import { collageExtras, getLayout, heroCss, heroTree, wordsOnPhoto, type HeroConfig, type HeroNode } from "@/lib/scenes/hero"
 
 export const formats = [
   { id: "html", name: "HTML", file: "hero.html" },
@@ -52,7 +52,11 @@ function write(node: HeroNode, dialect: Dialect, depth = 0): string {
 export function withOrigin(config: HeroConfig, origin: string): HeroConfig {
   const abs = (src?: string) => (src && src.startsWith("/") ? `${origin}${src}` : src)
   const { photo } = config
-  return { ...config, photo: { ...photo, src: abs(photo.src)!, night: abs(photo.night), portrait: abs(photo.portrait) } }
+  return {
+    ...config,
+    photo: { ...photo, src: abs(photo.src)!, night: abs(photo.night), portrait: abs(photo.portrait) },
+    extras: config.extras.map((extra) => ({ ...extra, src: abs(extra.src)!, night: abs(extra.night) })),
+  }
 }
 
 /** A whole page, for the preview and the HTML export. */
@@ -134,7 +138,8 @@ ${rules}</style>
  * the CSS as the reference rather than a file to paste.
  */
 export function heroPrompt(config: HeroConfig) {
-  const layout = layouts.find((l) => l.id === config.layout)!
+  const layout = getLayout(config.layout)
+  const extras = config.layout === "collage" ? collageExtras(config) : []
   const heading = getFont(config.headingFont)
   const body = getFont(config.bodyFont)
   const words = [
@@ -148,16 +153,16 @@ export function heroPrompt(config: HeroConfig) {
   ].filter(Boolean)
   return `Build the first screen (hero) of this site in the project's own stack, components and styling system. If it uses Tailwind, shadcn/ui, MUI, Chakra or similar, use those, and map the colours below onto its theme rather than hard-coding them in many places.
 
-Layout: ${layout.name}. ${layout.description} Words aligned ${config.align === "start" ? "to the left" : config.align === "end" ? "to the right" : "to the centre"}${config.layout === "split" ? `, photo on the ${config.photoSide === "start" ? "left" : "right"}` : ""}. ${config.layout === "editorial" ? "" : `At least ${config.height}% of the screen's height.`}
+Layout: ${layout.name}. ${layout.description} Words aligned ${config.align === "start" ? "to the left" : config.align === "end" ? "to the right" : "to the centre"}${layout.sided ? `, photo on the ${config.photoSide === "start" ? "left" : "right"}` : ""}. ${layout.tall ? `At least ${config.height}% of the screen's height.` : ""}
 
 Words, exactly:
 ${words.join("\n")}
 
 Photo:
 - ${config.photo.src}
-  Alt text: "${config.photo.alt}". Crop it to fill (object-fit: cover), keeping ${config.photo.position} in frame.${config.photo.night ? `\n- Dark mode: ${config.photo.night}, the same shot at night. Show it when the visitor prefers dark, with a <picture> source, so only one downloads.` : ""}${config.photo.portrait ? `\n- Phones (below 640px): ${config.photo.portrait}, a tall crop.` : ""}
+  Alt text: "${config.photo.alt}". Crop it to fill (object-fit: cover), keeping ${config.photo.position} in frame.${config.photo.night ? `\n- Dark mode: ${config.photo.night}, the same shot at night. Show it when the visitor prefers dark, with a <picture> source, so only one downloads.` : ""}${config.photo.portrait ? (config.layout === "arch" ? `\n- The arched window shows ${config.photo.portrait}, a tall crop of the same scene, on every screen.` : `\n- Phones (below 640px): ${config.photo.portrait}, a tall crop.`) : ""}${extras.map((extra) => `\n- A small tile: ${extra.src}\n  Alt text: "${extra.alt}".${extra.night ? ` Dark mode: ${extra.night}.` : ""}`).join("")}
 - Download the photos into the project's public folder and serve them from there. If they are from FreeUI Scenes they are free under CC0.${
-    config.layout === "overlay" || config.layout === "poster"
+    wordsOnPhoto(config)
       ? `\n- The words sit on the photo in ${config.onPhoto === "light" ? "white over a dark" : "near-black over a light"} wash at ${Math.round(config.wash * 100)}% strength, darkest behind the words, so they stay readable on any part of the photo.`
       : ""
   }
