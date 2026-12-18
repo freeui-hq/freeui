@@ -58,17 +58,26 @@ npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/f
 - **llms.txt**：把 `https://freeui.dev/llms.txt`（目录和页面配方）或 `/llms-full.txt`（含属性和完整源码）发给 AI。
 - **提示词**：每个组件页都有 **Copy prompt for AI** 按钮。
 
+## Scenes：照片和 Hero Builder
+
+[Scenes](https://freeui.dev/scenes) 不限技术栈，配不配上面的组件都能用。
+
+- **套图**：每套统一一种美术风格，备齐一个页面要用的各种比例，从首屏横图到手机竖图。大多数套图的首屏横图另有夜景版，用于暗色模式；每套都附有生成这些照片的提示词。照片由 AI 生成，按 CC0 免费使用：不用署名，用途不限。
+- **[Hero Builder](https://freeui.dev/scenes/hero-builder)**：选好照片、版式、文字、字体和颜色，拼出网站首屏，再复制成 HTML、React、Vue、Svelte 代码，或一段给 AI 的提示词。
+
 ## 目前包含
 
-**模板**：SaaS Landing Page、AI Product Page、Event、Mobile App、Portfolio、Studio、Changelog Page、Blog、Docs Site、AI Chat App。一条命令写好页面，并装好用到的全部区块。
+**模板**：SaaS Landing Page、AI Product Page、Event、Mobile App、Portfolio、Restaurant、Stay、Homes for Sale、Outdoor Brand、Studio、Changelog Page、Blog、Docs Site、AI Chat App。一条命令写好页面，并装好用到的全部区块。
 
-**区块**：Plain Navbar、Floating Navbar、Hero with Grid、Hero with Product Showcase、Hero with Prompt、App Showcase、Hero with Statement、Customers in a Sentence、Logo Marquee、Features List、Features Bento、Features with Tabs、Scroll Story、Services List、Stats Row、Stats with Ticker、Testimonial Quote、Testimonials Wall、Pricing with Toggle、Comparison Table、FAQ with Accordion、Waitlist Sign-up、Newsletter Sign-up、Contact Form、Sign-in Card、Chat Thread、Prompt Composer、AI Answer、Agent Steps、Voice Mode、Dashboard Shell、Cash Flow、Spending Breakdown、Stat Cards、Watchlist、Transactions Table、Accounts Overview、Budget Progress、Upcoming Bills、Portfolio Performance、Holdings、Event Calendar、Review Queue、Changelog Timeline、Blog Cards、Article、Case Study、Docs Shell、Team Grid、Event Schedule、Bento Gallery、Work Grid、Plain Call to Action、Call to Action with Aurora、Footer with Columns、Not Found with Scramble。
+**区块**：Plain Navbar、Floating Navbar、Hero with Grid、Hero with Product Showcase、Hero with Prompt、App Showcase、Hero with Statement、Customers in a Sentence、Logo Marquee、Features List、Features Bento、Features with Tabs、Scroll Story、Services List、Stats Row、Stats with Ticker、Testimonial Quote、Testimonials Wall、Pricing with Toggle、Comparison Table、FAQ with Accordion、Waitlist Sign-up、Newsletter Sign-up、Contact Form、Sign-in Card、Chat Thread、Prompt Composer、AI Answer、Agent Steps、Voice Mode、Dashboard Shell、Cash Flow、Spending Breakdown、Stat Cards、Watchlist、Transactions Table、Accounts Overview、Budget Progress、Upcoming Bills、Portfolio Performance、Holdings、Event Calendar、Review Queue、Changelog Timeline、Blog Cards、Article、Case Study、Docs Shell、Team Grid、Event Schedule、Bento Gallery、Work Grid、Plain Call to Action、Call to Action with Aurora、Footer with Columns、Not Found with Scramble、Hero with Photo、Hero with Editorial Photo、Process Tiles、Image Split、Photo Cards、Menu List、Visit Details、Photo Band、Call to Action with Photo。
 
-**组件**：Shine Button、Copy Button、Async Button、Hold to Confirm Button、Spotlight Card、Tilt Card、Image Compare、Flip Card、Segmented Control、Animated Tabs、Dock、Hotkeys、Stepper、OTP Field、Animated Input、Animated Combobox、Filter Bar、Mix Slider、Animated Checkbox、Animated Switch、Bar Chart、Donut Chart、Area Chart、Sparkline、Data Table、Animated Tooltip、Animated Popover、Morph Dialog、Animated Drawer、Toast Stack、Command Palette、Status Badge、Auto Skeleton、Animated Accordion、Split View、Streaming Text、Model Picker、Voice Orb、Text Diff、Citation Editor。
+**组件**：Shine Button、Copy Button、Async Button、Hold to Confirm Button、Spotlight Card、Tilt Card、Image Compare、Flip Card、Segmented Control、Animated Tabs、Dock、Hotkeys、Stepper、OTP Field、Animated Input、Animated Combobox、Filter Bar、Mix Slider、Animated Checkbox、Animated Switch、Bar Chart、Donut Chart、Area Chart、Sparkline、Data Table、Animated Tooltip、Animated Popover、Morph Dialog、Animated Drawer、Toast Stack、Command Palette、Status Badge、Auto Skeleton、Animated Accordion、Split View、Photo、Streaming Text、Model Picker、Voice Orb、Text Diff、Citation Editor。
 
 **动效**：Text Reveal、Number Ticker、Text Shimmer、Scramble Text、Typewriter Text、Rotating Text、Split Text、Highlight Text、Underline Link、Letter Swap、Odometer、Aurora Background、Grid Background、Noise Background、Beams Background、Mesh Gradient、Dither Background、Shader Background、Contour Background、Silk Background、Ripple Grid、Reveal、Magnetic、Cursor Follower、Hover Preview、Swipe Stack、Draggable、Glow Border、Press Ripple、Parallax、Scroll Progress、Scroll Scale、Sticky Stack、Horizontal Scroll、Scroll Words、Clip Reveal、Scroll Timeline、Page Transition、Reorder List、Filter Grid、Auto Height、Presence List、Marquee、Orbit、Float、Pulse Ring、Velocity Marquee、Loader。
 
 **图标**：132 个会动的图标，形状来自 Lucide：Arrow Right、Arrow Left、Arrow Up、Arrow Down、Arrow Up Right、Chevron Right、Chevron Left、Chevron Down、Chevron Up、External Link、Undo、Redo、Refresh、Maximize、Minimize、Log In、Log Out、Copy、Plus、X、Trash、Download、Upload、Pencil、Share、Link、Save、Scissors、Heart、Star、Bookmark、Thumbs Up、Archive、Filter、Check、Loader、Circle Check、Circle X、Circle Alert、Triangle Alert、Info、Circle Help、Badge Check、Shield Check、Loader Circle、Sparkles、Zap、Activity、Bell、Mail、Message Circle、Message Square、Send、Phone、At Sign、Inbox、Megaphone、Users、User Plus、RSS、Bell Ring、Play、Pause、Volume、Mute、Mic、Camera、Image、Video、Music、Skip Forward、Repeat、Headphones、Menu、Search、Settings、Home、Eye、Eye Off、Lock、Unlock、Layout Grid、Sliders、Ellipsis、Grip、Toggle、Panel Left、User、File、File Text、Folder、Folder Open、Paperclip、Clipboard、Database、Cloud Upload、Cloud Download、File Plus、Layers、Package、Cart、Bag、Credit Card、Wallet、Dollar、Tag、Gift、Receipt、Chart Bar、Chart Line、Chart Pie、Trending Up、Trending Down、Percent、Sun、Moon、Cloud、Cloud Rain、Snowflake、Clock、Calendar、Timer、Hourglass、Map Pin、Globe、Compass、Rocket、Lightbulb、Coffee、Flame、Key、Gauge。
+
+**Scenes 套图**：24 套 AI 生成的照片，共 156 张：Coastal kitchen、Pine cabins、Townhouses、Upland、Colour studio、Night city、Glass forms、Sunlit studio、Morning café、Clean clinic、Desert modern、Playroom、Good dog、Liquid chrome、Film wedding、Greenhouse、Workshop、Alpine、Tropical resort、Paper craft、Dark still life、Concrete gym、Bright office、Deep space。
 
 大部分区块都用同一个虚构产品 Kite 的文案，放在同一页上很协调；SaaS Landing Page 就是把它们拼成的那一页，其他模板用同样的区块拼出 AI 产品页、更新日志等页面。
 
@@ -90,4 +99,4 @@ pnpm smoke        # 用 WebKit 和 Firefox 加载构建好的站点
 
 ## 协议
 
-[MIT](./LICENSE)。个人、外包、商业项目都可以用。
+[MIT](./LICENSE)。个人、外包、商业项目都可以用。Scenes 的照片按 CC0 免费使用。
