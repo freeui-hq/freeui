@@ -41,6 +41,44 @@ const PRINCIPLES = [
   },
 ]
 
+// What FreeUI is, as data for search engines and the AI answers built on them. It says nothing the
+// site does not say in words.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteConfig.url}/#organization`,
+      name: siteConfig.name,
+      url: siteConfig.url,
+      logo: `${siteConfig.url}/icon.svg`,
+      sameAs: [siteConfig.github],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteConfig.url}/#website`,
+      name: siteConfig.name,
+      url: siteConfig.url,
+      description: siteConfig.description,
+      inLanguage: "en",
+      publisher: { "@id": `${siteConfig.url}/#organization` },
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": `${siteConfig.url}/#code`,
+      name: siteConfig.name,
+      url: siteConfig.url,
+      description: siteConfig.description,
+      codeRepository: siteConfig.github,
+      license: `${siteConfig.github}/blob/main/LICENSE`,
+      programmingLanguage: "TypeScript",
+      runtimePlatform: "React",
+      isAccessibleForFree: true,
+      author: { "@id": `${siteConfig.url}/#organization` },
+    },
+  ],
+}
+
 export default async function HomePage() {
   const components = getEntries("component")
   const motion = getEntries("motion")
@@ -90,6 +128,11 @@ export default async function HomePage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
+
       {/* ─── Hero ─────────────────────────────────────────────────────── */}
       <section className="relative isolate overflow-hidden border-b">
         <GridBackground fade="top" size={56} />

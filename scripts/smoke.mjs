@@ -191,6 +191,27 @@ for (const [name, text] of [["llms.txt", await readFile(path.join(OUT, "llms.txt
   report(install.includes("hero-showcase") && !install.includes("logo-marquee"), `${name}: a recipe installs its proof blocks apart`)
 }
 
+// What search engines read: every public page names its own address as the canonical one, the sitemap
+// lists those pages and no others, and the home page says what FreeUI is as data. The previews under
+// /view are marked noindex, and the demos are projects of their own.
+const listed = [...(await readFile(path.join(OUT, "sitemap.xml"), "utf8")).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url)
+const origin = new URL(listed[0]).origin
+const publicPages = (await readdir(OUT, { recursive: true })).filter((file) => file.endsWith(".html") && !/^(view|demo|_next)\/|^(404|_not-found)/.test(file))
+const addresses = publicPages.map((file) => `${origin}/${file.replace(/(^|\/)index\.html$|\.html$/, "")}`.replace(/\/$/, ""))
+const canonicals = await Promise.all(
+  publicPages.map(async (file) => (await readFile(path.join(OUT, file), "utf8")).match(/<link rel="canonical" href="([^"]+)"/)?.[1])
+)
+const wrong = addresses.filter((address, i) => canonicals[i] !== address)
+report(wrong.length === 0, `canonical: ${addresses.length - wrong.length} of ${addresses.length} public pages name their own address`, wrong.slice(0, 5))
+const unlisted = addresses.filter((address) => !listed.includes(address))
+const missing = listed.filter((url) => !addresses.includes(url))
+report(unlisted.length + missing.length === 0, `sitemap: ${listed.length} pages listed, ${unlisted.length} left out, ${missing.length} that do not exist`, [...unlisted, ...missing].slice(0, 5))
+const data = JSON.parse((await readFile(path.join(OUT, "index.html"), "utf8")).match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1] ?? "{}")["@graph"] ?? []
+report(
+  data.some((node) => node["@type"] === "WebSite" && node.url === origin) && data.some((node) => node["@type"] === "SoftwareSourceCode" && node.codeRepository),
+  `structured data: the home page describes ${data.map((node) => node["@type"]).join(", ") || "nothing"}`
+)
+
 close()
 console.log(failures ? `\n${failures} check(s) failed` : "\nall checks passed")
 process.exit(failures ? 1 : 0)
