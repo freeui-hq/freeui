@@ -41,6 +41,10 @@ jobs:
       - name: Lint the registry
         run: pnpm lint
 
+      # The lists of what's inside come from the catalogue: `pnpm readme` writes them.
+      - name: Check the README lists are up to date
+        run: pnpm readme && git diff --exit-code README.md README.zh-CN.md
+
       - name: Build the registry and the site
         run: pnpm build
 
