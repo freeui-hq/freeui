@@ -59,6 +59,7 @@ export const componentCategories = [
   { id: "inputs", title: "Inputs" },
   { id: "charts", title: "Charts and data" },
   { id: "ai", title: "AI" },
+  { id: "agents", title: "Agents" },
   { id: "overlays", title: "Overlays" },
   { id: "feedback", title: "Feedback" },
   { id: "layout", title: "Layout" },
@@ -85,6 +86,7 @@ export const blockCategories = [
   { id: "forms", title: "Forms" },
   { id: "auth", title: "Sign-in" },
   { id: "ai", title: "AI" },
+  { id: "agents", title: "Agents" },
   { id: "dashboard", title: "Dashboards" },
   { id: "workflow", title: "Workflow" },
   { id: "content", title: "Content" },
@@ -2529,6 +2531,152 @@ useHotkeys(
     tags: ["ai", "citations", "sources", "draft", "review", "fact-check"],
     previewHeight: 520,
   },
+{
+    name: "tool-call",
+    kind: "component",
+    title: "Tool Call",
+    description:
+      "One tool call in a chat or a log: how it went, how long it took, and what went in and came back behind a disclosure, with several in a row folded into one line.",
+    category: "agents",
+    file: ui("tool-call"),
+    example: example("tool-call"),
+    dependencies: ["motion"],
+    uses: ["copy-button"],
+    whenToUse:
+      "Under a reply, in a run log, or anywhere someone needs to see what an agent actually ran. Pass name as the agent's own word for the tool, such as \"calendar.search\", and title as what it did for people, such as \"Checked the team's calendar\": the title leads and the name follows it in monospace, wrapping rather than overflowing. status is running, waiting (blocked on a person), done or failed, and each has a mark of its own shape with a word a screen reader hears before the name. duration is shown as you give it, such as \"1.2s\".\n\ninput and output go behind a disclosure, with a button to copy each: a string shows as it is, anything else as pretty JSON in monospace that wraps and scrolls once it is tall. children take their place as a result view of your own, such as a small table of what came back. A failed call shows error in the open, not behind the disclosure, and with onRetry offers Retry. The disclosure keeps its own state, or you can hold it with open and onOpenChange, which is how a run page opens the newest call. A call with nothing to show is a plain row with no disclosure.\n\nToolCallGroup puts several in one line, \"Used 3 tools\", that opens to the lot; agents often run a handful of tools to answer one thing, and a chat reads better when they fold away. The calls inside drop their own border and sit in the group's, counted from the children, and label or status override what the line says. Both the group's line and each call's title are buttons with aria-expanded and aria-controls, so the keyboard reaches everything, and a polite live region says when a call ends or fails, never while it runs. With reduced motion the panel opens without sliding and the spinner holds still as a ring around a dot.\n\nIt fits Chat Thread's renderUnder, so the calls behind a reply sit under it. For the steps of a whole plan use Agent Steps, for one run on a time axis Run Timeline, and for a lead agent's sub-agents Agent Tree.",
+    usage: `// Under each reply in a chat: what the agent ran to answer it
+<ChatThread
+  messages={messages}
+  renderUnder={(message) => {
+    const calls = toolCalls[message.id] ?? []
+    if (!calls.length) return null
+    return (
+      <ToolCallGroup status={calls.some((call) => call.status === "running") ? "running" : "done"}>
+        {calls.map((call) => (
+          <ToolCall
+            key={call.id}
+            name={call.name}
+            title={call.title}
+            status={call.status}
+            duration={call.duration}
+            input={call.input}
+            output={call.output}
+            error={call.error}
+            onRetry={() => retry(call.id)}
+          />
+        ))}
+      </ToolCallGroup>
+    )
+  }}
+/>`,
+    props: [
+      { name: "name", type: "string", description: "What the tool is called, in the agent's own words, such as \"calendar.search\". Shown in monospace. Required." },
+      { name: "title", type: "string", description: "What it did, as people read it: \"Checked the team's calendar\". Without one, the name is the label." },
+      {
+        name: "status",
+        type: '"running" | "waiting" | "done" | "failed"',
+        default: '"done"',
+        description: "How it went. waiting is blocked on a person, not on the tool. Each mark has its own shape, and screen readers hear the word before the name.",
+      },
+      { name: "duration", type: "string", description: "How long it took, as given, such as \"1.2s\"." },
+      { name: "input", type: "unknown", description: "What went in. A string shows as it is, anything else as pretty JSON. Left out, there is no Input block." },
+      { name: "output", type: "unknown", description: "What came back, shown the same way. Ignored when children are given." },
+      { name: "error", type: "string", description: "Why it failed. Shown in the open under the row, so nobody has to open anything to read it." },
+      { name: "onRetry", type: "() => void", description: "Adds Retry to a failed call. Without it, a failed call only says why." },
+      { name: "children", type: "ReactNode", description: "A result view of your own in place of the output: a table, a list of files, a map." },
+      { name: "defaultOpen", type: "boolean", default: "false", description: "Open to begin with, when the app does not keep that itself." },
+      { name: "open", type: "boolean", description: "Controlled: whether the input and output show, such as to open the newest call on a run page." },
+      { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the disclosure opens or closes." },
+      {
+        name: "ToolCallGroup children",
+        type: "ReactNode",
+        description: "The calls, as Tool Call elements. They lose their own border and sit in the group's. Required.",
+      },
+      { name: "ToolCallGroup label", type: "string", description: "What the line says. Counted from the calls if left out: \"Used 3 tools\", or \"Using 3 tools\" while one runs." },
+      {
+        name: "ToolCallGroup status",
+        type: '"running" | "waiting" | "done" | "failed"',
+        default: '"done"',
+        description: "How the run of calls is going, which draws the mark on the line.",
+      },
+      { name: "ToolCallGroup defaultOpen", type: "boolean", default: "false", description: "Open to begin with." },
+      { name: "ToolCallGroup open", type: "boolean", description: "Controlled: whether the calls show." },
+      { name: "ToolCallGroup onOpenChange", type: "(open: boolean) => void", description: "Called when the group opens or closes." },
+      { ...classNameProp, description: "Extra classes for the call or the group, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'div'>", description: "Any other div attribute." },
+    ],
+    tags: ["ai", "agent", "tool", "function call", "log", "json", "chat"],
+  },
+{
+    name: "usage-meter",
+    kind: "component",
+    title: "Usage Meter",
+    description:
+      "Tokens and spend against a budget: the cost rolling to its new value, a bar with a mark where the warning begins, and a tone that turns near the budget and again past it, in words as well as colour.",
+    category: "agents",
+    file: ui("usage-meter"),
+    example: example("usage-meter"),
+    uses: ["number-ticker", "sparkline", "status-badge"],
+    whenToUse:
+      "Wherever someone should see what an agent is costing while it still can be stopped: the header of an agent console, a sidebar beside a run, the usage page of an AI product. Pass cost and budget in the same currency; tokens shows beside the cost, formatted compact. warnAt is the share of the budget where the tone turns, 0.8 by default: the bar carries a mark there, the badge reads Near budget, and past the budget it reads Over budget and the overage is hatched beyond a notch, so going over is a change of words and pattern, not of colour alone. breakdown stacks the spend by model or step under the meter and lists each with its tokens and cost. history draws the earlier periods as a Sparkline, in the theme's quiet colour rather than a trend colour, because spending more is not a gain. size \"sm\" is a line and a bar for a header or a sidebar, without the breakdown or the sparkline; give it a width with className. Every figure is formatted with Intl from locale and currency, never the browser's defaults, so every prop can come from a server page. Nothing in it is pressable, so it has no shortcuts: a screen reader hears the meter's standing, and a polite live region says when the spend crosses the warning or the budget, and when it comes back under, never on mount. With reduced motion the bar jumps to its new width and the figure does not roll. For what fills the model's context window use Context Meter, for a month's budgets by category Budget Progress, and for the figure on its own Number Ticker.",
+    props: [
+      { name: "cost", type: "number", description: "What has been spent so far, in currency." },
+      { name: "budget", type: "number", description: "What may be spent. The meter's maximum, and what the tone turns on." },
+      { name: "tokens", type: "number", description: "Tokens used so far, shown beside the cost as a compact figure such as 1.2M. Leave it out to show money alone." },
+      { name: "title", type: "string", default: '"Usage"', description: "Heading of the card, which also names the meter and the announcements." },
+      { name: "period", type: "string", description: 'What the budget covers, such as "March", at the end of the header. Not shown at size "sm".' },
+      { name: "warnAt", type: "number", default: "0.8", description: "The share of the budget where the tone turns to a warning, from 0 to 1. The bar marks the same place while the spend is under it." },
+      {
+        name: "breakdown",
+        type: "{ label: string; tokens?: number; cost: number }[]",
+        description:
+          "Where the spend went, by model or by step, as a stacked bar and a list under the meter. Shares are of this list's own total, so it need not add up to cost. Each label must be unique. Not shown at size \"sm\".",
+      },
+      { name: "history", type: "number[]", description: 'What earlier periods cost, oldest first, as a sparkline. Two or more readings are needed. Not shown at size "sm".' },
+      { name: "size", type: '"sm" | "md"', default: '"md"', description: '"md" is a card. "sm" is a label, the figures and a thin bar, with no card around them, to sit in a header or a sidebar.' },
+      { name: "currency", type: "string", default: '"USD"', description: "ISO 4217 currency of cost, budget and every amount in the breakdown." },
+      { name: "locale", type: "string", default: '"en-US"', description: `Locale of every number. ${localeNote}` },
+      { name: "actions", type: "ReactNode", description: 'Controls at the end of the header, such as a link to the bill. Not shown at size "sm".' },
+      { ...classNameProp, description: 'Extra classes for the section, merged last so they win. Set the width of the "sm" size here.' },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, on the root." },
+    ],
+    tags: ["ai", "agent", "usage", "tokens", "cost", "budget", "meter"],
+  },
+{
+    name: "context-meter",
+    kind: "component",
+    title: "Context Meter",
+    description:
+      "What fills a model's context window: a bar split by kind, how full it is as a percentage, and everything in it grouped by kind, where what can be dropped has a button to drop it.",
+    category: "agents",
+    file: ui("context-meter"),
+    example: example("context-meter"),
+    dependencies: ["motion"],
+    uses: ["animated-popover", "status-badge"],
+    whenToUse:
+      "Wherever someone has to see why a model is running out of room, and take something out of the prompt: a chat sidebar, an agent console, the settings of a long-running thread. Pass limit as the window's size in tokens and items as everything in it, each with a kind from contextKinds (system, instructions, tools, files, messages, other). Rows are grouped by kind in that order, the order a prompt is built in, and keep the order you passed them within a group, so nothing jumps as tokens change. The bar gives each kind its own colour, and each group heading and row repeats its size in words, so the split never rests on colour alone. warnAt is the share where the tone turns, 0.85 by default: the badge reads Nearly full, and past the limit it reads Over the limit and the bar marks where the window ended. Pass onRemove and mark an item removable to put a button on its row; take the item out of items when it is called, and focus moves to the row that took its place. size \"sm\" is a ring and a line, for a header, that open the whole breakdown in an Animated Popover. Figures are formatted with Intl from locale, never the browser's defaults, so every prop can come from a server page. A polite live region says when the window crosses the warning or the limit, and when it has room again, never on mount. With reduced motion the bar jumps to its new widths and a dropped row fades instead of collapsing. For spend against a budget use Usage Meter, and for the steps of a run Agent Steps.",
+    props: [
+      { name: "limit", type: "number", description: "The size of the model's context window, in tokens. The meter's maximum." },
+      {
+        name: "items",
+        type: '{ id: string; label: string; kind: "system" | "instructions" | "tools" | "files" | "messages" | "other"; tokens: number; removable?: boolean }[]',
+        description:
+          "Everything in the window. id is stable and unique, label is what it is called, such as a file name, tokens is its size. removable adds a button to drop it, which also needs onRemove.",
+      },
+      {
+        name: "onRemove",
+        type: "(id: string) => void",
+        description: "Called with the id when a removable item's button is pressed. Take the item out of items; without it no row gets a button.",
+      },
+      { name: "warnAt", type: "number", default: "0.85", description: "The share of the window where the tone turns to a warning, from 0 to 1." },
+      { name: "size", type: '"sm" | "md"', default: '"md"', description: '"md" is a card with the bar and the list. "sm" is a ring and "68% of 200K" that open the same breakdown in a popover.' },
+      { name: "title", type: "string", default: '"Context"', description: 'Heading of the card, which also names the meter and the announcements. At size "sm" it names the popover.' },
+      { name: "locale", type: "string", default: '"en-US"', description: `Locale of every number. ${localeNote}` },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, on the root." },
+    ],
+    tags: ["ai", "agent", "context", "tokens", "window", "meter", "prompt"],
+  },
 
   // ─── Blocks ───────────────────────────────────────────────────────────────
   {
@@ -3226,7 +3374,7 @@ useHotkeys(
     dependencies: ["motion"],
     uses: ["text-shimmer"],
     whenToUse:
-      "Showing what a coding, research or automation agent is doing while it works through a plan. Pass every step with a stable id and its status, and a new array each time the agent moves on. The running step's title shimmers, the check draws in when a step finishes, and the progress bar grows with the steps done. detail and output wait behind a disclosure under the title, output in a monospace block. A failed step shows its detail in the open and, with onRetry, a Retry button, and focus stays on the step when Retry goes away. Screen readers hear each step that finishes or fails, never the running ones. With reduced motion nothing spins or draws, and the running step shows a still ring around a dot. For one action with a pending state, use Async Button; for an answer streaming in, use Streaming Text.",
+      "Showing what a coding, research or automation agent is doing while it works through a plan. Pass every step with a stable id and its status, and a new array each time the agent moves on. The running step's title shimmers, the check draws in when a step finishes, and the progress bar grows with the steps done. detail and output wait behind a disclosure under the title, output in a monospace block. A failed step shows its detail in the open and, with onRetry, a Retry button, and focus stays on the step when Retry goes away. Screen readers hear each step that finishes or fails, never the running ones. With reduced motion nothing spins or draws, and the running step shows a still ring around a dot. For a plan that people change before it runs, use Plan Editor; for how long each part took, Run Timeline; for the arguments and result of one call, Tool Call. For one action with a pending state, use Async Button; for an answer streaming in, use Streaming Text.",
     props: [
       {
         name: "steps",
@@ -3270,6 +3418,415 @@ useHotkeys(
       { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, such as ref or tabIndex." },
     ],
     tags: ["ai", "voice", "assistant", "captions", "speech"],
+  },
+{
+    name: "plan-editor",
+    kind: "block",
+    title: "Plan Editor",
+    description:
+      "The plan an AI agent proposes before it runs, for a person to change: steps to rename in place, remove, reorder and add to, with the risky ones marked, then Run plan or ask for another.",
+    category: "agents",
+    file: block("plan-editor"),
+    example: example("plan-editor"),
+    dependencies: ["motion"],
+    uses: ["async-button", "reorder-list", "status-badge"],
+    whenToUse:
+      "The step between asking an agent for something and letting it go: the screen where someone reads the plan, cuts the step they did not want, puts two in the right order and only then presses Run. Reach for it wherever a run costs money, time or sends something, and for an agent that asks before it starts. Once it is running, Agent Steps shows the same plan filling in, so hand off to that rather than keeping this one on screen; pass locked while both are up and this one reads as a plain list.\n\nSteps are controlled with steps and onStepsChange, or left to the block with defaultSteps. Every change goes through onStepsChange, including a rename, a removal, a move and an added step, so the app can save a draft plan as it is edited. Each step has a title, and optionally a detail under it, the tool it will use in monospace and a risk: low reads or can be taken back, medium writes something that can be undone, high sends, pays, deletes or deploys. The badge carries a word and a mark of its own shape, so risk never rests on colour alone; leave risk off a step that needs no flag. estimate goes beside the step count, such as \"about 4 minutes\".\n\nonRun is handed the plan as it stands and may return a promise: while it is pending the button waits, and if it rejects the button offers to try again and a line says that nothing has run. onRegenerate adds \"Ask for a new plan\" beside it, for asking the agent to think again. Without either callback the footer is left out, for a plan that is run from somewhere else on the page.\n\nKeyboard: Tab reaches each step's title, Enter or a click renames it in place, Enter saves and Escape puts the old title back; a step added and then left empty removes itself. Alt with the up or down arrow moves the step with focus. The drag handle works as Reorder List does, with Space to pick a row up, the arrows to move it, Space to drop it and Escape to put it back. Tab also reaches the × that removes a step, and focus lands on the step that takes its place. A polite live region says what was renamed, moved, added or removed. With reduced motion the rows still lift and move, but instantly.\n\nFor a list whose order means something but that no agent proposed, use Reorder List on its own. For one action waiting on a yes, use Approval Card.",
+    usage: `"use client"
+
+import { useState } from "react"
+
+import { PlanEditor, type PlanStep } from "@/components/plan-editor"
+
+export function Plan({ proposed }: { proposed: PlanStep[] }) {
+  const [steps, setSteps] = useState(proposed)
+  const [running, setRunning] = useState(false)
+
+  return (
+    <PlanEditor
+      steps={steps}
+      onStepsChange={setSteps}
+      locked={running}
+      onRun={async (plan) => {
+        const response = await fetch("/api/runs", { method: "POST", body: JSON.stringify({ plan }) })
+        // The button says it did not start and nothing has run.
+        if (!response.ok) throw new Error("The run could not be started.")
+        setRunning(true)
+      }}
+    />
+  )
+}`,
+    props: [
+      {
+        name: "steps",
+        type: "PlanStep[]",
+        description:
+          "The steps, in order. Each is { id, title, detail?, tool?, risk? }, where risk is \"low\", \"medium\" or \"high\". Controlled: pass onStepsChange with it.",
+      },
+      {
+        name: "defaultSteps",
+        type: "PlanStep[]",
+        default: "[]",
+        description: "The steps to begin with when the block keeps them itself, for a plan that is not saved anywhere yet.",
+      },
+      {
+        name: "onStepsChange",
+        type: "(steps: PlanStep[]) => void",
+        description: "Called with the whole plan after every rename, removal, move and addition.",
+      },
+      { name: "title", type: "string", default: '"Plan"', description: "Heading over the plan, which also names the section." },
+      { name: "estimate", type: "string", description: "How long the run should take, as people read it, such as \"about 4 minutes\". Shown after the step count." },
+      {
+        name: "locked",
+        type: "boolean",
+        default: "false",
+        description: "The plan is running: no handles, no renaming, no removing and no adding, with a live Running badge in the header.",
+      },
+      {
+        name: "onRun",
+        type: "(steps: PlanStep[]) => void | Promise<unknown>",
+        description: "Called with the plan as it stands. A promise keeps the button pending; one that rejects brings back Try again and a line saying nothing has run. Without it there is no Run button.",
+      },
+      {
+        name: "onRegenerate",
+        type: "() => void | Promise<unknown>",
+        description: "Called when someone asks the agent for another plan. Adds the button beside Run, and waits on a promise the same way.",
+      },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["ai", "agent", "plan", "steps", "reorder", "editor", "approval"],
+  },
+{
+    name: "approval-card",
+    kind: "block",
+    title: "Approval Card",
+    description:
+      "One thing an AI agent wants to do and is waiting on a person for: the tool it would run, how risky that is, a preview of what it would send or change, and Approve or Deny with a reason.",
+    category: "agents",
+    file: block("approval-card"),
+    example: example("approval-card"),
+    dependencies: ["motion"],
+    uses: ["animated-checkbox", "hold-button", "status-badge", "text-diff"],
+    whenToUse:
+      "One decision, shown where the person already is: beside a run, under a reply, on the page a notification links to, or as the full view of an inbox row. Pass what the agent wants to do as title, who is asking as agent and the tool it would run as tool, which is set in monospace because it is the agent's own word for it. summary is one line more, details are the facts of the request as label and value (To, Subject, Amount), and reason is why the agent wants it.\n\nrisk says what is at stake: low reads or does what can be undone, medium writes, high sends, pays, deletes or deploys. It shows as a badge with a mark of its own shape, so it never rests on colour, and at high risk Approve becomes a Hold Button that has to be held for a moment; a screen reader or voice control, which cannot hold, presses it twice. preview takes anything you want read before the decision, such as the draft itself or a receipt, and changes renders a Text Diff of what the request would edit. allowAlways adds \"Always allow this tool\", and what it says comes back as onApprove({ always }), so the app can stop asking; at high risk it is never offered.\n\nonApprove and onDeny may return a promise. While it runs the buttons are disabled and the one that was pressed shows a spinner; if it rejects, the card comes back with a line saying nothing was sent, and a held Approve starts over. Once a decision is saved the card folds to a single line that says what happened, such as \"Approved · always allow this tool\" or \"Denied: hold this until Lena has read it\". Pass status to keep that outside, such as when the server already knows, and onEdit to offer Edit, which hands the request back to your own editor.\n\nexpiresIn counts down in the footer, worked out in an effect so the first render is the same everywhere. Over the last half minute a polite live region says time is running out, once; when it runs out the card says it expired and onExpire is called once. With hotkeys, which is on, Enter approves while focus is inside the card, except at high risk and except where a field or a button uses Enter itself, and Escape opens the reason field, which sends with ⌘Enter and closes with Escape, putting focus back on Deny. The reason is optional, so Deny goes through empty. With reduced motion the decided line fades in without moving and nothing springs. For drafts read one after another use Review Queue, for everything waiting across every agent Agent Inbox, and for the steps of the run itself Agent Steps.",
+    usage: `"use client"
+
+import { ApprovalCard } from "@/components/approval-card"
+
+export function Approval({ request }: { request: Request }) {
+  async function decide(path: string, body: unknown) {
+    const response = await fetch(path, { method: "POST", body: JSON.stringify(body) })
+    // The card comes back and says nothing was sent.
+    if (!response.ok) throw new Error("That could not be saved.")
+  }
+
+  return (
+    <ApprovalCard
+      title={request.title}
+      agent={request.agent}
+      tool={request.tool}
+      risk={request.risk}
+      details={request.details}
+      allowAlways
+      onApprove={({ always }) => decide(\`/api/requests/\${request.id}/approve\`, { always })}
+      onDeny={(reason) => decide(\`/api/requests/\${request.id}/deny\`, { reason })}
+    />
+  )
+}`,
+    props: [
+      { name: "title", type: "string", description: "What the agent wants to do, as people read it: \"Send the launch announcement to 1,240 customers\". Required." },
+      {
+        name: "onApprove",
+        type: "(options: { always: boolean }) => void | Promise<unknown>",
+        description: "Called on Approve, with whether \"Always allow this tool\" was ticked. A promise keeps the card busy; one that rejects brings it back with an error line. Required.",
+      },
+      {
+        name: "onDeny",
+        type: "(reason: string) => void | Promise<unknown>",
+        description: "Called on Deny, with the reason someone typed, which may be empty. A promise behaves as onApprove's. Required.",
+      },
+      { name: "agent", type: "string", description: "Who is asking, such as \"Kite agent\". Shown under the title." },
+      { name: "tool", type: "string", description: "The tool it would run, such as \"email.send\". Shown in monospace, and wraps rather than overflowing." },
+      { name: "summary", type: "string", description: "One line more about the request, under the title." },
+      {
+        name: "risk",
+        type: '"low" | "medium" | "high"',
+        default: '"low"',
+        description: "What is at stake: low reads or does what can be undone, medium writes, high sends, pays, deletes or deploys. It draws the badge, and high risk makes Approve a hold and turns Enter off.",
+      },
+      {
+        name: "details",
+        type: "{ label: string; value: string }[]",
+        description: "The facts of the request, in order: To, Subject, Amount. Long values wrap, and on a phone each value goes under its label.",
+      },
+      { name: "reason", type: "string", description: "Why the agent wants to do it, under the details." },
+      { name: "preview", type: "ReactNode", description: "What it would send or write, shown as it is: a draft, a table, a receipt." },
+      {
+        name: "changes",
+        type: "{ before: string; after: string }",
+        description: "What the request would change, rendered as a Text Diff: what goes is struck through, what comes is underlined.",
+      },
+      { name: "onEdit", type: "() => void", description: "Adds Edit, for changing the request before it runs. Your app opens its own editor and passes the new request back." },
+      { name: "allowAlways", type: "boolean", default: "false", description: "Adds \"Always allow this tool\", whose state goes to onApprove. Never offered at high risk." },
+      { name: "expiresIn", type: "number", description: "Seconds until the request expires. The countdown runs while it waits, and starts over if you pass a new number." },
+      { name: "onExpire", type: "() => void", description: "Called once, when the countdown runs out. The card then says it expired." },
+      {
+        name: "status",
+        type: '"waiting" | "approved" | "denied" | "expired"',
+        description: "Controlled: what has been decided, such as from the server. Left out, the card keeps that itself.",
+      },
+      { name: "hotkeys", type: "boolean", default: "true", description: "Whether Enter approves and Escape opens the reason field while focus is inside the card." },
+      { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["ai", "agent", "approval", "confirm", "risk", "permission", "human in the loop"],
+  },
+{
+    name: "agent-inbox",
+    kind: "block",
+    title: "Agent Inbox",
+    description:
+      "Everything waiting on a person across every agent: approvals, questions, failures and things to read over, urgent first, each with its quick answer on the row itself.",
+    category: "agents",
+    file: block("agent-inbox"),
+    example: example("agent-inbox"),
+    dependencies: ["motion"],
+    uses: ["hotkeys", "segmented-control", "status-badge"],
+    whenToUse:
+      "The one place someone checks when several agents are running and any of them may need a person: a home screen, a sidebar panel, the page a notification links to. Pass everything waiting as items, each with a kind, the agent that is waiting and a time written for people such as \"4m ago\"; urgent items go to the top and everything else keeps the order it came in. Each kind has a mark of its own shape and a word a screen reader hears before the title, so the kind never rests on colour alone. The tabs count what is waiting and only list the kinds that are there; the filter returns to All once the last item of its kind is settled.\n\nEach kind carries the action it needs, and only the ones you hand it: an approval gets Approve and Deny, a question an Answer field that sends with ⌘Enter and closes with Escape, a failure Retry and Dismiss, and anything read over Dismiss. A decision takes effect at once: the row leaves, the next one takes the focus, and the app is told. If what the callback returns rejects, the row comes back and says it was not saved. Take an item out of items once it is settled; until then the block keeps it out of sight, so it can come back if saving fails. A second press right after the first does not count, so a double click does not settle two. onOpen makes each title a button for the whole thing, such as an Approval Card on a page of its own.\n\nJ and K move between the rows, Enter opens the one with focus, and A approves it when it is an approval, unless someone is typing; hotkeys turns them off, which someone who dictates needs. Rows are reachable by keyboard without onOpen as well. A polite live region says what was settled and how much is left. With reduced motion rows fade instead of collapsing and the empty state appears without moving. For drafts read one after another use Review Queue, for one decision on a page Approval Card, and for the steps of a single run Agent Steps.",
+    usage: `"use client"
+
+import { useRouter } from "next/navigation"
+
+import { AgentInbox, type InboxItem } from "@/components/agent-inbox"
+
+export function Inbox({ waiting }: { waiting: InboxItem[] }) {
+  const router = useRouter()
+
+  async function send(path: string, body = {}) {
+    const response = await fetch(path, { method: "POST", body: JSON.stringify(body) })
+    // The row comes back to the list.
+    if (!response.ok) throw new Error("That could not be saved.")
+    router.refresh()
+  }
+
+  return (
+    <AgentInbox
+      items={waiting}
+      onApprove={(id) => send(\`/api/inbox/\${id}/approve\`)}
+      onDeny={(id) => send(\`/api/inbox/\${id}/deny\`)}
+      onAnswer={(id, text) => send(\`/api/inbox/\${id}/answer\`, { text })}
+      onRetry={(id) => send(\`/api/inbox/\${id}/retry\`)}
+      onDismiss={(id) => send(\`/api/inbox/\${id}/dismiss\`)}
+      onOpen={(id) => router.push(\`/inbox/\${id}\`)}
+    />
+  )
+}`,
+    props: [
+      {
+        name: "items",
+        type: '{ id: string; kind: "approval" | "question" | "failure" | "review"; title: string; agent: string; time: string; urgency?: "low" | "normal" | "high"; summary?: string }[]',
+        description:
+          'Everything waiting, in the order it came in. High urgency goes first, then normal, then low. time is shown as given, such as "4m ago", and summary is a line or two under the title.',
+      },
+      { name: "title", type: "string", default: '"Waiting on you"', description: "Heading over the list, which also names the section." },
+      {
+        name: "onApprove",
+        type: "(id: string) => void | Promise<unknown>",
+        description: "Called when an approval is approved, with Approve or the A key. A promise that rejects brings the row back. Without it, approvals offer no Approve.",
+      },
+      {
+        name: "onDeny",
+        type: "(id: string) => void | Promise<unknown>",
+        description: "Called when an approval is denied. A promise that rejects brings the row back. Without it, approvals offer no Deny.",
+      },
+      {
+        name: "onAnswer",
+        type: "(id: string, text: string) => void | Promise<unknown>",
+        description: "Called with what someone typed in a question's field. A promise that rejects brings the row back. Without it, questions have no field.",
+      },
+      {
+        name: "onRetry",
+        type: "(id: string) => void | Promise<unknown>",
+        description: "Called when a failure is tried again. A promise that rejects brings the row back.",
+      },
+      {
+        name: "onDismiss",
+        type: "(id: string) => void | Promise<unknown>",
+        description: "Called when a failure or something read over is dismissed. A promise that rejects brings the row back.",
+      },
+      {
+        name: "onOpen",
+        type: "(id: string) => void",
+        description: "Called with the id when a row's title is pressed, to open the whole thing. Without it the titles are plain text and the rows themselves take the keyboard.",
+      },
+      { name: "hotkeys", type: "boolean", default: "true", description: "Whether J, K and A work. Turn them off where single letters belong to something else, or for someone who dictates (WCAG 2.1.4)." },
+      { name: "empty", type: "ReactNode", description: "Shown once nothing is waiting, in place of the default line. It takes the focus when the last row is settled." },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute, such as ref or aria-describedby." },
+    ],
+    tags: ["ai", "agent", "inbox", "approvals", "queue", "notifications", "keyboard"],
+  },
+{
+    name: "run-timeline",
+    kind: "block",
+    title: "Run Timeline",
+    description:
+      "A waterfall of one agent run: every model call, tool call, sub-agent and wait as a bar on a shared time axis, nested under the span it happened inside, with the detail of whichever row is chosen.",
+    category: "agents",
+    file: block("run-timeline"),
+    example: example("run-timeline"),
+    dependencies: ["motion"],
+    uses: ["segmented-control", "status-badge"],
+    whenToUse:
+      "Where the question is where a run's time went: the trace of one run, the page someone opens after it took three minutes, a panel beside a chat while it works. Bars are laid out from the times you pass, so it answers what overlapped, what waited on a person and which call was slow. For what the agent is doing rather than when, use Agent Steps, which is the same plan without an axis; for one call in a chat or a log, use Tool Call; for who spawned whom and what each cost, use Agent Tree.\n\nEach span is { id, label, kind?, start, end?, status, parentId?, detail? }, with start and end in milliseconds from the beginning of the run. A span with no end is still going: its bar is open-ended and grows to now, so pass now in milliseconds and tick it while anything runs, with an interval or a frame loop. Leave now out once the run is over. A span with a parentId is indented under it, however the array is ordered; the order within a parent is the order you pass. The header counts the time that has passed, how many spans there are and the slowest of them, which is the one to look at first. A span that has not begun shows as a faint tick at its start, and the axis stretches to cover it, so a plan laid out in advance keeps the axis still while it fills in.\n\nStatus draws the bar: done and running take the theme's primary, failed the destructive colour, waiting the theme's --warning if it has one, and each row carries a mark of its own shape before the label, so nothing rests on colour alone. The kind filter appears once there is more than one kind, and keeps the rows of that kind at the depth they sit at; the header's totals stay about the whole run.\n\nKeyboard: every row is a button, so Tab reaches it and Enter or Space chooses it. The chosen row opens the detail under the chart with the kind, the times, how long it took and its detail text, and onSelect is called with its id for a panel of your own. selected with onSelect controls the choice; defaultSelected picks the row that is open to begin with. A screen reader hears each row's kind, status, how long it took and when it started.\n\nBars grow in from their start, a little after one another; with reduced motion they are simply there. At phone width the label column narrows, every other time on the axis is dropped and the per-span times move into the detail, so nothing overflows.",
+    usage: `"use client"
+
+import { useEffect, useState } from "react"
+
+import { RunTimeline, type RunSpan } from "@/components/run-timeline"
+
+export function Trace({ spans, startedAt }: { spans: RunSpan[]; startedAt: number }) {
+  const running = spans.some((span) => span.end === undefined && span.status !== "pending")
+  const [now, setNow] = useState<number>()
+
+  useEffect(() => {
+    if (!running) return
+    const timer = setInterval(() => setNow(Date.now() - startedAt), 200)
+    return () => clearInterval(timer)
+  }, [running, startedAt])
+
+  return <RunTimeline spans={spans} now={running ? now : undefined} />
+}`,
+    props: [
+      {
+        name: "spans",
+        type: '{ id: string; label: string; kind?: "model" | "tool" | "agent" | "wait"; start: number; end?: number; status: "pending" | "running" | "done" | "failed" | "waiting"; parentId?: string; detail?: string }[]',
+        description:
+          "Every span of the run. start and end are milliseconds from the start of the run; leave end out while the span is still going. parentId indents it under another span. Required.",
+      },
+      {
+        name: "now",
+        type: "number",
+        description: "Milliseconds since the run began. It ends the open bars and the axis, so tick it while anything runs and leave it out once nothing does.",
+      },
+      { name: "title", type: "string", default: '"This run"', description: "Heading over the chart, which also names the section." },
+      { name: "selected", type: "string | null", description: "The id of the span whose detail shows. Controlled: pass onSelect with it." },
+      { name: "defaultSelected", type: "string", description: "The span that is open to begin with, when the block keeps the choice itself. None, if left out." },
+      { name: "onSelect", type: "(id: string) => void", description: "Called with the id of the span that was chosen, such as to open it in a panel of your own." },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["ai", "agent", "timeline", "waterfall", "trace", "spans", "observability"],
+  },
+{
+    name: "agent-tree",
+    kind: "block",
+    title: "Agent Tree",
+    description:
+      "A lead AI agent and the agents it spawned, as a tree: each one's status, task and what it used, with the totals of a branch rolled up while it is closed.",
+    category: "agents",
+    file: block("agent-tree"),
+    example: example("agent-tree"),
+    dependencies: ["motion"],
+    whenToUse:
+      "A run where one agent hands work to others and someone has to see the shape of it: which agent is still going, which failed, which is waiting on a person, and where the tokens and the money went. Reach for it in a trace view, a sidebar beside a run, or the page a cost alert links to. For when things happened and what overlapped, use Run Timeline; for the steps of a single agent, use Agent Steps; for spend against a budget, use Usage Meter.\n\nNodes are { id, name, task?, status, children?, tokens?, cost?, duration? }, nested as deep as the run goes, and nodes takes several leads if there are several. tokens and cost are what that agent used on its own: while a branch is closed its row shows the total of everything under it, in bolder type, and a screen reader hears that the totals include the agents under it, so closing a branch never hides spend. The header counts every agent, all the tokens, all the money and how many are running. cost is a number in whole currency units, formatted with currency and locale.\n\nStatus is pending, running, done, failed or waiting, each with a mark of its own shape and a word a screen reader hears before the name, so it never rests on colour alone; a running agent's mark breathes, and holds still with reduced motion. A task is cut to one line until its row is chosen or its branch is open, then it reads in full. A polite live region says which agents finished or failed while the tree was on screen, and nothing about what was already there when it mounted.\n\nIt is a real tree to a screen reader. One row is in the tab order; from there the up and down arrows move through the rows that are open, the right arrow opens a branch and then steps into it, the left arrow closes a branch or goes to its parent, Home and End go to the ends, and Enter or Space chooses a row. Chosen rows report onSelect, with selected and onSelect to control it or defaultSelected to start somewhere. expanded with onExpandedChange controls which branches are open; defaultExpanded sets the ones to start with, and every branch is open if neither is given. Branches open to their height, and instantly with reduced motion. At phone width the token count gives way and the cost and the time stay.",
+    props: [
+      {
+        name: "nodes",
+        type: '{ id: string; name: string; task?: string; status: "pending" | "running" | "done" | "failed" | "waiting"; children?: AgentNode[]; tokens?: number; cost?: number; duration?: string }[]',
+        description:
+          "The lead agents, each with the ones it spawned under it. tokens and cost are that agent's own; duration is shown as given, such as \"1m 12s\". Required.",
+      },
+      { name: "title", type: "string", default: '"Agents"', description: "Heading over the tree, which also names the section and the tree itself." },
+      { name: "expanded", type: "string[]", description: "The ids of the open branches. Controlled: pass onExpandedChange with it." },
+      { name: "defaultExpanded", type: "string[]", description: "The branches to open to begin with. Every branch, if left out." },
+      { name: "onExpandedChange", type: "(expanded: string[]) => void", description: "Called with the ids of the open branches after one is opened or closed." },
+      { name: "selected", type: "string | null", description: "The id of the chosen agent, whose task reads in full. Controlled: pass onSelect with it." },
+      { name: "defaultSelected", type: "string", description: "The agent chosen to begin with, when the block keeps the choice itself." },
+      { name: "onSelect", type: "(id: string) => void", description: "Called with the id of the agent that was chosen, such as to open its own trace." },
+      { name: "currency", type: "string", default: '"USD"', description: "ISO 4217 code for what the costs are in, such as \"EUR\"." },
+      {
+        name: "locale",
+        type: "string",
+        default: '"en-US"',
+        description: `Who the money is formatted for. ${localeNote}`,
+      },
+      { ...classNameProp, description: "Extra classes for the section, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["ai", "agent", "tree", "sub-agents", "hierarchy", "tokens", "cost"],
+  },
+{
+    name: "autonomy-control",
+    kind: "block",
+    title: "Autonomy Control",
+    description:
+      "Which tools an AI agent may use on its own: Allow, Ask or Never beside every tool, in groups, with presets that set them all at once and tools that send or delete marked out.",
+    category: "agents",
+    file: block("autonomy-control"),
+    example: example("autonomy-control"),
+    dependencies: ["motion"],
+    uses: ["segmented-control", "status-badge"],
+    whenToUse:
+      "The settings page, or the panel, where someone decides how much an agent may do without being asked: per project, per agent, or the first time a tool comes up. Pass every tool the agent can reach as tools, each with an id, a name people would use, what it does as description, and risk: low reads or does what can be undone, medium writes, high sends, pays, deletes or deploys. group puts tools under a heading, in the order they come in, and tools with no group come first under none. Medium and high risk carry a badge with a mark of its own shape; low risk carries none, because reading is the quiet default.\n\nEach row is three real radios, so the arrow keys move between Allow, Ask and Never as people expect and a screen reader hears the tool's name with each. value is what every tool is set to, by id, and a tool that is not in it asks; pass it with onValueChange, or defaultValue to let the block keep it. The heading counts where things stand, such as \"4 allow · 3 ask · 2 never\". Each group heading has Allow, Ask and Never of its own that set every tool under it in one press, and the preset bar sets the lot: Read-only, Ask to write, Full autonomy, each by risk. The bar shows Custom as soon as the tools no longer match one, and picking Custom changes nothing.\n\nHigh risk is handled apart. Without allowHighRisk, Allow is off for those tools: the radio is disabled, a note under the rows says why, and presets and group setters leave them at Ask, whatever the value says. With allowHighRisk, presets and group setters do set them, because that is what the preset says it does, but choosing Allow on the row itself asks once more in the row, under it, with Keep asking and Yes, allow it; focus stays on the radio, and a polite live region says what is waiting to be confirmed. Everything the block changes is said there too, never on mount.\n\nWith reduced motion the confirm opens without sliding and the preset pill moves without springing. At phone width the three choices drop under the tool they belong to and nothing overflows. For what an agent is doing right now use Agent Steps, for one decision it is waiting on Approval Card, and for everything waiting across agents Agent Inbox.",
+    usage: `"use client"
+
+import { AutonomyControl, type AutonomyValue } from "@/components/autonomy-control"
+
+export function Permissions({ tools, saved }: { tools: AutonomyTool[]; saved: AutonomyValue }) {
+  const [value, setValue] = useState(saved)
+
+  return (
+    <AutonomyControl
+      tools={tools}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next)
+        void fetch("/api/agent/tools", { method: "PUT", body: JSON.stringify(next) })
+      }}
+    />
+  )
+}`,
+    props: [
+      {
+        name: "tools",
+        type: '{ id: string; name: string; description?: string; risk: "low" | "medium" | "high"; group?: string }[]',
+        description: "Every tool the agent can reach, in the order they should be read. risk draws the badge and decides whether Allow needs confirming. Required.",
+      },
+      {
+        name: "value",
+        type: 'Record<string, "allow" | "ask" | "never">',
+        description: "Controlled: what each tool is set to, by id. A tool that is not in it asks. Without allowHighRisk, allow on a high-risk tool is shown and acted on as ask.",
+      },
+      {
+        name: "defaultValue",
+        type: 'Record<string, "allow" | "ask" | "never">',
+        description: "What each tool starts at when the app does not keep that itself.",
+      },
+      {
+        name: "onValueChange",
+        type: '(value: Record<string, "allow" | "ask" | "never">) => void',
+        description: "Called with the whole setting after every change, whether it came from a row, a group or a preset.",
+      },
+      { name: "title", type: "string", default: '"What the agent may do alone"', description: "Heading at the top, which also names the section." },
+      {
+        name: "presets",
+        type: "{ id: string; label: string; levels: Record<\"low\" | \"medium\" | \"high\", \"allow\" | \"ask\" | \"never\"> }[]",
+        description: "The preset bar, each setting every tool by how risky it is. Read-only, Ask to write and Full autonomy, exported as autonomyPresets, if left out.",
+      },
+      {
+        name: "allowHighRisk",
+        type: "boolean",
+        default: "false",
+        description: "Lets high-risk tools be set to Allow at all. Without it they stop at Ask, and the row says why.",
+      },
+      { name: "footer", type: "ReactNode", description: "A note of your own under the rows, such as where these settings apply." },
+      { ...classNameProp, description: "Extra classes for the card, merged last so they win." },
+      { name: "...props", type: "ComponentProps<'section'>", description: "Any other section attribute." },
+    ],
+    tags: ["ai", "agent", "autonomy", "permissions", "tools", "settings", "risk"],
   },
   {
     name: "dashboard-shell",
@@ -4805,6 +5362,24 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     whenToUse:
       "An AI assistant inside a Next.js App Router app. One command writes app/chat/page.tsx, so the home page stays as it is, and installs Chat Thread, Prompt Composer and Model Picker. It answers at once with canned replies about launches. To use your model, replace answer() in the page with a call that yields each chunk of text as it arrives and passes the AbortSignal on to fetch. Stop and opening another chat abort the call and keep what arrived as a stopped reply, which keeps the look it had while streaming. Regenerate aborts the call and asks again. Chats live in the page's state; load and save them from your own store. The page fills the viewport, so give its route a layout without a site header and footer. For the message list alone, use Chat Thread; for the input alone, Prompt Composer.",
     tags: ["ai", "chat", "assistant", "llm", "template", "nextjs"],
+  },
+  {
+    name: "agent-console",
+    kind: "template",
+    title: "Agent Console",
+    description:
+      "The screen where people run an AI agent: every run in a sidebar, the open one with its plan, steps, tool calls and timeline, and beside it what needs approval, what it has spent and what is in its context.",
+    category: "apps",
+    file: templatePage("agent-console", "page"),
+    pages: [
+      { path: templatePage("agent-console", "page"), target: "app/agent/page.tsx" },
+      { path: "registry/freeui/templates/agent-console/data.ts", target: "app/agent/data.ts" },
+    ],
+    example: example("agent-console"),
+    uses: ["agent-steps", "approval-card", "chat-thread", "context-meter", "plan-editor", "prompt-composer", "run-timeline", "segmented-control", "status-badge", "tool-call", "usage-meter"],
+    whenToUse:
+      "An app where an agent does work in several steps and people watch, steer and approve it. One command writes app/agent/page.tsx and app/agent/data.ts, so the home page stays as it is, and installs the blocks they use. A new task starts from an empty page, waits while the agent plans, and then shows the plan to edit; nothing runs until someone presses Run plan. A running task can be paused and stopped, and shows as steps, as tool calls or on a timeline. A high-risk step holds the run until it is approved or denied, and a failed step offers Retry.\n\nThe agent is scripted in data.ts and moved on by a timer in the page. To use yours, replace the two effects marked in the page with its events, planFor with its plan, and save with a call that stores the decision; hold the step on your server too, since a page alone cannot stop it. The page fills the viewport, so give its route a layout without a site header and footer. On a phone the runs open as a sheet, and the run and its details take turns. For an assistant that only talks, use AI Chat App. To add the rest of the set, put Autonomy Control on a settings page, Agent Inbox where approvals from many runs meet, and Agent Tree on runs that start agents of their own.",
+    tags: ["ai", "agent", "console", "dashboard", "approval", "runs", "template", "nextjs"],
   },
 ]
 
