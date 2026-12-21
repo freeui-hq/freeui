@@ -93,6 +93,11 @@ for (const name of engines) {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth
       )
       if (overflow > 0) problems.push(`page is ${overflow}px wider than the viewport`)
+      // The browser draws a select's arrow against the right border, whatever the padding.
+      const bare = await page.evaluate(
+        () => [...document.querySelectorAll("select")].filter((select) => getComputedStyle(select).appearance !== "none").length
+      )
+      if (bare > 0) problems.push(`${bare} select(s) keep the browser's own arrow: hide it and draw one inside the padding`)
       await page.screenshot({ path: path.join(SHOTS, `${name}-${viewport.label}-${slug(route)}.png`) })
       report(problems.length === 0, `${viewport.label.padEnd(7)} ${route}`, problems)
       await page.close()

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
+import { Select } from "@/components/site/select"
 import { siteConfig } from "@/config/site"
 import { sceneFonts } from "@/lib/scenes/fonts"
 import { exportFiles, formats, heroDocument, type Format } from "@/lib/scenes/export"
@@ -73,14 +74,14 @@ export function HeroBuilder() {
 
           <Section title="Photo">
             <Field label="Start from a set (its photos, words and look)">
-              <select className={input} value={config.set ?? ""} onChange={(e) => e.target.value && setConfig((c) => ({ ...openingFor(e.target.value), motion: c.motion }))}>
+              <Select className={input} value={config.set ?? ""} onChange={(e) => e.target.value && setConfig((c) => ({ ...openingFor(e.target.value), motion: c.motion }))}>
                 {photoSets.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.title}: {s.mood.toLowerCase()}
                   </option>
                 ))}
                 {config.set === null ? <option value="">Your own photo</option> : null}
-              </select>
+              </Select>
             </Field>
             {set ? (
               <div className="grid grid-cols-2 gap-2">
@@ -467,7 +468,7 @@ function Colour({ label, value, onChange }: { label: string; value: string; onCh
 
 function FontSelect({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
-    <select className={input} value={value} onChange={(e) => onChange(e.target.value)}>
+    <Select className={input} value={value} onChange={(e) => onChange(e.target.value)}>
       {(["sans", "display", "serif", "mono"] as const).map((kind) => (
         <optgroup key={kind} label={kind === "sans" ? "Sans" : kind === "display" ? "Display" : kind === "serif" ? "Serif" : "Mono"}>
           {sceneFonts
@@ -479,6 +480,6 @@ function FontSelect({ value, onChange }: { value: string; onChange: (value: stri
             ))}
         </optgroup>
       ))}
-    </select>
+    </Select>
   )
 }
