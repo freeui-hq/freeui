@@ -4,6 +4,7 @@ import * as React from "react"
 import { Check, TriangleAlert } from "lucide-react"
 import { useTheme } from "next-themes"
 
+import { Select } from "@/components/site/select"
 import { GEIST, THEME_FONTS, themeFontClasses, type ThemeFont } from "@/components/site/theme-fonts"
 import {
   buildTheme,
@@ -95,7 +96,7 @@ function fontCode(text: ThemeFont, heading: ThemeFont) {
 function FontSelect({ label, value, onChange }: { label: string; value: string; onChange: (id: string) => void }) {
   return (
     <Field label={label}>
-      <select
+      <Select
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -110,7 +111,7 @@ function FontSelect({ label, value, onChange }: { label: string; value: string; 
             ))}
           </optgroup>
         ))}
-      </select>
+      </Select>
     </Field>
   )
 }
