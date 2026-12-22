@@ -1,0 +1,250 @@
+import { expect, test, type Page } from "@playwright/test"
+
+// The second set of pieces people take hold of: a folder, a line to sign on, a wheel and a pile of
+// tags. Each has to answer a drag, and none may make a phone's page wider.
+test.use({ reducedMotion: "no-preference" })
+
+const phone = { width: 360, height: 780 }
+
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+async function middle(page: Page, selector: string) {
+  const box = (await page.locator(selector).first().boundingBox())!
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
+async function drag(page: Page, from: { x: number; y: number }, by: { x: number; y: number }) {
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  for (let i = 1; i <= 12; i++) await page.mouse.move(from.x + (by.x * i) / 12, from.y + (by.y * i) / 12)
+}
+
+test.describe("file folder", () => {
+  /** What the browser sends while files from the desktop are over the page. */
+  const send = (page: Page, type: string, away = 0, names: string[] = ["Plan.pdf"]) =>
+    page.locator("[data-slot=file-folder]").evaluate(
+      (folder, { type, away, names }) => {
+        const dataTransfer = new DataTransfer()
+        for (const name of names) dataTransfer.items.add(new File(["x"], name))
+        const box = folder.getBoundingClientRect()
+        const init = { bubbles: true, cancelable: true, dataTransfer, clientX: box.left + box.width / 2 }
+        if (away) document.body.dispatchEvent(new DragEvent(type, { ...init, clientY: box.bottom + away }))
+        else folder.dispatchEvent(new DragEvent(type, { ...init, clientY: box.top + box.height / 2 }))
+      },
+      { type, away, names }
+    )
+
+  /** The browser keeps sending dragover while a drag lasts, and the folder closes once that stops. */
+  const hover = (page: Page, away: number, state: string) =>
+    expect(async () => {
+      await send(page, "dragover", away)
+      await expect(page.locator("[data-slot=file-folder]")).toHaveAttribute("data-state", state, { timeout: 300 })
+    }).toPass({ timeout: 10_000 })
+
+  test("opens as a file comes near, closes when it leaves, and takes what is dropped", async ({ page }) => {
+    await page.goto("/view/file-folder")
+    const folder = page.locator("[data-slot=file-folder]")
+    await expect(folder).toHaveAttribute("data-state", "closed")
+    await hover(page, 40, "near")
+    // A drag that leaves the window ends without an event.
+    await expect(folder).toHaveAttribute("data-state", "closed")
+    await hover(page, 0, "open")
+    await send(page, "drop", 0, ["Plan.pdf", "Photo.jpg"])
+    await expect(folder).toHaveAttribute("data-state", "closed")
+    await expect(folder.getByRole("status")).toHaveText("2 in the folder. Last added: Photo.jpg")
+  })
+
+  test("is a file input underneath, and takes the same file twice", async ({ page }) => {
+    await page.goto("/view/file-folder")
+    const input = page.locator("[data-slot=file-folder] input")
+    const file = { name: "Lease.pdf", mimeType: "application/pdf", buffer: Buffer.from("x") }
+    await input.setInputFiles(file)
+    await expect(page.getByRole("status")).toHaveText("1 in the folder. Last added: Lease.pdf")
+    await input.setInputFiles(file)
+    await expect(page.getByRole("status")).toHaveText("2 in the folder. Last added: Lease.pdf")
+  })
+
+  test("the files next to it can be dragged in on a phone", async ({ page }) => {
+    await page.setViewportSize(phone)
+    await page.goto("/view/file-folder")
+    const from = await middle(page, "button[aria-label='Put Keys.txt in the folder']")
+    const to = await middle(page, "[data-slot=file-folder]")
+    await drag(page, from, { x: to.x - from.x, y: to.y - from.y })
+    await expect(page.locator("[data-slot=file-folder]")).toHaveAttribute("data-state", "open")
+    expect(await overflow(page)).toBe(0)
+    await page.mouse.up()
+    await expect(page.getByRole("status")).toHaveText("1 in the folder. Last added: Keys.txt")
+  })
+})
+
+test.describe("signature pad", () => {
+  test("draws where the hand goes, plays it back, and undoes a stroke at a time", async ({ page }) => {
+    await page.setViewportSize(phone)
+    await page.goto("/view/signature-pad")
+    const accept = page.getByRole("button", { name: "Accept the delivery" })
+    await expect(accept).toBeDisabled()
+    const pad = (await page.locator("[data-slot=signature-pad] svg").boundingBox())!
+    await drag(page, { x: pad.x + 30, y: pad.y + 30 }, { x: 150, y: 50 })
+    await page.mouse.up()
+    await expect(page.getByRole("img", { name: "Signed, 1 stroke" })).toBeVisible()
+    const ink = (await page.locator("[data-stroke]").boundingBox())!
+    expect(Math.abs(ink.x - pad.x - 30)).toBeLessThan(6)
+    expect(Math.abs(ink.x + ink.width - pad.x - 180)).toBeLessThan(6)
+
+    await drag(page, { x: pad.x + 60, y: pad.y + 80 }, { x: 120, y: -40 })
+    await page.mouse.up()
+    await expect(page.getByRole("img", { name: "Signed, 2 strokes" })).toBeVisible()
+    await expect(accept).toBeEnabled()
+
+    const strokes = () => page.locator("[data-stroke]").evaluateAll((all) => all.map((path) => path.getAttribute("d")))
+    const drawn = await strokes()
+    await page.getByRole("button", { name: "Replay" }).click()
+    await expect(page.getByRole("button", { name: "Replay" })).toBeVisible()
+    expect(await strokes()).toEqual(drawn)
+
+    await page.getByRole("button", { name: "Undo" }).click()
+    await expect(page.getByRole("img", { name: "Signed, 1 stroke" })).toBeVisible()
+    await page.getByRole("button", { name: "Clear" }).click()
+    await expect(page.getByRole("img", { name: "Not signed yet" })).toBeVisible()
+    await expect(accept).toBeDisabled()
+    expect(await overflow(page)).toBe(0)
+  })
+
+  test("a typed name signs too, but not one of spaces", async ({ page }) => {
+    await page.goto("/view/signature-pad")
+    await page.getByRole("button", { name: "Type instead" }).click()
+    const field = page.getByRole("textbox", { name: "Type your name" })
+    await expect(field).toBeFocused()
+    const accept = page.getByRole("button", { name: "Accept the delivery" })
+    await field.fill("  ")
+    await expect(accept).toBeDisabled()
+    await field.fill("Ada Moreno")
+    await expect(accept).toBeEnabled()
+    await page.getByRole("button", { name: "Draw instead" }).click()
+    await expect(accept).toBeDisabled()
+  })
+})
+
+test.describe("wheel picker", () => {
+  test("a drag, a press and the mouse wheel each stop on a row", async ({ page }) => {
+    await page.setViewportSize(phone)
+    await page.goto("/view/wheel-picker")
+    const hour = page.getByRole("spinbutton", { name: "Hour" })
+    await expect(hour).toHaveAttribute("aria-valuetext", "14")
+    const at = await middle(page, "[data-slot=wheel-picker][aria-label=Hour]")
+
+    // Held still at the end, so it is not a flick: 80px is two rows.
+    await drag(page, at, { x: 0, y: -80 })
+    await page.waitForTimeout(200)
+    await page.mouse.up()
+    await expect(hour).toHaveAttribute("aria-valuetext", "16")
+    await expect(page.getByText("Thu 7 May, 16:30")).toBeVisible()
+
+    await page.mouse.click(at.x, at.y - 40)
+    await expect(hour).toHaveAttribute("aria-valuetext", "15")
+    await page.mouse.wheel(0, 80)
+    await expect(hour).toHaveAttribute("aria-valuetext", "17")
+    expect(await overflow(page)).toBe(0)
+  })
+
+  test("a flick runs on past where the hand let go, and stops at the last row", async ({ page }) => {
+    await page.goto("/view/wheel-picker")
+    const minute = page.getByRole("spinbutton", { name: "Minute" })
+    await minute.press("Home")
+    await expect(minute).toHaveAttribute("aria-valuetext", "00")
+    await page.waitForTimeout(800)
+    // Sent from inside the page, a move a frame: from here the release comes late, and a hand that
+    // has stopped before it lets go is not a flick.
+    await minute.evaluate(async (wheel) => {
+      wheel.setPointerCapture = () => {}
+      const send = (type: string, clientY: number) =>
+        wheel.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, clientY }))
+      send("pointerdown", 400)
+      for (let i = 1; i <= 6; i++) {
+        await new Promise(requestAnimationFrame)
+        send("pointermove", 400 - i * 15)
+      }
+      send("pointerup", 310)
+    })
+    await expect.poll(async () => Number(await minute.getAttribute("aria-valuenow"))).toBeGreaterThan(3)
+    await minute.press("End")
+    await minute.press("ArrowDown")
+    await expect(minute).toHaveAttribute("aria-valuetext", "55")
+  })
+
+  test("keys pressed quickly add up, and stop at either end", async ({ page }) => {
+    await page.goto("/view/wheel-picker")
+    const day = page.getByRole("spinbutton", { name: "Day" })
+    await day.press("ArrowUp")
+    await day.press("ArrowUp")
+    await expect(day).toHaveAttribute("aria-valuetext", "Tue 5 May")
+    await day.press("PageDown")
+    await expect(day).toHaveAttribute("aria-valuetext", "Sun 10 May")
+    await day.press("PageUp")
+    await day.press("PageUp")
+    await expect(day).toHaveAttribute("aria-valuetext", "Mon 4 May")
+  })
+})
+
+test.describe("tag pile", () => {
+  /** Each tag's place in the box, and how it is turned. */
+  const tags = (page: Page) =>
+    page.locator("[data-slot=tag-pile]").evaluate((pile) => {
+      const box = pile.getBoundingClientRect()
+      return [...pile.children].map((tag) => {
+        const place = tag.getBoundingClientRect()
+        const { a } = new DOMMatrix(getComputedStyle(tag).transform)
+        return { left: place.left - box.left, right: box.right - place.right, top: place.top - box.top, bottom: box.bottom - place.bottom, upright: a }
+      })
+    })
+
+  async function rest(page: Page) {
+    let before = ""
+    await expect
+      .poll(async () => {
+        const now = JSON.stringify(await tags(page))
+        const same = now === before
+        before = now
+        return same
+      }, { intervals: [400], timeout: 20_000 })
+      .toBe(true)
+  }
+
+  test("falls, comes to rest inside its box, and can be thrown", async ({ page }) => {
+    await page.setViewportSize(phone)
+    await page.goto("/view/tag-pile")
+    const root = page.locator("[data-slot=tag-pile]")
+    await expect(root.locator("li").first()).toHaveCSS("position", "absolute")
+    await page.waitForTimeout(1200)
+    await rest(page)
+
+    const settled = await tags(page)
+    // A tag is a pill, so the corners of its box may reach a little past its round ends.
+    const inside = (all: typeof settled) => all.every((tag) => Math.min(tag.left, tag.right, tag.top, tag.bottom) > -12)
+    expect(inside(settled)).toBe(true)
+    expect(Math.min(...settled.map((tag) => tag.bottom))).toBeLessThan(6)
+    // No words upside down.
+    expect(settled.every((tag) => tag.upright > -0.25)).toBe(true)
+
+    const top = settled.indexOf(settled.reduce((a, b) => (b.top < a.top ? b : a)))
+    const box = (await root.locator("li").nth(top).boundingBox())!
+    await drag(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, { x: 40, y: -120 })
+    await page.mouse.up()
+    await rest(page)
+    const thrown = await tags(page)
+    expect(thrown).not.toEqual(settled)
+    expect(inside(thrown)).toBe(true)
+    expect(await overflow(page)).toBe(0)
+  })
+
+  test("stays in tidy rows with reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.goto("/view/tag-pile")
+    await page.waitForTimeout(1500)
+    const first = page.locator("[data-slot=tag-pile] li").first()
+    await expect(first).toHaveCSS("transform", "none")
+    await expect(first).toHaveCSS("position", "static")
+    await expect(page.getByRole("listitem")).toHaveCount(12)
+  })
+})
