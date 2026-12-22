@@ -4,23 +4,23 @@ import { CodeBlock } from "@/components/site/code-block"
 import { CopyPromptButton } from "@/components/site/copy-prompt-button"
 import { AiPanel } from "@/components/site/home/ai-panel"
 import { HeroPrice } from "@/components/site/home/hero-price"
-import { PageOutline } from "@/components/site/home/page-outline"
-import { PriceTile } from "@/components/site/home/price-tile"
-import { Tile } from "@/components/site/home/tile"
+import { showcaseSets, showcaseTemplates, templateShot } from "@/components/site/home/showcase"
+import { Wall } from "@/components/site/home/wall"
 import { registryItemUrl, siteConfig } from "@/config/site"
 import { llmsIndex } from "@/lib/llms"
 import { sitePrompt } from "@/lib/prompt"
-import { getEntries, kinds } from "@/registry/catalog"
+import { portraitOf } from "@/lib/scenes/looks"
+import { getEntries, getEntry } from "@/registry/catalog"
 import { icons } from "@/registry/icons"
-import { CopyButton } from "@/registry/freeui/ui/copy-button"
+import { photoPath, photoSets } from "@/registry/photos"
 import { GridBackground } from "@/registry/freeui/ui/grid-background"
-import { HoldButton } from "@/registry/freeui/ui/hold-button"
-import { Marquee } from "@/registry/freeui/ui/marquee"
-import { TextShimmer } from "@/registry/freeui/ui/text-shimmer"
 
 // The page's buttons are plain: the one decoration on it is the grid behind the hero.
 const primaryButton =
   "inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+
+const textLink =
+  "rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 const PRINCIPLES = [
   {
@@ -79,15 +79,28 @@ const structuredData = {
   ],
 }
 
+function SectionHeading({ title, href, link, children }: { title: string; href: string; link: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-4">
+        <h2 className="font-display text-4xl font-semibold tracking-tight text-balance">{title}</h2>
+        <p className="max-w-xl text-lg text-pretty text-muted-foreground">{children}</p>
+      </div>
+      <Link
+        href={href}
+        className="inline-flex h-11 w-fit shrink-0 items-center rounded-full border bg-background px-5 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        {link}
+      </Link>
+    </div>
+  )
+}
+
 export default async function HomePage() {
   const components = getEntries("component")
   const motion = getEntries("motion")
-  // A chip is about 120px wide, so three seconds each keeps the marquee near 40px a second, however
-  // long the catalogue grows.
-  const marquee = [...components, ...motion]
   const blocks = getEntries("block")
   const templates = getEntries("template")
-  const command = `npx shadcn@latest add ${registryItemUrl("hero-grid")}`
 
   const aiTabs = [
     {
@@ -134,72 +147,106 @@ export default async function HomePage() {
       />
 
       {/* ─── Hero ─────────────────────────────────────────────────────── */}
-      <section className="relative isolate overflow-hidden border-b">
+      <section className="relative isolate border-b">
         <GridBackground fade="top" size={56} />
-        <div className="mx-auto grid max-w-7xl items-center gap-16 px-4 pt-20 pb-24 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-28">
-          <div className="flex flex-col items-start">
+        <div className="mx-auto max-w-7xl px-4 pt-14 pb-20 sm:px-6 lg:pt-16">
+          <div className="grid gap-x-16 gap-y-7 lg:grid-cols-[1.25fr_1fr] lg:items-end">
             <h1 className="font-display text-6xl leading-none font-semibold tracking-tight sm:text-7xl">
               Premium UI,{" "}
               <br />
               priced at <HeroPrice />.
             </h1>
-            <p className="mt-8 max-w-xl text-lg text-pretty text-muted-foreground">
-              Animated components and whole page blocks for React, Tailwind CSS and Motion. MIT licensed,
-              installed with the shadcn CLI, and documented so your AI agent can use them as well as you can.
-            </p>
-            <div className="mt-10 flex flex-wrap items-center gap-3">
-              <Link href="/components" className={primaryButton}>
-                Browse components
-              </Link>
-              <CopyPromptButton prompt={sitePrompt} label="Copy prompt for your AI" className="h-11 px-5" />
+            <div className="flex flex-col gap-6">
+              <p className="max-w-lg text-lg text-pretty text-muted-foreground">
+                Animated components, page blocks, whole sites and the photos to fill them, for React and Tailwind CSS.
+                MIT licensed. No account, no paid tier.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link href="/components" className={primaryButton}>
+                  Browse components
+                </Link>
+                <CopyPromptButton prompt={sitePrompt} label="Copy prompt for your AI" className="h-11 px-5" />
+              </div>
             </div>
-            <p className="mt-6 text-sm text-muted-foreground">
-              {components.length} components, {motion.length} motion pieces, {icons.length} icons, {blocks.length}{" "}
-              blocks and{" "}
-              {templates.length} site {templates.length === 1 ? "template" : "templates"} so far. No account, no license key, no paid tier.
-            </p>
           </div>
+          <div className="mt-12 lg:mt-14">
+            <Wall />
+          </div>
+          <p className="mt-8 text-sm text-muted-foreground">
+            These are a few of them. There are{" "}
+            <Link href="/components" className={textLink}>{components.length} components</Link>,{" "}
+            <Link href="/motion" className={textLink}>{motion.length} motion pieces</Link>,{" "}
+            <Link href="/blocks" className={textLink}>{blocks.length} blocks</Link> and{" "}
+            <Link href="/icons" className={textLink}>{icons.length} icons</Link> so far.
+          </p>
+        </div>
+      </section>
 
-          <div className="grid grid-cols-2 gap-3 rounded-2xl border bg-muted/40 p-3">
-            <Tile label="Text Shimmer" href="/motion/text-shimmer" className="col-span-2">
-              <div className="flex w-full max-w-sm flex-col gap-2">
-                <p className="self-end rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm text-primary-foreground">
-                  Build me a pricing section
-                </p>
-                <p className="self-start rounded-2xl rounded-bl-md border bg-background px-3.5 py-2 shadow-xs">
-                  <TextShimmer className="text-sm font-medium">Installing pricing-toggle…</TextShimmer>
-                </p>
-              </div>
-            </Tile>
-            <Tile label="Segmented Control and Number Ticker" href="/motion/number-ticker">
-              <PriceTile />
-            </Tile>
-            <Tile label="Hold Button" href="/components/hold-button">
-              <HoldButton confirmedLabel="Published" duration={900}>
-                Hold to publish
-              </HoldButton>
-            </Tile>
-            <Tile label="Copy Button" href="/components/copy-button" className="col-span-2 min-h-0">
-              <div className="flex w-full items-center gap-2 rounded-full border bg-background py-1 pr-1 pl-4 font-mono text-xs shadow-xs">
-                <span className="text-muted-foreground select-none">$</span>
-                <span className="min-w-0 flex-1 truncate">{command}</span>
-                <CopyButton value={command} />
-              </div>
-            </Tile>
-            <Tile label="Marquee" href="/motion/marquee" className="col-span-2 min-h-0">
-              <Marquee duration={marquee.length * 3} gap="0.5rem" className="w-full">
-                {marquee.map((entry) => (
-                  <Link
-                    key={entry.name}
-                    href={`/${kinds[entry.kind].path}/${entry.name}`}
-                    className="rounded-full border bg-background px-3 py-1 text-sm whitespace-nowrap shadow-xs transition-colors hover:bg-muted"
-                  >
-                    {entry.title}
+      {/* ─── Templates ────────────────────────────────────────────────── */}
+      <section className="border-b">
+        <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-24 sm:px-6">
+          <SectionHeading title="Or start with the whole site." href="/templates" link={`See all ${templates.length} templates`}>
+            One command writes every page into your app, made of the same blocks. Then change the words.
+          </SectionHeading>
+          <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {showcaseTemplates.map((name, index) => {
+              const entry = getEntry(name)!
+              return (
+                <li key={name} className={index > 2 ? "max-sm:hidden" : undefined}>
+                  <Link href={`/templates/${name}`} className="group flex flex-col gap-3 rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <span className="overflow-hidden rounded-2xl border bg-card transition-shadow group-hover:shadow-md">
+                      {/* The hidden one of the two is lazy, so it is never downloaded. */}
+                      {[false, true].map((dark) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          key={String(dark)}
+                          src={templateShot(name, dark)}
+                          alt=""
+                          width={960}
+                          height={600}
+                          loading="lazy"
+                          className={dark ? "hidden h-auto w-full dark:block" : "h-auto w-full dark:hidden"}
+                        />
+                      ))}
+                    </span>
+                    <span className="font-medium">{entry.title}</span>
                   </Link>
-                ))}
-              </Marquee>
-            </Tile>
-          </div>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* ─── Scenes ───────────────────────────────────────────────────── */}
+      <section className="border-b">
+        <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-24 sm:px-6">
+          <SectionHeading title="And photos that are not grey boxes." href="/scenes/hero-builder" link="Open the Hero Builder">
+            Scenes is {photoSets.length} sets of AI-generated photos, free under CC0, for any stack. Pick one, set the type and
+            copy the first screen as code.
+          </SectionHeading>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {showcaseSets.map((id) => {
+              const set = photoSets.find((one) => one.id === id)!
+              const portrait = portraitOf(set)!
+              return (
+                <li key={id}>
+                  <Link href={`/scenes/${id}`} className="group flex flex-col gap-2 rounded-2xl text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <span className="overflow-hidden rounded-2xl bg-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={photoPath(id, portrait.id)}
+                        alt={portrait.alt}
+                        loading="lazy"
+                        className="aspect-9/16 w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                      />
+                    </span>
+                    <span className="font-medium">{set.title}</span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       </section>
 
@@ -219,42 +266,6 @@ export default async function HomePage() {
             </Link>
           </div>
           <AiPanel tabs={aiTabs} />
-        </div>
-      </section>
-
-      {/* ─── Blocks ───────────────────────────────────────────────────── */}
-      <section className="border-b">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.3fr]">
-          <div className="flex flex-col gap-4">
-            <h2 className="font-display text-4xl font-semibold tracking-tight text-balance">
-              Whole sections, designed to sit together.
-            </h2>
-            <p className="max-w-md text-lg text-muted-foreground">
-              Blocks share one type scale, one motion curve and your theme. Stack them in order and you have a
-              landing page; change the words and it is yours.
-            </p>
-            <ul className="mt-2 grid max-w-md grid-cols-2 gap-x-6 gap-y-2 text-sm">
-              {blocks.map((entry) => (
-                <li key={entry.name}>
-                  <Link
-                    href={`/blocks/${entry.name}`}
-                    className="text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {entry.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {templates[0] ? (
-              <Link
-                href={`/templates/${templates[0].name}`}
-                className="mt-4 inline-flex w-fit items-center rounded-full border bg-background px-4 py-2 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                Or install them as one site: {templates[0].title}
-              </Link>
-            ) : null}
-          </div>
-          <PageOutline />
         </div>
       </section>
 
