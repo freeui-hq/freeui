@@ -1,0 +1,126 @@
+import { expect, test, type Page } from "@playwright/test"
+
+// The pieces people take hold of: a sticker, a receipt, a wallet and the sun. Each has to answer a
+// drag and the keyboard, and none may make a phone's page wider while it is out of its place.
+test.use({ reducedMotion: "no-preference" })
+
+const phone = { width: 360, height: 780 }
+
+async function drag(page: Page, from: { x: number; y: number }, by: { x: number; y: number }) {
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  let widest = 0
+  for (let i = 1; i <= 12; i++) {
+    await page.mouse.move(from.x + (by.x * i) / 12, from.y + (by.y * i) / 12)
+    widest = Math.max(widest, await overflow(page))
+  }
+  return widest
+}
+
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+test.describe("peel sticker", () => {
+  test("lies down again when let go early, and comes off when pulled far enough", async ({ page }) => {
+    await page.setViewportSize(phone)
+    await page.goto("/view/peel-sticker")
+    const root = page.locator("[data-slot=peel-sticker]")
+    const box = (await root.boundingBox())!
+    const corner = { x: box.x + box.width - 10, y: box.y + box.height - 10 }
+
+    // Slowly: a flick would take it off.
+    await drag(page, corner, { x: -50, y: -30 })
+    await page.waitForTimeout(200)
+    await page.mouse.up()
+    await page.waitForTimeout(800)
+    await expect(root).toHaveAttribute("data-state", "stuck")
+
+    expect(await drag(page, corner, { x: -230, y: -150 })).toBe(0)
+    await page.mouse.up()
+    await expect(root).toHaveAttribute("data-state", "peeled")
+    expect(await overflow(page)).toBe(0)
+  })
+
+  test("Enter takes it off, moves focus to what was under it, and it can go back on", async ({ page }) => {
+    await page.goto("/view/peel-sticker")
+    const content = page.locator("[data-slot=peel-sticker-content]")
+    await expect(content).toHaveAttribute("inert", "")
+    const corner = page.getByRole("button", { name: "Peel off the old price" })
+    await corner.press("Enter")
+    await expect(content).toBeFocused()
+    await expect(content).not.toHaveAttribute("inert", "")
+    await page.getByRole("button", { name: "Stick it back" }).click()
+    await expect(corner).toBeVisible()
+  })
+})
+
+test.describe("receipt printer", () => {
+  test("tears once it is pulled far enough, and stays on the page", async ({ page }) => {
+    await page.setViewportSize(phone)
+    await page.goto("/view/receipt-printer")
+    const root = page.locator("[data-slot=receipt-printer]")
+    await expect(root).toHaveAttribute("data-state", "printed")
+    const box = (await page.locator("[data-slot=receipt-printer-paper]").boundingBox())!
+    const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+
+    await drag(page, middle, { x: 40, y: 20 })
+    await page.mouse.up()
+    await expect(root).toHaveAttribute("data-state", "printed")
+    await page.waitForTimeout(500)
+
+    expect(await drag(page, middle, { x: 150, y: 10 })).toBe(0)
+    await page.mouse.up()
+    await expect(root).toHaveAttribute("data-state", "torn")
+    await expect(page.getByText("Thank you. Keep this one.")).toBeVisible()
+  })
+
+  test("the button tears it from the keyboard and keeps focus on the receipt", async ({ page }) => {
+    await page.goto("/view/receipt-printer")
+    const button = page.getByRole("button", { name: "Tear off" })
+    await expect(button).toBeEnabled()
+    await button.press("Enter")
+    await expect(page.locator("[data-slot=receipt-printer]")).toHaveAttribute("data-state", "torn")
+    await expect(page.locator("[data-slot=receipt-printer-paper]")).toBeFocused()
+  })
+})
+
+test("wallet stack is a radio group: a click or an arrow key pulls a card to the top", async ({ page }) => {
+  await page.goto("/view/wallet-stack")
+  const wallet = page.locator("[data-slot=wallet-stack]")
+  const before = (await wallet.boundingBox())!
+  const top = async (name: string) =>
+    (await wallet.locator("label").filter({ hasText: name }).boundingBox())!.y - before.y
+
+  await page.getByText("Travel", { exact: true }).click()
+  await expect(page.getByRole("radio", { name: /^Travel/ })).toBeChecked()
+  await expect.poll(() => top("Travel")).toBeLessThan(6)
+
+  await page.keyboard.press("ArrowDown")
+  await expect(page.getByRole("radio", { name: /^Software/ })).toBeChecked()
+  await expect.poll(() => top("Software")).toBeLessThan(6)
+  await expect.poll(() => top("Travel")).toBeGreaterThan(100)
+  // The page under the wallet must not move when a card comes out.
+  expect((await wallet.boundingBox())!.height).toBeCloseTo(before.height, 0)
+})
+
+test("sun slider follows a drag and the keys, and night comes with it", async ({ page }) => {
+  await page.goto("/view/sun-slider")
+  const root = page.locator("[data-slot=sun-slider]")
+  const sun = page.getByRole("slider", { name: "Time of day at the resort" })
+  await expect(sun).toHaveAttribute("aria-valuetext", "2:00 PM")
+  await expect(root).not.toHaveAttribute("data-night", "")
+
+  const box = (await sun.boundingBox())!
+  const frame = (await root.boundingBox())!
+  await drag(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, { x: frame.width * 0.35, y: 60 })
+  await page.mouse.up()
+  await expect(root).toHaveAttribute("data-night", "")
+  await expect(sun).toBeFocused()
+
+  await sun.press("Home")
+  await expect(sun).toHaveAttribute("aria-valuetext", "6:00 AM")
+  await sun.press("ArrowRight")
+  await expect(sun).toHaveAttribute("aria-valuetext", "6:15 AM")
+  await sun.press("End")
+  await expect(sun).toHaveAttribute("aria-valuetext", "12:00 AM")
+})
