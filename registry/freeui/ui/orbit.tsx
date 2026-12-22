@@ -20,10 +20,16 @@ export interface OrbitRingProps extends React.ComponentProps<"div"> {
   path?: boolean
 }
 
-// The ring turns one way and every item turns back by the same angle at the same pace, so items
-// circle the centre and stay upright. Both share one keyframe, so they stay in step while paused.
-// Reduced motion pauses on the first frame: the items rest evenly spaced on their rings.
-const css = `@keyframes fui-orbit{to{transform:rotate(1turn)}}[data-fui-orbit-turn]{animation:fui-orbit var(--fui-orbit-duration) linear infinite var(--fui-orbit-dir)}[data-fui-orbit-upright]{animation:fui-orbit var(--fui-orbit-duration) linear infinite var(--fui-orbit-back)}[data-fui-orbit][data-pause]:is(:hover,:focus-within) :is([data-fui-orbit-turn],[data-fui-orbit-upright]){animation-play-state:paused}@media (prefers-reduced-motion:reduce){:is([data-fui-orbit-turn],[data-fui-orbit-upright]){animation-play-state:paused}}`
+// Each item turns out to its place on the ring, then back by the same angle, so it circles the centre
+// and stays upright. Nothing larger than an item ever rotates: a turning layer around them would swing
+// its corners out and make a narrow page scroll sideways. Reduced motion pauses on the first frame:
+// the items rest evenly spaced on their rings.
+// The keyframes name both ends because Safari does not move the items when "from" is left out.
+const place = (angle: string) =>
+  `transform:rotate(${angle}) translateX(calc(var(--fui-orbit-r)*50cqw)) rotate(calc(-1*${angle}))`
+const start = place("var(--fui-orbit-angle)")
+const end = place("calc(var(--fui-orbit-angle) + 1turn)")
+const css = `@keyframes fui-orbit{from{${start}}to{${end}}}[data-fui-orbit-item]{${start};animation:fui-orbit var(--fui-orbit-duration) linear infinite var(--fui-orbit-dir)}[data-fui-orbit][data-pause]:is(:hover,:focus-within) [data-fui-orbit-item]{animation-play-state:paused}@media (prefers-reduced-motion:reduce){[data-fui-orbit-item]{animation-play-state:paused}}`
 
 /**
  * A square stage for one or more OrbitRings. Anything else inside it, such as a logo, sits in the centre.
@@ -69,7 +75,6 @@ export function OrbitRing({
           "--fui-orbit-r": radius,
           "--fui-orbit-duration": `${duration}s`,
           "--fui-orbit-dir": reverse ? "reverse" : "normal",
-          "--fui-orbit-back": reverse ? "normal" : "reverse",
           ...style,
         } as React.CSSProperties
       }
@@ -82,21 +87,16 @@ export function OrbitRing({
           style={{ width: "calc(var(--fui-orbit-r) * 100cqw)" }}
         />
       )}
-      <div data-fui-orbit-turn="" className="absolute inset-0">
-        {items.map((item, i) => (
-          <div
-            key={i}
-            className="absolute top-1/2 left-1/2 size-0"
-            style={{
-              transform: `rotate(${startAngle - 90 + (360 / items.length) * i}deg) translateX(calc(var(--fui-orbit-r) * 50cqw)) rotate(${90 - startAngle - (360 / items.length) * i}deg)`,
-            }}
-          >
-            <div data-fui-orbit-upright="" className="pointer-events-auto absolute w-max -translate-1/2">
-              {item}
-            </div>
-          </div>
-        ))}
-      </div>
+      {items.map((item, i) => (
+        <div
+          key={i}
+          data-fui-orbit-item=""
+          className="pointer-events-auto absolute top-1/2 left-1/2 w-max -translate-1/2"
+          style={{ "--fui-orbit-angle": `${startAngle - 90 + (360 / items.length) * i}deg` } as React.CSSProperties}
+        >
+          {item}
+        </div>
+      ))}
     </div>
   )
 }

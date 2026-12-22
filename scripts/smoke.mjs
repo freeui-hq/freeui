@@ -169,6 +169,15 @@ for (const name of engines) {
   )
   report(blobs > 0, `aurora colours resolve (${blobs} gradient layers)`)
 
+  // Orbit: WebKit leaves the items where they are when the keyframes do not name their start.
+  await page.goto(`${base}/view/orbit`, { waitUntil: "networkidle" })
+  const item = page.locator("[data-fui-orbit-item]").first()
+  const before = await item.boundingBox()
+  await sleep(1000)
+  const after = await item.boundingBox()
+  const moved = Math.hypot(after.x - before.x, after.y - before.y)
+  report(moved > 1, `orbit items circle (${moved.toFixed(1)}px in a second)`)
+
   // Search: the shortcut opens it, typing filters, Enter opens the first result.
   await page.goto(`${base}/`, { waitUntil: "networkidle" })
   await page.keyboard.press("ControlOrMeta+k")
