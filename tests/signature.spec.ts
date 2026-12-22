@@ -95,6 +95,8 @@ test("wallet stack is a radio group: a click or an arrow key pulls a card to the
   await expect(page.getByRole("radio", { name: /^Travel/ })).toBeChecked()
   await expect.poll(() => top("Travel")).toBeLessThan(6)
 
+  // Safari does not focus a radio button that is clicked, so go to it the way Tab would.
+  await page.getByRole("radio", { name: /^Travel/ }).focus()
   await page.keyboard.press("ArrowDown")
   await expect(page.getByRole("radio", { name: /^Software/ })).toBeChecked()
   await expect.poll(() => top("Software")).toBeLessThan(6)

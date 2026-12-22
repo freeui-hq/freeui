@@ -178,6 +178,16 @@ for (const name of engines) {
   const moved = Math.hypot(after.x - before.x, after.y - before.y)
   report(moved > 1, `orbit items circle (${moved.toFixed(1)}px in a second)`)
 
+  // Receipt printer: the button comes once the paper is out. WebKit never says that an animation
+  // with an endDelay has finished, so a print that ends on a pause would leave it there for good.
+  await page.goto(`${base}/view/receipt-printer`, { waitUntil: "networkidle" })
+  const torn = await page
+    .getByRole("button", { name: "Tear off" })
+    .click({ timeout: 6000 })
+    .then(() => page.locator('[data-slot="receipt-printer"]').getAttribute("data-state"))
+    .catch(() => "never finished printing")
+  report(torn === "torn", `receipt can be torn off once it is printed (${torn})`)
+
   // Search: the shortcut opens it, typing filters, Enter opens the first result.
   await page.goto(`${base}/`, { waitUntil: "networkidle" })
   await page.keyboard.press("ControlOrMeta+k")

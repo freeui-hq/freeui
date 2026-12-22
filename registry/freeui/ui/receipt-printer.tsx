@@ -82,12 +82,21 @@ export function ReceiptPrinter({
   const press = React.useRef<{ id: number; x: number; y: number; torn: boolean; room: number; height: number } | null>(null)
 
   // The paper comes out in jerks: a quick move for each line, then a beat while the next one is set.
+  // It ends as the last line lands. With a beat after that too, Motion ends the animation with an
+  // endDelay, and Safari never says that one of those has finished.
   const steps = lines.length + 3
-  const out = Array.from({ length: steps }, (_, i) => {
+  const length = steps - 0.45
+  const out = ["-100%"]
+  const times = [0]
+  for (let i = 0; i < steps; i++) {
     const at = `${-100 + ((i + 1) / steps) * 100}%`
-    return [at, at]
-  }).flat()
-  const times = Array.from({ length: steps }, (_, i) => [(i + 0.55) / steps, (i + 1) / steps]).flat()
+    out.push(at)
+    times.push((i + 0.55) / length)
+    if (i < steps - 1) {
+      out.push(at)
+      times.push((i + 1) / length)
+    }
+  }
 
   function rest(to: { x: number; y: number; rotate: number }) {
     for (const [value, target] of [
@@ -169,7 +178,7 @@ export function ReceiptPrinter({
           initial={{ y: "-100%" }}
           animate={state !== "waiting" ? { y: "0%" } : printing ? { y: out } : { y: "-100%" }}
           transition={
-            printing && !reduce ? { duration: steps * LINE, times, ease: "easeOut" } : { duration: 0 }
+            printing && !reduce ? { duration: length * LINE, times, ease: "easeOut" } : { duration: 0 }
           }
           onAnimationComplete={() => {
             if (printing) setState("printed")
