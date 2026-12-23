@@ -1,6 +1,15 @@
 # FreeUI
 
-[![FreeUI: Premium UI, priced at $0.](https://freeui.dev/opengraph-image.png)](https://freeui.dev)
+<a href="https://freeui.dev">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./.github/readme/pieces-dark-still.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./.github/readme/pieces-light-still.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/readme/pieces-dark.webp">
+    <img src="./.github/readme/pieces-light.webp" width="1200" alt="Five pieces at work. The sun is dragged across a photo of a pool until it is night and the lanterns are lit. Hours spin on a wheel, a sticker is peeled off, a card slides out of a wallet and a tag is thrown.">
+  </picture>
+</a>
+
+[Sun Slider](https://freeui.dev/components/sun-slider), [Wheel Picker](https://freeui.dev/components/wheel-picker), [Peel Sticker](https://freeui.dev/motion/peel-sticker), [Wallet Stack](https://freeui.dev/components/wallet-stack) and [Tag Pile](https://freeui.dev/motion/tag-pile), recorded in a browser. The photo is AI-generated.
 
 Free, open-source animated components and page blocks for React, Tailwind CSS and Motion. Made for people, and for the AI agents that now build websites with them.
 
