@@ -1,6 +1,15 @@
 # FreeUI
 
-[![FreeUI：高级 UI，免费。](https://freeui.dev/opengraph-image.png)](https://freeui.dev)
+<a href="https://freeui.dev">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./.github/readme/pieces-dark-still.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./.github/readme/pieces-light-still.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/readme/pieces-dark.webp">
+    <img src="./.github/readme/pieces-light.webp" width="1200" alt="五个组件的录屏：太阳被拖过泳池的照片，天黑下来，灯笼亮起；小时在滚轮上转动，贴纸被撕下，一张卡从卡包里滑出，一个标签被扔出去。">
+  </picture>
+</a>
+
+[Sun Slider](https://freeui.dev/components/sun-slider)、[Wheel Picker](https://freeui.dev/components/wheel-picker)、[Peel Sticker](https://freeui.dev/motion/peel-sticker)、[Wallet Stack](https://freeui.dev/components/wallet-stack) 和 [Tag Pile](https://freeui.dev/motion/tag-pile)，都是在浏览器里录的。照片是 AI 生成的。
 
 完全免费、开源的 React 动画组件与页面区块（Tailwind CSS + Motion）。给人用，也给如今和人一起建站的 AI 用。
 
