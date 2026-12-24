@@ -108,9 +108,9 @@ export function SignaturePad({
   const [playing, setPlaying] = React.useState(false)
   const svgRef = React.useRef<SVGSVGElement>(null)
   const liveRef = React.useRef<SVGPathElement>(null)
-  const pen = React.useRef<{ id: number; points: SignaturePoint[] } | null>(null)
-  /** When the signature was begun. A long pause between strokes is cut short. */
-  const clock = React.useRef({ from: 0, last: 0 })
+  const pen = React.useRef<{ id: number; type: string; points: SignaturePoint[] } | null>(null)
+  /** When the signature was begun, moved on by what is cut from the pauses. */
+  const begun = React.useRef(0)
   const frame = React.useRef(0)
 
   React.useEffect(() => () => cancelAnimationFrame(frame.current), [])
@@ -125,7 +125,7 @@ export function SignaturePad({
     return {
       x: round(((event.clientX - box.left) / box.width) * WIDTH),
       y: round(((event.clientY - box.top) / box.height) * height),
-      t: Math.round(event.timeStamp - clock.current.from),
+      t: Math.round(event.timeStamp - begun.current),
     }
   }
 
@@ -173,24 +173,22 @@ export function SignaturePad({
     if (!event.isPrimary || event.button !== 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
     if (playing) stop()
-    const { timeStamp } = event
-    const before = lift()
-    if (before !== strokes) {
-      // Nobody saw that stroke end, so it ended at its last point.
-      clock.current.last = clock.current.from + before.at(-1)!.at(-1)!.t
-      change(before)
-    }
-    if (!before.length) clock.current = { from: timeStamp, last: timeStamp }
-    else clock.current.from += Math.max(0, timeStamp - clock.current.last - 350)
-    pen.current = { id: event.pointerId, points: [at(event)] }
+    const { pointerId: id, pointerType: type, timeStamp } = event
+    // A touch that is still there when a pen comes down is the hand at rest on the pad, not a stroke.
+    const before = type === "pen" && pen.current?.type === "touch" ? strokes : lift()
+    // A long pause since the last point is cut short.
+    const last = before.at(-1)?.at(-1)
+    begun.current = last ? Math.max(begun.current, timeStamp - last.t - 350) : timeStamp
+    pen.current = { id, type, points: [at(event)] }
     liveRef.current?.setAttribute("d", outline(pen.current.points))
+    if (before !== strokes) change(before)
   }
 
   function handlePointerMove(event: React.PointerEvent<SVGSVGElement>) {
     const stroke = pen.current
     if (stroke?.id !== event.pointerId) return
-    // A mouse with no button down is not drawing. It was let go where the page could not see it, as in a menu.
-    if (event.pointerType === "mouse" && !event.buttons) return
+    // A mouse or a pen that moves with nothing pressed was let go where the page could not see it, as in a menu.
+    if (stroke.type !== "touch" && !event.buttons) return
     const native = event.nativeEvent
     // Everything the hand did since the last frame, so quick curves stay round.
     const all = native.getCoalescedEvents?.() ?? []
@@ -207,7 +205,6 @@ export function SignaturePad({
   function handlePointerEnd(event: React.PointerEvent<SVGSVGElement>) {
     const stroke = pen.current
     if (stroke?.id !== event.pointerId) return
-    clock.current.last = event.timeStamp
     // The line trails the hand a little, so it is brought up to where the hand stopped.
     const end = at(event)
     const last = stroke.points[stroke.points.length - 1]!
