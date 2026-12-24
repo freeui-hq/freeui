@@ -105,6 +105,32 @@ test("wallet stack is a radio group: a click or an arrow key pulls a card to the
   expect((await wallet.boundingBox())!.height).toBeCloseTo(before.height, 0)
 })
 
+test("wallet stack lifts a card under the pointer, and a card that was chosen goes back level", async ({ page }) => {
+  await page.goto("/view/wallet-stack")
+  const wallet = page.locator("[data-slot=wallet-stack]")
+  const frame = (await wallet.boundingBox())!
+  const name = (text: string) => wallet.getByText(text, { exact: true })
+  const top = async (text: string) =>
+    (await wallet.locator("label").filter({ hasText: text }).boundingBox())!.y - frame.y
+
+  const rest = await top("Team")
+  await name("Team").hover()
+  await expect.poll(async () => rest - (await top("Team"))).toBeGreaterThan(8)
+  await page.mouse.move(5, 5)
+  await expect.poll(() => top("Team")).toBeCloseTo(rest, 0)
+
+  for (const card of ["Travel", "Petty cash"]) {
+    await name(card).click()
+    // Once it is out it stays put, 4px inside the frame, even with the pointer still on it.
+    await expect.poll(() => top(card)).toBeCloseTo(4, 0)
+    await page.mouse.move(5, 5)
+  }
+  // The pointer left Travel while it was out. Back in the wallet it is as far from one neighbour as the other.
+  await expect
+    .poll(async () => (await top("Travel")) - (await top("Team")) - ((await top("Software")) - (await top("Travel"))))
+    .toBeCloseTo(0, 0)
+})
+
 test("sun slider follows a drag and the keys, and night comes with it", async ({ page }) => {
   await page.goto("/view/sun-slider")
   const root = page.locator("[data-slot=sun-slider]")

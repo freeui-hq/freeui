@@ -90,13 +90,16 @@ export function WalletStack({
         <div className="relative" style={{ aspectRatio: RATIO / height }}>
           {cards.map((card, index) => {
             const isChosen = index === chosen
+            // The chosen card has a hover state too, one that leaves it where it is. Without one, Motion
+            // misses the pointer leaving it, and the card would go back into the wallet still lifted.
+            const hovered = isChosen ? place(index) : place(index) - 0.05
             return (
               <motion.label
                 key={card.id}
                 data-state={isChosen ? "chosen" : "stacked"}
                 initial={false}
                 animate={{ y: `${place(index) * 100}%` }}
-                whileHover={isChosen || reduce ? undefined : { y: `${(place(index) - 0.05) * 100}%` }}
+                whileHover={reduce ? undefined : { y: `${hovered * 100}%` }}
                 transition={reduce ? { duration: 0 } : SPRING}
                 style={{ aspectRatio: RATIO }}
                 className={cn(
