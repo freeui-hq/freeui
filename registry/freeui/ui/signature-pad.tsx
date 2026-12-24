@@ -108,7 +108,8 @@ export function SignaturePad({
   const [playing, setPlaying] = React.useState(false)
   const svgRef = React.useRef<SVGSVGElement>(null)
   const liveRef = React.useRef<SVGPathElement>(null)
-  const pen = React.useRef<{ id: number; type: string; points: SignaturePoint[] } | null>(null)
+  /** The stroke being drawn, and in `loose` where the pointer went since it last said that it was pressed. */
+  const pen = React.useRef<{ id: number; type: string; points: SignaturePoint[]; loose: SignaturePoint[] } | null>(null)
   /** When the signature was begun, moved on by what is cut from the pauses. */
   const begun = React.useRef(0)
   const frame = React.useRef(0)
@@ -179,7 +180,7 @@ export function SignaturePad({
     // A long pause since the last point is cut short.
     const last = before.at(-1)?.at(-1)
     begun.current = last ? Math.max(begun.current, timeStamp - last.t - 350) : timeStamp
-    pen.current = { id, type, points: [at(event)] }
+    pen.current = { id, type, points: [at(event)], loose: [] }
     liveRef.current?.setAttribute("d", outline(pen.current.points))
     if (before !== strokes) change(before)
   }
@@ -187,17 +188,22 @@ export function SignaturePad({
   function handlePointerMove(event: React.PointerEvent<SVGSVGElement>) {
     const stroke = pen.current
     if (stroke?.id !== event.pointerId) return
-    // A mouse or a pen that moves with nothing pressed was let go where the page could not see it, as in a menu.
-    if (stroke.type !== "touch" && !event.buttons) return
     const native = event.nativeEvent
     // Everything the hand did since the last frame, so quick curves stay round.
     const all = native.getCoalescedEvents?.() ?? []
     for (const each of all.length ? all : [native]) {
+      // A mouse or a pen that moves with nothing pressed was let go where the page could not see it, as in a menu.
+      // Or it is just being let go: browsers on a Mac say what is pressed by the time they get to a move, and
+      // they can be late. So such moves wait for the release, and are not drawn if it never comes.
+      const down = stroke.type === "touch" || each.buttons > 0
+      if (down) stroke.loose = []
       const point = at(each)
-      const last = stroke.points[stroke.points.length - 1]!
+      const last = stroke.loose.at(-1) ?? stroke.points.at(-1)!
       if (Math.hypot(point.x - last.x, point.y - last.y) < 1.5) continue
       // Halfway to where the pointer is takes the shake out of a mouse.
-      stroke.points.push({ x: round((last.x + point.x * 2) / 3), y: round((last.y + point.y * 2) / 3), t: point.t })
+      const next = { x: round((last.x + point.x * 2) / 3), y: round((last.y + point.y * 2) / 3), t: point.t }
+      if (down) stroke.points.push(next)
+      else stroke.loose.push(next)
     }
     liveRef.current?.setAttribute("d", outline(stroke.points))
   }
@@ -205,10 +211,13 @@ export function SignaturePad({
   function handlePointerEnd(event: React.PointerEvent<SVGSVGElement>) {
     const stroke = pen.current
     if (stroke?.id !== event.pointerId) return
-    // The line trails the hand a little, so it is brought up to where the hand stopped.
-    const end = at(event)
-    const last = stroke.points[stroke.points.length - 1]!
-    if (event.type === "pointerup" && Math.hypot(end.x - last.x, end.y - last.y) > 1.5) stroke.points.push(end)
+    if (event.type === "pointerup") {
+      stroke.points = [...stroke.points, ...stroke.loose]
+      // The line trails the hand a little, so it is brought up to where the hand stopped.
+      const end = at(event)
+      const last = stroke.points.at(-1)!
+      if (Math.hypot(end.x - last.x, end.y - last.y) > 1.5) stroke.points.push(end)
+    }
     change(lift())
   }
 

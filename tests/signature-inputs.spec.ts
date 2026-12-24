@@ -192,7 +192,7 @@ test.describe("signature pad", () => {
     expect(frames.filter((frame) => !/^w*p?n*$/.test(frame))).toEqual([])
     expect(frames.at(-1)).toBe("w".repeat(count))
     // A pause is cut to 350ms, and a frame can come late.
-    expect(wait).toBeLessThan(700)
+    expect(wait).toBeLessThan(600)
   }
 
   test("keeps a stroke when the browser never says that it ended", async ({ page }) => {
@@ -242,6 +242,44 @@ test.describe("signature pad", () => {
     })
   }
 
+  /**
+   * A mouse that goes over a hill in twelve moves, with what the browser says is pressed at each of them. On a Mac
+   * that is what is pressed by the time the browser gets to the move, and by then the hand may have let go.
+   * Returns the height of the ink: 60, or next to nothing for a straight line from the first point to the last.
+   */
+  async function hill(page: Page, pressed: number[], merged = false) {
+    await page.goto("/view/signature-pad")
+    await page.locator("[data-slot=signature-pad] svg").evaluate(
+      (svg, { pressed, merged }) => {
+        svg.setPointerCapture = () => {}
+        const box = svg.getBoundingClientRect()
+        const event = (type: string, step: number, buttons: number, coalescedEvents: PointerEvent[] = []) => {
+          const place = { clientX: box.x + 40 + step * 10, clientY: box.y + 120 - 60 * Math.sin((step / 12) * Math.PI) }
+          const init = { bubbles: true, isPrimary: true, pointerId: 1, pointerType: "mouse", buttons, coalescedEvents }
+          return new PointerEvent(type, { ...init, ...place })
+        }
+        const moves = pressed.map((buttons, i) => event("pointermove", i + 1, buttons))
+        svg.dispatchEvent(event("pointerdown", 0, 1))
+        for (const move of merged ? [event("pointermove", 12, pressed.at(-1)!, moves)] : moves) svg.dispatchEvent(move)
+        svg.dispatchEvent(event("pointerup", 12, 0))
+      },
+      { pressed, merged }
+    )
+    await expect(page.getByRole("img", { name: "Signed, 1 stroke" })).toBeVisible()
+    return (await page.locator("[data-stroke]").boundingBox())!.height
+  }
+
+  test("keeps the end of a line when the page or the browser is busy as the hand lets go", async ({ page }) => {
+    // Safari gives a busy page all that it missed as one move, which says what is pressed at the last of them.
+    expect(await hill(page, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0], true)).toBeGreaterThan(50)
+    expect(await hill(page, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])).toBeGreaterThan(50)
+  })
+
+  test("does not draw where a mouse went between a release that a menu took and the next press", async ({ page }) => {
+    // Safari on a Mac reports that press as one more move.
+    expect(await hill(page, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1])).toBeLessThan(20)
+  })
+
   test("a hand that rests on the pad leaves no mark when a pen signs", async ({ page }) => {
     await page.goto("/view/signature-pad")
     const pad = (await page.locator("[data-slot=signature-pad] svg").boundingBox())!
@@ -275,10 +313,13 @@ test.describe("signature pad", () => {
     await whole(30)
     await page.waitForTimeout(1000)
     await open(150)
-    await page.getByRole("button", { name: "Undo" }).click()
-    await whole(270)
-    await signed("Signed, 2 strokes")
-    await playsInOrder(page, 2)
+    // Undo takes the one without an end, then a whole one. The next stroke must not wait for what is gone.
+    for (let undone = 0; undone < 2; undone++) {
+      await page.getByRole("button", { name: "Undo" }).click()
+      await whole(270)
+      await signed("Signed, 2 strokes")
+      await playsInOrder(page, 2)
+    }
   })
 
   test("a stroke that never ended goes with Undo, Clear and Type instead, and stays gone", async ({ page }) => {
