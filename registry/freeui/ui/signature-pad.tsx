@@ -157,12 +157,30 @@ export function SignaturePad({
     frame.current = requestAnimationFrame(step)
   }
 
+  /**
+   * Takes the stroke off the pen, if one is there, and returns it with those before it. It may have been
+   * there a while: Safari on iOS sometimes never says that a stroke has ended.
+   */
+  function lift() {
+    const stroke = pen.current
+    if (!stroke) return strokes
+    pen.current = null
+    liveRef.current?.setAttribute("d", "")
+    return [...strokes, stroke.points]
+  }
+
   function handlePointerDown(event: React.PointerEvent<SVGSVGElement>) {
     if (!event.isPrimary || event.button !== 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
     if (playing) stop()
     const { timeStamp } = event
-    if (!strokes.length) clock.current = { from: timeStamp, last: timeStamp }
+    const before = lift()
+    if (before !== strokes) {
+      // Nobody saw that stroke end, so it ended at its last point.
+      clock.current.last = clock.current.from + before.at(-1)!.at(-1)!.t
+      change(before)
+    }
+    if (!before.length) clock.current = { from: timeStamp, last: timeStamp }
     else clock.current.from += Math.max(0, timeStamp - clock.current.last - 350)
     pen.current = { id: event.pointerId, points: [at(event)] }
     liveRef.current?.setAttribute("d", outline(pen.current.points))
@@ -171,6 +189,8 @@ export function SignaturePad({
   function handlePointerMove(event: React.PointerEvent<SVGSVGElement>) {
     const stroke = pen.current
     if (stroke?.id !== event.pointerId) return
+    // A mouse with no button down is not drawing. It was let go where the page could not see it, as in a menu.
+    if (event.pointerType === "mouse" && !event.buttons) return
     const native = event.nativeEvent
     // Everything the hand did since the last frame, so quick curves stay round.
     const all = native.getCoalescedEvents?.() ?? []
@@ -187,14 +207,12 @@ export function SignaturePad({
   function handlePointerEnd(event: React.PointerEvent<SVGSVGElement>) {
     const stroke = pen.current
     if (stroke?.id !== event.pointerId) return
-    pen.current = null
     clock.current.last = event.timeStamp
     // The line trails the hand a little, so it is brought up to where the hand stopped.
     const end = at(event)
     const last = stroke.points[stroke.points.length - 1]!
     if (event.type === "pointerup" && Math.hypot(end.x - last.x, end.y - last.y) > 1.5) stroke.points.push(end)
-    liveRef.current?.setAttribute("d", "")
-    change([...strokes, stroke.points])
+    change(lift())
   }
 
   const empty = typing ? !typed : !strokes.length
@@ -265,10 +283,10 @@ export function SignaturePad({
       <div className="mt-2 flex flex-wrap items-center gap-1">
         {typing ? null : (
           <>
-            <button type="button" className={button} disabled={empty} onClick={() => { stop(); change(strokes.slice(0, -1)) }}>
+            <button type="button" className={button} disabled={empty} onClick={() => { stop(); change(lift().slice(0, -1)) }}>
               Undo
             </button>
-            <button type="button" className={button} disabled={empty} onClick={() => { stop(); change([]) }}>
+            <button type="button" className={button} disabled={empty} onClick={() => { stop(); lift(); change([]) }}>
               Clear
             </button>
             <button
@@ -286,6 +304,7 @@ export function SignaturePad({
           className={cn(button, "text-muted-foreground ml-auto")}
           onClick={() => {
             stop()
+            lift()
             setTyping(!typing)
             setTyped("")
             change([])

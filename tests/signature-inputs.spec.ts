@@ -124,6 +124,133 @@ test.describe("signature pad", () => {
     await page.getByRole("button", { name: "Draw instead" }).click()
     await expect(accept).toBeDisabled()
   })
+
+  /** A finger that draws for half a second and is never reported to leave, as happens in Safari on iOS. */
+  const unended = (
+    page: Page,
+    from: { x: number; y: number },
+    by: { x: number; y: number },
+    finger: { isPrimary?: boolean; pointerId?: number } = {}
+  ) =>
+    page.locator("[data-slot=signature-pad] svg").evaluate(
+      async (svg, { from, by, finger }) => {
+        // The browser knows of no such finger, so it has nothing to capture.
+        svg.setPointerCapture = () => {}
+        const send = (type: string, part: number) => {
+          const place = { clientX: from.x + by.x * part, clientY: from.y + by.y * part }
+          const init = { bubbles: true, isPrimary: true, pointerId: 9, pointerType: "touch", buttons: 1 }
+          svg.dispatchEvent(new PointerEvent(type, { ...init, ...place, ...finger }))
+        }
+        send("pointerdown", 0)
+        for (let i = 1; i <= 12; i++) {
+          await new Promise((done) => setTimeout(done, 40))
+          send("pointermove", i / 12)
+        }
+      },
+      { from, by, finger }
+    )
+
+  test("keeps a stroke when the browser never says that it ended", async ({ page }) => {
+    await page.goto("/view/signature-pad")
+    const accept = page.getByRole("button", { name: "Accept the delivery" })
+    const pad = (await page.locator("[data-slot=signature-pad] svg").boundingBox())!
+    await unended(page, { x: pad.x + 40, y: pad.y + 40 }, { x: 120, y: 60 })
+    // A second finger is not a new stroke, so the first goes on.
+    await unended(page, { x: pad.x + 380, y: pad.y + 40 }, { x: 40, y: 60 }, { isPrimary: false, pointerId: 10 })
+    await expect(accept).toBeDisabled()
+
+    await drag(page, { x: pad.x + 220, y: pad.y + 40 }, { x: 120, y: 60 })
+    // onValueChange hears of the first stroke as soon as the second begins.
+    await expect(accept).toBeEnabled()
+    await page.mouse.up()
+    await expect(page.getByRole("img", { name: "Signed, 2 strokes" })).toBeVisible()
+    const strokes = page.locator("[data-stroke]")
+    for (const [i, x] of [40, 220].entries()) {
+      expect(Math.abs((await strokes.nth(i).boundingBox())!.x - pad.x - x)).toBeLessThan(6)
+    }
+
+    // Played back, the second waits until the first is whole.
+    const frames = await page.getByRole("button", { name: "Replay" }).evaluate(async (button: HTMLElement) => {
+      const strokes = [...document.querySelectorAll("[data-stroke]")]
+      const drawn = strokes.map((stroke) => stroke.getAttribute("d"))
+      const seen = (stroke: Element, i: number) => {
+        const now = stroke.getAttribute("d")
+        return now === drawn[i] ? "whole" : now ? "part" : "none"
+      }
+      const frames: string[] = []
+      button.click()
+      do {
+        await new Promise(requestAnimationFrame)
+        frames.push(strokes.map(seen).join(", "))
+      } while (button.textContent !== "Replay")
+      return frames
+    })
+    expect(frames).toContain("part, none")
+    expect(frames).not.toContain("part, part")
+    expect(frames.at(-1)).toBe("whole, whole")
+
+    const [first] = await strokes.evaluateAll((all) => all.map((stroke) => stroke.getAttribute("d")))
+    await page.getByRole("button", { name: "Undo" }).click()
+    await expect(page.getByRole("img", { name: "Signed, 1 stroke" })).toBeVisible()
+    await expect(strokes).toHaveAttribute("d", first!)
+    await page.getByRole("button", { name: "Undo" }).click()
+    await expect(page.getByRole("img", { name: "Not signed yet" })).toBeVisible()
+  })
+
+  test("a mouse with no button down does not draw, even if the page never saw it let go", async ({ page }) => {
+    await page.goto("/view/signature-pad")
+    const pad = (await page.locator("[data-slot=signature-pad] svg").boundingBox())!
+    await drag(page, { x: pad.x + 40, y: pad.y + 40 }, { x: 120, y: 60 })
+    // The way a menu or a dialog takes the release for itself.
+    await page.evaluate(() =>
+      window.addEventListener("pointerup", (event) => event.stopImmediatePropagation(), { capture: true, once: true })
+    )
+    await page.mouse.up()
+    await page.mouse.move(pad.x + 400, pad.y + 20, { steps: 8 })
+    await drag(page, { x: pad.x + 220, y: pad.y + 40 }, { x: 120, y: 60 })
+    await page.mouse.up()
+    await expect(page.getByRole("img", { name: "Signed, 2 strokes" })).toBeVisible()
+    const first = (await page.locator("[data-stroke]").first().boundingBox())!
+    expect(first.x + first.width - pad.x).toBeLessThan(166)
+  })
+
+  test("a stroke that never ended goes with Undo, Clear and Type instead, and stays gone", async ({ page }) => {
+    await page.goto("/view/signature-pad")
+    const svg = page.locator("[data-slot=signature-pad] svg")
+    const pad = (await svg.boundingBox())!
+    /** Every line on the pad, with the one still being drawn. */
+    const ink = () => svg.locator("path").evaluateAll((all) => all.map((path) => path.getAttribute("d")).filter(Boolean))
+    const press = (name: string) => page.getByRole("button", { name }).click()
+    const signed = (name: string) => expect(page.getByRole("img", { name })).toBeVisible()
+    const whole = async () => {
+      await drag(page, { x: pad.x + 40, y: pad.y + 40 }, { x: 120, y: 60 })
+      await page.mouse.up()
+      await signed("Signed, 1 stroke")
+    }
+    const open = () => unended(page, { x: pad.x + 220, y: pad.y + 40 }, { x: 120, y: 60 })
+
+    await whole()
+    const first = await ink()
+    await open()
+    expect(await ink()).toHaveLength(2)
+    // It was drawn last, so it goes first.
+    await press("Undo")
+    await signed("Signed, 1 stroke")
+    expect(await ink()).toEqual(first)
+
+    await open()
+    await press("Clear")
+    await signed("Not signed yet")
+    expect(await ink()).toEqual([])
+    await whole()
+
+    await open()
+    await press("Type instead")
+    await press("Draw instead")
+    await signed("Not signed yet")
+    expect(await ink()).toEqual([])
+    await whole()
+  })
 })
 
 test.describe("wheel picker", () => {
