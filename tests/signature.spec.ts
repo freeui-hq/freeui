@@ -131,6 +131,38 @@ test("wallet stack lifts a card under the pointer, and a card that was chosen go
     .toBeCloseTo(0, 0)
 })
 
+test("wallet stack slides a card out in one go, even if the pointer leaves it on the way", async ({ page }) => {
+  await page.goto("/view/wallet-stack")
+  const card = page.locator("[data-slot=wallet-stack] label").filter({ hasText: "Petty cash" })
+  await card.getByText("Petty cash", { exact: true }).hover()
+  await page.waitForTimeout(500)
+
+  // How far it still has to go, frame by frame until it is there: at the top, 4px inside the frame.
+  await card.evaluate((label) => {
+    const place = label.closest("[data-slot=wallet-stack]")!.getBoundingClientRect().top + 4
+    const gaps: number[] = []
+    Object.assign(window, { gaps })
+    const read = () => {
+      gaps.push(label.getBoundingClientRect().top - place)
+      if (gaps.at(-1)! > 1) requestAnimationFrame(read)
+    }
+    read()
+  })
+  await page.mouse.down()
+  await page.mouse.up()
+  await page.waitForTimeout(60)
+  await page.mouse.move(5, 5)
+
+  const read = () => page.evaluate(() => (window as unknown as { gaps: number[] }).gaps)
+  await expect.poll(async () => (await read()).at(-1)).toBeLessThan(1)
+  const gaps = await read()
+  // Once it is on its way it neither stops nor turns back. It slows down only for the last few pixels.
+  const moving = gaps.slice(gaps.findIndex((gap) => gap < gaps[0]! - 5))
+  const steps = moving.slice(1).map((gap, i) => moving[i]! - gap).filter((_, i) => moving[i]! > 10)
+  expect(steps.length).toBeGreaterThan(2)
+  expect(Math.min(...steps)).toBeGreaterThan(1)
+})
+
 test("sun slider follows a drag and the keys, and night comes with it", async ({ page }) => {
   await page.goto("/view/sun-slider")
   const root = page.locator("[data-slot=sun-slider]")
