@@ -150,6 +150,51 @@ test.describe("signature pad", () => {
       { from, by, finger }
     )
 
+  /** A mouse or a pen, sent to the browser itself: Playwright's own mouse cannot be a pen. */
+  async function hand(page: Page, pointerType: "mouse" | "pen") {
+    const browser = await page.context().newCDPSession(page)
+    const send = (type: "mousePressed" | "mouseMoved" | "mouseReleased", x: number, y: number, down: boolean) => {
+      const button = type === "mouseMoved" && !down ? "none" : "left"
+      return browser.send("Input.dispatchMouseEvent", { type, x, y, button, buttons: down ? 1 : 0, clickCount: 1, pointerType })
+    }
+    const hover = (x: number, y: number) => send("mouseMoved", x, y, false)
+    const stroke = async (from: { x: number; y: number }, by: { x: number; y: number }) => {
+      await hover(from.x, from.y)
+      await send("mousePressed", from.x, from.y, true)
+      for (let i = 1; i <= 12; i++) await send("mouseMoved", from.x + (by.x * i) / 12, from.y + (by.y * i) / 12, true)
+      await send("mouseReleased", from.x + by.x, from.y + by.y, false)
+    }
+    return { hover, stroke }
+  }
+
+  /** Replay starts with the first stroke, draws one after the other with short pauses, and leaves them all whole. */
+  async function playsInOrder(page: Page, count: number) {
+    const { frames, wait } = await page.getByRole("button", { name: "Replay" }).evaluate(async (button: HTMLElement) => {
+      const strokes = [...document.querySelectorAll("[data-stroke]")]
+      const ink = () => strokes.map((stroke) => stroke.getAttribute("d"))
+      const drawn = ink()
+      // For each frame a letter a stroke: w for all of it, p for a part, n for nothing yet.
+      const frames: string[] = []
+      let wait = 0
+      let last = { ink: "", time: performance.now() }
+      button.click()
+      do {
+        const time = await new Promise(requestAnimationFrame)
+        const now = ink()
+        frames.push(now.map((d, i) => (d === drawn[i] ? "w" : d ? "p" : "n")).join(""))
+        if (now.join() === last.ink) continue
+        wait = Math.max(wait, time - last.time)
+        last = { ink: now.join(), time }
+      } while (button.textContent !== "Replay")
+      return { frames, wait }
+    })
+    expect(frames[0]).toBe("p".padEnd(count, "n"))
+    expect(frames.filter((frame) => !/^w*p?n*$/.test(frame))).toEqual([])
+    expect(frames.at(-1)).toBe("w".repeat(count))
+    // A pause is cut to 350ms, and a frame can come late.
+    expect(wait).toBeLessThan(700)
+  }
+
   test("keeps a stroke when the browser never says that it ended", async ({ page }) => {
     await page.goto("/view/signature-pad")
     const accept = page.getByRole("button", { name: "Accept the delivery" })
@@ -169,25 +214,7 @@ test.describe("signature pad", () => {
       expect(Math.abs((await strokes.nth(i).boundingBox())!.x - pad.x - x)).toBeLessThan(6)
     }
 
-    // Played back, the second waits until the first is whole.
-    const frames = await page.getByRole("button", { name: "Replay" }).evaluate(async (button: HTMLElement) => {
-      const strokes = [...document.querySelectorAll("[data-stroke]")]
-      const drawn = strokes.map((stroke) => stroke.getAttribute("d"))
-      const seen = (stroke: Element, i: number) => {
-        const now = stroke.getAttribute("d")
-        return now === drawn[i] ? "whole" : now ? "part" : "none"
-      }
-      const frames: string[] = []
-      button.click()
-      do {
-        await new Promise(requestAnimationFrame)
-        frames.push(strokes.map(seen).join(", "))
-      } while (button.textContent !== "Replay")
-      return frames
-    })
-    expect(frames).toContain("part, none")
-    expect(frames).not.toContain("part, part")
-    expect(frames.at(-1)).toBe("whole, whole")
+    await playsInOrder(page, 2)
 
     const [first] = await strokes.evaluateAll((all) => all.map((stroke) => stroke.getAttribute("d")))
     await page.getByRole("button", { name: "Undo" }).click()
@@ -197,21 +224,61 @@ test.describe("signature pad", () => {
     await expect(page.getByRole("img", { name: "Not signed yet" })).toBeVisible()
   })
 
-  test("a mouse with no button down does not draw, even if the page never saw it let go", async ({ page }) => {
+  for (const kind of ["mouse", "pen"] as const) {
+    test(`a ${kind} with nothing down does not draw, even if the page never saw it let go`, async ({ page }) => {
+      await page.goto("/view/signature-pad")
+      const pad = (await page.locator("[data-slot=signature-pad] svg").boundingBox())!
+      const { hover, stroke } = await hand(page, kind)
+      // The way a menu or a dialog takes the release for itself.
+      await page.evaluate(() =>
+        window.addEventListener("pointerup", (event) => event.stopImmediatePropagation(), { capture: true, once: true })
+      )
+      await stroke({ x: pad.x + 40, y: pad.y + 40 }, { x: 120, y: 60 })
+      for (let i = 1; i <= 8; i++) await hover(pad.x + 160 + i * 30, pad.y + 100 - i * 10)
+      await stroke({ x: pad.x + 220, y: pad.y + 40 }, { x: 120, y: 60 })
+      await expect(page.getByRole("img", { name: "Signed, 2 strokes" })).toBeVisible()
+      const first = (await page.locator("[data-stroke]").first().boundingBox())!
+      expect(first.x + first.width - pad.x).toBeLessThan(166)
+    })
+  }
+
+  test("a hand that rests on the pad leaves no mark when a pen signs", async ({ page }) => {
     await page.goto("/view/signature-pad")
     const pad = (await page.locator("[data-slot=signature-pad] svg").boundingBox())!
-    await drag(page, { x: pad.x + 40, y: pad.y + 40 }, { x: 120, y: 60 })
-    // The way a menu or a dialog takes the release for itself.
-    await page.evaluate(() =>
-      window.addEventListener("pointerup", (event) => event.stopImmediatePropagation(), { capture: true, once: true })
-    )
-    await page.mouse.up()
-    await page.mouse.move(pad.x + 400, pad.y + 20, { steps: 8 })
-    await drag(page, { x: pad.x + 220, y: pad.y + 40 }, { x: 120, y: 60 })
-    await page.mouse.up()
+    const { stroke } = await hand(page, "pen")
+    for (const x of [40, 220]) {
+      // It comes down before the pen, and is still there while the pen draws.
+      await unended(page, { x: pad.x + x + 90, y: pad.y + 150 }, { x: 4, y: 2 })
+      await stroke({ x: pad.x + x, y: pad.y + 40 }, { x: 120, y: 60 })
+    }
     await expect(page.getByRole("img", { name: "Signed, 2 strokes" })).toBeVisible()
-    const first = (await page.locator("[data-stroke]").first().boundingBox())!
-    expect(first.x + first.width - pad.x).toBeLessThan(166)
+  })
+
+  test("Replay keeps the order when a stroke in the middle never ended, and when one was undone", async ({ page }) => {
+    await page.goto("/view/signature-pad")
+    const pad = (await page.locator("[data-slot=signature-pad] svg").boundingBox())!
+    const signed = (name: string) => expect(page.getByRole("img", { name })).toBeVisible()
+    const whole = async (x: number) => {
+      await drag(page, { x: pad.x + x, y: pad.y + 40 }, { x: 90, y: 60 })
+      await page.mouse.up()
+    }
+    const open = (x: number) => unended(page, { x: pad.x + x, y: pad.y + 40 }, { x: 90, y: 60 })
+
+    await whole(30)
+    await page.waitForTimeout(1000)
+    await open(150)
+    await whole(270)
+    await signed("Signed, 3 strokes")
+    await playsInOrder(page, 3)
+
+    await page.getByRole("button", { name: "Clear" }).click()
+    await whole(30)
+    await page.waitForTimeout(1000)
+    await open(150)
+    await page.getByRole("button", { name: "Undo" }).click()
+    await whole(270)
+    await signed("Signed, 2 strokes")
+    await playsInOrder(page, 2)
   })
 
   test("a stroke that never ended goes with Undo, Clear and Type instead, and stays gone", async ({ page }) => {
