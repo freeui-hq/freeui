@@ -28,11 +28,11 @@ import { TrashIcon } from "@/registry/freeui/icons/trash-icon"
 import type { AnimatedIconProps } from "@/registry/freeui/ui/animated-icon"
 import { Dock, DockItem } from "@/registry/freeui/ui/dock"
 import { FilterGrid } from "@/registry/freeui/ui/filter-grid"
-import { FlipCard } from "@/registry/freeui/ui/flip-card"
 import { HoldButton } from "@/registry/freeui/ui/hold-button"
-import { ImageCompare } from "@/registry/freeui/ui/image-compare"
-import { RippleGrid } from "@/registry/freeui/ui/ripple-grid"
+import { PeelSticker } from "@/registry/freeui/ui/peel-sticker"
 import { SegmentedControl } from "@/registry/freeui/ui/segmented-control"
+import { SunSlider } from "@/registry/freeui/ui/sun-slider"
+import { TagPile } from "@/registry/freeui/ui/tag-pile"
 
 type Gesture = "drag" | "press" | "hover"
 
@@ -69,57 +69,45 @@ const PLACES = [
   { label: "Scenes", href: "/scenes", Icon: Aperture },
 ]
 
-const face = "flex h-full min-h-48 flex-col rounded-2xl border bg-card p-6 text-card-foreground shadow-sm"
-const photo = "size-full object-cover object-right"
+const photo = "size-full object-cover"
+
+const TAGS = [
+  "Inputs", "Forms", "Loaders", "Buttons", "Text effects", "Backgrounds", "Charts", "Cards", "Icons", "Agents", "Page blocks", "Templates",
+  "Themes", "Photos",
+].map((name, i) => ({
+  id: name,
+  content: name,
+  className: [
+    "bg-primary text-primary-foreground border-transparent",
+    "bg-card text-card-foreground",
+    "bg-foreground text-background border-transparent",
+    "bg-muted text-foreground border-transparent",
+  ][(i * 3 + (i >> 2)) % 4],
+}))
 
 const PIECES: Piece[] = [
   {
-    href: "/components/image-compare",
-    title: "Image Compare",
-    hint: "Drag from day to night",
+    href: "/components/sun-slider",
+    title: "Sun Slider",
+    hint: "Drag the sun until it is night",
     gesture: "drag",
     size: "wide",
     bleed: true,
     content: (
-      <ImageCompare
-        aria-label="Day and night"
-        beforeLabel="Day"
-        afterLabel="Night"
-        defaultPosition={62}
+      <SunSlider
+        aria-label="Time of day at the resort"
+        horizon={46}
         className="size-full min-h-72 rounded-none"
         // eslint-disable-next-line @next/next/no-img-element
-        before={<img src={photoPath("desert-modern", "house")} alt="A clay house in the desert by day." className={photo} />}
+        day={<img src={photoPath("tropical-resort", "pool")} alt="A pool by the sea, by day and by night." className={photo} />}
         // eslint-disable-next-line @next/next/no-img-element
-        after={<img src={photoPath("desert-modern", "house", true)} alt="The same house at dusk, lit from inside." className={photo} />}
+        night={<img src={photoPath("tropical-resort", "pool", true)} alt="" className={photo} />}
       />
     ),
   },
   { href: "/motion/swipe-stack", title: "Swipe Stack", hint: "Throw a card left or right", gesture: "drag", content: <SwipeStackDemo /> },
   { href: "/components/voice-orb", title: "Voice Orb", hint: "Switch what it is doing", gesture: "press", size: "tall", content: <VoiceOrbDemo /> },
-  {
-    href: "/components/flip-card",
-    title: "Flip Card",
-    hint: "Press to turn it over",
-    gesture: "press",
-    content: (
-      <FlipCard
-        className="w-full max-w-72"
-        front={
-          <div className={face}>
-            <p className="text-sm text-muted-foreground">Question</p>
-            <p className="mt-2 text-2xl font-semibold tracking-tight text-balance">What does the Pro plan cost?</p>
-          </div>
-        }
-        back={
-          <div className={face}>
-            <p className="text-sm text-muted-foreground">Answer</p>
-            <p className="mt-2 text-2xl font-semibold tracking-tight">There is no Pro plan.</p>
-            <p className="mt-auto text-sm text-muted-foreground">All of it is free, under MIT.</p>
-          </div>
-        }
-      />
-    ),
-  },
+  { href: "/motion/peel-sticker", title: "Peel Sticker", hint: "Pull the bottom right corner", gesture: "drag", content: <PriceSticker /> },
   {
     href: "/icons",
     title: "Animated icons",
@@ -158,20 +146,7 @@ const PIECES: Piece[] = [
       />
     ),
   },
-  {
-    href: "/motion/ripple-grid",
-    title: "Ripple Grid",
-    roomy: true,
-    hint: "Press anywhere",
-    gesture: "press",
-    bleed: true,
-    size: "wide",
-    content: (
-      <RippleGrid className="grid size-full min-h-72 place-items-center p-6 text-center">
-        <p className="pointer-events-none text-3xl font-semibold tracking-tight">Press here. Then over there.</p>
-      </RippleGrid>
-    ),
-  },
+  { href: "/motion/tag-pile", title: "Tag Pile", roomy: true, hint: "Pick one up and throw it", gesture: "drag", size: "wide", bleed: true, content: <Pile /> },
   { href: "/components/mix-slider", title: "Mix Slider", roomy: true, hint: "Drag the edges between parts", gesture: "drag", size: "tall", content: <MixSliderDemo /> },
   { href: "/components/tilt-card", title: "Tilt Card", roomy: true, hint: "Move across it", gesture: "hover", content: <TiltCardDemo /> },
   {
@@ -203,6 +178,58 @@ const PIECES: Piece[] = [
     ),
   },
 ]
+
+const again =
+  "inline-flex h-9 items-center rounded-full border bg-background px-4 text-sm font-medium transition-[opacity,background-color] outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-0 pointer-coarse:h-11"
+
+/** A typical UI-kit price, and the real one under it. */
+function PriceSticker() {
+  const [peeled, setPeeled] = React.useState(false)
+
+  return (
+    <>
+      <PeelSticker
+        peeled={peeled}
+        onPeeledChange={setPeeled}
+        peelLabel="Peel off the old price"
+        className="h-40 w-64"
+        sticker={
+          <div className="flex size-full flex-col justify-between bg-primary p-5 text-primary-foreground">
+            <span className="text-sm font-medium">Pro plan</span>
+            <span>
+              <span className="block text-5xl font-semibold tracking-tight">$49</span>
+              <span className="mt-1 block text-sm">per seat, per month</span>
+            </span>
+          </div>
+        }
+      >
+        <div className="flex size-full flex-col justify-between rounded-[inherit] border bg-card p-5 text-card-foreground">
+          <span className="text-sm font-medium text-muted-foreground">The real price</span>
+          <span>
+            <span className="block text-5xl font-semibold tracking-tight">$0</span>
+            <span className="mt-1 block text-sm text-muted-foreground">No account, MIT license</span>
+          </span>
+        </div>
+      </PeelSticker>
+      <button type="button" disabled={!peeled} onClick={() => setPeeled(false)} className={cn(again, "absolute top-4 right-4 pointer-coarse:top-2.5 pointer-coarse:right-2.5")}>
+        Stick it back
+      </button>
+    </>
+  )
+}
+
+function Pile() {
+  const [round, setRound] = React.useState(0)
+
+  return (
+    <>
+      <TagPile key={round} aria-label="What is in the library" items={TAGS} className="h-full p-5 pt-16" />
+      <button type="button" onClick={() => setRound(round + 1)} className={cn(again, "absolute top-4 right-4 motion-reduce:hidden")}>
+        Drop them again
+      </button>
+    </>
+  )
+}
 
 /** The icons play for a mouse by themselves. A finger has no hover, so here a tap plays them too. */
 function IconCell({ Icon }: { Icon: React.ComponentType<AnimatedIconProps> }) {
