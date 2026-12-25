@@ -22,21 +22,54 @@ test("the wall filters by gesture, and every tile links to a page that exists", 
   expect(shown).toBe(all)
 })
 
-test("the pieces answer: compare, swipe, flip and the code field", async ({ page }) => {
+test("the pieces answer: sun, swipe, sticker and the code field", async ({ page }) => {
   await page.goto("/")
-  const slider = page.getByRole("slider", { name: "Day and night" })
-  await slider.press("Home")
-  await expect(slider).toHaveAttribute("aria-valuenow", "0")
+  const sun = page.getByRole("slider", { name: "Time of day at the resort" })
+  await sun.press("End")
+  await expect(sun).toHaveAttribute("aria-valuetext", "12:00 AM")
+  await expect(page.locator("[data-slot=sun-slider]")).toHaveAttribute("data-night", "")
 
   await page.getByRole("button", { name: "Keep" }).click()
   await expect(page.getByText("Record a two-minute walkthrough")).toBeVisible()
 
-  await page.getByRole("button", { name: "Turn the card over" }).click()
-  await expect(page.getByText("There is no Pro plan.")).toBeVisible()
+  const back = page.getByRole("button", { name: "Stick it back" })
+  await expect(back).toBeDisabled()
+  await page.getByRole("button", { name: "Peel off the old price" }).press("Enter")
+  await expect(back).toBeEnabled()
+  await back.click()
+  await expect(page.getByRole("button", { name: "Peel off the old price" })).toBeVisible()
 
   await page.locator(tiles).filter({ hasText: "OTP Field" }).locator("input").first().click()
   await page.keyboard.type("123456")
   await expect(page.getByText("Code accepted. You are signed in.")).toBeVisible()
+})
+
+test.describe("with motion", () => {
+  test.use({ reducedMotion: "no-preference" })
+  test("the tags fall inside their tile, and fall again after the wall is filtered", async ({ page }) => {
+    await page.goto("/")
+    const pile = page.locator("[data-slot=tag-pile]")
+    /** How many tags have their middle in the lower half of the tile. */
+    const lying = () =>
+      pile.evaluate((list) => {
+        const box = list.getBoundingClientRect()
+        return [...list.children].filter((tag) => {
+          const { left, top, width, height } = tag.getBoundingClientRect()
+          const x = left + width / 2
+          const y = top + height / 2
+          return x > box.left && x < box.right && y > box.top + box.height / 2 && y < box.bottom
+        }).length
+      })
+    const tags = await pile.locator("li").count()
+    await pile.scrollIntoViewIfNeeded()
+    await expect.poll(lying, { timeout: 15_000 }).toBe(tags)
+
+    await page.getByRole("radio", { name: "Hover" }).click()
+    await expect(pile).toHaveCount(0)
+    await page.getByRole("radio", { name: "All" }).click()
+    await pile.scrollIntoViewIfNeeded()
+    await expect.poll(lying, { timeout: 15_000 }).toBe(tags)
+  })
 })
 
 test("templates and photos load as pictures, one per theme", async ({ page }) => {
