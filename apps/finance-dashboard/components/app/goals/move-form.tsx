@@ -93,7 +93,7 @@ export function MoveForm({
         <Ring value={progressOf(after)} className="w-24 sm:w-28" />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">{amount ? "It would hold" : "It holds"}</p>
-          <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatMoney(after.saved)}</p>
+          <p className="text-2xl font-medium tracking-tight tabular-nums">{formatMoney(after.saved)}</p>
           <p className="text-sm text-muted-foreground tabular-nums">of {formatMoney(goal.target)}</p>
           <Outlook goal={after} className="mt-2" />
         </div>

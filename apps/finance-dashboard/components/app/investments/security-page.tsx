@@ -78,7 +78,7 @@ function Prices({ security }: { security: Security }) {
           {prices ? (
             <>
               <div>
-                <p className="text-4xl font-semibold tracking-tight tabular-nums">{formatMoney(priceOf(state, symbol))}</p>
+                <p className="text-4xl font-medium tracking-tight tabular-nums">{formatMoney(priceOf(state, symbol))}</p>
                 <p className="mt-1.5 text-sm text-muted-foreground">
                   <Moved {...dayMove(state, symbol)} /> {closed ? `on ${dayName(closed)}` : "today"}
                 </p>
@@ -138,7 +138,7 @@ function Owned({ position, then, ago }: { position: Position; then: number; ago:
   return (
     <Panel title="What you own">
       <div>
-        <p className="text-3xl font-semibold tracking-tight tabular-nums">{formatMoney(value)}</p>
+        <p className="text-3xl font-medium tracking-tight tabular-nums">{formatMoney(value)}</p>
         <p className="mt-1.5 text-sm text-muted-foreground">
           <Moved amount={gain} percent={gainPercent} /> all time
         </p>

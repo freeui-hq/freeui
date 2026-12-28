@@ -270,7 +270,7 @@ function NudgeVisual() {
       className="bg-primary flex w-full max-w-sm flex-col gap-2 rounded-3xl p-3 pt-5 text-sm shadow-sm"
       style={{ backgroundImage: WALLPAPER }}
     >
-      <p className="text-primary-foreground pb-2 text-center text-4xl font-semibold tracking-tight tabular-nums">
+      <p className="text-primary-foreground pb-2 text-center text-4xl font-medium tracking-tight tabular-nums">
         09:05
       </p>
       <div className="bg-background/85 text-foreground rounded-2xl p-3 shadow-sm backdrop-blur-md">

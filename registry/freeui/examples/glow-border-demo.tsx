@@ -17,7 +17,7 @@ export default function GlowBorderDemo() {
         <GlowBorder key={plan.name} className="flex flex-col gap-1 p-5">
           <h3 className="text-muted-foreground text-sm font-medium">{plan.name}</h3>
           <p className="flex flex-wrap items-baseline gap-x-1.5">
-            <span className="text-2xl font-semibold tracking-tight">{plan.price}</span>
+            <span className="text-2xl font-medium tracking-tight">{plan.price}</span>
             {plan.unit ? <span className="text-muted-foreground text-xs">{plan.unit}</span> : null}
           </p>
           <p className="text-muted-foreground mt-2 text-sm text-pretty">{plan.detail}</p>

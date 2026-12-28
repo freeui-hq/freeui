@@ -21,7 +21,7 @@ export function GoalCard({ goal, onOpen }: { goal: Goal; onOpen: () => void }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <h2 className="font-medium text-balance">{goal.name}</h2>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
-          <span className="text-2xl font-semibold tracking-tight">{formatMoney(goal.saved)}</span>
+          <span className="text-2xl font-medium tracking-tight">{formatMoney(goal.saved)}</span>
           <span className="text-sm text-muted-foreground">of {formatMoney(goal.target)}</span>
         </p>
         {goal.note ? <p className="mt-1 text-sm text-pretty text-muted-foreground">{goal.note}</p> : null}

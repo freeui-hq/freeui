@@ -459,7 +459,7 @@ export function AgentTree({
       )}
       {...props}
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 pt-5 pb-4 sm:px-6">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 pt-5 pb-4">
         <h2 id={`${uid}title`} className="font-semibold tracking-tight text-pretty">
           {title}
         </h2>
@@ -470,7 +470,7 @@ export function AgentTree({
         </p>
       </header>
 
-      <ul role="tree" aria-labelledby={`${uid}title`} className="border-t px-3 py-3 sm:px-4">
+      <ul role="tree" aria-labelledby={`${uid}title`} className="border-t px-3 py-3">
         {branch(nodes, 0)}
       </ul>
 

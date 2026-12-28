@@ -372,7 +372,7 @@ export function AccountsOverview({
         <div className="flex min-w-0 flex-col gap-6">
           <dl>
             <dt className="text-xs text-muted-foreground">Net worth</dt>
-            <dd className="mt-1 text-3xl font-semibold tracking-tight">
+            <dd className="mt-1 text-3xl font-medium tracking-tight">
               <NumberTicker value={net} format={money} locales={locale} />
             </dd>
           </dl>

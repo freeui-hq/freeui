@@ -74,7 +74,7 @@ export function SharedOut({
     <Panel title="Savings, shared out">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div>
-          <p className="text-3xl font-semibold tracking-tight">
+          <p className="text-3xl font-medium tracking-tight">
             <NumberTicker value={savings} {...tickerMoney} />
           </p>
           <Monthly />

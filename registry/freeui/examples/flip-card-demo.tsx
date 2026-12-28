@@ -9,7 +9,7 @@ export default function FlipCardDemo() {
         front={
           <div className={face}>
             <p className="text-sm text-muted-foreground">Team plan</p>
-            <p className="mt-2 text-4xl font-semibold tracking-tight">$10</p>
+            <p className="mt-2 text-4xl font-medium tracking-tight">$10</p>
             <p className="text-sm text-muted-foreground">per seat / month</p>
             <p className="mt-auto text-sm">Click the card to see what is included.</p>
           </div>
@@ -37,14 +37,14 @@ export default function FlipCardDemo() {
         front={
           <div className={face}>
             <p className="text-sm text-muted-foreground">Spring release</p>
-            <p className="mt-2 text-3xl font-semibold tracking-tight">Thursday, 10:00</p>
+            <p className="mt-2 text-3xl font-medium tracking-tight">Thursday, 10:00</p>
             <p className="mt-auto text-sm">Rest the pointer here to see the progress.</p>
           </div>
         }
         back={
           <div className={face}>
             <p className="text-sm text-muted-foreground">Progress</p>
-            <p className="mt-2 text-3xl font-semibold tracking-tight">34 of 41 tasks</p>
+            <p className="mt-2 text-3xl font-medium tracking-tight">34 of 41 tasks</p>
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
               <div className="h-full w-5/6 rounded-full bg-primary" />
             </div>

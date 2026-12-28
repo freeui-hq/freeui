@@ -172,7 +172,7 @@ export function ComparisonTable({
                     ) : null}
                   </div>
                   <p className="mt-2">
-                    <span className="text-2xl font-semibold tracking-tight">{candidate.price}</span>{" "}
+                    <span className="text-2xl font-medium tracking-tight">{candidate.price}</span>{" "}
                     {candidate.unit ? <span className="text-muted-foreground">{candidate.unit}</span> : null}
                   </p>
                   <PlanAction plan={candidate} className="mt-4 w-full" />
@@ -224,7 +224,7 @@ export function ComparisonTable({
               >
                 <div className="flex items-end justify-between gap-4 border-b pb-4">
                   <p>
-                    <span className="text-2xl font-semibold tracking-tight">{plan.price}</span>{" "}
+                    <span className="text-2xl font-medium tracking-tight">{plan.price}</span>{" "}
                     {plan.unit ? <span className="text-sm text-muted-foreground">{plan.unit}</span> : null}
                   </p>
                   <PlanAction plan={plan} />

@@ -24,7 +24,7 @@ export function CardSpending({ card, charges }: { card: Card; charges: Transacti
   return (
     <Panel title={`Spent in ${formatDate(thisMonth(state), "month")}`}>
       <div>
-        <p className="text-3xl font-semibold tracking-tight">
+        <p className="text-3xl font-medium tracking-tight">
           <NumberTicker value={costOf(inMonth(charges, thisMonth(state)))} {...tickerMoney} />
         </p>
         {firstMonth(state) < thisMonth(state) ? (

@@ -197,7 +197,7 @@ export function CashFlowChart({
           <dt className="text-xs text-muted-foreground">{called.net}</dt>
           <dd
             className={cn(
-              "mt-1 text-3xl font-semibold tracking-tight",
+              "mt-1 text-3xl font-medium tracking-tight",
               net > 0 && "text-[color:var(--positive,inherit)]",
               net < 0 && "text-destructive"
             )}

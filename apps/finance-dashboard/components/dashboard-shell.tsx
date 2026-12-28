@@ -701,8 +701,8 @@ export function DashboardShell({
             sit inside that padding but never move, so focusing one must not scroll the page. Their
             scroll margins move the area the browser brings into view 5rem down, past the padding. The
             palette and the open panels sit lower or in the top layer and keep their own. */}
-        <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md [html:has(&)]:scroll-pt-20 [&_:is(a,button):not(dialog_*,[popover]_*,[data-panel]_*)]:-scroll-mt-20 [&_:is(a,button):not(dialog_*,[popover]_*,[data-panel]_*)]:scroll-mb-20">
-          <div className="flex h-14 items-center gap-2 px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 h-14 border-b bg-background/85 backdrop-blur-md [html:has(&)]:scroll-pt-20 [&_:is(a,button):not(dialog_*,[popover]_*,[data-panel]_*)]:-scroll-mt-20 [&_:is(a,button):not(dialog_*,[popover]_*,[data-panel]_*)]:scroll-mb-20">
+          <div className="flex h-full items-center gap-2 px-4 sm:px-6 lg:px-8">
             <button
               ref={menuButtonRef}
               type="button"

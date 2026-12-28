@@ -25,7 +25,7 @@ export function Standing() {
   return (
     <Panel title="Net worth">
       <div>
-        <p className="text-4xl font-semibold tracking-tight sm:text-5xl">
+        <p className="text-4xl font-medium tracking-tight sm:text-5xl">
           <NumberTicker value={netWorth} {...tickerMoney} />
         </p>
         <p className="mt-2 text-sm text-muted-foreground">

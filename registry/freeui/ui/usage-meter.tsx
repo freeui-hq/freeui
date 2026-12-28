@@ -341,7 +341,7 @@ export function UsageMeter({
       <div>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <p className="text-3xl font-semibold tracking-tight">
+            <p className="text-3xl font-medium tracking-tight">
               <NumberTicker value={spent} format={money} locales={locale} />
             </p>
             <p

@@ -45,6 +45,12 @@ Icons are Lucide's shapes (https://lucide.dev) with motion of our own. Add one t
 
 **Decoration is marked, and has a plain neighbour.** A background, or an effect people now take for AI-made such as a shine, a spotlight or a tilt, goes through `decorative()` in the catalogue: its `whenToUse` then says so first, and the rules agents get count it as the site's one piece of decoration. Each kind of marketing section also has a block tagged `plain` that says the same with nothing drawn around it, such as Plain Call to Action beside Call to Action with Aurora. A new decorated block names its plain neighbour in `whenToUse`, and recipes use the plain one unless the page needs the other.
 
+**The last few pixels.** Nobody can name what is wrong with a page whose lines miss each other by one pixel, but it looks unfinished. `tests/details.spec.ts` measures every preview page for these, at desktop and phone width:
+- Lines that meet are one line. A sidebar's header and the page's header end at the same height, borders included (`h-14 border-b` on both, not `h-14` inside a bordered box on one).
+- Cards that can share a column start their text at the same place. A card's inset is `p-5`, or `px-5` on each part, at every width: a `sm:` padding follows the window, not the column the card is in.
+- A figure of `text-2xl` or larger, such as a balance or a price, is `font-medium`: its size already makes it the first thing read. This one is not measured.
+- A corner is never rounder than the corner it sits in. Pills and circles are a shape of their own.
+
 **Accessible.** Native elements first. Visible focus (`focus-visible:ring-[3px] focus-visible:ring-ring/50`). Icon-only buttons get an `aria-label`. Decorative layers get `aria-hidden` and `pointer-events-none`. Animated text keeps a screen-reader copy. Duplicated content (marquees) is `aria-hidden` and `inert`.
 
 **Reduced motion.** Every animation has a reduced-motion branch: `useReducedMotion()` from `motion/react`, or a `prefers-reduced-motion` media query for CSS animations. The static HTML is rendered before the preference is known, so it always shows the full-motion first frame. Give both branches the same `initial` state and change only the transition (see `text-reveal.tsx`), or the reduced branch leaves text blurred or shifted.

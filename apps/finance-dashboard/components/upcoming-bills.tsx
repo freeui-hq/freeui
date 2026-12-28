@@ -197,7 +197,7 @@ export function UpcomingBills({
         </div>
         <dl className="mt-4">
           <dt className="text-xs text-muted-foreground">Due in the next {WINDOW} days</dt>
-          <dd className="mt-1 text-3xl font-semibold tracking-tight">
+          <dd className="mt-1 text-3xl font-medium tracking-tight">
             <NumberTicker value={total} format={money} locales={locale} />
           </dd>
           <dd className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">

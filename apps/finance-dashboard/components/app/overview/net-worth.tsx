@@ -33,7 +33,7 @@ export function NetWorth({ className }: { className?: string }) {
   return (
     <Panel title="Net worth" actions={<RangeControl months={months} onChange={setMonths} />} className={className}>
       <div>
-        <p className="text-4xl font-semibold tracking-tight @lg:text-5xl">
+        <p className="text-4xl font-medium tracking-tight @lg:text-5xl">
           <NumberTicker value={now} {...tickerMoney} />
         </p>
         <p className="mt-2 text-sm text-muted-foreground">

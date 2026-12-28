@@ -46,7 +46,7 @@ export function AccountTiles({ kinds }: { /** Only those of some kinds. */ kinds
                 <span className="min-w-0">
                   <span
                     className={cn(
-                      "block font-semibold tracking-tight @xl:text-2xl",
+                      "block font-medium tracking-tight @xl:text-2xl",
                       !owes && balance < 0 && "text-destructive"
                     )}
                   >

@@ -29,7 +29,7 @@ export function Ring({ value, className }: { value: number; className?: string }
           )}
         />
       </svg>
-      <p className="flex flex-col items-center gap-[2cqi] text-[22cqi]/none font-semibold tracking-tight tabular-nums">
+      <p className="flex flex-col items-center gap-[2cqi] text-[22cqi]/none font-medium tracking-tight tabular-nums">
         {reached ? <Check aria-hidden strokeWidth={2.5} className="size-[26cqi] text-positive" /> : null}
         <span className={cn(reached && "text-[15cqi]/none")}>{formatPercent(value)}</span>
       </p>

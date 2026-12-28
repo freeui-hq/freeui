@@ -301,7 +301,7 @@ export function DonutChart({
                   <span
                     key={totalText}
                     suppressHydrationWarning
-                    className="font-semibold tracking-tight tabular-nums"
+                    className="font-medium tracking-tight tabular-nums"
                     style={{ fontSize: fit(totalText) }}
                   >
                     {totalText}
@@ -318,7 +318,7 @@ export function DonutChart({
                 <span
                   key={highlighted.amount}
                   suppressHydrationWarning
-                  className="font-semibold tracking-tight tabular-nums"
+                  className="font-medium tracking-tight tabular-nums"
                   style={{ fontSize: fit(highlighted.amount) }}
                 >
                   {highlighted.amount}

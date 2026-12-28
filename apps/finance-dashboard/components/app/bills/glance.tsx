@@ -25,7 +25,7 @@ function Figure({
   return (
     <div className="flex flex-col bg-card p-4 sm:p-5">
       <dt className="py-1.5 text-sm text-muted-foreground">{label}</dt>
-      <dd className={cn("text-xl font-semibold tracking-tight sm:text-2xl", late && "text-destructive")}>
+      <dd className={cn("text-xl font-medium tracking-tight sm:text-2xl", late && "text-destructive")}>
         <NumberTicker value={value} {...tickerMoney} />
       </dd>
       <dd className="mt-1 text-xs text-pretty text-muted-foreground">{children}</dd>

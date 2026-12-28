@@ -282,7 +282,7 @@ function ChartVisual() {
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col">
           <span className="text-muted-foreground">Sign-ups, launch week</span>
-          <span className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">1,284</span>
+          <span className="mt-1 text-2xl font-medium tracking-tight tabular-nums">1,284</span>
         </div>
         <span className="bg-accent text-accent-foreground rounded-full px-2 py-0.5 text-xs font-medium">
           +38%

@@ -23,7 +23,7 @@ export function Kept({ period }: { period: Period }) {
   return (
     <Panel title="Kept" description="How much of what came in you kept.">
       <div>
-        <p className="text-3xl font-semibold tracking-tight tabular-nums">
+        <p className="text-3xl font-medium tracking-tight tabular-nums">
           {rate !== null && rate > 0 ? formatPercent(rate) : "None"}
         </p>
         <p className="mt-1 text-sm text-pretty text-muted-foreground">

@@ -101,7 +101,7 @@ function Detail({ category, month, onClose }: { category: Spending; month: strin
         <div>
           <p className="flex flex-wrap items-baseline justify-between gap-x-4">
             <span className="flex items-baseline gap-1.5 tabular-nums">
-              <span className="text-2xl font-semibold tracking-tight">{formatMoney(spent)}</span>
+              <span className="text-2xl font-medium tracking-tight">{formatMoney(spent)}</span>
               {limit === undefined ? null : <span className="text-muted-foreground">of {formatMoney(limit)}</span>}
             </span>
             <Remaining spent={spent} limit={limit} />

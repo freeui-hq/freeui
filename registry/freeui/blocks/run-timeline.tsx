@@ -215,7 +215,7 @@ export function RunTimeline({
       )}
       {...props}
     >
-      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-5 pt-5 pb-4 sm:px-6">
+      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-5 pt-5 pb-4">
         <div className="min-w-0 flex-1 basis-48">
           <h2 id={`${uid}title`} className="font-semibold tracking-tight text-pretty">
             {title}
@@ -247,7 +247,7 @@ export function RunTimeline({
         ) : null}
       </header>
 
-      <div className="border-t px-3 pt-3 pb-2 sm:px-4">
+      <div className="border-t px-3 pt-3 pb-2">
         {/* The axis, over the same track the bars sit in. */}
         <div className="flex items-end pb-1.5">
           <span aria-hidden className="w-24 shrink-0 @md:w-40" />
@@ -371,7 +371,7 @@ export function RunTimeline({
         className="overflow-hidden"
       >
         {open ? (
-          <div className="flex flex-col gap-2 border-t px-5 py-4 sm:px-6">
+          <div className="flex flex-col gap-2 border-t px-5 py-4">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
               <h3 className="text-sm font-medium text-pretty [overflow-wrap:anywhere]">
                 {open.label}
