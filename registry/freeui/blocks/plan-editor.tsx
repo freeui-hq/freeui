@@ -54,7 +54,7 @@ const RISK: Record<PlanRisk, { tone: StatusTone; label: string }> = {
 
 const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 const pill = cn(
-  "bg-background hover:bg-muted inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium shadow-xs transition-colors pointer-coarse:h-10",
+  "bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium shadow-xs transition-colors pointer-coarse:h-10",
   focusRing
 )
 
@@ -343,7 +343,7 @@ export function PlanEditor({
     <section
       data-slot="plan-editor"
       aria-labelledby={`${uid}title`}
-      className={cn("bg-card text-card-foreground w-full rounded-2xl border shadow-sm", className)}
+      className={cn("bg-card text-card-foreground w-full rounded-2xl border shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30", className)}
       {...props}
     >
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 pt-5 pb-4">
@@ -363,7 +363,7 @@ export function PlanEditor({
         </p>
       </header>
 
-      <div className="border-t px-4 py-4">
+      <div className="mx-2 mb-2 rounded-xl bg-muted/60 dark:bg-background/50 p-2">
         {total === 0 ? (
           <p className="text-muted-foreground px-1 py-2 text-sm">
             {locked ? "This plan has no steps." : "No steps yet. Add the first one below."}
@@ -401,7 +401,7 @@ export function PlanEditor({
       </div>
 
       {onRun || onRegenerate ? (
-        <footer className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t px-5 py-4">
+        <footer className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 pt-2 pb-5">
           {onRun ? (
             <AsyncButton
               onClick={run}
@@ -421,7 +421,7 @@ export function PlanEditor({
               pendingLabel="Thinking…"
               successLabel="New plan"
               errorLabel="Try again"
-              className="bg-background text-foreground hover:bg-muted h-9 border text-sm"
+              className="bg-background text-foreground hover:bg-muted bg-none inset-shadow-none dark:bg-input/30 dark:hover:bg-input/50 h-9 border text-sm"
             >
               Ask for a new plan
             </AsyncButton>

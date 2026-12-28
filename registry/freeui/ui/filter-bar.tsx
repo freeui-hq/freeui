@@ -576,7 +576,7 @@ export function FilterBar({
             ref={buttonRef}
             type="button"
             data-filter-button
-            className={cn(control, "gap-2 border bg-background px-3 shadow-xs hover:bg-muted aria-expanded:bg-muted")}
+            className={cn(control, "gap-2 border bg-background px-3 shadow-xs hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 dark:aria-expanded:bg-input/50 aria-expanded:bg-muted")}
           >
             <Icon d={ICONS.filter} className="text-muted-foreground" />
             Filter

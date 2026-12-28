@@ -583,7 +583,7 @@ export function Article({
               </div>
               <BackLink
                 href={backHref}
-                className="h-9 rounded-full border bg-background px-3.5 font-medium text-foreground shadow-xs hover:bg-muted"
+                className="h-9 rounded-full border bg-background px-3.5 font-medium text-foreground shadow-xs hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50"
               />
             </footer>
           </div>

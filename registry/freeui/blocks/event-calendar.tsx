@@ -341,7 +341,7 @@ const ring = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 // On a touch screen there are 44px to press, past the edges of what is seen.
 const control = cn(
-  "relative inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-lg border bg-background text-sm font-medium shadow-xs transition-colors select-none hover:bg-muted",
+  "relative inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-lg border bg-background text-sm font-medium shadow-xs transition-colors select-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50",
   "pointer-coarse:h-9 pointer-coarse:min-w-9 pointer-coarse:after:absolute pointer-coarse:after:-inset-1",
   ring
 )
@@ -1876,7 +1876,7 @@ export function EventCalendar({
         data-slot="event-calendar"
         aria-labelledby={titleId}
         className={cn(
-          "@container relative flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs",
+          "@container relative flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30",
           className
         )}
         {...props}

@@ -160,7 +160,7 @@ export function NewsletterSignup({
         </div>
 
         {issues?.length ? (
-          <div className="rounded-2xl border bg-card p-6 text-card-foreground">
+          <div className="rounded-2xl border bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 p-6 text-card-foreground">
             <h3 className="text-sm font-medium">Recent issues</h3>
             <ul className="mt-2 flex flex-col divide-y">
               {issues.map((issue) => (

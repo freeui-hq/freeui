@@ -196,7 +196,7 @@ export function SignInCard({
         initial={false}
         animate={{ height }}
         transition={reduce ? { duration: 0 } : { duration: 0.3, ease: EASE }}
-        className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm"
+        className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30"
       >
         <div ref={contentRef} className="p-6 sm:p-8">
           <AnimatePresence mode="wait" initial={false}>
@@ -233,7 +233,7 @@ export function SignInCard({
                     <div className="flex flex-col gap-2">
                       {providers.map((provider) => {
                         const look =
-                          "inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border bg-background text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                          "inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border bg-background text-sm font-medium transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
                         return provider.href ? (
                           <a key={provider.label} href={provider.href} onClick={provider.onClick} className={look}>
                             {provider.icon}

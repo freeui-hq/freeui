@@ -128,7 +128,7 @@ export default function PageTransitionDemo() {
       <section
         ref={site}
         aria-label="A sample site with three pages"
-        className="bg-card text-card-foreground h-[30rem] overflow-y-auto overscroll-contain rounded-2xl border shadow-sm sm:h-[33rem]"
+        className="bg-card text-card-foreground h-[30rem] overflow-y-auto overscroll-contain rounded-2xl border shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 sm:h-[33rem]"
       >
         <header className="bg-card sticky top-0 z-10 flex h-14 items-center gap-1 border-b pr-3 pl-5 sm:pl-6">
           <span className="mr-auto font-semibold tracking-tight">Kite stories</span>

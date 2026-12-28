@@ -941,7 +941,7 @@ export function TextDiff({
                   type="button"
                   onClick={(event) => decide(choice, null, event.currentTarget)}
                   className={cn(
-                    "relative inline-flex h-8 items-center rounded-lg border bg-background px-3 font-medium shadow-xs transition-colors hover:bg-muted pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5",
+                    "relative inline-flex h-8 items-center rounded-lg border bg-background px-3 font-medium shadow-xs transition-colors hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5",
                     focusRing
                   )}
                 >

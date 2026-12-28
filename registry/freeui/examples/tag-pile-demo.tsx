@@ -28,7 +28,7 @@ export default function TagPileDemo() {
       <button
         type="button"
         onClick={() => setRound(round + 1)}
-        className="bg-background hover:bg-muted focus-visible:ring-ring/50 inline-flex h-9 items-center rounded-full border px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] motion-reduce:hidden pointer-coarse:h-11"
+        className="bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-ring/50 inline-flex h-9 items-center rounded-full border px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] motion-reduce:hidden pointer-coarse:h-11"
       >
         Tidy up and drop again
       </button>

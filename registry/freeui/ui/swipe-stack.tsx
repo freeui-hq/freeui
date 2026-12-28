@@ -234,7 +234,7 @@ function StackCard({
           : { scale, y, opacity, zIndex: DEPTH - depth }
       }
       className={cn(
-        "bg-card text-card-foreground relative col-start-1 row-start-1 origin-bottom rounded-2xl border shadow-sm outline-none select-none",
+        "bg-card text-card-foreground relative col-start-1 row-start-1 origin-bottom rounded-2xl border shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 outline-none select-none",
         "focus-visible:ring-ring/50 focus-visible:ring-[3px]",
         isTop && "cursor-grab active:cursor-grabbing",
         className
@@ -275,8 +275,8 @@ function SwipeButton({
         "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors outline-none",
         "focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50",
         direction === "left"
-          ? "bg-background text-foreground hover:bg-muted"
-          : "bg-primary text-primary-foreground hover:bg-primary/90 border-transparent"
+          ? "bg-background text-foreground hover:bg-muted shadow-xs dark:bg-input/30 dark:hover:bg-input/50"
+          : "bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground hover:bg-primary/90 border-transparent"
       )}
       {...props}
     >

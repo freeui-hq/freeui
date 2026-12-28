@@ -134,7 +134,7 @@ export default function StepperDemo() {
   return (
     // As tall as the tallest step, so that the steps stay where they are.
     <div className="flex min-h-120 w-full max-w-3xl items-start">
-      <div className="w-full rounded-2xl border bg-card p-5 text-card-foreground shadow-xs sm:p-7">
+      <div className="w-full rounded-2xl border bg-card p-5 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 sm:p-7">
         <Stepper
           steps={STEPS}
           current={done ? "done" : step.id}
@@ -143,7 +143,7 @@ export default function StepperDemo() {
           {done ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm">{project.name} is ready to plan.</p>
-              <button type="button" onClick={again} className={cn(button, "border bg-background hover:bg-muted")}>
+              <button type="button" onClick={again} className={cn(button, "border bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50")}>
                 Start another
               </button>
             </div>
@@ -158,11 +158,11 @@ export default function StepperDemo() {
                   type="button"
                   disabled={at === 0}
                   onClick={() => setAt(at - 1)}
-                  className={cn(button, "border bg-background hover:bg-muted disabled:pointer-events-none disabled:opacity-50")}
+                  className={cn(button, "border bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 disabled:pointer-events-none disabled:opacity-50")}
                 >
                   Back
                 </button>
-                <button type="submit" className={cn(button, "bg-primary text-primary-foreground hover:bg-primary/90")}>
+                <button type="submit" className={cn(button, "bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground hover:bg-primary/90")}>
                   {at < STEPS.length - 1 ? "Continue" : "Create project"}
                 </button>
               </div>

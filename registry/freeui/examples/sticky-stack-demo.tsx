@@ -48,7 +48,7 @@ export default function StickyStackDemo() {
         {weeks.map((step, index) => (
           <article
             key={step.week}
-            className="bg-card text-card-foreground flex min-h-48 flex-col rounded-2xl border p-6 shadow-sm"
+            className="bg-card text-card-foreground flex min-h-48 flex-col rounded-2xl border p-6 shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30"
           >
             <div className="flex items-center justify-between">
               <p className="text-muted-foreground text-sm font-medium">{step.week}</p>

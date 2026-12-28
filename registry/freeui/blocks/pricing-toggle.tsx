@@ -103,7 +103,7 @@ export function PricingToggle({
             <div
               key={tier.name}
               className={cn(
-                "relative flex flex-col gap-6 rounded-2xl border bg-card p-6",
+                "relative flex flex-col gap-6 rounded-2xl border bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 p-6",
                 tier.highlighted && "border-transparent shadow-lg ring-2 ring-primary"
               )}
             >
@@ -134,8 +134,8 @@ export function PricingToggle({
                   className={cn(
                     "inline-flex h-10 w-full items-center justify-center rounded-full text-sm font-medium shadow-xs transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
                     tier.highlighted
-                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                      : "border bg-background hover:bg-muted"
+                      ? "bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground hover:bg-primary/90"
+                      : "border bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50"
                   )}
                 >
                   {tier.cta.label}

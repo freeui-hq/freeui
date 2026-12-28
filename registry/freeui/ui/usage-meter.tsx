@@ -319,7 +319,7 @@ export function UsageMeter({
       data-level={level}
       aria-labelledby={headingId}
       className={cn(
-        "bg-card text-card-foreground @container flex w-full min-w-0 flex-col gap-5 rounded-2xl border p-5 shadow-sm",
+        "bg-card text-card-foreground @container flex w-full min-w-0 flex-col gap-5 rounded-2xl border p-5 shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30",
         className
       )}
       {...props}
@@ -395,7 +395,7 @@ export function UsageMeter({
       </div>
 
       {slices.length && sliceTotal > 0 ? (
-        <div className="border-t pt-5">
+        <div className="-mx-3 -mb-3 rounded-xl bg-muted/60 dark:bg-background/50 px-3 py-4">
           <div
             aria-hidden
             className={cn(

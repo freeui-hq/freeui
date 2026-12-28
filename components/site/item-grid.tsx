@@ -1,12 +1,17 @@
 import Link from "next/link"
 
 import { demos } from "@/__registry__/demos"
+import { cn } from "@/lib/utils"
 import { getEntries, kinds } from "@/registry/catalog"
 
-/** Every component or motion item, by category, each with its live preview. */
+/**
+ * Every component or motion item, by category, each with its live preview. Motion pieces need room to
+ * move, so each has a row to itself.
+ */
 export function ItemGrid({ kind }: { kind: "component" | "motion" }) {
   const entries = getEntries(kind)
   const { path, categories } = kinds[kind]
+  const wide = kind === "motion"
 
   return categories.map((category) => {
     const items = entries.filter((entry) => entry.category === category.id)
@@ -16,15 +21,15 @@ export function ItemGrid({ kind }: { kind: "component" | "motion" }) {
         <h2 id={`cat-${category.id}`} className="font-display scroll-mt-24 text-xl font-medium tracking-tight">
           {category.title}
         </h2>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className={cn("grid gap-4", wide ? "gap-6" : "md:grid-cols-2")}>
           {items.map((entry) => {
             const Demo = demos[entry.name]
             return (
               <div
                 key={entry.name}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-md"
+                className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30"
               >
-                <div className="relative isolate flex min-h-72 flex-1 items-center justify-center overflow-hidden border-b px-6 py-6">
+                <div className={cn("relative isolate flex min-h-72 flex-1 items-center justify-center overflow-hidden border-b px-6 py-6", wide && "sm:min-h-96 sm:p-10")}>
                   {Demo ? <Demo /> : null}
                 </div>
                 <Link href={`/${path}/${entry.name}`} className="flex flex-col gap-1 p-4 outline-none focus-visible:bg-muted/60">

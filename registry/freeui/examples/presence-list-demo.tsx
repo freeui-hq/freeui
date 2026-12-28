@@ -55,7 +55,7 @@ export default function PresenceListDemo() {
         <button
           type="submit"
           aria-disabled={full || undefined}
-          className="bg-primary text-primary-foreground focus-visible:ring-ring/50 h-9 shrink-0 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-[3px] aria-disabled:opacity-50"
+          className="bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground focus-visible:ring-ring/50 h-9 shrink-0 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-[3px] aria-disabled:opacity-50"
         >
           Add
         </button>

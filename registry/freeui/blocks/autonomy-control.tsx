@@ -131,7 +131,7 @@ function Levels({ tool, level, allowBlockedBy, onPick, name, labelledBy }: Level
                 off
                   ? "text-muted-foreground/50"
                   : level === each
-                    ? "bg-background text-foreground shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+                    ? "bg-background text-foreground shadow-sm ring-1 ring-black/5 dark:bg-input/60 dark:ring-white/10"
                     : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -240,7 +240,7 @@ export function AutonomyControl({
       data-slot="autonomy-control"
       aria-labelledby={`${id}-title`}
       className={cn(
-        "bg-card text-card-foreground @container w-full rounded-2xl border shadow-sm",
+        "bg-card text-card-foreground @container w-full rounded-2xl border shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30",
         className
       )}
       {...props}

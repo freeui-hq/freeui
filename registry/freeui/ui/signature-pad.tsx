@@ -235,7 +235,7 @@ export function SignaturePad({
       {...props}
     >
       <div
-        className="bg-card text-card-foreground focus-within:border-ring relative overflow-hidden rounded-xl border shadow-xs transition-colors"
+        className="bg-card text-card-foreground focus-within:border-ring relative overflow-hidden rounded-xl border shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 transition-colors"
         style={{ aspectRatio: ratio }}
       >
         <span aria-hidden className="border-muted-foreground/40 absolute inset-x-[6%] bottom-[24%] border-b border-dashed" />

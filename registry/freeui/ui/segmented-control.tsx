@@ -100,7 +100,7 @@ export function SegmentedControl({
               <motion.span
                 layoutId={`${id}-pill`}
                 aria-hidden
-                className="absolute inset-0 rounded-full bg-background shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+                className="absolute inset-0 rounded-full bg-background shadow-sm ring-1 dark:bg-input/60 ring-black/5 dark:ring-white/10"
                 transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
               />
             ) : null}

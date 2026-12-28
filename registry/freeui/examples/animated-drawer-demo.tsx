@@ -96,7 +96,7 @@ const FACTS = [
 
 export default function AnimatedDrawerDemo() {
   return (
-    <ul className="w-full max-w-sm divide-y overflow-hidden rounded-2xl border bg-card text-sm text-card-foreground shadow-xs">
+    <ul className="w-full max-w-sm divide-y overflow-hidden rounded-2xl border bg-card text-sm text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30">
       {FACTS.map(({ label, value, title, description, details }) => (
         <li key={label}>
           <AnimatedDrawer
@@ -118,7 +118,7 @@ export default function AnimatedDrawerDemo() {
               <button
                 type="button"
                 onClick={close}
-                className="inline-flex h-9 items-center justify-center rounded-lg border bg-background px-3.5 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 max-sm:w-full pointer-coarse:h-11"
+                className="inline-flex h-9 items-center justify-center rounded-lg border bg-background px-3.5 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 max-sm:w-full pointer-coarse:h-11"
               >
                 Done
               </button>

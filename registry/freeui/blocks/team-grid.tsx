@@ -99,7 +99,7 @@ export function TeamGrid({
               </div>
               <a
                 href={hiring.href}
-                className="inline-flex h-9 w-fit items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-xs transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="inline-flex h-9 w-fit items-center rounded-full bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 px-4 text-sm font-medium text-primary-foreground  transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 {hiring.label}
               </a>

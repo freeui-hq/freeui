@@ -50,7 +50,7 @@ export function SceneStage({ scenes }: { scenes: StageScene[] }) {
             </li>
           ))}
         </ul>
-        <Link href={`/scenes/${active}`} className="inline-flex h-10 items-center justify-center rounded-xl bg-primary text-sm font-medium text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50">
+        <Link href={`/scenes/${active}`} className="inline-flex h-10 items-center justify-center rounded-xl bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-sm font-medium text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50">
           Get this set
         </Link>
       </div>

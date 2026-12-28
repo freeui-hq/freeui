@@ -12,7 +12,7 @@ const spending: Slice[] = [
 
 export default function DonutChartDemo() {
   return (
-    <div className="w-full max-w-xl rounded-2xl border bg-card p-5 text-card-foreground sm:p-6">
+    <div className="w-full max-w-xl rounded-2xl border bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 p-5 text-card-foreground sm:p-6">
       <div className="mb-6 flex items-baseline justify-between gap-4">
         <p className="text-sm font-medium">Spending by category</p>
         <p className="text-sm text-muted-foreground">November</p>

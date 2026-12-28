@@ -162,7 +162,7 @@ function Failure({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border bg-background px-3 font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border bg-background px-3 font-medium shadow-xs transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <RetryIcon className="size-3.5 text-muted-foreground" />
           Retry

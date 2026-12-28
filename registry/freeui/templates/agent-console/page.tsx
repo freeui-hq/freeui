@@ -265,7 +265,7 @@ const iconButton = cn(
   focusRing
 )
 const pill = cn(
-  "bg-background hover:bg-muted inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-sm font-medium shadow-xs transition-colors",
+  "bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-sm font-medium shadow-xs transition-colors",
   focusRing
 )
 
@@ -296,7 +296,7 @@ function Sidebar({
           onClick={() => onOpen(null)}
           aria-current={open === null || undefined}
           className={cn(
-            "bg-background hover:bg-muted flex h-9 w-full items-center gap-2 rounded-lg border px-3 text-sm font-medium shadow-xs transition-colors",
+            "bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 flex h-9 w-full items-center gap-2 rounded-lg border px-3 text-sm font-medium shadow-xs transition-colors",
             focusRing
           )}
         >

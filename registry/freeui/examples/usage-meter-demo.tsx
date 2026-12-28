@@ -69,7 +69,7 @@ export default function UsageMeterDemo() {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-end gap-4 px-4 py-16 sm:py-24">
       {/* The compact size, as it sits in an app's header. */}
-      <div className="bg-card flex w-full items-center gap-4 rounded-xl border px-4 py-3 shadow-sm">
+      <div className="bg-card flex w-full items-center gap-4 rounded-xl border px-4 py-3 shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30">
         <p className="min-w-0 flex-1 truncate text-sm font-medium">March launch</p>
         <UsageMeter size="sm" title="Spend" cost={cost} budget={BUDGET} className="w-40" />
       </div>
@@ -90,7 +90,7 @@ export default function UsageMeterDemo() {
           setAt(0)
           setOpening(false)
         }}
-        className="bg-background hover:bg-muted focus-visible:ring-ring/50 inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-xs transition-colors outline-none focus-visible:ring-[3px]"
+        className="bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-ring/50 inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-xs transition-colors outline-none focus-visible:ring-[3px]"
       >
         <svg viewBox="0 0 16 16" fill="none" aria-hidden className="text-muted-foreground size-3.5">
           <path

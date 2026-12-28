@@ -13,7 +13,7 @@ import path from "node:path"
 import { promisify } from "node:util"
 import { chromium } from "playwright"
 
-import { templateShot } from "../components/site/home/showcase"
+import { shotWidths, templateShot } from "../components/site/home/showcase"
 import { getEntries } from "../registry/catalog"
 // @ts-expect-error A plain script without types.
 import { serveOut } from "./serve-out.mjs"
@@ -30,7 +30,9 @@ async function main() {
     await Promise.all(
       [false, true].map(async (dark) => {
         const page = await browser.newPage({
-          viewport: { width: 1600, height: 900 },
+          viewport: { width: 1280, height: 720 },
+          // The pictures are shown near this size, so a sharp screen needs twice the pixels.
+          deviceScaleFactor: 2,
           colorScheme: dark ? "dark" : "light",
           reducedMotion: "reduce",
         })
@@ -40,7 +42,11 @@ async function main() {
           await page.waitForTimeout(1500)
           const original = path.join(originals, `${name}-${dark}.png`)
           await page.screenshot({ path: original })
-          await run("cwebp", ["-quiet", "-q", "80", original, "-o", `public${templateShot(name, dark)}`])
+          await Promise.all(
+            shotWidths.map((width) =>
+              run("cwebp", ["-quiet", "-q", "86", "-sharp_yuv", "-resize", String(width), "0", original, "-o", `public${templateShot(name, dark, width)}`])
+            )
+          )
         }
       })
     )

@@ -94,7 +94,7 @@ export default function PlanEditorDemo() {
             setRunning(false)
             setSteps(FIRST)
           }}
-          className="bg-background hover:bg-muted focus-visible:ring-ring/50 inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-xs transition-colors outline-none focus-visible:ring-[3px]"
+          className="bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-ring/50 inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-xs transition-colors outline-none focus-visible:ring-[3px]"
         >
           <svg
             viewBox="0 0 16 16"

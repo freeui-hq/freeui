@@ -11,7 +11,7 @@ export default function ContourBackgroundDemo() {
       </p>
       <a
         href="#start"
-        className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 mt-6 inline-flex h-10 items-center rounded-full px-5 text-sm font-medium shadow-sm transition-colors outline-none focus-visible:ring-[3px]"
+        className="bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 mt-6 inline-flex h-10 items-center rounded-full px-5 text-sm font-medium  transition-colors outline-none focus-visible:ring-[3px]"
       >
         Map your launch
       </a>

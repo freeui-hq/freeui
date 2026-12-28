@@ -769,7 +769,7 @@ export function CitationEditor({
                   onClick={() => go(step)}
                   className={cn(
                     touch,
-                    "grid size-8 place-items-center rounded-lg border bg-background text-foreground shadow-xs transition-colors hover:bg-muted",
+                    "grid size-8 place-items-center rounded-lg border bg-background text-foreground shadow-xs transition-colors hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50",
                     focusRing
                   )}
                 >

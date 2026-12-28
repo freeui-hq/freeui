@@ -240,7 +240,7 @@ export function ModelPicker({
         }}
         className={cn(
           "inline-flex h-8 max-w-full min-w-0 items-center gap-1.5 rounded-full border bg-background pr-2.5 pl-3 text-sm font-medium whitespace-nowrap shadow-xs transition-colors outline-none select-none",
-          "hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-expanded:bg-muted",
+          "hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-expanded:bg-muted dark:bg-input/30 dark:hover:bg-input/50 dark:aria-expanded:bg-input/50",
           className
         )}
         {...props}

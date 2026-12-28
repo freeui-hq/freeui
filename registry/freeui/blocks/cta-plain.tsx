@@ -54,7 +54,7 @@ export function CtaPlain({
               <a
                 href={primaryAction.href}
                 className={cn(
-                  "inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90",
+                  "inline-flex h-11 items-center justify-center rounded-full bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 px-6 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90",
                   focusRing
                 )}
               >
@@ -89,7 +89,7 @@ function EqualActions({ actions }: { actions: CtaPlainAction[] }) {
           key={`${action.hint ?? ""}${action.label}`}
           href={action.href}
           className={cn(
-            "flex items-center gap-3 rounded-full border bg-background text-sm font-medium transition-colors hover:bg-muted",
+            "flex items-center gap-3 rounded-full border bg-background text-sm font-medium transition-colors hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50",
             tall ? "h-14 rounded-2xl px-5 sm:min-w-44" : "h-11 justify-center px-6",
             focusRing
           )}

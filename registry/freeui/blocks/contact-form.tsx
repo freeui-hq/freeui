@@ -142,7 +142,7 @@ export function ContactForm({
           </dl>
         </div>
 
-        <div className="bg-card rounded-3xl border p-6 shadow-sm sm:p-8">
+        <div className="bg-card rounded-3xl border p-6 shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 sm:p-8">
           <AnimatePresence mode="wait" initial={false}>
             {sentTo ? (
               <motion.div

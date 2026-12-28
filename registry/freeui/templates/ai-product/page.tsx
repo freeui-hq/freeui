@@ -18,7 +18,7 @@ const NAVIGATION = [
   { label: "FAQ", href: "#faq" },
 ]
 
-const card = "w-full max-w-sm rounded-xl border bg-card p-4 text-sm text-card-foreground shadow-sm"
+const card = "w-full max-w-sm rounded-xl border bg-card p-4 text-sm text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30"
 
 function DraftVisual() {
   const tasks = [

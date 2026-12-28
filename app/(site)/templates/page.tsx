@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { AppCard } from "@/components/site/app-card"
-import { templateShot } from "@/components/site/home/showcase"
+import { templateShot, templateShotSet } from "@/components/site/home/showcase"
 import { cn } from "@/lib/utils"
 import { apps } from "@/registry/apps"
 import { getEntries, getEntry, type RegistryEntry } from "@/registry/catalog"
@@ -36,10 +36,10 @@ function Shot({ name, title, eager }: { name: string; title: string; eager?: boo
           // eslint-disable-next-line @next/next/no-img-element -- a static export has no image optimiser
           <img
             key={String(dark)}
-            src={templateShot(name, dark)}
+            src={templateShot(name, dark)} srcSet={templateShotSet(name, dark)} sizes="(min-width: 80rem) 35rem, (min-width: 48rem) 50vw, 100vw"
             alt={dark ? "" : `${title} template`}
-            width={1600}
-            height={900}
+            width={1280}
+            height={720}
             loading={eager && !dark ? undefined : "lazy"}
             className={dark ? "hidden h-auto w-full dark:block" : "h-auto w-full dark:hidden"}
           />

@@ -240,7 +240,7 @@ export function AnimatedTabsTrigger({ value, className, children, onClick, ...pr
           className={cn(
             "absolute",
             variant === "pill"
-              ? "inset-0 rounded-[inherit] bg-background shadow-sm ring-1 ring-black/5 dark:ring-white/10"
+              ? "inset-0 rounded-[inherit] bg-background shadow-sm ring-1 ring-black/5 dark:bg-input/60 dark:ring-white/10"
               : orientation === "vertical"
                 ? "inset-y-0 -left-px w-0.5 rounded-full bg-foreground"
                 : "inset-x-0 -bottom-px h-0.5 rounded-full bg-foreground"

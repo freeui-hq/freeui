@@ -204,7 +204,7 @@ function SpaceSwitcher({ collapsed }: { collapsed: boolean }) {
 /** A placeholder card: a title over muted bars where the real content goes. */
 function Card({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
-    <section className={cn("rounded-2xl border bg-card p-5 text-card-foreground shadow-xs", className)}>
+    <section className={cn("rounded-2xl border bg-card p-5 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30", className)}>
       <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
       <div aria-hidden className="mt-4">
         {children}
@@ -240,7 +240,7 @@ export default function DashboardShellDemo() {
       actions={
         <button
           type="button"
-          className="hidden h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground shadow-xs transition-opacity outline-none hover:opacity-90 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:inline-flex"
+          className="hidden h-9 items-center gap-1.5 rounded-lg bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 px-3 text-sm font-medium text-primary-foreground  transition-opacity outline-none hover:opacity-90 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:inline-flex"
         >
           <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
             <path d="M8 3.5v9M3.5 8h9" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />

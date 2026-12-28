@@ -30,7 +30,7 @@ export interface CtaAuroraProps {
 
 // Shine Button's shape and colours without the band of light, so the same size classes fit both.
 const plainButton =
-  "inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 px-5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 /** A link styled as the main button: plain, or a Shine Button with shine. */
 function MainButton({

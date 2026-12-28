@@ -129,7 +129,7 @@ export function HeroPhoto({
                 className={cn(
                   "inline-flex h-12 items-center rounded-full px-6 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px]",
                   above
-                    ? "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50"
+                    ? "bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50"
                     : "bg-white text-black hover:bg-white/85 focus-visible:ring-white/60"
                 )}
               >

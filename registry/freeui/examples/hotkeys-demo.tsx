@@ -83,7 +83,7 @@ export default function HotkeysDemo() {
   ]
 
   return (
-    <section ref={ref} className="w-full max-w-lg overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs">
+    <section ref={ref} className="w-full max-w-lg overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30">
       <header className="flex items-baseline justify-between gap-4 px-5 pt-5 pb-3">
         <h3 className="font-semibold tracking-tight">Drafts to approve</h3>
         <p role="status" className="text-sm text-muted-foreground tabular-nums">
@@ -139,7 +139,7 @@ export default function HotkeysDemo() {
                   aria-keyshortcuts={isApproved ? "U" : "A"}
                   onClick={() => (isApproved ? undo(index) : approve(index))}
                   className={cn(
-                    "relative inline-flex h-8 items-center rounded-lg border bg-background px-3 text-sm font-medium shadow-xs transition-colors hover:bg-muted pointer-coarse:h-11",
+                    "relative inline-flex h-8 items-center rounded-lg border bg-background px-3 text-sm font-medium shadow-xs transition-colors hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 pointer-coarse:h-11",
                     index !== current && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:hidden",
                     focusRing
                   )}

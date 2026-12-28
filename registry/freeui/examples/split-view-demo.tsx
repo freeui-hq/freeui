@@ -70,7 +70,7 @@ const MESSAGES: Message[] = [
 ]
 
 const button =
-  "inline-flex h-9 items-center self-start rounded-lg border bg-background px-3.5 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:h-11"
+  "inline-flex h-9 items-center self-start rounded-lg border bg-background px-3.5 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:h-11"
 
 export default function SplitViewDemo() {
   const [messages, setMessages] = React.useState(MESSAGES)

@@ -156,7 +156,7 @@ export function CashFlowChart({
       data-slot="cash-flow-chart"
       aria-labelledby={headingId}
       className={cn(
-        "@container relative flex min-w-0 flex-col gap-6 rounded-2xl border bg-card p-5 text-card-foreground shadow-xs",
+        "@container relative flex min-w-0 flex-col gap-6 rounded-2xl border bg-card p-5 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30",
         className
       )}
       {...props}

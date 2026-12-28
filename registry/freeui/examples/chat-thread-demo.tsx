@@ -100,7 +100,7 @@ export default function ChatThreadDemo() {
         <button
           type="button"
           onClick={() => play(0)}
-          className="inline-flex h-8 items-center gap-1.5 self-end rounded-full border bg-background px-3 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="inline-flex h-8 items-center gap-1.5 self-end rounded-full border bg-background px-3 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <svg
             viewBox="0 0 16 16"

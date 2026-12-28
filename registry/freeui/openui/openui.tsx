@@ -99,7 +99,7 @@ function useAnswer() {
 
 function Card({ title, className, children }: { title?: string; className?: string; children: React.ReactNode }) {
   return (
-    <section className={cn("rounded-2xl border bg-card p-5 text-card-foreground shadow-xs", className)}>
+    <section className={cn("rounded-2xl border bg-card p-5 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30", className)}>
       {title ? <h2 className="mb-4 text-sm font-medium">{title}</h2> : null}
       {children}
     </section>
@@ -674,7 +674,7 @@ const Suggestions = defineComponent({
             key={index}
             type="button"
             onClick={() => void answer(prompt, { kind: "suggestion" })}
-            className="rounded-full border bg-background px-3.5 py-2 text-left text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="rounded-full border bg-background px-3.5 py-2 text-left text-sm transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {prompt}
           </button>

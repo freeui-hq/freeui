@@ -64,7 +64,7 @@ function LaunchCard({ look }: { look: keyof typeof LOOKS }) {
       style={s.stageStyle}
     >
       <div
-        className={`w-72 shrink-0 scale-50 rounded-2xl border bg-card p-5 text-card-foreground @md:scale-75 @xl:scale-100 ${s.card}`}
+        className={`w-72 shrink-0 scale-50 rounded-2xl border bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 p-5 text-card-foreground @md:scale-75 @xl:scale-100 ${s.card}`}
       >
         <div className="flex items-center gap-2">
           <svg viewBox="0 0 24 24" className={`size-5 ${s.logo}`}>

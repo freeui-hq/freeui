@@ -115,7 +115,7 @@ export function BlogCards({
           {all ? (
             <a
               href={all.href}
-              className="inline-flex h-9 w-fit shrink-0 items-center rounded-full border bg-background px-4 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="inline-flex h-9 w-fit shrink-0 items-center rounded-full border bg-background px-4 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               {all.label}
             </a>

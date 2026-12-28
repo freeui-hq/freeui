@@ -126,7 +126,7 @@ export function HeroPrompt({
               type="submit"
               aria-label={submitLabel}
               disabled={empty}
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-xs transition-[opacity,transform] outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-95 disabled:opacity-40"
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground  transition-[opacity,transform] outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-95 disabled:opacity-40"
             >
               <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
                 <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
@@ -150,7 +150,7 @@ export function HeroPrompt({
               setSent(null)
               textarea.current?.focus()
             }}
-            className="rounded-full border bg-background px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="rounded-full border bg-background px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {suggestion.label}
           </button>

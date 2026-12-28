@@ -64,7 +64,7 @@ function Arrow({ change }: { change: string }) {
 
 export default function SparklineDemo() {
   return (
-    <div className="bg-card text-card-foreground w-full max-w-md rounded-2xl border">
+    <div className="bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 text-card-foreground w-full max-w-md rounded-2xl border">
       <ul className="divide-y">
         {rows.map((row) => (
           <li key={row.label} className="flex items-center gap-4 px-5 py-4">

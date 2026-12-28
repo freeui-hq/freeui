@@ -368,7 +368,7 @@ export function PromptComposer({
           aria-disabled={unavailable || undefined}
           aria-keyshortcuts={streaming ? "Escape" : undefined}
           onClick={() => (streaming ? onStop?.() : send())}
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-xs transition-[background-color,opacity] outline-none not-aria-disabled:hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-disabled:opacity-40"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground transition-[background-color,opacity] outline-none not-aria-disabled:hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-disabled:opacity-40"
         >
           <svg viewBox="0 0 16 16" fill="none" aria-hidden className={cn(SWAP, streaming && "scale-50 opacity-0")}>
             <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />

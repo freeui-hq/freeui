@@ -9,7 +9,7 @@ export default function PressRippleDemo() {
       <PressRipple className={`${button} bg-primary text-primary-foreground`}>
         Publish plan
       </PressRipple>
-      <PressRipple className={`${button} bg-background text-foreground hover:bg-muted border`}>
+      <PressRipple className={`${button} bg-background text-foreground hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 border`}>
         Save draft
       </PressRipple>
       <PressRipple asChild>

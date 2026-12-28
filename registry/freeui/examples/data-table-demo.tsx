@@ -180,7 +180,7 @@ export default function DataTableDemo() {
               setReviewed([...reviewed, ...selected])
               setSelected([])
             }}
-            className="h-7 shrink-0 rounded-md bg-primary px-2.5 font-medium text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="h-7 shrink-0 rounded-md bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 px-2.5 font-medium text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             Mark as reviewed
           </button>

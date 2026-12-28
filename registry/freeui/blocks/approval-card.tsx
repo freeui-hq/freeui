@@ -311,7 +311,7 @@ export function ApprovalCard({
       aria-labelledby={`${id}-title`}
       onKeyDown={handleKeyDown}
       className={cn(
-        "bg-card text-card-foreground @container w-full rounded-2xl border shadow-sm",
+        "bg-card text-card-foreground @container w-full rounded-2xl border shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30",
         className
       )}
       {...props}
@@ -339,7 +339,7 @@ export function ApprovalCard({
           </header>
 
           {body ? (
-            <div className="flex flex-col gap-4 border-t px-5 py-4">
+            <div className="mx-2 flex flex-col gap-4 rounded-xl bg-muted/60 dark:bg-background/50 p-3">
               {details?.length ? (
                 <dl className="flex flex-col gap-2 text-sm">
                   {details.map(({ label, value }) => (
@@ -351,7 +351,7 @@ export function ApprovalCard({
                 </dl>
               ) : null}
               {preview ? (
-                <div className="bg-muted/40 rounded-xl border px-3 py-2.5 text-sm [overflow-wrap:anywhere]">
+                <div className="bg-card rounded-lg border px-3 py-2.5 text-sm [overflow-wrap:anywhere]">
                   {preview}
                 </div>
               ) : null}
@@ -367,7 +367,7 @@ export function ApprovalCard({
             </div>
           ) : null}
 
-          <footer className="flex flex-col gap-3 border-t px-5 py-4">
+          <footer className={cn("flex flex-col gap-3 px-5 pb-5", body && "pt-4")}>
             {offersAlways ? (
               <AnimatedCheckbox
                 label="Always allow this tool"
@@ -421,7 +421,7 @@ export function ApprovalCard({
                     disabled={pending !== null}
                     className={cn(
                       button,
-                      "bg-background hover:bg-muted flex-1 border disabled:opacity-50 @sm:flex-none"
+                      "bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 flex-1 border disabled:opacity-50 @sm:flex-none"
                     )}
                   >
                     {pending === "deny" ? <Spinner /> : null}
@@ -465,7 +465,7 @@ export function ApprovalCard({
                   onClick={openDeny}
                   className={cn(
                     button,
-                    "bg-background hover:bg-muted flex-1 border disabled:opacity-50 @sm:flex-none"
+                    "bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 flex-1 border disabled:opacity-50 @sm:flex-none"
                   )}
                 >
                   Deny
@@ -496,7 +496,7 @@ export function ApprovalCard({
                     }}
                     className={cn(
                       button,
-                      "bg-primary text-primary-foreground flex-1 shadow-xs hover:opacity-90 disabled:opacity-50 @sm:flex-none"
+                      "bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground flex-1  hover:opacity-90 disabled:opacity-50 @sm:flex-none"
                     )}
                   >
                     {pending === "approve" ? <Spinner /> : null}
