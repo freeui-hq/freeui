@@ -36,7 +36,7 @@ export function MonthTotal({ month }: { month: string }) {
     return (
       <Panel title={`Spent in ${name}`}>
         <div>
-          <p className="text-4xl font-semibold tracking-tight">
+          <p className="text-4xl font-medium tracking-tight">
             <NumberTicker value={all} {...tickerMoney} />
           </p>
           <p className="mt-1.5 text-sm text-pretty text-muted-foreground">
@@ -51,7 +51,7 @@ export function MonthTotal({ month }: { month: string }) {
     <Panel title={`${left < 0 ? "Over budget in" : now ? "Left to spend in" : "Left over from"} ${name}`}>
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div>
-          <p className={cn("text-4xl font-semibold tracking-tight", left < 0 && "text-warm")}>
+          <p className={cn("text-4xl font-medium tracking-tight", left < 0 && "text-warm")}>
             <NumberTicker value={Math.abs(left)} {...tickerMoney} />
           </p>
           <p className="mt-1.5 text-sm text-pretty text-muted-foreground">

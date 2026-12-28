@@ -555,7 +555,7 @@ export default function AgentConsolePage() {
       </dialog>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3 md:px-5">
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3 md:px-6">
           <button
             ref={menuButton}
             type="button"

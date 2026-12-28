@@ -346,7 +346,7 @@ export function PlanEditor({
       className={cn("bg-card text-card-foreground w-full rounded-2xl border shadow-sm", className)}
       {...props}
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 pt-5 pb-4 sm:px-6">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 pt-5 pb-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <h2 id={`${uid}title`} className="font-semibold tracking-tight text-pretty">
             {title}
@@ -363,7 +363,7 @@ export function PlanEditor({
         </p>
       </header>
 
-      <div className="border-t px-4 py-4 sm:px-5">
+      <div className="border-t px-4 py-4">
         {total === 0 ? (
           <p className="text-muted-foreground px-1 py-2 text-sm">
             {locked ? "This plan has no steps." : "No steps yet. Add the first one below."}
@@ -401,7 +401,7 @@ export function PlanEditor({
       </div>
 
       {onRun || onRegenerate ? (
-        <footer className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t px-5 py-4 sm:px-6">
+        <footer className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t px-5 py-4">
           {onRun ? (
             <AsyncButton
               onClick={run}

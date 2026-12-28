@@ -39,7 +39,7 @@ export default function PromptComposerDemo() {
         onStop={() => setLast((current) => current && { ...current, reply: "stopped" })}
       />
 
-      <section aria-labelledby={headingId} className="rounded-2xl border bg-muted/40 p-5 text-sm">
+      <section aria-labelledby={headingId} className="rounded-2xl border bg-muted/40 p-4 text-sm">
         <div className="flex items-center justify-between gap-3">
           <h2 id={headingId} className="font-medium">
             Sent

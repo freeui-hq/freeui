@@ -112,7 +112,7 @@ export function StatCards({ stats, currency = "USD", locale = "en-US", className
                 {stat.label}
               </dt>
               {/* On its own line, so the value growing as it rolls moves nothing else. */}
-              <dd className="mt-1.5 text-2xl font-semibold tracking-tight">
+              <dd className="mt-1.5 text-2xl font-medium tracking-tight">
                 <NumberTicker
                   value={stat.value}
                   format={FORMATS[stat.format ?? "currency"](stat.value, currency)}

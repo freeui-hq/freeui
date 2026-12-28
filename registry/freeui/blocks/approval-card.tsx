@@ -318,7 +318,7 @@ export function ApprovalCard({
     >
       {waiting ? (
         <>
-          <header className="flex flex-col gap-2 px-5 pt-5 pb-4 sm:px-6">
+          <header className="flex flex-col gap-2 px-5 pt-5 pb-4">
             <div className="flex items-start justify-between gap-3">
               <h2 id={`${id}-title`} className="font-semibold tracking-tight text-pretty">
                 {title}
@@ -339,7 +339,7 @@ export function ApprovalCard({
           </header>
 
           {body ? (
-            <div className="flex flex-col gap-4 border-t px-5 py-4 sm:px-6">
+            <div className="flex flex-col gap-4 border-t px-5 py-4">
               {details?.length ? (
                 <dl className="flex flex-col gap-2 text-sm">
                   {details.map(({ label, value }) => (
@@ -367,7 +367,7 @@ export function ApprovalCard({
             </div>
           ) : null}
 
-          <footer className="flex flex-col gap-3 border-t px-5 py-4 sm:px-6">
+          <footer className="flex flex-col gap-3 border-t px-5 py-4">
             {offersAlways ? (
               <AnimatedCheckbox
                 label="Always allow this tool"
@@ -511,7 +511,7 @@ export function ApprovalCard({
         <motion.div
           ref={resolvedRef}
           tabIndex={-1}
-          className="flex items-start gap-3 px-5 py-4 outline-none sm:px-6"
+          className="flex items-start gap-3 px-5 py-4 outline-none"
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={

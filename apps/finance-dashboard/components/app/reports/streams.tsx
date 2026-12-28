@@ -212,7 +212,7 @@ function Figure({ term, value, note }: { term: React.ReactNode; value: number; n
   return (
     <div>
       <dt className="text-sm text-muted-foreground">{term}</dt>
-      <dd className="mt-1 flex flex-col gap-x-2.5 text-xl font-semibold tracking-tight @min-[21rem]:text-2xl @4xl:flex-row @4xl:items-baseline @4xl:text-3xl">
+      <dd className="mt-1 flex flex-col gap-x-2.5 text-xl font-medium tracking-tight @min-[21rem]:text-2xl @4xl:flex-row @4xl:items-baseline @4xl:text-3xl">
         <NumberTicker value={value} {...tickerMoney} />
         {note ? <span className="text-sm font-normal tracking-normal text-muted-foreground tabular-nums">{note}</span> : null}
       </dd>

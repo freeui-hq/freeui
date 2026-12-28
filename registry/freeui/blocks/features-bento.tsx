@@ -80,7 +80,7 @@ export function FeaturesBento({
                 from={0}
                 delay={0.2}
                 format={{ style: "unit", unit: "percent" }}
-                className="text-6xl font-semibold tracking-tight"
+                className="text-6xl font-medium tracking-tight"
               />
               <span className="mt-1 text-sm text-muted-foreground">of launches ship on the planned day</span>
             </div>

@@ -11,7 +11,7 @@ export default function NumberTickerDemo() {
     <div className="flex flex-col items-center gap-5">
       <div className="flex flex-col items-center gap-1">
         <p className="text-sm text-muted-foreground">Installs this week</p>
-        <NumberTicker value={value} from={0} className="text-6xl font-semibold tracking-tight" />
+        <NumberTicker value={value} from={0} className="text-6xl font-medium tracking-tight" />
       </div>
       <div className="flex gap-2">
         {[1, 250, 9000].map((step) => (

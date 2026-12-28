@@ -22,7 +22,7 @@ export default function BarChartDemo() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <div>
           <p className="text-sm text-muted-foreground">Saved since June</p>
-          <p className="text-2xl font-semibold tracking-tight tabular-nums">+$11,590</p>
+          <p className="text-2xl font-medium tracking-tight tabular-nums">+$11,590</p>
         </div>
         <p className="text-sm text-muted-foreground">All Halcyon accounts</p>
       </div>

@@ -32,7 +32,7 @@ export function Balance({ account }: { account: Account }) {
   return (
     <Panel title={title} actions={<RangeControl months={months} onChange={setMonths} />}>
       <div>
-        <p className={cn("text-4xl font-semibold tracking-tight", !owes && now < 0 && "text-destructive")}>
+        <p className={cn("text-4xl font-medium tracking-tight", !owes && now < 0 && "text-destructive")}>
           <NumberTicker value={owes ? Math.abs(now) : now} {...tickerMoney} />
         </p>
         <p className="mt-2 text-sm text-muted-foreground">

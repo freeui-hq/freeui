@@ -65,7 +65,7 @@ export function StatsTicker({
           {stats.map((stat, index) => (
             <div key={stat.label} className="flex flex-col border-t pt-6">
               <dt className="mt-4 font-medium">{stat.label}</dt>
-              <dd className="order-first flex items-baseline gap-1 text-5xl font-semibold tracking-tight">
+              <dd className="order-first flex items-baseline gap-1 text-5xl font-medium tracking-tight">
                 <NumberTicker value={stat.value} from={0} delay={0.15 * index} format={stat.format} locales={locales} />
                 {stat.suffix ? <span className="text-3xl text-muted-foreground">{stat.suffix}</span> : null}
               </dd>

@@ -245,7 +245,7 @@ export function AutonomyControl({
       )}
       {...props}
     >
-      <header className="flex flex-col gap-3 px-5 pt-5 pb-4 sm:px-6">
+      <header className="flex flex-col gap-3 px-5 pt-5 pb-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id={`${id}-title`} className="font-semibold tracking-tight text-pretty">
             {title}
@@ -276,7 +276,7 @@ export function AutonomyControl({
             aria-labelledby={group.name ? `${id}-g${index}` : undefined}
           >
             {group.name ? (
-              <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2 sm:px-6">
+              <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2">
                 <h3 id={`${id}-g${index}`} className="text-muted-foreground text-xs font-medium">
                   {group.name}
                 </h3>
@@ -312,7 +312,7 @@ export function AutonomyControl({
                 const level = levelOf(tool)
                 const asking = confirming === tool.id
                 return (
-                  <li key={tool.id} className="border-t px-5 py-3 first:border-t-0 sm:px-6">
+                  <li key={tool.id} className="border-t px-5 py-3 first:border-t-0">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <div className="min-w-0 flex-1 basis-48">
                         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
@@ -393,7 +393,7 @@ export function AutonomyControl({
       </div>
 
       {anyBlocked || footer ? (
-        <footer className="text-muted-foreground border-t px-5 py-3 text-xs text-pretty sm:px-6">
+        <footer className="text-muted-foreground border-t px-5 py-3 text-xs text-pretty">
           {anyBlocked ? (
             <p id={blockedId}>
               Tools marked high risk send, pay, delete or deploy. They always ask first.

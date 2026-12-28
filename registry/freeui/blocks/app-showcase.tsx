@@ -712,7 +712,7 @@ function LockScreen() {
           <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
         </svg>
         <p className="mt-2 text-[0.8125rem] font-medium opacity-85">Thursday, May 14</p>
-        <p className="text-[2.75rem] leading-tight font-semibold tracking-tight tabular-nums">
+        <p className="text-[2.75rem] leading-tight font-medium tracking-tight tabular-nums">
           10:02
         </p>
       </div>

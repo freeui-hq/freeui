@@ -120,7 +120,7 @@ export function PricingToggle({
                 <NumberTicker
                   value={tier.price[period]}
                   format={{ style: "currency", currency, maximumFractionDigits: 0 }}
-                  className="text-5xl font-semibold tracking-tight"
+                  className="text-5xl font-medium tracking-tight"
                 />
                 {tier.unit ? <span className="text-sm text-muted-foreground">{tier.unit}</span> : null}
               </div>

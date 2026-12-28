@@ -35,7 +35,7 @@ export function LeftToSpend({ className }: { className?: string }) {
     <Panel title={`${isPlanned ? "Left to spend" : "Spent"} in ${month}`} className={className}>
       {isPlanned ? (
         <div>
-          <p className={cn("text-3xl font-semibold tracking-tight", left < 0 && "text-destructive")}>
+          <p className={cn("text-3xl font-medium tracking-tight", left < 0 && "text-destructive")}>
             <NumberTicker value={left} {...tickerMoney} />
           </p>
           <p className="mt-1 text-sm text-pretty text-muted-foreground">
@@ -61,7 +61,7 @@ export function LeftToSpend({ className }: { className?: string }) {
         </div>
       ) : (
         <div>
-          <p className="text-3xl font-semibold tracking-tight">
+          <p className="text-3xl font-medium tracking-tight">
             <NumberTicker value={all} {...tickerMoney} />
           </p>
           <p className="mt-1 text-sm text-pretty text-muted-foreground">

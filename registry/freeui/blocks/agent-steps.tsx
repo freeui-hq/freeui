@@ -292,7 +292,7 @@ export function AgentSteps({ steps, title = "Working on it", onRetry, className,
       className={cn("w-full rounded-2xl border bg-card text-card-foreground shadow-sm", className)}
       {...props}
     >
-      <header className="px-5 pt-5 pb-4 sm:px-6">
+      <header className="px-5 pt-5 pb-4">
         <div className="flex items-baseline justify-between gap-4">
           <h2 id={headingId} className="font-semibold tracking-tight text-pretty">
             {title}
@@ -317,7 +317,7 @@ export function AgentSteps({ steps, title = "Working on it", onRetry, className,
         </div>
       </header>
 
-      <ol className="border-t px-5 py-5 sm:px-6">
+      <ol className="border-t px-5 py-5">
         {steps.map((step, index) => (
           <Step key={step.id} step={step} last={index === total - 1} reduce={reduce} onRetry={onRetry} />
         ))}

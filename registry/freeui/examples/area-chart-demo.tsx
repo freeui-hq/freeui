@@ -52,7 +52,7 @@ export default function AreaChartDemo() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
           <div>
             <p className="text-muted-foreground text-sm">Portfolio value</p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight">$57,480</p>
+            <p className="mt-1 text-3xl font-medium tracking-tight">$57,480</p>
           </div>
           <p className="text-muted-foreground text-sm">
             <span className="text-foreground font-medium">+$8,480 (17.3%)</span> more than you put
@@ -69,7 +69,7 @@ export default function AreaChartDemo() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
           <div>
             <p className="text-muted-foreground text-sm">Against last year</p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight">+$17,610</p>
+            <p className="mt-1 text-3xl font-medium tracking-tight">+$17,610</p>
           </div>
           <p className="text-muted-foreground text-sm">December 2026 against December 2025</p>
         </div>
@@ -87,7 +87,7 @@ export default function AreaChartDemo() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
           <div>
             <p className="text-muted-foreground text-sm">Checking balance</p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight">$3,812</p>
+            <p className="mt-1 text-3xl font-medium tracking-tight">$3,812</p>
           </div>
           <p className="text-muted-foreground text-sm">Last 30 days</p>
         </div>

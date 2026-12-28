@@ -13,7 +13,7 @@ export default function OdometerDemo() {
     <div className="flex flex-col items-center gap-5">
       <div className="flex flex-col items-center gap-1">
         <p className="text-sm text-muted-foreground">Tasks closed this quarter</p>
-        <Odometer value={value} className="text-6xl font-semibold tracking-tight" />
+        <Odometer value={value} className="text-6xl font-medium tracking-tight" />
       </div>
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         All time
