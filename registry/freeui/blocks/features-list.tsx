@@ -55,7 +55,7 @@ export function FeaturesList({
     <section data-slot="features-list" className={cn("py-24", className)} {...props}>
       <div className="mx-auto grid max-w-6xl gap-x-6 gap-y-12 px-6 md:grid-cols-12">
         <div className="md:col-span-4">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+          <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
           {description ? <p className="mt-4 text-lg text-pretty text-muted-foreground">{description}</p> : null}
         </div>
         <dl className="grid gap-x-6 gap-y-10 sm:grid-cols-2 md:col-span-8">

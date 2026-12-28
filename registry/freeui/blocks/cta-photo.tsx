@@ -39,7 +39,7 @@ export function CtaPhoto({
   return (
     <section data-slot="cta-photo" className={cn("py-16 sm:py-24", className)} {...props}>
       <div className="mx-auto max-w-6xl px-6">
-        <div className="relative isolate flex min-h-[26rem] items-end overflow-hidden rounded-md text-white sm:min-h-[30rem]">
+        <div className="relative isolate flex min-h-[26rem] items-end overflow-hidden rounded-2xl text-white sm:min-h-[30rem]">
           <Photo photo={photo} className="absolute inset-0 -z-20" />
           <div
             aria-hidden
@@ -47,7 +47,7 @@ export function CtaPhoto({
           />
           <div className="flex w-full flex-col gap-8 p-8 sm:p-12 md:flex-row md:items-end md:justify-between">
             <div className="max-w-xl">
-              <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-5xl">{title}</h2>
+              <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
               {description ? <p className="mt-4 text-lg text-pretty text-white/85">{description}</p> : null}
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-3">

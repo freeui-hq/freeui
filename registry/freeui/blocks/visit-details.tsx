@@ -60,10 +60,10 @@ export function VisitDetails({
   return (
     <section data-slot="visit-details" className={cn("py-16 sm:py-24", className)} {...props}>
       <div className={cn("mx-auto max-w-6xl px-6", photo && "grid gap-10 md:grid-cols-12 md:gap-12")}>
-        {photo ? <Photo photo={photo} className="aspect-[4/3] w-full rounded-md md:col-span-6 md:aspect-auto md:min-h-[28rem]" /> : null}
+        {photo ? <Photo photo={photo} className="aspect-[4/3] w-full rounded-2xl md:col-span-6 md:aspect-auto md:min-h-[28rem]" /> : null}
 
         <div className={cn(photo && "md:col-span-6 md:py-2")}>
-          {title ? <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl">{title}</h2> : null}
+          {title ? <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2> : null}
 
           <div className="mt-8 grid gap-8 sm:grid-cols-2">
             <div>

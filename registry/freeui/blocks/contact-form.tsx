@@ -117,7 +117,7 @@ export function ContactForm({
     <section className="py-24">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[2fr_3fr] lg:gap-16">
         <div className="flex flex-col gap-4">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">
             {title}
           </h2>
           <p className="text-muted-foreground max-w-md text-lg text-pretty">{description}</p>
@@ -163,7 +163,7 @@ export function ContactForm({
                     />
                   </svg>
                 </span>
-                <p className="text-xl font-semibold tracking-tight">
+                <p className="text-xl font-medium tracking-tight">
                   Thanks, {sentTo.name.split(" ")[0] || "there"}.
                 </p>
                 <p className="text-muted-foreground max-w-sm text-pretty">

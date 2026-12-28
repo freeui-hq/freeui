@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 function H2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="font-display text-2xl font-semibold tracking-tight">
+    <h2 id={id} className="font-display text-2xl font-medium tracking-tight">
       {children}
     </h2>
   )
@@ -44,7 +44,7 @@ export default function DocsPage() {
   return (
     <article className="flex max-w-3xl flex-col gap-14">
       <header className="flex flex-col gap-4">
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Getting started</h1>
+        <h1 className="font-display text-4xl font-medium tracking-[-0.035em] sm:text-5xl">Getting started</h1>
         <p className="text-lg text-muted-foreground">
           FreeUI is a library of animated React components and whole page blocks. All of it is free and MIT
           licensed: no paid tier, no license key, no account.

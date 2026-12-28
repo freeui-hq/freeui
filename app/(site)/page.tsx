@@ -4,20 +4,21 @@ import { CodeBlock } from "@/components/site/code-block"
 import { CopyPromptButton } from "@/components/site/copy-prompt-button"
 import { AiPanel } from "@/components/site/home/ai-panel"
 import { HeroPrice } from "@/components/site/home/hero-price"
-import { showcaseSets, showcaseTemplates, templateShot } from "@/components/site/home/showcase"
+import { SceneStage } from "@/components/site/home/scene-stage"
+import { showcaseSets, showcaseTemplates } from "@/components/site/home/showcase"
+import { TemplateStage } from "@/components/site/home/template-stage"
 import { Wall } from "@/components/site/home/wall"
 import { registryItemUrl, siteConfig } from "@/config/site"
 import { llmsIndex } from "@/lib/llms"
 import { sitePrompt } from "@/lib/prompt"
-import { portraitOf } from "@/lib/scenes/looks"
+import { cn } from "@/lib/utils"
+import { heroPhotos, tilePhotos } from "@/lib/scenes/looks"
 import { getEntries, getEntry } from "@/registry/catalog"
 import { icons } from "@/registry/icons"
 import { photoPath, photoSets } from "@/registry/photos"
-import { GridBackground } from "@/registry/freeui/ui/grid-background"
 
-// The page's buttons are plain: the one decoration on it is the grid behind the hero.
 const primaryButton =
-  "inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 const textLink =
   "rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -79,17 +80,26 @@ const structuredData = {
   ],
 }
 
+const heading = "font-display font-medium tracking-[-0.045em] leading-[1.05] text-balance"
+
+const BACKDROPS = [
+  photoPath("glass-forms", "ribbon"),
+  photoPath("desert-modern", "house"),
+  photoPath("alpine", "peaks"),
+  photoPath("paper-craft", "landscape"),
+  photoPath("upland", "ridge"),
+  photoPath("pine-cabins", "forest"),
+]
+
+/** The title and what follows it read as one paragraph, the second half quieter. */
 function SectionHeading({ title, href, link, children }: { title: string; href: string; link: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-      <div className="flex flex-col gap-4">
-        <h2 className="font-display text-4xl font-semibold tracking-tight text-balance">{title}</h2>
-        <p className="max-w-xl text-lg text-pretty text-muted-foreground">{children}</p>
+      <div className={cn(heading, "max-w-3xl text-3xl sm:text-4xl")}>
+        <h2>{title}</h2>
+        <p className="text-muted-foreground">{children}</p>
       </div>
-      <Link
-        href={href}
-        className="inline-flex h-11 w-fit shrink-0 items-center rounded-full border bg-background px-5 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      >
+      <Link href={href} className={cn(textLink, "shrink-0 text-sm")}>
         {link}
       </Link>
     </div>
@@ -147,114 +157,70 @@ export default async function HomePage() {
       />
 
       {/* ─── Hero ─────────────────────────────────────────────────────── */}
-      <section className="relative isolate border-b">
-        <GridBackground fade="top" size={56} />
-        <div className="mx-auto max-w-7xl px-4 pt-14 pb-20 sm:px-6 lg:pt-16">
-          <div className="grid gap-x-16 gap-y-7 lg:grid-cols-[1.25fr_1fr] lg:items-end">
-            <h1 className="font-display text-6xl leading-none font-semibold tracking-tight sm:text-7xl">
-              Premium UI,{" "}
-              <br />
-              priced at <HeroPrice />.
-            </h1>
-            <div className="flex flex-col gap-6">
-              <p className="max-w-lg text-lg text-pretty text-muted-foreground">
-                Animated components, page blocks, whole sites and the photos to fill them, for React and Tailwind CSS.
-                MIT licensed. No account, no paid tier.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Link href="/components" className={primaryButton}>
-                  Browse components
-                </Link>
-                <CopyPromptButton prompt={sitePrompt} label="Copy prompt for your AI" className="h-11 px-5" />
-              </div>
-            </div>
+      <section>
+        <div className="mx-auto flex max-w-7xl flex-col items-center px-4 pt-20 pb-14 text-center sm:px-6 sm:pt-24">
+          <h1 className={cn(heading, "text-5xl sm:text-6xl")}>
+            Premium UI, priced at <HeroPrice />.
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
+            Animated components, page blocks and whole sites for React and Tailwind CSS. One command, and the code is yours.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+            <Link href="/components" className={primaryButton}>
+              Browse components
+            </Link>
+            <CopyPromptButton prompt={sitePrompt} label="Copy prompt for your AI" className="h-10 border-transparent bg-muted px-5 hover:bg-accent" />
           </div>
-          <div className="mt-12 lg:mt-14">
-            <Wall />
-          </div>
-          <p className="mt-8 text-sm text-muted-foreground">
-            These are a few of them. There are{" "}
+        </div>
+        <div className="mx-auto max-w-[92rem] px-4 sm:px-6">
+          <Wall />
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            All of it works: drag, press, type. There are{" "}
             <Link href="/components" className={textLink}>{components.length} components</Link>,{" "}
             <Link href="/motion" className={textLink}>{motion.length} motion pieces</Link>,{" "}
             <Link href="/blocks" className={textLink}>{blocks.length} blocks</Link> and{" "}
-            <Link href="/icons" className={textLink}>{icons.length} icons</Link> so far.
+            <Link href="/icons" className={textLink}>{icons.length} icons</Link>.
           </p>
         </div>
       </section>
 
       {/* ─── Templates ────────────────────────────────────────────────── */}
-      <section className="border-b">
-        <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-24 sm:px-6">
-          <SectionHeading title="Or start with the whole site." href="/templates" link={`See all ${templates.length} templates`}>
-            One command writes every page into your app, made of the same blocks. Then change the words.
-          </SectionHeading>
-          <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {showcaseTemplates.map((name, index) => {
-              const entry = getEntry(name)!
-              return (
-                <li key={name} className={index > 2 ? "max-sm:hidden" : undefined}>
-                  <Link href={`/templates/${name}`} className="group flex flex-col gap-3 rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                    <span className="overflow-hidden rounded-2xl border bg-card transition-shadow group-hover:shadow-md">
-                      {/* The hidden one of the two is lazy, so it is never downloaded. */}
-                      {[false, true].map((dark) => (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          key={String(dark)}
-                          src={templateShot(name, dark)}
-                          alt=""
-                          width={960}
-                          height={600}
-                          loading="lazy"
-                          className={dark ? "hidden h-auto w-full dark:block" : "h-auto w-full dark:hidden"}
-                        />
-                      ))}
-                    </span>
-                    <span className="font-medium">{entry.title}</span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+      <section className="mx-auto flex max-w-7xl flex-col gap-10 px-4 pt-32 sm:px-6">
+        <SectionHeading title="Or start with the whole site." href="/templates" link={`All ${templates.length} templates`}>
+          One command writes every page into your app.
+        </SectionHeading>
+        <TemplateStage
+          templates={showcaseTemplates.map((name, i) => ({ name, title: getEntry(name)!.title, backdrop: BACKDROPS[i]! }))}
+        />
       </section>
 
       {/* ─── Scenes ───────────────────────────────────────────────────── */}
-      <section className="border-b">
-        <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-24 sm:px-6">
-          <SectionHeading title="And photos that are not grey boxes." href="/scenes/hero-builder" link="Open the Hero Builder">
-            Scenes is {photoSets.length} sets of AI-generated photos, free under CC0, for any stack. Pick one, set the type and
-            copy the first screen as code.
-          </SectionHeading>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {showcaseSets.map((id) => {
-              const set = photoSets.find((one) => one.id === id)!
-              const portrait = portraitOf(set)!
-              return (
-                <li key={id}>
-                  <Link href={`/scenes/${id}`} className="group flex flex-col gap-2 rounded-2xl text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-                    <span className="overflow-hidden rounded-2xl bg-muted">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={photoPath(id, portrait.id)}
-                        alt={portrait.alt}
-                        loading="lazy"
-                        className="aspect-9/16 w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                      />
-                    </span>
-                    <span className="font-medium">{set.title}</span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+      <section className="mx-auto flex max-w-7xl flex-col gap-10 px-4 pt-32 sm:px-6">
+        <SectionHeading title="Photos that come as a set." href="/scenes/hero-builder" link="Open the Hero Builder">
+          {photoSets.length} AI-made sets, free under CC0.
+        </SectionHeading>
+        <SceneStage
+          scenes={showcaseSets.map((id) => {
+            const set = photoSets.find((one) => one.id === id)!
+            const first = heroPhotos(set).find((photo) => photo.night)!
+            return {
+              id,
+              title: set.title,
+              photos: set.photos.length,
+              alt: first.alt,
+              day: photoPath(id, first.id),
+              night: photoPath(id, first.id, true),
+              swatch: photoPath(id, tilePhotos(set)[0]!.id),
+            }
+          })}
+        />
       </section>
 
       {/* ─── AI-native ────────────────────────────────────────────────── */}
-      <section className="border-b">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
+      <section>
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 pt-32 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
           <div className="flex flex-col gap-4">
-            <h2 className="font-display text-4xl font-semibold tracking-tight text-balance">
+            <h2 className={cn(heading, "max-w-xl text-3xl sm:text-4xl")}>
               Install it yourself, or let your agent do it.
             </h2>
             <p className="max-w-md text-lg text-muted-foreground">
@@ -271,14 +237,14 @@ export default async function HomePage() {
 
       {/* ─── Principles ───────────────────────────────────────────────── */}
       <section>
-        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
-          <h2 className="max-w-xl font-display text-4xl font-semibold tracking-tight text-balance">
+        <div className="mx-auto max-w-7xl px-4 py-32 sm:px-6">
+          <h2 className={cn(heading, "max-w-xl text-3xl sm:text-4xl")}>
             Free is the whole plan, not the trial.
           </h2>
           <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {PRINCIPLES.map((principle) => (
-              <div key={principle.title} className="flex flex-col gap-2 border-t pt-6">
-                <h3 className="font-semibold">{principle.title}</h3>
+              <div key={principle.title} className="flex flex-col gap-2">
+                <h3 className="font-medium">{principle.title}</h3>
                 <p className="text-sm leading-6 text-muted-foreground">{principle.body}</p>
               </div>
             ))}
@@ -291,7 +257,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
           <div className="flex flex-col gap-10 border-t pt-12 md:flex-row md:items-end md:justify-between">
             <div className="max-w-3xl">
-              <h2 className="font-display text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+              <h2 className={cn(heading, "max-w-xl text-3xl sm:text-4xl")}>
                 Start with one block, or a whole site.
               </h2>
               <p className="mt-4 max-w-xl text-lg text-pretty text-muted-foreground">

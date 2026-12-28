@@ -143,7 +143,7 @@ export function ComparisonTable({
   return (
     <section data-slot="comparison-table" aria-labelledby={headingId} className={cn("py-24", className)}>
       <div className="mx-auto max-w-6xl px-6">
-        <h2 id={headingId} className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+        <h2 id={headingId} className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">
           {title}
         </h2>
         {description ? <p className="mt-4 max-w-2xl text-lg text-pretty text-muted-foreground">{description}</p> : null}

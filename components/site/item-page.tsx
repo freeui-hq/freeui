@@ -15,7 +15,7 @@ import { getEntries, getEntry, kinds, type RegistryEntry } from "@/registry/cata
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="flex flex-col gap-4">
-      <h2 className="font-display text-2xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="font-display text-2xl font-medium tracking-tight">{title}</h2>
       {children}
     </section>
   )
@@ -86,7 +86,7 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
           </span>
           {category}
         </p>
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{entry.title}</h1>
+        <h1 className="font-display text-4xl font-medium tracking-[-0.035em] sm:text-5xl">{entry.title}</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">{entry.description}</p>
         <div className="flex flex-wrap gap-2 pt-1">
           <CopyPromptButton prompt={promptFor(entry, sources.join("\n"))} />

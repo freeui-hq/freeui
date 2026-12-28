@@ -88,7 +88,7 @@ export function HeroShowcase({
           align === "start" ? "max-w-6xl items-start px-6" : "max-w-3xl items-center px-6 text-center"
         )}
       >
-        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">{title}</h1>
+        <h1 className="max-w-3xl text-4xl font-medium tracking-[-0.035em] text-balance sm:text-6xl">{title}</h1>
         <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{description}</p>
         <div className={cn("mt-10 flex flex-wrap items-center gap-3", align === "center" && "justify-center")}>
           {shine ? (

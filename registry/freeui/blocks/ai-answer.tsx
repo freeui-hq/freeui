@@ -212,7 +212,7 @@ export function AiAnswer({
       <h2
         ref={headingRef}
         tabIndex={-1}
-        className="text-2xl font-semibold tracking-tight text-balance outline-none sm:text-3xl"
+        className="text-2xl font-medium tracking-[-0.035em] text-balance outline-none sm:text-3xl"
       >
         {question}
       </h2>

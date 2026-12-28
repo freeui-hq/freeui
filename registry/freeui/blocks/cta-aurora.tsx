@@ -108,7 +108,7 @@ export function CtaAurora({
         )}
       >
         {aurora ? <AuroraBackground intensity={0.5} /> : null}
-        <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{title}</h2>
+        <h2 className="max-w-2xl text-3xl font-medium tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
         <p className="mt-4 max-w-xl text-lg text-muted-foreground">{description}</p>
         {actions?.length ? (
           <EqualActions actions={actions} shine={shine} />

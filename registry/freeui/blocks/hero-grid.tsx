@@ -90,7 +90,7 @@ export function HeroGrid({
           as="h1"
           trigger="mount"
           delay={0.1}
-          className="mt-8 text-4xl font-semibold tracking-tight text-balance sm:text-6xl"
+          className="mt-8 text-4xl font-medium tracking-[-0.035em] text-balance sm:text-6xl"
         >
           {title}
         </TextReveal>
@@ -125,9 +125,9 @@ export function HeroGrid({
                 {people.map((person, index) => (
                   <span
                     key={person.name}
-                    className="relative grid size-8 place-items-center overflow-hidden rounded-full text-xs font-semibold text-foreground ring-2 ring-background"
+                    className="relative grid size-8 place-items-center overflow-hidden rounded-full text-xs font-semibold text-black/80 ring-2 ring-background"
                     style={{
-                      background: `oklch(from var(--primary) calc(l + 0.24) calc(c * 0.4) calc(h + ${HUES[index % HUES.length]}))`,
+                      background: `oklch(from var(--primary) 0.83 calc(c * 0.4) calc(h + ${HUES[index % HUES.length]}))`,
                     }}
                   >
                     {initials(person.name)}

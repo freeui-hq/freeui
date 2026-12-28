@@ -166,7 +166,7 @@ const Preview = React.memo(function Preview() {
     <div data-theme-preview className="grid grid-cols-1 gap-4 rounded-2xl border bg-background p-4 text-foreground @xl:grid-cols-2 sm:p-6">
       <div className="flex flex-col gap-3 px-1 pt-2 pb-4 @xl:col-span-2">
         {/* A heading in the page's own outline would sit above the page's h2, so this one is marked instead. */}
-        <p data-heading className="text-3xl font-semibold tracking-tight text-balance @xl:text-4xl">
+        <p data-heading className="text-3xl font-medium tracking-[-0.035em] text-balance @xl:text-4xl">
           Every launch on one timeline
         </p>
         <p className="max-w-xl leading-7 text-muted-foreground">
@@ -179,7 +179,7 @@ const Preview = React.memo(function Preview() {
           <p className="font-medium">Team</p>
           <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-foreground">Most popular</span>
         </div>
-        <p className="mt-3 text-3xl font-semibold tracking-tight">
+        <p className="mt-3 text-3xl font-medium tracking-[-0.035em]">
           {billing === "yearly" ? "$10" : "$12"}
           <span className="text-sm font-normal text-muted-foreground"> per seat a month</span>
         </p>
@@ -403,7 +403,7 @@ export function ThemeBuilder() {
 
         <section aria-labelledby="theme-css" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="theme-css" className="font-display text-2xl font-semibold tracking-tight">
+            <h2 id="theme-css" className="font-display text-2xl font-medium tracking-tight">
               Your theme
             </h2>
             <CopyButton value={css} label="Copy CSS" copiedLabel="CSS copied" className="border" />
@@ -427,7 +427,7 @@ export function ThemeBuilder() {
         </section>
 
         <section aria-labelledby="theme-fonts" className="flex flex-col gap-4">
-          <h2 id="theme-fonts" className="font-display text-2xl font-semibold tracking-tight">
+          <h2 id="theme-fonts" className="font-display text-2xl font-medium tracking-tight">
             Your fonts
           </h2>
           {code ? (

@@ -1,6 +1,10 @@
+import { Bricolage_Grotesque } from "next/font/google"
 import { FooterColumns, type FooterColumn } from "@/registry/freeui/blocks/footer-columns"
 import { HeroStatement } from "@/registry/freeui/blocks/hero-statement"
 import { NavbarFloating } from "@/registry/freeui/blocks/navbar-floating"
+
+/** The site's typeface. Change it here, or take it out to use your app's own. */
+const sans = Bricolage_Grotesque({ subsets: ["latin"], preload: false })
 
 const NAVIGATION = [
   { label: "Speakers", href: "/#speakers" },
@@ -32,7 +36,7 @@ const FOOTER: FooterColumn[] = [
 /** The not-found page for the event template: the same navigation and footer, and one sentence as large as the name. */
 export default function NotFound() {
   return (
-    <>
+    <div className={`${sans.className} contents`}>
       <NavbarFloating
         brand={{ label: "Kite Launch Summit", href: "/" }}
         links={NAVIGATION}
@@ -55,6 +59,6 @@ export default function NotFound() {
         tagline="Two days on planning launches that land. May 13 and 14, 2027, at the Ropeworks in Wrenhaven."
         columns={FOOTER}
       />
-    </>
+    </div>
   )
 }

@@ -20,7 +20,7 @@ export default function MotionPage() {
   return (
     <div className="flex flex-col gap-14">
       <header className="flex max-w-2xl flex-col gap-3">
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Motion</h1>
+        <h1 className="font-display text-4xl font-medium tracking-[-0.035em] sm:text-5xl">Motion</h1>
         <p className="text-lg text-muted-foreground">
           {entries.length} pieces whose job is to move: wrap your own content in them, or drop them in as the moving
           part. Each one respects reduced motion. They share one{" "}

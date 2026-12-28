@@ -12,7 +12,7 @@ test("a set's page opens the builder on that set", async ({ page }) => {
   await page.goto("/scenes/night-city")
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Night city")
   await page.getByRole("link", { name: "Open in Hero Builder" }).click()
-  await expect(page).toHaveURL(/hero-builder\?set=night-city/)
+  await expect(page).toHaveURL(/\/scenes\/hero-builder/)
   const preview = page.frameLocator('iframe[title="Hero preview"]')
   await expect(preview.getByRole("heading", { level: 1 })).toHaveText("The city after the last train")
 })

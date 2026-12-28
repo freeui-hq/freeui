@@ -45,11 +45,11 @@ export function NotFoundScramble({
           delay={0.4}
           speed={140}
           glyphs="0123456789"
-          className="text-[clamp(6rem,22vw,10rem)] leading-none font-semibold tracking-tighter tabular-nums"
+          className="text-[clamp(6rem,22vw,10rem)] leading-none font-medium tracking-[-0.035em]er tabular-nums"
         >
           {code}
         </ScrambleText>
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{title}</h1>
+        <h1 className="mt-6 text-2xl font-medium tracking-[-0.035em] text-balance sm:text-3xl">{title}</h1>
         <p className="mt-4 text-lg text-pretty text-muted-foreground">{description}</p>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">

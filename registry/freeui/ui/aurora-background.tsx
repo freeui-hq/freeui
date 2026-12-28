@@ -11,10 +11,13 @@ export interface AuroraBackgroundProps extends React.ComponentProps<"div"> {
   speed?: number
 }
 
+// The less colour the theme's primary has, the fainter the light: a black or white primary at full
+// strength is a grey cloud that hides the text in front of it.
+const FAINT = "clamp(0.2, c * 6, 1)"
 const DEFAULT_COLORS = [
-  "var(--primary)",
-  "oklch(from var(--primary) calc(l + 0.1) c calc(h + 55))",
-  "oklch(from var(--primary) calc(l + 0.14) calc(c * 0.8) calc(h - 60))",
+  `oklch(from var(--primary) l c h / ${FAINT})`,
+  `oklch(from var(--primary) calc(l + 0.1) c calc(h + 55) / ${FAINT})`,
+  `oklch(from var(--primary) calc(l + 0.14) calc(c * 0.8) calc(h - 60) / ${FAINT})`,
 ] as const
 
 const css = `@keyframes fui-aurora-1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(18%,12%,0) scale(1.2)}}@keyframes fui-aurora-2{0%,100%{transform:translate3d(0,0,0) scale(1.1)}50%{transform:translate3d(-16%,10%,0) scale(0.9)}}@keyframes fui-aurora-3{0%,100%{transform:translate3d(0,0,0) scale(0.95)}50%{transform:translate3d(10%,-14%,0) scale(1.15)}}[data-fui-aurora]>span{animation:var(--fui-name) var(--fui-speed) ease-in-out infinite}@media (prefers-reduced-motion:reduce){[data-fui-aurora]>span{animation:none}}`

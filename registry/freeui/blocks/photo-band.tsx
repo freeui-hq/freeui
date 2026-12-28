@@ -38,7 +38,7 @@ export function PhotoBand({
       <figure
         className={cn(
           "relative isolate aspect-[4/3] overflow-hidden sm:aspect-[21/9]",
-          contained && "rounded-md"
+          contained && "rounded-2xl"
         )}
       >
         {parallax ? (

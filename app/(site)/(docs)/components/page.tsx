@@ -17,7 +17,7 @@ export default function ComponentsPage() {
     <div className="flex flex-col gap-14">
       <header className="flex max-w-2xl flex-col gap-3">
         <LibraryTabs current="/components" />
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Components</h1>
+        <h1 className="font-display text-4xl font-medium tracking-[-0.035em] sm:text-5xl">Components</h1>
         <p className="text-lg text-muted-foreground">
           {entries.length} small, reusable pieces. Every preview is live: hover, click and copy them here,
           then install the source into your project. Scroll effects, moving text and backgrounds are in{" "}

@@ -1,3 +1,4 @@
+import { Instrument_Sans } from "next/font/google"
 import { FaqAccordion } from "@/registry/freeui/blocks/faq-accordion"
 import { FooterColumns } from "@/registry/freeui/blocks/footer-columns"
 import { HeroEditorial } from "@/registry/freeui/blocks/hero-editorial"
@@ -7,6 +8,9 @@ import { PhotoBand } from "@/registry/freeui/blocks/photo-band"
 import { PhotoCards } from "@/registry/freeui/blocks/photo-cards"
 import { ProcessTiles } from "@/registry/freeui/blocks/process-tiles"
 import { VisitDetails } from "@/registry/freeui/blocks/visit-details"
+
+/** The site's typeface. Change it here, or take it out to use your app's own. */
+const sans = Instrument_Sans({ subsets: ["latin"], preload: false })
 
 export const metadata = {
   title: "Alder Row, five brick houses in Walthamstow",
@@ -18,7 +22,7 @@ const VIEWING = { label: "Book a viewing", href: "#viewing" }
 
 export default function HomesPage() {
   return (
-    <>
+    <div className={`${sans.className} contents`}>
       <NavbarPlain
         brand={{ label: "Alder Row", href: "/" }}
         links={[
@@ -161,6 +165,6 @@ export default function HomesPage() {
         ]}
         legal="© Alder Row. Pictures show No. 3 and are a guide only."
       />
-    </>
+    </div>
   )
 }

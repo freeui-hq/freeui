@@ -41,7 +41,7 @@ export function CtaPlain({
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex flex-col gap-10 border-t pt-10 sm:pt-12 md:flex-row md:items-end md:justify-between">
           <div className="max-w-3xl">
-            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{title}</h2>
+            <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
             {description ? (
               <p className="mt-4 max-w-xl text-lg text-pretty text-muted-foreground">{description}</p>
             ) : null}

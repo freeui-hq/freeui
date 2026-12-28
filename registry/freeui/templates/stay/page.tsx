@@ -1,3 +1,4 @@
+import { Hanken_Grotesk } from "next/font/google"
 import { CtaPhoto } from "@/registry/freeui/blocks/cta-photo"
 import { FaqAccordion } from "@/registry/freeui/blocks/faq-accordion"
 import { FooterColumns } from "@/registry/freeui/blocks/footer-columns"
@@ -6,6 +7,9 @@ import { ImageSplit } from "@/registry/freeui/blocks/image-split"
 import { NavbarPlain } from "@/registry/freeui/blocks/navbar-plain"
 import { PhotoBand } from "@/registry/freeui/blocks/photo-band"
 import { PhotoCards } from "@/registry/freeui/blocks/photo-cards"
+
+/** The site's typeface. Change it here, or take it out to use your app's own. */
+const sans = Hanken_Grotesk({ subsets: ["latin"], preload: false })
 
 export const metadata = {
   title: "Hollow Pines, six cabins on Lake Vesi",
@@ -17,7 +21,7 @@ const BOOK = { label: "Check dates", href: "#book" }
 
 export default function StayPage() {
   return (
-    <>
+    <div className={`${sans.className} contents`}>
       <NavbarPlain
         brand={{ label: "Hollow Pines", href: "/" }}
         links={[
@@ -31,6 +35,8 @@ export default function StayPage() {
       />
       <main>
         <HeroPhoto
+          words="above"
+          align="center"
           photo={{
             src: `${SCENES}/cabin-by-the-lake.webp`,
             night: `${SCENES}/cabin-by-the-lake-night.webp`,
@@ -71,6 +77,7 @@ export default function StayPage() {
         />
         <ImageSplit
           id="lake"
+          layout="columns"
           className="scroll-mt-16"
           rows={[
             {
@@ -148,6 +155,6 @@ export default function StayPage() {
         ]}
         legal="© Hollow Pines"
       />
-    </>
+    </div>
   )
 }

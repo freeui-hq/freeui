@@ -100,7 +100,7 @@ export default async function MotionGuidePage() {
   return (
     <article className="flex flex-col gap-14">
       <header className="flex flex-col gap-4">
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">How FreeUI moves</h1>
+        <h1 className="font-display text-4xl font-medium tracking-[-0.035em] sm:text-5xl">How FreeUI moves</h1>
         <p className="max-w-2xl leading-7 text-muted-foreground">
           FreeUI animates with one motion language: one entrance curve, one range of durations, one spring and one
           rule for reduced motion. That is why a button, a background and a page of blocks feel like one product. Try
@@ -116,7 +116,7 @@ export default async function MotionGuidePage() {
 
       <section aria-labelledby="tokens" className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h2 id="tokens" className="font-display text-2xl font-semibold tracking-tight">
+          <h2 id="tokens" className="font-display text-2xl font-medium tracking-tight">
             The tokens
           </h2>
           <p className="max-w-2xl leading-7 text-muted-foreground">Every FreeUI item moves by these four.</p>
@@ -144,7 +144,7 @@ export default async function MotionGuidePage() {
 
       <section aria-labelledby="pages" className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h2 id="pages" className="font-display text-2xl font-semibold tracking-tight">
+          <h2 id="pages" className="font-display text-2xl font-medium tracking-tight">
             Between pages
           </h2>
           <p className="max-w-2xl leading-7 text-muted-foreground">

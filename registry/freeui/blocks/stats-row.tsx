@@ -40,7 +40,7 @@ export function StatsRow({
       <div className="mx-auto max-w-6xl px-6">
         {title ? (
           <div className="mb-12 max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+            <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
             {description ? <p className="mt-4 text-lg text-pretty text-muted-foreground">{description}</p> : null}
           </div>
         ) : null}
@@ -51,7 +51,7 @@ export function StatsRow({
           {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col border-t py-6">
               <dt className="mt-3 font-medium text-pretty">{stat.label}</dt>
-              <dd className="order-first text-5xl font-medium tracking-tight tabular-nums">{stat.value}</dd>
+              <dd className="order-first text-5xl font-medium tracking-[-0.035em] tabular-nums">{stat.value}</dd>
               {stat.source ? <dd className="mt-1 text-sm text-pretty text-muted-foreground">{stat.source}</dd> : null}
             </div>
           ))}

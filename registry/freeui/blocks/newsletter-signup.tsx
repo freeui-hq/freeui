@@ -93,7 +93,7 @@ export function NewsletterSignup({
         )}
       >
         <div>
-          <h2 id={headingId} className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          <h2 id={headingId} className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">
             {title}
           </h2>
           <p className="mt-4 max-w-xl text-lg text-pretty text-muted-foreground">{description}</p>

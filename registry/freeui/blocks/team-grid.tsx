@@ -54,7 +54,7 @@ export function TeamGrid({
     <section className="py-24">
       <div className="mx-auto max-w-6xl px-6">
         <div className="max-w-2xl">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+          <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
           <p className="mt-4 text-lg text-pretty text-muted-foreground">{description}</p>
         </div>
 
@@ -63,9 +63,9 @@ export function TeamGrid({
             <li key={member.name} className="flex flex-col">
               <span
                 aria-hidden
-                className="relative grid size-16 place-items-center overflow-hidden rounded-full text-lg font-semibold text-foreground"
+                className="relative grid size-16 place-items-center overflow-hidden rounded-full text-lg font-medium text-black/80"
                 style={{
-                  background: `oklch(from var(--primary) calc(l + 0.26) calc(c * 0.38) calc(h + ${(index * 47) % 360}))`,
+                  background: `oklch(from var(--primary) 0.83 calc(c * 0.4) calc(h + ${(index * 47) % 360}))`,
                 }}
               >
                 {initials(member.name)}

@@ -73,7 +73,7 @@ export function TestimonialsWall({
     <section className="py-24">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+          <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
           <p className="mt-4 text-lg text-muted-foreground">{description}</p>
         </div>
         <div className="mt-12 grid h-144 gap-4 overflow-hidden md:grid-cols-2 lg:grid-cols-3">
