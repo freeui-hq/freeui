@@ -29,6 +29,10 @@ Icons are Lucide's shapes (https://lucide.dev) with motion of our own. Add one t
 - **Draw-ins** animate `pathLength` up to 1.05 rather than 1, with `pathSpacing: 2`: browsers measure curves a little short, so a dash of exactly 1 can stop before the end, and a short gap lets the next dash show as a dot at the far end.
 - **The notice travels with the file.** Every icon carries Lucide's ISC notice in a comment at the top, and icons Lucide lists as derived from Feather also carry Feather's MIT notice. `pnpm registry:build` checks both. This is the one place FreeUI reuses another library's work, because Lucide's licence allows it and shadcn/ui projects already use these shapes.
 
+## Change what models can answer with
+
+`registry/freeui/openui/openui.tsx` holds the pieces of [FreeUI for OpenUI](https://freeui.dev/docs/openui). What a model must know goes in a piece's `description`: notes on its props never reach the prompt. Make a prop optional when you can, because OpenUI drops the whole piece when a required one is wrong. Use a new piece in `lib/openui-answers.ts`, which the page and `tests/openui.spec.ts` play. Then `pnpm openui:eval <model>` asks a real model; it needs an apimart key and costs money.
+
 ## The quality bar
 
 **One self-contained file.** Import only from `react`, `motion/react`, `@/lib/utils` and other FreeUI items through `@/registry/freeui/ui/...`. No relative imports: they break after `shadcn add`. Keep keyframes inside the file (see `marquee.tsx`: a React 19 `<style href precedence>` tag is hoisted and de-duplicated).

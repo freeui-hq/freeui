@@ -26,6 +26,7 @@ function sections(): SidebarSection[] {
         { href: "/themes", label: "Themes" },
         { href: "/scenes", label: "Scenes: photos and heroes" },
         { href: "/docs/motion", label: "How FreeUI moves" },
+        { href: "/docs/openui", label: "FreeUI for OpenUI" },
       ],
     },
     {

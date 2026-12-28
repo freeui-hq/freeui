@@ -43,6 +43,7 @@
     "node_modules",
     "public",
     "apps",
-    "__registry__/templates"
+    "__registry__/templates",
+    "__registry__/openui"
   ]
 }

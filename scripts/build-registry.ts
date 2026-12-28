@@ -270,6 +270,54 @@ function iconItems() {
   ]
 }
 
+const OPENUI = "registry/freeui/openui/openui.tsx"
+
+/**
+ * FreeUI for OpenUI: the pieces a model may answer with, and the prompt that describes them. The
+ * prompt is written out here, as text, because servers cannot import the pieces themselves.
+ */
+async function openuiItem(names: Set<string>) {
+  const source = await readFile(path.join(ROOT, OPENUI), "utf8")
+  const uses = importsOf(source).flatMap(
+    (specifier) => specifier.match(/^@\/registry\/freeui\/(?:ui|blocks)\/([a-z0-9-]+)$/)?.[1] ?? []
+  )
+  const unknown = uses.filter((name) => !names.has(name))
+  if (unknown.length) throw new Error(`${OPENUI} imports unknown items: ${unknown.join(", ")}`)
+
+  const { openuiLibrary, promptOptions } = await import("../registry/freeui/openui/openui")
+  const folder = "__registry__/openui"
+  await mkdir(path.join(ROOT, folder), { recursive: true })
+  // Blocks install to components/, as they do for templates.
+  await writeFile(
+    path.join(ROOT, folder, "openui.tsx"),
+    source.replaceAll("@/registry/freeui/blocks/", "@/registry/freeui/components/")
+  )
+  await writeFile(
+    path.join(ROOT, folder, "openui-prompt.ts"),
+    [
+      "/** The system prompt for components/openui.tsx, written from it. Add your product's own rules after it. */",
+      `export const openuiPrompt = ${JSON.stringify(openuiLibrary.prompt(promptOptions).trim().split("\n"), null, 2)}.join("\\n")`,
+      "",
+    ].join("\n")
+  )
+  return {
+    name: "openui",
+    // Not a block: it has no preview page of its own. Its docs page shows it.
+    type: "registry:component",
+    title: "FreeUI for OpenUI",
+    description: "Answers from a language model, drawn in FreeUI as they stream: charts, tables, forms, plans and approvals.",
+    author: "FreeUI contributors",
+    dependencies: ["@openuidev/react-lang@^1.4.2", "zod"],
+    registryDependencies: uses.map(itemUrl),
+    files: [
+      { path: `${folder}/openui.tsx`, type: "registry:component" },
+      { path: `${folder}/openui-prompt.ts`, type: "registry:lib" },
+    ],
+    categories: ["agents"],
+    meta: { kind: "integration", docs: `${siteConfig.url}/docs/openui` },
+  }
+}
+
 async function main() {
   const names = new Set<string>()
   for (const entry of registry) {
@@ -336,11 +384,13 @@ async function main() {
     meta: { kind: "skill", docs: `${siteConfig.url}/docs#ai` },
   }
 
+  const openui = await openuiItem(names)
+
   const manifest = {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "freeui",
     homepage: siteConfig.url,
-    items: [...registry.flatMap(toRegistryItems), ...iconItems(), skillItem],
+    items: [...registry.flatMap(toRegistryItems), ...iconItems(), openui, skillItem],
   }
   await writeFile(path.join(ROOT, "registry.json"), `${JSON.stringify(manifest, null, 2)}\n`)
 

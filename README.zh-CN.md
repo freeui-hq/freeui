@@ -65,6 +65,7 @@ npx create-next-app@latest my-dashboard --example https://github.com/freeui-hq/f
 - **MCP**：注册命名空间后运行 `npx shadcn@latest mcp init --client claude`（也支持 `cursor`、`vscode`、`codex`、`opencode`），然后直接说“用 @freeui 加一个价格区块”。
 - **Skill**：`npx shadcn@latest add https://freeui.dev/r/freeui-skill.json` 会写入 `.claude/skills/freeui/SKILL.md`，Claude Code 就知道每个条目、什么时候用，以及哪些区块按什么顺序拼成哪种页面。
 - **llms.txt**：把 `https://freeui.dev/llms.txt`（目录和页面配方）或 `/llms-full.txt`（含属性和完整源码）发给 AI。
+- **让模型用界面回答**：`npx shadcn@latest add https://freeui.dev/r/openui.json` 让你应用里的模型通过 [OpenUI](https://github.com/thesysdev/openui) 直接用 FreeUI 的图表、表格、表单和审批卡来回答。[试用和说明](https://freeui.dev/docs/openui)。
 - **提示词**：每个组件页都有 **Copy prompt for AI** 按钮。
 
 ## Scenes：照片和 Hero Builder

@@ -47,6 +47,7 @@ const PAGES = [
   "/templates",
   "/icons",
   "/docs/motion",
+  "/docs/openui",
   "/motion/number-ticker",
   "/motion/aurora-background",
   "/blocks/pricing-toggle",
