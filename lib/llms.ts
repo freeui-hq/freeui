@@ -293,6 +293,7 @@ export function llmsIndex() {
     `- Every item as JSON: ${siteConfig.url}/r/registry.json`,
     `- Full source of every item in one file: ${siteConfig.url}/llms-full.txt`,
     `- Claude Code skill that knows every item: \`npx shadcn@latest add ${registryItemUrl("freeui-skill")}\` writes .claude/skills/freeui/SKILL.md.`,
+    `- For an app whose model answers with UI, FreeUI for OpenUI: \`npx shadcn@latest add ${registryItemUrl("openui")}\` writes components/openui.tsx, the system prompt in lib/openui-prompt.ts and the components both use. How to use it: ${siteConfig.url}/docs/openui`,
     "",
     "## Rules for agents",
     "",

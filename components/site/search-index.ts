@@ -26,6 +26,7 @@ const pages: SearchEntry[] = [
   { href: "/scenes/hero-builder", title: "Hero Builder", description: "Compose a first screen from a photo, words, type and colour, then copy it as HTML, React, Vue, Svelte or a prompt.", group: "Pages", keywords: "hero builder landing first screen generator html react vue svelte css" },
   { href: "/themes", title: "Themes", description: "Pick a colour, greys, corners and typefaces, then copy the CSS variables and the next/font code.", group: "Pages", keywords: "theme colour color palette dark mode radius css variables font typeface next/font" },
   { href: "/docs/motion", title: "How FreeUI moves", description: "Try the Reveal presets, then see the ease, durations and spring every item shares.", group: "Pages", keywords: "motion animation animate transition ease easing curve cubic-bezier spring duration delay stagger presets reveal entrance reduced motion" },
+  { href: "/docs/openui", title: "FreeUI for OpenUI", description: "Let a language model answer with charts, tables, forms and approvals, drawn as they stream.", group: "Pages", keywords: "openui thesys generative ui genui llm model ai chat streaming answer chart form" },
 ]
 
 /** Everything ⌘K can find: the docs pages, then every item in catalogue order. */

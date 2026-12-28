@@ -19,3 +19,6 @@ next-env.d.ts
 
 # originals from `pnpm photos`, before they are encoded into public/images/scenes
 /.photos
+
+# answers from `pnpm openui:eval`
+/.openui-eval/
