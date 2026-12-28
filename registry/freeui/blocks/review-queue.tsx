@@ -172,7 +172,7 @@ function ReasonForm({ onSubmit }: { onSubmit: (reason: string, time: number) => 
       <button
         type="submit"
         disabled={!reason.trim()}
-        className={cn(button, "bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50")}
+        className={cn(button, "bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground hover:opacity-90 disabled:opacity-50")}
       >
         Send it back
         <Hint keys="mod+enter" />
@@ -293,7 +293,7 @@ export function ReviewQueue({
       data-slot="review-queue"
       aria-labelledby={`${id}-title`}
       className={cn(
-        "relative flex h-176 max-h-dvh w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs",
+        "relative flex h-176 max-h-dvh w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30",
         className
       )}
       {...props}
@@ -452,7 +452,7 @@ export function ReviewQueue({
                     <button
                       type="button"
                       aria-keyshortcuts={hotkeys ? "R" : undefined}
-                      className={cn(button, "border bg-background hover:bg-muted @max-sm:flex-1")}
+                      className={cn(button, "border bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 @max-sm:flex-1")}
                     >
                       Return
                       {hotkeys ? <Hint keys="r" /> : null}

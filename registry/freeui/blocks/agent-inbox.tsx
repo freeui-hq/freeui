@@ -90,7 +90,7 @@ const rowOf = (element: Element | null) =>
 
 const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 const button = cn(
-  "bg-background hover:bg-muted inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-medium shadow-xs transition-colors pointer-coarse:h-10 pointer-coarse:text-sm",
+  "bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-medium shadow-xs transition-colors pointer-coarse:h-10 pointer-coarse:text-sm",
   focusRing
 )
 
@@ -222,7 +222,7 @@ function AnswerForm({
           disabled={!text.trim()}
           className={cn(
             button,
-            "bg-primary text-primary-foreground hover:bg-primary border-transparent hover:opacity-90 disabled:opacity-50"
+            "bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground hover:bg-primary dark:bg-primary dark:hover:bg-primary border-transparent hover:opacity-90 disabled:opacity-50"
           )}
         >
           Send
@@ -231,7 +231,7 @@ function AnswerForm({
         <button
           type="button"
           onClick={onCancel}
-          className={cn(button, "border-transparent bg-transparent shadow-none")}
+          className={cn(button, "border-transparent bg-transparent shadow-none dark:bg-transparent dark:hover:bg-muted")}
         >
           Cancel
         </button>
@@ -375,7 +375,7 @@ export function AgentInbox({
       data-slot="agent-inbox"
       aria-labelledby={`${id}-title`}
       className={cn(
-        "bg-card text-card-foreground flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border shadow-sm",
+        "bg-card text-card-foreground flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30",
         className
       )}
       {...props}
@@ -508,7 +508,7 @@ export function AgentInbox({
                                   }}
                                   className={cn(
                                     button,
-                                    "bg-primary text-primary-foreground hover:bg-primary border-transparent hover:opacity-90"
+                                    "bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground hover:bg-primary dark:bg-primary dark:hover:bg-primary border-transparent hover:opacity-90"
                                   )}
                                 >
                                   Approve<span className="sr-only"> {item.title}</span>
@@ -574,7 +574,7 @@ export function AgentInbox({
                               }
                               className={cn(
                                 button,
-                                "border-transparent bg-transparent shadow-none"
+                                "border-transparent bg-transparent shadow-none dark:bg-transparent dark:hover:bg-muted"
                               )}
                             >
                               Dismiss<span className="sr-only"> {item.title}</span>

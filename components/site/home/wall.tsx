@@ -10,8 +10,8 @@ import AnimatedCheckboxDemo from "@/registry/freeui/examples/animated-checkbox-d
 import BarChartDemo from "@/registry/freeui/examples/bar-chart-demo"
 import MixSliderDemo from "@/registry/freeui/examples/mix-slider-demo"
 import OtpFieldDemo from "@/registry/freeui/examples/otp-field-demo"
+import PeelStickerDemo from "@/registry/freeui/examples/peel-sticker-demo"
 import SwipeStackDemo from "@/registry/freeui/examples/swipe-stack-demo"
-import VoiceOrbDemo from "@/registry/freeui/examples/voice-orb-demo"
 import WalletStackDemo from "@/registry/freeui/examples/wallet-stack-demo"
 import WheelPickerDemo from "@/registry/freeui/examples/wheel-picker-demo"
 import { BellIcon } from "@/registry/freeui/icons/bell-icon"
@@ -61,7 +61,7 @@ function Tile({
     <div
       data-wall-tile
       className={cn(
-        "group/tile relative isolate flex min-w-0 items-center justify-center overflow-hidden rounded-2xl *:max-w-none",
+        "group/tile relative isolate flex min-w-0 items-center justify-center overflow-hidden rounded-2xl *:max-w-none shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30",
         bare ? "items-stretch *:w-full" : "border bg-card p-6",
         roomy && "max-sm:hidden",
         className
@@ -167,8 +167,8 @@ export function Wall() {
         <Tile href="/components/bar-chart" title="Bar Chart" bare>
           <BarChartDemo />
         </Tile>
-        <Tile href="/components/voice-orb" title="Voice Orb" className="py-4">
-          <VoiceOrbDemo />
+        <Tile href="/motion/peel-sticker" title="Peel Sticker" className="pt-12 pb-8">
+          <PeelStickerDemo />
         </Tile>
         <Tile href="/components/wheel-picker" title="Wheel Picker" roomy>
           <WheelPickerDemo />

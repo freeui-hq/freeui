@@ -18,7 +18,7 @@ const months: BarGroup[] = [
 
 export default function BarChartDemo() {
   return (
-    <div className="w-full max-w-2xl rounded-2xl border bg-card p-5 text-card-foreground sm:p-6">
+    <div className="w-full max-w-2xl rounded-2xl border bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 p-5 text-card-foreground sm:p-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <div>
           <p className="text-sm text-muted-foreground">Saved since June</p>

@@ -18,7 +18,7 @@ import { icons } from "@/registry/icons"
 import { photoPath, photoSets } from "@/registry/photos"
 
 const primaryButton =
-  "inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "inline-flex h-10 items-center justify-center rounded-full bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 px-5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 const textLink =
   "rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -92,10 +92,10 @@ const BACKDROPS = [
 ]
 
 /** The title and what follows it read as one paragraph, the second half quieter. */
-function SectionHeading({ title, href, link, children }: { title: string; href: string; link: string; children: React.ReactNode }) {
+function SectionHeading({ title, href, link, centered, children }: { title: string; href: string; link: string; centered?: boolean; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-      <div className={cn(heading, "max-w-3xl text-3xl sm:text-4xl")}>
+    <div className={cn("flex flex-col gap-6", centered ? "items-center text-center" : "md:flex-row md:items-end md:justify-between")}>
+      <div className={cn(heading, "text-3xl sm:text-[2.75rem]", centered ? "max-w-5xl" : "max-w-3xl")}>
         <h2>{title}</h2>
         <p className="text-muted-foreground">{children}</p>
       </div>
@@ -186,7 +186,7 @@ export default async function HomePage() {
 
       {/* ─── Templates ────────────────────────────────────────────────── */}
       <section className="mx-auto flex max-w-7xl flex-col gap-10 px-4 pt-32 sm:px-6">
-        <SectionHeading title="Or start with the whole site." href="/templates" link={`All ${templates.length} templates`}>
+        <SectionHeading centered title="Or start with the whole site." href="/templates" link={`All ${templates.length} templates`}>
           One command writes every page into your app.
         </SectionHeading>
         <TemplateStage
@@ -220,7 +220,7 @@ export default async function HomePage() {
       <section>
         <div className="mx-auto grid max-w-7xl gap-12 px-4 pt-32 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
           <div className="flex flex-col gap-4">
-            <h2 className={cn(heading, "max-w-xl text-3xl sm:text-4xl")}>
+            <h2 className={cn(heading, "max-w-xl text-3xl sm:text-[2.75rem]")}>
               Install it yourself, or let your agent do it.
             </h2>
             <p className="max-w-md text-lg text-muted-foreground">
@@ -238,7 +238,7 @@ export default async function HomePage() {
       {/* ─── Principles ───────────────────────────────────────────────── */}
       <section>
         <div className="mx-auto max-w-7xl px-4 py-32 sm:px-6">
-          <h2 className={cn(heading, "max-w-xl text-3xl sm:text-4xl")}>
+          <h2 className={cn(heading, "text-3xl sm:text-[2.75rem]")}>
             Free is the whole plan, not the trial.
           </h2>
           <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -256,8 +256,8 @@ export default async function HomePage() {
       <section>
         <div className="mx-auto max-w-7xl px-4 pb-24 sm:px-6">
           <div className="flex flex-col gap-10 border-t pt-12 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-3xl">
-              <h2 className={cn(heading, "max-w-xl text-3xl sm:text-4xl")}>
+            <div className="max-w-4xl">
+              <h2 className={cn(heading, "text-3xl sm:text-[2.75rem]")}>
                 Start with one block, or a whole site.
               </h2>
               <p className="mt-4 max-w-xl text-lg text-pretty text-muted-foreground">

@@ -454,7 +454,7 @@ export function AgentTree({
       data-slot="agent-tree"
       aria-labelledby={`${uid}title`}
       className={cn(
-        "bg-card text-card-foreground @container w-full rounded-2xl border shadow-sm",
+        "bg-card text-card-foreground @container w-full rounded-2xl border shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30",
         className
       )}
       {...props}

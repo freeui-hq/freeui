@@ -26,7 +26,7 @@ export default function StatusBadgeDemo() {
 
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <ul className="divide-y rounded-2xl border bg-card text-sm shadow-xs">
+      <ul className="divide-y rounded-2xl border bg-card text-sm shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30">
         <li className={row}>
           <span className="truncate font-medium">Mobile app announcement</span>
           <StatusBadge tone={step.tone} live={step.live}>
@@ -43,7 +43,7 @@ export default function StatusBadgeDemo() {
       <button
         type="button"
         onClick={() => setAt((at + 1) % STEPS.length)}
-        className="h-9 self-start rounded-lg border bg-background px-3.5 text-sm font-medium shadow-xs outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="h-9 self-start rounded-lg border bg-background px-3.5 text-sm font-medium shadow-xs outline-none transition-colors hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         {step.next}
       </button>

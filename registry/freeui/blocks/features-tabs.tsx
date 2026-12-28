@@ -137,7 +137,7 @@ function AnnounceVisual() {
       </div>
       <div className="flex justify-end gap-2">
         <span className="inline-flex h-8 items-center rounded-full border px-3 text-xs font-medium">Schedule</span>
-        <span className="inline-flex h-8 items-center rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground">
+        <span className="inline-flex h-8 items-center rounded-full bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 px-3 text-xs font-medium text-primary-foreground">
           Publish
         </span>
       </div>

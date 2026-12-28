@@ -386,7 +386,7 @@ function ToastCard({ item, slot, grow, zIndex, paused, onHeight, handOffFocus }:
               item.action?.onClick()
               toast.dismiss(id)
             }}
-            className="-my-1 inline-flex h-7 shrink-0 items-center rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="-my-1 inline-flex h-7 shrink-0 items-center rounded-md bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 px-2.5 text-xs font-medium text-primary-foreground transition-colors outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {item.action.label}
           </button>

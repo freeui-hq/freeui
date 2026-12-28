@@ -12,7 +12,7 @@ The app works offline, so you can keep going on a plane. It comes to iPhone and 
 
 export default function TextDiffDemo() {
   return (
-    <section className="w-full max-w-xl rounded-2xl border bg-card p-5 text-card-foreground shadow-xs sm:p-6">
+    <section className="w-full max-w-xl rounded-2xl border bg-card p-5 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 sm:p-6">
       <header className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h3 className="font-semibold tracking-tight">Launch announcement</h3>
         <p className="text-sm text-muted-foreground">Rewritten by Kite</p>

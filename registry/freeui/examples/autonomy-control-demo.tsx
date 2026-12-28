@@ -104,7 +104,7 @@ export default function AutonomyControlDemo() {
         type="button"
         aria-pressed={allowHighRisk}
         onClick={() => setAllowHighRisk((now) => !now)}
-        className="bg-background hover:bg-muted focus-visible:ring-ring/50 aria-pressed:bg-muted inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-xs transition-colors outline-none focus-visible:ring-[3px]"
+        className="bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 dark:aria-pressed:bg-input/50 focus-visible:ring-ring/50 aria-pressed:bg-muted inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-xs transition-colors outline-none focus-visible:ring-[3px]"
       >
         allowHighRisk
         <span className="text-muted-foreground">{allowHighRisk ? "on" : "off"}</span>

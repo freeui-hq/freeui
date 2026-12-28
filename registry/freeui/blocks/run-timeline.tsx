@@ -210,7 +210,7 @@ export function RunTimeline({
       data-slot="run-timeline"
       aria-labelledby={`${uid}title`}
       className={cn(
-        "bg-card text-card-foreground @container w-full rounded-2xl border shadow-sm",
+        "bg-card text-card-foreground @container w-full rounded-2xl border shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30",
         className
       )}
       {...props}
@@ -371,7 +371,7 @@ export function RunTimeline({
         className="overflow-hidden"
       >
         {open ? (
-          <div className="flex flex-col gap-2 border-t px-5 py-4">
+          <div className="mx-2 mb-2 flex flex-col gap-2 rounded-xl bg-muted/60 dark:bg-background/50 p-3">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
               <h3 className="text-sm font-medium text-pretty [overflow-wrap:anywhere]">
                 {open.label}

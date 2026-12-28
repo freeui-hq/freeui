@@ -74,7 +74,7 @@ export default function SwipeStackDemo() {
                 setKept([])
                 setRound((current) => current + 1)
               }}
-              className="bg-background text-foreground hover:bg-muted focus-visible:ring-ring/50 h-8 rounded-full border px-3 text-xs font-medium outline-none focus-visible:ring-[3px]"
+              className="bg-background text-foreground hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-ring/50 h-8 rounded-full border px-3 text-xs font-medium outline-none focus-visible:ring-[3px]"
             >
               Start over
             </button>

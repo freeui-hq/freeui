@@ -643,7 +643,7 @@ export function DataTable<Row>({
                   aria-disabled={disabled || undefined}
                   onClick={() => goToPage(to === "previous" ? page - 1 : page + 1)}
                   className={cn(
-                    "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border bg-background font-medium shadow-xs transition-colors hover:bg-muted sm:px-2.5 pointer-coarse:h-11 pointer-coarse:min-w-11",
+                    "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border bg-background font-medium shadow-xs transition-colors hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 sm:px-2.5 pointer-coarse:h-11 pointer-coarse:min-w-11",
                     "aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-background",
                     to === "next" && "flex-row-reverse",
                     focusRing

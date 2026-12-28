@@ -380,7 +380,7 @@ export function ContextMeter({
           trigger={
             <button
               type="button"
-              className="bg-background hover:bg-muted focus-visible:ring-ring/50 inline-flex h-8 max-w-full items-center gap-2 rounded-full border px-2.5 text-xs font-medium shadow-xs transition-colors outline-none focus-visible:ring-[3px]"
+              className="bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-ring/50 inline-flex h-8 max-w-full items-center gap-2 rounded-full border px-2.5 text-xs font-medium shadow-xs transition-colors outline-none focus-visible:ring-[3px]"
             >
               <Ring share={share} level={level} />
               <span suppressHydrationWarning className="min-w-0 truncate tabular-nums">
@@ -414,7 +414,7 @@ export function ContextMeter({
       data-level={level}
       aria-labelledby={headingId}
       className={cn(
-        "bg-card text-card-foreground flex w-full min-w-0 flex-col gap-4 rounded-2xl border p-5 shadow-sm",
+        "bg-card text-card-foreground flex w-full min-w-0 flex-col gap-4 rounded-2xl border p-5 shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30",
         className
       )}
       {...props}
@@ -436,7 +436,7 @@ export function ContextMeter({
         {total}
       </div>
 
-      {groups.length ? <div className="border-t pt-4">{list}</div> : null}
+      {groups.length ? <div className="-mx-3 -mb-3 rounded-xl bg-muted/60 dark:bg-background/50 px-3 py-4">{list}</div> : null}
       {live}
     </section>
   )

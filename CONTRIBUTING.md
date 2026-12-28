@@ -51,6 +51,7 @@ Icons are Lucide's shapes (https://lucide.dev) with motion of our own. Add one t
 
 **The last few pixels.** Nobody can name what is wrong with a page whose lines miss each other by one pixel, but it looks unfinished. `tests/details.spec.ts` measures every preview page for these, at desktop and phone width:
 - Lines that meet are one line. A sidebar's header and the page's header end at the same height, borders included (`h-14 border-b` on both, not `h-14` inside a bordered box on one).
+- Depth is three levels, all from tokens. A card is `border bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30`. The details inside it sit in a well, `rounded-xl bg-muted/60 dark:bg-background/50`, rather than between two lines. An outline button on it adds `dark:bg-input/30 dark:hover:bg-input/50`, and one that changes that button's background has to change the `dark:` one too.
 - Cards that can share a column start their text at the same place. A card's inset is `p-5`, or `px-5` on each part, at every width: a `sm:` padding follows the window, not the column the card is in.
 - A figure of `text-2xl` or larger, such as a balance or a price, is `font-medium`: its size already makes it the first thing read. This one is not measured.
 - A corner is never rounder than the corner it sits in. Pills and circles are a shape of their own.

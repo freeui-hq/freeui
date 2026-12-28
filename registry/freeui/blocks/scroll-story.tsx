@@ -44,7 +44,7 @@ const fade: Variants = {
 const ABOVE_THE_MIDDLE = "100000px 0px -50% 0px"
 const PROGRESS = Array.from({ length: 1001 }, (_, i) => i / 1000)
 
-const card = "w-full max-w-sm rounded-2xl border bg-card p-5 text-sm text-card-foreground shadow-sm"
+const card = "w-full max-w-sm rounded-2xl border bg-card p-5 text-sm text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30"
 
 function Check() {
   return (
@@ -252,7 +252,7 @@ function AnnouncementVisual() {
       </div>
       <div className="mt-4 flex items-center justify-between gap-3">
         <span className="text-muted-foreground text-xs">Goes out May 14, 9:00</span>
-        <span className="bg-primary text-primary-foreground inline-flex h-7 items-center rounded-full px-3 text-xs font-medium">
+        <span className="bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground inline-flex h-7 items-center rounded-full px-3 text-xs font-medium">
           Schedule
         </span>
       </div>

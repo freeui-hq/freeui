@@ -75,7 +75,7 @@ export default function AnimatedInputDemo() {
       <div className="mt-1 flex flex-col">
         <button
           type="submit"
-          className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 h-11 rounded-xl text-sm font-medium shadow-xs transition-colors outline-none focus-visible:ring-[3px]"
+          className="bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 h-11 rounded-xl text-sm font-medium  transition-colors outline-none focus-visible:ring-[3px]"
         >
           Create account
         </button>

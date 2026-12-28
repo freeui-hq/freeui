@@ -59,7 +59,7 @@ export default function HorizontalScrollDemo() {
         {stories.map((story) => (
           <figure
             key={story.team}
-            className="bg-card text-card-foreground w-56 overflow-hidden rounded-2xl border"
+            className="bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 text-card-foreground w-56 overflow-hidden rounded-2xl border"
           >
             <div className="bg-muted relative aspect-[4/3]">
               <div

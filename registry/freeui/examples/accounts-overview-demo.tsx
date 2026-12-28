@@ -42,7 +42,7 @@ export default function AccountsOverviewDemo() {
         actions={
           <a
             href="#link-account"
-            className="inline-flex h-8 items-center rounded-lg border bg-background px-3 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="inline-flex h-8 items-center rounded-lg border bg-background px-3 text-sm font-medium transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             Link account
           </a>

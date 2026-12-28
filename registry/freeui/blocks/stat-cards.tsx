@@ -106,7 +106,7 @@ export function StatCards({ stats, currency = "USD", locale = "en-US", className
             <div
               key={stat.id}
               data-slot="stat-card"
-              className="flex min-w-0 flex-col rounded-2xl border bg-card p-5 text-card-foreground"
+              className="flex min-w-0 flex-col rounded-2xl border bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 p-5 text-card-foreground"
             >
               <dt suppressHydrationWarning className="text-sm text-muted-foreground">
                 {stat.label}

@@ -65,7 +65,7 @@ export function TiltCard({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={{ rotateX, rotateY, transformPerspective: 900, ...style }}
-      className={cn("relative isolate rounded-2xl border bg-card text-card-foreground shadow-sm", className)}
+      className={cn("relative isolate rounded-2xl border bg-card text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30", className)}
       {...props}
     >
       {children}

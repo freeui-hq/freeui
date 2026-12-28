@@ -235,7 +235,7 @@ export function WheelPickerGroup({ className, ...props }: React.ComponentProps<"
       role="group"
       data-slot="wheel-picker-group"
       className={cn(
-        "bg-card text-card-foreground flex w-fit items-center rounded-2xl border p-2 shadow-xs [&>[data-slot=wheel-picker]]:flex-1",
+        "bg-card text-card-foreground flex w-fit items-center rounded-2xl border p-2 shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 [&>[data-slot=wheel-picker]]:flex-1",
         "[&>:not(:first-child)>[data-slot=wheel-picker-band]]:rounded-l-none [&>:not(:last-child)>[data-slot=wheel-picker-band]]:rounded-r-none",
         className
       )}

@@ -58,7 +58,7 @@ export default function RevealDemo() {
       <div key={`${preset}-${run}`} className="flex flex-col gap-3">
         <div className="grid gap-3 sm:grid-cols-5">
           <Reveal preset={preset} className="sm:col-span-3">
-            <div className="flex h-full flex-col justify-between gap-8 rounded-2xl border bg-card p-6 text-card-foreground shadow-sm">
+            <div className="flex h-full flex-col justify-between gap-8 rounded-2xl border bg-card p-6 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30">
               <p className="text-sm text-muted-foreground">Kite for launch teams</p>
               <div>
                 <p className="text-2xl font-semibold tracking-tight text-balance">Launch day, planned to the minute.</p>
@@ -83,7 +83,7 @@ export default function RevealDemo() {
         <RevealGroup preset={preset} delay={0.16} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {steps.map((step, index) => (
             <Reveal key={step.title}>
-              <div className="h-full rounded-2xl border bg-card p-4 text-card-foreground shadow-sm">
+              <div className="h-full rounded-2xl border bg-card p-4 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30">
                 <p className="font-mono text-xs text-muted-foreground">0{index + 1}</p>
                 <p className="mt-3 font-medium">{step.title}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">{step.detail}</p>

@@ -211,7 +211,7 @@ export function Watchlist({
     <section
       data-slot="watchlist"
       aria-labelledby={headingId}
-      className={cn("@container overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs", className)}
+      className={cn("@container overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30", className)}
       {...props}
     >
       {/* The heading's line is 2rem tall, whatever is at its end, so that cards beside each other line up. */}

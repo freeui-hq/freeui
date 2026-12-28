@@ -128,7 +128,7 @@ export function VisitDetails({
               <Link
                 href={action.href}
                 className={cn(
-                  "inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90",
+                  "inline-flex h-11 items-center rounded-full bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 px-6 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90",
                   focusRing
                 )}
               >

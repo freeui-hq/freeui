@@ -7,7 +7,7 @@ import { AnimatedPopover } from "@/registry/freeui/ui/animated-popover"
 const TIMES = ["Tomorrow at 9:00", "Friday at 12:30", "Monday at 9:00"]
 
 const button =
-  "inline-flex h-9 items-center gap-1.5 rounded-lg border bg-background px-3.5 text-sm font-medium shadow-xs outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "inline-flex h-9 items-center gap-1.5 rounded-lg border bg-background px-3.5 text-sm font-medium shadow-xs outline-none transition-colors hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
 export default function AnimatedPopoverDemo() {
   const [time, setTime] = React.useState(TIMES[0])

@@ -32,7 +32,7 @@ export default function ScrollProgressDemo() {
       tabIndex={0}
       role="region"
       aria-label="Article: How we plan a launch in four weeks"
-      className="bg-card text-card-foreground focus-visible:ring-ring/50 relative h-[26rem] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border outline-none focus-visible:ring-[3px]"
+      className="bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 text-card-foreground focus-visible:ring-ring/50 relative h-[26rem] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border outline-none focus-visible:ring-[3px]"
     >
       <ScrollProgress container={frame} />
       <article className="px-6 py-8 sm:px-10">

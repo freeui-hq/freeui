@@ -33,7 +33,7 @@ export default function VelocityMarqueeDemo() {
       tabIndex={0}
       role="region"
       aria-label="Scroll to speed up the rows"
-      className="bg-card text-card-foreground focus-visible:ring-ring/50 relative h-[22rem] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border outline-none focus-visible:ring-[3px]"
+      className="bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 text-card-foreground focus-visible:ring-ring/50 relative h-[22rem] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border outline-none focus-visible:ring-[3px]"
     >
       <p className="text-muted-foreground px-6 pt-8 pb-6 text-center text-sm">
         Scroll inside this box. The rows speed up, and run backwards when you scroll up fast.

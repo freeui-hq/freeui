@@ -162,7 +162,7 @@ function FollowUps({
             <button
               type="button"
               onClick={() => onFollowUp?.(question)}
-              className="inline-flex max-w-full items-center gap-2 rounded-full border bg-background px-3.5 py-1.5 text-start text-sm text-pretty shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="inline-flex max-w-full items-center gap-2 rounded-full border bg-background px-3.5 py-1.5 text-start text-sm text-pretty shadow-xs transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5 shrink-0 text-muted-foreground">
                 <path

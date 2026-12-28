@@ -17,7 +17,7 @@ export default function AnimatedSwitchDemo() {
   }
 
   return (
-    <div className="w-full max-w-sm divide-y rounded-2xl border bg-card px-5 text-card-foreground shadow-xs *:py-4">
+    <div className="w-full max-w-sm divide-y rounded-2xl border bg-card px-5 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 *:py-4">
       <AnimatedSwitch
         label="Public launch page"
         description={saving ? "Saving…" : isPublic ? "Anyone with the link can see it" : "Only your team can see it"}

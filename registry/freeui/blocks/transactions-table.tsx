@@ -113,7 +113,7 @@ const touch = "relative pointer-coarse:after:absolute"
 const pill = cn(
   touch,
   "pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.25",
-  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border bg-background px-3.5 text-sm font-medium whitespace-nowrap shadow-xs transition-colors hover:bg-muted",
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border bg-background px-3.5 text-sm font-medium whitespace-nowrap shadow-xs transition-colors hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50",
   "disabled:pointer-events-none disabled:opacity-50",
   focusRing
 )

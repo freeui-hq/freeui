@@ -152,7 +152,7 @@ export function AsyncButton({
       animate={status === "error" && !reduce ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
       transition={{ duration: 0.4, ease: "easeInOut" }}
       className={cn(
-        "relative inline-flex h-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-sm font-medium text-primary-foreground shadow-xs transition-colors outline-none",
+        "relative inline-flex h-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-sm font-medium text-primary-foreground  transition-colors outline-none",
         "hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
         "data-[status=error]:bg-destructive data-[status=error]:text-background data-[status=pending]:cursor-progress",
         className

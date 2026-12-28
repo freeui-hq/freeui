@@ -177,7 +177,7 @@ export default function ReviewQueueDemo() {
             <button
               type="button"
               onClick={() => setItems(DRAFTS)}
-              className="mt-4 h-9 self-center rounded-lg border bg-background px-3.5 text-sm font-medium shadow-xs outline-none transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="mt-4 h-9 self-center rounded-lg border bg-background px-3.5 text-sm font-medium shadow-xs outline-none transition-colors hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               Start again
             </button>

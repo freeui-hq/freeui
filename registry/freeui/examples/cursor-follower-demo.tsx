@@ -8,7 +8,7 @@ const boards = [
 
 export default function CursorFollowerDemo() {
   return (
-    <CursorFollower className="bg-card text-card-foreground w-full max-w-md rounded-2xl border p-4">
+    <CursorFollower className="bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 text-card-foreground w-full max-w-md rounded-2xl border p-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-medium">Recent boards</p>
         <a

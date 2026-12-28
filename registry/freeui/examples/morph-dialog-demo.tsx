@@ -7,8 +7,8 @@ import { MorphDialog } from "@/registry/freeui/ui/morph-dialog"
 
 const button =
   "inline-flex h-9 items-center justify-center rounded-lg px-3.5 text-sm font-medium shadow-xs outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:h-11"
-const outline = `${button} border bg-background hover:bg-muted`
-const primary = `${button} bg-primary text-primary-foreground hover:bg-primary/90`
+const outline = `${button} border bg-background hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50`
+const primary = `${button} bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground hover:bg-primary/90`
 
 export default function MorphDialogDemo() {
   const [status, setStatus] = React.useState("Lena Okafor is waiting for you")
@@ -16,7 +16,7 @@ export default function MorphDialogDemo() {
   const formId = React.useId()
 
   return (
-    <div className="w-full max-w-md rounded-2xl border bg-card p-5 text-card-foreground shadow-xs">
+    <div className="w-full max-w-md rounded-2xl border bg-card p-5 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30">
       <div className="flex items-center gap-3">
         <span
           aria-hidden

@@ -318,7 +318,7 @@ function Sidebar({
         <button
           type="button"
           onClick={onNew}
-          className="flex h-9 w-full items-center gap-2 rounded-lg border bg-background px-3 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="flex h-9 w-full items-center gap-2 rounded-lg border bg-background px-3 text-sm font-medium shadow-xs transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <Icon d={ICONS.compose} className="text-muted-foreground" />
           New chat
@@ -397,7 +397,7 @@ function Welcome({ onPick }: { onPick: (prompt: string, keyboard: boolean) => vo
                 // A click leaves focus where it was, such as in the composer.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={(event) => onPick(prompt, event.currentTarget === document.activeElement)}
-                className="inline-flex h-9 items-center gap-2 rounded-full border bg-background px-3.5 text-sm shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="inline-flex h-9 items-center gap-2 rounded-full border bg-background px-3.5 text-sm shadow-xs transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 <Icon d={icon} className="text-muted-foreground" />
                 {prompt}

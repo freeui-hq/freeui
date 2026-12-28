@@ -64,7 +64,7 @@ export default function CitationEditorDemo() {
       sentences={sentences}
       sources={SOURCES}
       onSentencesChange={setSentences}
-      className="w-full max-w-xl rounded-2xl border bg-card p-5 text-card-foreground shadow-xs sm:p-6"
+      className="w-full max-w-xl rounded-2xl border bg-card p-5 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 sm:p-6"
     />
   )
 }

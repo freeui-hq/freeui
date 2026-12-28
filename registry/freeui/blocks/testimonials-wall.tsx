@@ -38,7 +38,7 @@ function initials(name: string) {
 
 function Card({ testimonial }: { testimonial: Testimonial }) {
   return (
-    <figure className="flex w-full flex-col gap-4 rounded-2xl border bg-card p-5 shadow-xs">
+    <figure className="flex w-full flex-col gap-4 rounded-2xl border bg-card p-5 shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30">
       <blockquote className="text-pretty">“{testimonial.quote}”</blockquote>
       <figcaption className="flex items-center gap-3">
         <span

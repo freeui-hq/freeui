@@ -16,7 +16,7 @@ export default function LetterSwapDemo() {
       </nav>
       <button
         type="button"
-        className="h-10 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.98]"
+        className="h-10 rounded-full bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 px-5 text-sm font-medium text-primary-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.98]"
       >
         <LetterSwap>Plan your launch</LetterSwap>
       </button>

@@ -100,7 +100,7 @@ function Check({ className }: { className?: string }) {
 
 /* ─── Features, one picture per step of the story ─────────────────────────── */
 
-const card = "w-full max-w-sm rounded-2xl border bg-card p-4 text-sm text-card-foreground shadow-sm"
+const card = "w-full max-w-sm rounded-2xl border bg-card p-4 text-sm text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30"
 
 // A phone wallpaper mixed from the theme colour, behind the notification and the widgets.
 const WALLPAPER = [
@@ -500,7 +500,7 @@ function SetupPhone({
           <p className="text-muted-foreground mt-1 text-xs">{description}</p>
           <div className="mt-4 flex flex-col gap-2">{children}</div>
           <div className="mt-auto pt-3">
-            <span className="bg-primary text-primary-foreground grid h-10 place-items-center rounded-xl text-[0.8125rem] font-semibold">
+            <span className="bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 text-primary-foreground grid h-10 place-items-center rounded-xl text-[0.8125rem] font-semibold">
               {action}
             </span>
           </div>

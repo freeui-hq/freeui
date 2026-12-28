@@ -206,7 +206,7 @@ function Step({
                   retried.current = true
                   onRetry(id)
                 }}
-                className="inline-flex h-7 items-center gap-1.5 rounded-full border bg-background px-3 text-xs font-medium shadow-xs transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="inline-flex h-7 items-center gap-1.5 rounded-full border bg-background px-3 text-xs font-medium shadow-xs transition-colors outline-none hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5 text-muted-foreground">
                   <path
@@ -289,7 +289,7 @@ export function AgentSteps({ steps, title = "Working on it", onRetry, className,
     <section
       data-slot="agent-steps"
       aria-labelledby={headingId}
-      className={cn("w-full rounded-2xl border bg-card text-card-foreground shadow-sm", className)}
+      className={cn("w-full rounded-2xl border bg-card text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30", className)}
       {...props}
     >
       <header className="px-5 pt-5 pb-4">

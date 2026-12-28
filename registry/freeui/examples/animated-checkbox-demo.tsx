@@ -16,7 +16,7 @@ export default function AnimatedCheckboxDemo() {
   const count = done.filter(Boolean).length
 
   return (
-    <div className="w-full max-w-xs rounded-2xl border bg-card p-5 text-card-foreground shadow-xs pointer-coarse:py-2">
+    <div className="w-full max-w-xs rounded-2xl border bg-card p-5 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 pointer-coarse:py-2">
       <AnimatedCheckbox
         label={
           <span className="flex justify-between gap-4">

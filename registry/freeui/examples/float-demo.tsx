@@ -12,7 +12,7 @@ export default function FloatDemo() {
     <div className="flex w-full max-w-xl flex-wrap items-start justify-center gap-3 sm:gap-5">
       {cards.map((card, i) => (
         <Float key={card.title} delay={card.delay} rotate={i === 1 ? -1 : 1} distance={8}>
-          <div className={`bg-card text-card-foreground w-36 rounded-xl border p-4 sm:w-40 shadow-sm ${card.className}`}>
+          <div className={`bg-card text-card-foreground w-36 rounded-xl border p-4 sm:w-40 shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 ${card.className}`}>
             <p className="text-sm font-medium">{card.title}</p>
             <p className="text-muted-foreground mt-1 text-xs">{card.meta}</p>
           </div>

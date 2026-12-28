@@ -1,6 +1,6 @@
 import { FlipCard } from "@/registry/freeui/ui/flip-card"
 
-const face = "flex h-full min-h-56 flex-col rounded-2xl border bg-card p-6 text-card-foreground shadow-sm"
+const face = "flex h-full min-h-56 flex-col rounded-2xl border bg-card p-6 text-card-foreground shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30"
 
 export default function FlipCardDemo() {
   return (
@@ -24,7 +24,7 @@ export default function FlipCardDemo() {
             </ul>
             <a
               href="#"
-              className="mt-auto inline-flex h-9 items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="mt-auto inline-flex h-9 items-center justify-center rounded-full bg-primary bg-linear-to-b from-white/15 to-transparent shadow-xs inset-shadow-2xs inset-shadow-white/20 dark:from-transparent dark:to-black/10 px-4 text-sm font-medium text-primary-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               Start a trial
             </a>

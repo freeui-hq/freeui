@@ -48,7 +48,7 @@ const moments = [
 export default function AreaChartDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-6">
-      <section className="bg-card text-card-foreground rounded-2xl border p-5 sm:p-6">
+      <section className="bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 text-card-foreground rounded-2xl border p-5 sm:p-6">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
           <div>
             <p className="text-muted-foreground text-sm">Portfolio value</p>
@@ -65,7 +65,7 @@ export default function AreaChartDemo() {
         />
       </section>
 
-      <section className="bg-card text-card-foreground rounded-2xl border p-5 sm:p-6">
+      <section className="bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 text-card-foreground rounded-2xl border p-5 sm:p-6">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
           <div>
             <p className="text-muted-foreground text-sm">Against last year</p>
@@ -83,7 +83,7 @@ export default function AreaChartDemo() {
         />
       </section>
 
-      <section className="bg-card text-card-foreground rounded-2xl border p-5 sm:p-6">
+      <section className="bg-card shadow-lg inset-shadow-2xs shadow-black/5 inset-shadow-white/5 dark:shadow-black/30 text-card-foreground rounded-2xl border p-5 sm:p-6">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
           <div>
             <p className="text-muted-foreground text-sm">Checking balance</p>
