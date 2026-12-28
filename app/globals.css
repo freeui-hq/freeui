@@ -45,6 +45,19 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
+
+  /* The site's own surfaces. Registry code never uses these: an install would not have them. */
+  --color-well: var(--well);
+  --color-tray: var(--tray);
+  --shadow-lift: var(--lift);
+  --animate-rise: rise 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 70px;
+      filter: blur(10px);
+    }
+  }
 }
 
 :root {
@@ -73,10 +86,16 @@
   --chart-3: oklch(0.77 0.15 75);
   --chart-4: oklch(0.63 0.19 15);
   --chart-5: oklch(0.66 0.12 235);
+  /* A well holds a piece, a tray holds a well, and lift is what puts either above the page. */
+  --well: oklch(0.965 0 0);
+  --tray: oklch(0.98 0 0);
+  --lift:
+    0 0 0 1px oklch(0 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.05), 0 8px 18px -6px oklch(0 0 0 / 0.1),
+    inset 0 1px 0 oklch(1 0 0);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  --background: oklch(0.178 0 0);
   --foreground: oklch(0.96 0 0);
   --card: oklch(0.235 0 0);
   --card-foreground: oklch(0.96 0 0);
@@ -99,6 +118,11 @@
   --chart-3: oklch(0.82 0.14 80);
   --chart-4: oklch(0.71 0.17 15);
   --chart-5: oklch(0.74 0.11 235);
+  --well: oklch(0.198 0 0);
+  --tray: oklch(0.218 0 0);
+  --lift:
+    0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.4), 0 6px 14px -4px oklch(0 0 0 / 0.5),
+    inset 0 1px 0 oklch(1 0 0 / 0.06);
 }
 
 @layer base {
@@ -108,8 +132,8 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
-  /* Room for the sticky site header when jumping to an anchor; below lg it wraps to two rows
-     (105px). Previews under /view have no site header, so their anchors land where they would in
+  /* Room for the sticky site header when jumping to an anchor; it floats, and below lg it has two
+     rows (112px in all). Previews under /view have no site header, so their anchors land where they would in
      an installed copy. */
   html:has([data-site-header]) {
     scroll-padding-top: 7.5rem;

@@ -1,78 +1,95 @@
 import { expect, test } from "@playwright/test"
 
-import { showcaseSets, showcaseTemplates } from "../components/site/home/showcase"
+import { showcasePhotos, showcasePieces, showcaseTemplates } from "../components/site/home/showcase"
 
 // The home page lets people play with the library before they scroll. These check that it answers,
-// that every tile leads somewhere, and that it stays a page of pictures, not of six live sites.
-const tiles = "[data-wall-tile]"
+// that everything on it leads somewhere, and that it stays a page of pictures, not of six live sites.
+const piece = "[data-home-piece]"
 
-test("every tile links to a page that exists, and the columns end on one line", async ({ page, request }) => {
+test("every piece shows, and links to a page that exists", async ({ page, request }) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
   await page.goto("/")
-  const hrefs = await page.locator(tiles).evaluateAll((items) => items.map((item) => [...item.querySelectorAll("a")].at(-1)!.pathname))
-  expect(hrefs.length).toBeGreaterThan(10)
-  for (const href of hrefs) expect((await request.get(href)).status(), href).toBe(200)
-
-  await page.setViewportSize({ width: 1440, height: 900 })
-  const ends = await page.locator(`${tiles}:last-child`).evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().bottom)))
-  expect(new Set(ends).size, String(ends)).toBe(1)
+  const tabs = page.getByRole("group", { name: "Kinds of piece" })
+  for (const { label, columns } of showcasePieces) {
+    const names = columns.flat()
+    await tabs.getByRole("button", { name: label }).click()
+    await expect(page.locator(piece)).toHaveCount(names.length)
+    for (const [index, name] of names.entries()) {
+      const tile = page.locator(piece).nth(index)
+      await expect.poll(() => tile.locator("> div").first().evaluate((stage) => stage.firstElementChild?.getBoundingClientRect().height ?? 0), name).toBeGreaterThan(20)
+      const link = tile.getByRole("link", { name: /^Get the code for/ })
+      await expect(link).toHaveAttribute("href", new RegExp(`/${name}$`))
+      const href = (await link.getAttribute("href"))!
+      expect((await request.get(href)).status(), href).toBe(200)
+    }
+  }
+  for (const { set } of showcasePhotos) await expect(page.locator(`main a[href="/scenes/${set}"] img`)).toHaveCount(1)
+  expect(errors).toEqual([])
 })
 
-test("the pieces answer: sun, swipe and the code field", async ({ page }) => {
+test("the pieces answer: approval and the code field", async ({ page }) => {
   await page.goto("/")
-  const sun = page.getByRole("slider", { name: "Time of day at the resort" })
-  await sun.press("End")
-  await expect(sun).toHaveAttribute("aria-valuetext", "12:00 AM")
-  await expect(page.locator("[data-slot=sun-slider]")).toHaveAttribute("data-night", "")
+  await page.locator(piece).getByRole("button", { name: "Approve" }).click()
+  await expect(page.locator(piece).first().getByText("Approved").first()).toBeVisible()
 
-  await page.getByRole("button", { name: "Keep" }).click()
-  await expect(page.getByText("Record a two-minute walkthrough")).toBeVisible()
-
-  await page.locator(tiles).filter({ hasText: "OTP Field" }).locator("input").first().click()
+  await page.getByRole("group", { name: "Kinds of piece" }).getByRole("button", { name: "Inputs" }).click()
+  await page.locator(piece).first().locator("input").first().click()
   await page.keyboard.type("123456")
-  await expect(page.getByText("Code accepted. You are signed in.")).toBeVisible()
+  await expect(page.locator(piece).getByText("Code accepted. You are signed in.")).toBeVisible()
 })
 
-test("the template and photo stages switch, and load one picture per theme", async ({ page }) => {
+test("the template stage switches, with its command, and loads one picture per theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" })
   const fetched = new Set<string>()
   page.on("request", (request) => fetched.add(new URL(request.url()).pathname))
   await page.goto("/")
   await expect(page.locator("iframe")).toHaveCount(0)
 
-  const tabs = page.getByRole("tab")
+  const tabs = page.getByRole("group", { name: "Templates" }).getByRole("button")
   await expect(tabs).toHaveCount(showcaseTemplates.length)
   for (const [index, name] of showcaseTemplates.entries()) {
     await tabs.nth(index).click()
     const picture = page.locator(`main a[href="/templates/${name}"] img:visible`)
     await picture.scrollIntoViewIfNeeded()
     await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth), name).toBeGreaterThan(0)
+    await expect(page.getByText(`/r/${name}.json`)).toBeVisible()
   }
   expect([...fetched].filter((path) => path.startsWith("/images/templates/") && path.includes("-dark"))).toEqual([])
-
-  const get = page.getByRole("link", { name: "Get this set" })
-  const sets = get.locator("..").getByRole("button")
-  await expect(sets).toHaveCount(showcaseSets.length)
-  for (const [index, id] of showcaseSets.entries()) {
-    await sets.nth(index).click()
-    await expect(get).toHaveAttribute("href", `/scenes/${id}`)
-  }
-  await page.getByRole("radio", { name: "Night" }).click()
-  await expect.poll(() => [...fetched].some((path) => path.startsWith(`/images/scenes/${showcaseSets.at(-1)}/`) && path.includes("-night"))).toBe(true)
 })
 
-test("a phone gets a shorter wall", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+test("the four ways in each show their own text to copy", async ({ page }) => {
   await page.goto("/")
-  await expect(page.locator(`${tiles}:visible`)).toHaveCount(5)
+  const ways = page.getByRole("group", { name: "Ways to install" }).getByRole("button")
+  await expect(ways).toHaveCount(4)
+  for (const [index, text] of ["pricing-toggle.json", "mcp init", "# FreeUI", "Build this site with FreeUI"].entries()) {
+    await ways.nth(index).click()
+    await expect(page.locator("main .shiki").filter({ hasText: text })).toBeVisible()
+  }
 })
 
-test.describe("with touch", () => {
-  test.use({ hasTouch: true, reducedMotion: "no-preference" })
-  test("a tap plays an icon", async ({ page }) => {
-    await page.goto("/")
-    const icon = page.locator("[data-icon-trigger]").first()
-    await icon.tap()
-    await expect(icon.locator("svg[data-animating]")).toHaveCount(1)
-    await expect(icon.locator("svg[data-animating]")).toHaveCount(0)
-  })
+test("the old price peels off, and goes back on", async ({ page }) => {
+  await page.goto("/")
+  const back = page.getByRole("button", { name: "Stick it back" })
+  await expect(back).toHaveAttribute("tabindex", "-1")
+  // A key pressed before the page is awake does nothing, so press until it answers.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Peel off the old price" }).press("Enter", { timeout: 500 })
+    await expect(back).toHaveAttribute("tabindex", "0", { timeout: 1000 })
+  }).toPass()
+  await back.click()
+  await expect(back).toHaveAttribute("tabindex", "-1")
+})
+
+test("what runs off the page or lies in the fade takes no focus", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/")
+  const stray = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("[inert] :is(a,button,input,[tabindex])")].filter((element) => {
+      element.focus()
+      return document.activeElement === element
+    }).length
+  )
+  expect(stray).toBe(0)
+  expect(await page.locator("[inert]").count()).toBeGreaterThan(2)
 })
