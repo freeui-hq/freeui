@@ -1,11 +1,13 @@
 import Link from "next/link"
 
+import { keyButton } from "@/components/site/buttons"
 import { LogoMark } from "@/components/site/logo"
 import { MainNav } from "@/components/site/main-nav"
 import { searchEntries } from "@/components/site/search-index"
 import { SiteSearch } from "@/components/site/site-search"
 import { ThemeToggle } from "@/components/site/theme-toggle"
 import { siteConfig } from "@/config/site"
+import { cn } from "@/lib/utils"
 
 export function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -24,11 +26,11 @@ export function SiteHeader() {
     // search dialog keeps its own.
     <header
       data-site-header
-      className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/70 [&_:is(a,button):not(dialog_*)]:-scroll-mt-30 [&_:is(a,button):not(dialog_*)]:scroll-mb-30"
+      className="sticky top-3 z-40 mx-3 mt-3 rounded-[28px] bg-card/85 shadow-lift backdrop-blur-xl xl:mx-auto xl:w-full xl:max-w-[1200px] [&_:is(a,button):not(dialog_*)]:-scroll-mt-30 [&_:is(a,button):not(dialog_*)]:scroll-mb-30"
     >
       {/* The whole menu joins this row at 1024px, so the gaps and the search box stay narrow until
           xl. Below lg only the logo and the buttons share it, far apart. */}
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 xl:gap-8">
+      <div className="flex h-14 items-center gap-4 pr-2 pl-5 xl:gap-5">
         <Link
           href="/"
           className="flex items-center gap-2 rounded-lg font-display text-lg font-semibold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -39,13 +41,6 @@ export function SiteHeader() {
         <MainNav className="hidden lg:flex" />
         <div className="ml-auto flex items-center gap-1">
           <SiteSearch entries={searchEntries} />
-          {/* A plain link: llms.txt is a file, not a page the router can prefetch. */}
-          <a
-            href="/llms.txt"
-            className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground xl:inline-flex"
-          >
-            llms.txt
-          </a>
           <a
             href={siteConfig.github}
             target="_blank"
@@ -56,9 +51,12 @@ export function SiteHeader() {
             <span className="sr-only">FreeUI on GitHub</span>
           </a>
           <ThemeToggle />
+          <Link href="/components" className={cn(keyButton, "ml-1.5 max-xl:hidden")}>
+            Browse all
+          </Link>
         </div>
       </div>
-      <MainNav className="mx-auto max-w-7xl overflow-x-auto px-3 pb-2 lg:hidden" />
+      <MainNav className="overflow-x-auto rounded-b-[28px] px-3 pb-2 [scrollbar-width:none] lg:hidden" />
     </header>
   )
 }
