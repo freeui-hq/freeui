@@ -1,6 +1,10 @@
+import { Host_Grotesk } from "next/font/google"
 import Link from "next/link"
 
 import { PageTransition } from "@/registry/freeui/ui/page-transition"
+
+/** The site's typeface. Change it here, or take it out to use your app's own. */
+const sans = Host_Grotesk({ subsets: ["latin"], preload: false })
 
 const NAME = "North Light"
 
@@ -46,7 +50,7 @@ function Navigation({ label, className }: { label: string; className?: string })
  */
 export function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div className={`${sans.className} contents`}>
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-baseline gap-x-8 gap-y-3 px-6 pt-6 pb-4">
         <Link
           href="/"
@@ -74,6 +78,6 @@ export function Frame({ children }: { children: React.ReactNode }) {
           </a>
         </div>
       </footer>
-    </>
+    </div>
   )
 }

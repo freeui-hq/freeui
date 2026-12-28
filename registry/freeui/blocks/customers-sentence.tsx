@@ -44,7 +44,7 @@ export function CustomersSentence({
   return (
     <section data-slot="customers-sentence" className={cn("py-16", className)} {...props}>
       <div className="mx-auto max-w-6xl px-6">
-        <p className="max-w-4xl text-2xl font-medium tracking-tight text-balance text-muted-foreground sm:text-3xl">
+        <p className="max-w-4xl text-2xl font-medium tracking-[-0.035em] text-balance text-muted-foreground sm:text-3xl">
           {before}{" "}
           {parts.map((part, index) => {
             if (part.type !== "element") return <span key={index}>{part.value}</span>

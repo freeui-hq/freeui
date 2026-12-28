@@ -57,7 +57,7 @@ export function StatsTicker({
     <section className="py-24">
       <div className="mx-auto max-w-6xl px-6">
         <div className="max-w-2xl">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+          <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
           <p className="mt-4 text-lg text-pretty text-muted-foreground">{description}</p>
         </div>
 
@@ -65,7 +65,7 @@ export function StatsTicker({
           {stats.map((stat, index) => (
             <div key={stat.label} className="flex flex-col border-t pt-6">
               <dt className="mt-4 font-medium">{stat.label}</dt>
-              <dd className="order-first flex items-baseline gap-1 text-5xl font-medium tracking-tight">
+              <dd className="order-first flex items-baseline gap-1 text-5xl font-medium tracking-[-0.035em]">
                 <NumberTicker value={stat.value} from={0} delay={0.15 * index} format={stat.format} locales={locales} />
                 {stat.suffix ? <span className="text-3xl text-muted-foreground">{stat.suffix}</span> : null}
               </dd>

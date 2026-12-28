@@ -1,3 +1,4 @@
+import { Schibsted_Grotesk } from "next/font/google"
 import { BlogCards } from "@/registry/freeui/blocks/blog-cards"
 import { ContactForm } from "@/registry/freeui/blocks/contact-form"
 import { FeaturesList, type FeaturesListItem } from "@/registry/freeui/blocks/features-list"
@@ -5,6 +6,9 @@ import { FooterColumns } from "@/registry/freeui/blocks/footer-columns"
 import { HeroStatement } from "@/registry/freeui/blocks/hero-statement"
 import { NavbarPlain } from "@/registry/freeui/blocks/navbar-plain"
 import { WorkGrid, type WorkGridProject } from "@/registry/freeui/blocks/work-grid"
+
+/** The site's typeface. Change it here, or take it out to use your app's own. */
+const sans = Schibsted_Grotesk({ subsets: ["latin"], preload: false })
 
 export const metadata = {
   title: "Mara Okafor, product designer",
@@ -138,7 +142,7 @@ const POSTS = [
  */
 export default function Page() {
   return (
-    <>
+    <div className={`${sans.className} contents`}>
       <NavbarPlain
         brand={{ label: NAME, href: "/" }}
         links={NAVIGATION}
@@ -213,6 +217,6 @@ export default function Page() {
         ]}
         legal={`${NAME}. All rights reserved.`}
       />
-    </>
+    </div>
   )
 }

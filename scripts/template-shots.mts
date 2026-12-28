@@ -1,6 +1,6 @@
 /**
- * Pictures of the templates on the home page, light and dark. Six live templates in frames doubled
- * what the page loads; a picture of each does the same job there.
+ * Pictures of every template, light and dark, for the home page and the Templates page. Live
+ * templates in frames doubled what a page loads; a picture of each does the same job there.
  *
  *   pnpm build && pnpm shots
  *
@@ -13,11 +13,13 @@ import path from "node:path"
 import { promisify } from "node:util"
 import { chromium } from "playwright"
 
-import { showcaseTemplates, templateShot } from "../components/site/home/showcase"
+import { templateShot } from "../components/site/home/showcase"
+import { getEntries } from "../registry/catalog"
 // @ts-expect-error A plain script without types.
 import { serveOut } from "./serve-out.mjs"
 
 const run = promisify(execFile)
+const names = getEntries("template").map((entry) => entry.name)
 
 async function main() {
   const { base, close } = await serveOut()
@@ -28,17 +30,17 @@ async function main() {
     await Promise.all(
       [false, true].map(async (dark) => {
         const page = await browser.newPage({
-          viewport: { width: 1280, height: 800 },
+          viewport: { width: 1600, height: 900 },
           colorScheme: dark ? "dark" : "light",
           reducedMotion: "reduce",
         })
-        for (const name of showcaseTemplates) {
+        for (const name of names) {
           await page.goto(`${base}/view/${name}`, { waitUntil: "networkidle" })
           // The Agent Console plays a script; its picture is the finished first step.
           await page.waitForTimeout(1500)
           const original = path.join(originals, `${name}-${dark}.png`)
           await page.screenshot({ path: original })
-          await run("cwebp", ["-quiet", "-q", "80", "-resize", "960", "0", original, "-o", `public${templateShot(name, dark)}`])
+          await run("cwebp", ["-quiet", "-q", "80", original, "-o", `public${templateShot(name, dark)}`])
         }
       })
     )
@@ -47,7 +49,7 @@ async function main() {
     close()
     await rm(originals, { recursive: true })
   }
-  console.log(`${showcaseTemplates.length * 2} pictures in public/images/templates`)
+  console.log(`${names.length * 2} pictures in public/images/templates`)
 }
 
 await main()

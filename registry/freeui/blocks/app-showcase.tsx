@@ -122,7 +122,7 @@ export function AppShowcase({
           <Reveal className="mt-6 first:mt-0">
             <h1
               id={titleId}
-              className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl xl:text-6xl"
+              className="text-4xl font-medium tracking-[-0.035em] text-balance sm:text-5xl xl:text-6xl"
             >
               {title}
             </h1>
@@ -604,7 +604,7 @@ function TimelineScreen() {
           </svg>
           Launches
         </span>
-        <p className="mt-1.5 text-xl leading-tight font-semibold tracking-tight">Spring release</p>
+        <p className="mt-1.5 text-xl leading-tight font-medium tracking-tight">Spring release</p>
         <p className="text-muted-foreground mt-0.5 text-[0.6875rem]">Launch week, day 4 of 5</p>
         <div className="mt-3 grid grid-cols-5 gap-1">
           {WEEK.map(({ day, date }) => (

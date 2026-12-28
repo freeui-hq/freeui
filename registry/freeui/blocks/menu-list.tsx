@@ -73,7 +73,7 @@ export function MenuList({
     <section data-slot="menu-list" className={cn("py-16 sm:py-24", className)} {...props}>
       <div className={cn("mx-auto max-w-6xl px-6", photo && "lg:grid lg:grid-cols-12 lg:gap-16")}>
         <div className={cn(photo ? "lg:col-span-7" : "mx-auto max-w-3xl")}>
-          {title ? <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl">{title}</h2> : null}
+          {title ? <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2> : null}
           {description ? <p className="mt-4 text-lg text-pretty text-muted-foreground">{description}</p> : null}
 
           <div className="mt-12 flex flex-col gap-12">
@@ -111,7 +111,7 @@ export function MenuList({
 
         {photo ? (
           <div className="hidden lg:col-span-5 lg:block">
-            <Photo photo={photo} className="sticky top-24 aspect-[3/4] w-full rounded-md" />
+            <Photo photo={photo} className="sticky top-24 aspect-[3/4] w-full rounded-2xl" />
           </div>
         ) : null}
       </div>

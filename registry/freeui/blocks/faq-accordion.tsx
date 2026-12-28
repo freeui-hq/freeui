@@ -61,7 +61,7 @@ export function FaqAccordion({
     <section className="py-24">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[2fr_3fr] lg:gap-16">
         <div className="flex flex-col items-start gap-4 lg:sticky lg:top-24 lg:self-start">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+          <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
           <p className="max-w-md text-lg text-pretty text-muted-foreground">{description}</p>
           {contact ? (
             <p className="mt-2 text-sm text-muted-foreground">

@@ -109,7 +109,7 @@ export function BlogCards({
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+            <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
             <p className="mt-3 text-lg text-pretty text-muted-foreground">{description}</p>
           </div>
           {all ? (
@@ -151,8 +151,8 @@ export function BlogCards({
                 <div className="mt-auto flex items-center gap-2 pt-5 text-sm">
                   <span
                     aria-hidden
-                    className="relative grid size-7 place-items-center overflow-hidden rounded-full text-[0.625rem] font-semibold"
-                    style={{ background: `oklch(from var(--primary) calc(l + 0.26) calc(c * 0.38) calc(h + ${(index * 70) % 360}))` }}
+                    className="relative grid size-7 place-items-center overflow-hidden rounded-full text-[0.625rem] font-semibold text-black/80"
+                    style={{ background: `oklch(from var(--primary) 0.83 calc(c * 0.4) calc(h + ${(index * 70) % 360}))` }}
                   >
                     {initials(post.author)}
                     {post.authorImage ? (

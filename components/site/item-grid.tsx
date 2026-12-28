@@ -13,7 +13,7 @@ export function ItemGrid({ kind }: { kind: "component" | "motion" }) {
     if (!items.length) return null
     return (
       <section key={category.id} aria-labelledby={`cat-${category.id}`} className="flex scroll-mt-24 flex-col gap-4">
-        <h2 id={`cat-${category.id}`} className="font-display scroll-mt-24 text-xl font-semibold tracking-tight">
+        <h2 id={`cat-${category.id}`} className="font-display scroll-mt-24 text-xl font-medium tracking-tight">
           {category.title}
         </h2>
         <div className="grid gap-4 md:grid-cols-2">

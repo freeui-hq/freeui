@@ -383,7 +383,7 @@ function Welcome({ onPick }: { onPick: (prompt: string, keyboard: boolean) => vo
             <path d="M8 1.5 13 6.5 8 14.5 3 6.5Z" />
           </svg>
         </span>
-        <h2 className="mt-5 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+        <h2 className="mt-5 text-2xl font-medium tracking-[-0.035em] text-balance sm:text-3xl">
           What are we launching next?
         </h2>
         <p className="mt-2 text-pretty text-muted-foreground">

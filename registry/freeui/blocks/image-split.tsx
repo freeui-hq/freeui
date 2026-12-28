@@ -17,7 +17,9 @@ export interface ImageSplitProps extends Omit<ComponentProps<"section">, "title"
   title?: string
   /** Two to four rows, the photo on alternate sides. */
   rows?: ImageSplitRow[]
-  /** Which side the first row's photo sits on, from wide screens up. */
+  /** Photo and words side by side, changing sides on each row, or the rows as columns next to each other. */
+  layout?: "rows" | "columns"
+  /** With rows, which side the first row's photo sits on, from wide screens up. */
   firstPhoto?: "start" | "end"
   /** The component the links render as, such as next/link. */
   link?: ElementType
@@ -41,32 +43,35 @@ const ROWS: ImageSplitRow[] = [
 
 /**
  * Photos and words side by side, a row at a time, the photo changing sides on each row: for the
- * parts of a place, a product or a way of working that a picture explains best.
+ * parts of a place, a product or a way of working that a picture explains best. Set layout to
+ * columns to stand them next to each other instead.
  */
 export function ImageSplit({
   title = "",
   rows = ROWS,
+  layout = "rows",
   firstPhoto = "start",
   link: Link = "a",
   className,
   ...props
 }: ImageSplitProps) {
+  const columns = layout === "columns"
   return (
     <section data-slot="image-split" className={cn("py-16 sm:py-24", className)} {...props}>
       <div className="mx-auto max-w-6xl px-6">
-        {title ? <h2 className="mb-12 max-w-2xl text-3xl font-medium tracking-tight text-balance sm:mb-16 sm:text-4xl">{title}</h2> : null}
-        <div className="flex flex-col gap-16 sm:gap-24">
+        {title ? <h2 className="mb-12 max-w-2xl text-3xl font-medium tracking-[-0.035em] text-balance sm:mb-16 sm:text-4xl">{title}</h2> : null}
+        <div className={columns ? "grid gap-x-4 gap-y-12 md:auto-cols-fr md:grid-flow-col" : "flex flex-col gap-16 sm:gap-24"}>
           {rows.map((row, index) => {
             const photoEnd = (index % 2 === 1) === (firstPhoto === "start")
             return (
-              <article key={row.title} className="grid items-center gap-8 md:grid-cols-12 md:gap-12">
+              <article key={row.title} className={cn("grid grid-cols-1 content-start gap-6", !columns && "items-center gap-8 md:grid-cols-12 md:gap-12")}>
                 <Photo
                   photo={row.photo}
-                  className={cn("aspect-[4/3] w-full rounded-md md:col-span-7", photoEnd && "md:order-last")}
+                  className={cn("aspect-[4/3] w-full rounded-2xl", !columns && "md:col-span-7", !columns && photoEnd && "md:order-last")}
                 />
-                <div className="md:col-span-5">
+                <div className={columns ? "max-w-lg" : "md:col-span-5"}>
                   {row.eyebrow ? <p className="text-sm font-medium text-muted-foreground">{row.eyebrow}</p> : null}
-                  <h3 className="mt-3 text-2xl font-medium tracking-tight text-balance sm:text-3xl">{row.title}</h3>
+                  <h3 className={cn("mt-3 text-2xl font-medium tracking-[-0.03em] text-balance", !columns && "sm:text-3xl")}>{row.title}</h3>
                   <p className="mt-4 text-lg text-pretty text-muted-foreground">{row.text}</p>
                   {row.action ? (
                     <p className="mt-6">

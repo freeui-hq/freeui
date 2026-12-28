@@ -66,7 +66,7 @@ export default async function ScenePage({ params }: PageProps<"/scenes/[set]">) 
             </span>
             {set.mood}
           </p>
-          <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{set.title}</h1>
+          <h1 className="font-display text-4xl font-medium tracking-[-0.035em] sm:text-5xl">{set.title}</h1>
           <p className="max-w-2xl text-lg leading-8 text-muted-foreground">{set.description}</p>
           <p className="text-sm">For: {set.suits.join(" · ")}</p>
         </div>

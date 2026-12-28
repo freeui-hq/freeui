@@ -9,21 +9,21 @@ const PALETTES = [
   {
     name: "Ember",
     colors: [
-      "oklch(from var(--accent) l c calc(h + 110))",
-      "oklch(from var(--primary) calc(l + 0.1) calc(c * 0.85) calc(h + 100))",
-      "oklch(from var(--primary) calc(l + 0.22) calc(c * 0.7) calc(h + 145))",
-      "oklch(from var(--primary) calc(l + 0.32) calc(c * 0.6) calc(h + 175))",
-      "oklch(from var(--primary) calc(l + 0.04) calc(c * 0.8) calc(h + 75))",
+      "oklch(0.96 0.02 30)",
+      "oklch(0.6 0.22 9)",
+      "oklch(0.72 0.19 54)",
+      "oklch(0.82 0.16 84)",
+      "oklch(0.54 0.21 344)",
     ],
   },
   {
     name: "Lagoon",
     colors: [
-      "oklch(from var(--accent) l c calc(h - 90))",
-      "oklch(from var(--primary) calc(l + 0.2) calc(c * 0.6) calc(h - 75))",
-      "oklch(from var(--primary) calc(l + 0.28) calc(c * 0.6) calc(h - 120))",
-      "oklch(from var(--primary) l calc(c * 0.8) calc(h - 30))",
-      "oklch(from var(--primary) calc(l - 0.1) calc(c * 0.5) calc(h - 90))",
+      "oklch(0.96 0.02 190)",
+      "oklch(0.7 0.13 194)",
+      "oklch(0.78 0.16 149)",
+      "oklch(0.5 0.18 239)",
+      "oklch(0.4 0.1 179)",
     ],
   },
 ]

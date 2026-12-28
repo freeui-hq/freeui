@@ -234,7 +234,7 @@ export function PortfolioPerformance({
         <div className="flex min-w-0 flex-col gap-6">
           <dl>
             <dt className="text-xs text-muted-foreground">Total value</dt>
-            <dd className="mt-1 text-3xl font-medium tracking-tight">
+            <dd className="mt-1 text-3xl font-medium tracking-[-0.035em]">
               <NumberTicker value={value} format={money} locales={locale} />
             </dd>
             <dd className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-sm">

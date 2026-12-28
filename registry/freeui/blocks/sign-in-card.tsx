@@ -202,7 +202,7 @@ export function SignInCard({
           <AnimatePresence mode="wait" initial={false}>
             {step === "email" ? (
               <motion.div key="email" {...swap} ref={focusFirst}>
-                <h2 id={headingId} className="text-xl font-semibold tracking-tight">
+                <h2 id={headingId} className="text-xl font-medium tracking-tight">
                   {title}
                 </h2>
                 <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
@@ -252,7 +252,7 @@ export function SignInCard({
               </motion.div>
             ) : step === "code" ? (
               <motion.div key="code" {...swap} ref={focusFirst}>
-                <h2 id={headingId} className="text-xl font-semibold tracking-tight">
+                <h2 id={headingId} className="text-xl font-medium tracking-tight">
                   Check your email
                 </h2>
                 <p className="mt-1.5 text-sm text-muted-foreground">
@@ -315,7 +315,7 @@ export function SignInCard({
                     transition={reduce ? { duration: 0 } : { duration: 0.45, delay: 0.15, ease: EASE }}
                   />
                 </svg>
-                <h2 id={headingId} tabIndex={-1} data-focus-first className="mt-4 text-xl font-semibold tracking-tight outline-none">
+                <h2 id={headingId} tabIndex={-1} data-focus-first className="mt-4 text-xl font-medium tracking-tight outline-none">
                   You&apos;re signed in
                 </h2>
                 <p className="mt-1.5 text-sm text-muted-foreground">Welcome back, {email}.</p>

@@ -247,7 +247,7 @@ export function BentoGallery({
     <section data-slot="bento-gallery" className={cn("py-24", className)} {...props}>
       <div className="mx-auto max-w-6xl px-6">
         <div className="max-w-2xl">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">
             {title}
           </h2>
           {description ? (
@@ -422,7 +422,7 @@ export function BentoGallery({
                     >
                       <h2
                         id={`${baseId}-title`}
-                        className="text-lg font-semibold tracking-tight text-balance sm:text-xl"
+                        className="text-lg font-medium tracking-tight text-balance sm:text-xl"
                       >
                         {current.title}
                       </h2>

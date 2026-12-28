@@ -622,7 +622,7 @@ export function EventSchedule({
         <div className="max-w-2xl">
           <h2
             id={headingId}
-            className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
+            className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl"
           >
             {title}
           </h2>

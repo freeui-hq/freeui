@@ -111,7 +111,7 @@ export default function BlogPage() {
       />
       <main>
         <header className="mx-auto max-w-6xl px-6 pt-16 sm:pt-24">
-          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">The Kite blog</h1>
+          <h1 className="text-4xl font-medium tracking-[-0.035em] text-balance sm:text-5xl">The Kite blog</h1>
           <p className="mt-4 max-w-2xl text-lg text-pretty text-muted-foreground">
             How we plan launches, write about them and ship our own, from the people who build Kite.
           </p>

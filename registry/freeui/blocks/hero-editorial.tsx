@@ -83,7 +83,7 @@ export function HeroEditorial({
             className={cn("md:col-span-8", photoSide === "end" && "md:order-last", rise)}
             style={{ animationDelay: "0.35s" }}
           >
-            <Photo photo={photo} priority className="aspect-[4/3] w-full rounded-md sm:aspect-[3/2]" />
+            <Photo photo={photo} priority className="aspect-[4/3] w-full rounded-2xl sm:aspect-[3/2]" />
             {caption ? <figcaption className="mt-3 text-sm text-muted-foreground">{caption}</figcaption> : null}
           </figure>
 

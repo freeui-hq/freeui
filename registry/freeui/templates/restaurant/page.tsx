@@ -1,3 +1,4 @@
+import { Newsreader } from "next/font/google"
 import { CtaPhoto } from "@/registry/freeui/blocks/cta-photo"
 import { FooterColumns } from "@/registry/freeui/blocks/footer-columns"
 import { HeroPhoto } from "@/registry/freeui/blocks/hero-photo"
@@ -6,6 +7,9 @@ import { MenuList } from "@/registry/freeui/blocks/menu-list"
 import { NavbarPlain } from "@/registry/freeui/blocks/navbar-plain"
 import { PhotoBand } from "@/registry/freeui/blocks/photo-band"
 import { VisitDetails } from "@/registry/freeui/blocks/visit-details"
+
+/** The headings wear it; everything else keeps your app's own typeface. */
+const serif = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", preload: false })
 
 export const metadata = {
   title: "Ostra, a seafood restaurant on the harbour in Cascais",
@@ -17,7 +21,7 @@ const BOOK = { label: "Book a table", href: "#visit" }
 
 export default function RestaurantPage() {
   return (
-    <>
+    <div className={`${serif.variable} contents [&_:is(h1,h2,h3)]:[font-family:var(--font-newsreader)]`}>
       <NavbarPlain
         brand={{ label: "Ostra", href: "/" }}
         links={[
@@ -31,6 +35,7 @@ export default function RestaurantPage() {
       />
       <main>
         <HeroPhoto
+          words="above"
           photo={{
             src: `${SCENES}/dining-room.webp`,
             night: `${SCENES}/dining-room-night.webp`,
@@ -46,6 +51,7 @@ export default function RestaurantPage() {
         />
         <ImageSplit
           id="kitchen"
+          layout="columns"
           className="scroll-mt-16"
           rows={[
             {
@@ -98,6 +104,6 @@ export default function RestaurantPage() {
         ]}
         legal="© Ostra"
       />
-    </>
+    </div>
   )
 }

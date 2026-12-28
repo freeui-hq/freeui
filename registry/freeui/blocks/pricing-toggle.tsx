@@ -84,7 +84,7 @@ export function PricingToggle({
     <section className="py-24">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+          <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
           <p className="mt-4 text-lg text-muted-foreground">{description}</p>
           <SegmentedControl
             aria-label="Billing period"
@@ -120,7 +120,7 @@ export function PricingToggle({
                 <NumberTicker
                   value={tier.price[period]}
                   format={{ style: "currency", currency, maximumFractionDigits: 0 }}
-                  className="text-5xl font-medium tracking-tight"
+                  className="text-5xl font-medium tracking-[-0.035em]"
                 />
                 {tier.unit ? <span className="text-sm text-muted-foreground">{tier.unit}</span> : null}
               </div>

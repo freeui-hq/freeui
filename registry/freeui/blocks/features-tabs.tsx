@@ -25,7 +25,7 @@ export interface FeaturesTabsProps {
 }
 
 const tint = (shift: number) => ({
-  background: `oklch(from var(--primary) calc(l + 0.24) calc(c * 0.4) calc(h + ${shift}))`,
+  background: `oklch(from var(--primary) 0.83 calc(c * 0.4) calc(h + ${shift}))`,
 })
 
 const FACES: Record<string, string> = {
@@ -40,7 +40,7 @@ function Avatar({ initials, shift = 0 }: { initials: string; shift?: number }) {
   const face = FACES[initials]
   return (
     <span
-      className="relative grid size-6 shrink-0 place-items-center overflow-hidden rounded-full text-[0.625rem] font-semibold text-foreground"
+      className="relative grid size-6 shrink-0 place-items-center overflow-hidden rounded-full text-[0.625rem] font-semibold text-black/80"
       style={tint(shift)}
     >
       {initials}
@@ -231,7 +231,7 @@ export function FeaturesTabs({
     <section className="py-24">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+          <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
           <p className="mt-4 text-lg text-pretty text-muted-foreground">{description}</p>
         </div>
 
@@ -247,7 +247,7 @@ export function FeaturesTabs({
             <AnimatedTabsContent key={feature.value} value={feature.value} className="w-full">
               <div className="grid items-center gap-10 rounded-3xl border bg-muted/30 p-6 sm:p-10 lg:grid-cols-2">
                 <div>
-                  <h3 className="text-2xl font-semibold tracking-tight text-balance">{feature.title}</h3>
+                  <h3 className="text-2xl font-medium tracking-tight text-balance">{feature.title}</h3>
                   <p className="mt-3 text-pretty text-muted-foreground">{feature.description}</p>
                   <ul className="mt-6 flex flex-col gap-3 text-sm">
                     {feature.points.map((point) => (

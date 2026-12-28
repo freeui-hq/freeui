@@ -85,7 +85,7 @@ export function ChangelogTimeline({
       <div className="mx-auto max-w-4xl px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
+            <h2 className="text-3xl font-medium tracking-[-0.035em] sm:text-4xl">{title}</h2>
             <p className="mt-3 text-lg text-pretty text-muted-foreground">{description}</p>
           </div>
           {subscribe ? (
@@ -130,7 +130,7 @@ export function ChangelogTimeline({
                 </div>
 
                 <article>
-                  <h3 className="text-xl font-semibold tracking-tight text-balance">
+                  <h3 className="text-xl font-medium tracking-tight text-balance">
                     {entry.href ? (
                       <a
                         href={entry.href}

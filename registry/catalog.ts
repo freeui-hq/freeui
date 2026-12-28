@@ -5047,15 +5047,16 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     kind: "block",
     title: "Hero with Photo",
     description:
-      "A photo from edge to edge with the words on it: a line about the place, the title, a sentence and one or two actions, darkened behind the words so they stay readable.",
+      "A photo from edge to edge with the words on it: a line about the place, the title, a sentence and one or two actions, darkened behind the words so they stay readable. Or the words on the page, with the photo whole below them.",
     category: "hero",
     file: block("hero-photo"),
     example: example("hero-photo"),
     uses: ["photo"],
     whenToUse:
-      "The top of a site that sells with a picture: a stay, a restaurant, a place, a brand made outdoors. Use a photo with a calm third where the words go, such as sky, water or a wall, and give it a night version for dark mode and a tall crop for phones. The darkening sits behind the words and leaves the rest of the photo alone. The section is most of a screen tall with the words at its foot, so a navbar fits above it. With no good photo, use Hero with Statement: a stock photo of a laptop is worse than none. For software, show the product with Hero with Product Showcase instead. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
+      "The top of a site that sells with a picture: a stay, a restaurant, a place, a brand made outdoors. Use a photo with a calm third where the words go, such as sky, water or a wall, and give it a night version for dark mode and a tall crop for phones. The darkening sits behind the words and leaves the rest of the photo alone. The section is most of a screen tall with the words at its foot, so a navbar fits above it. When the photo is busy, or too good to cover, set words to above: the words go on the page and the photo in a frame under them. With no good photo, use Hero with Statement: a stock photo of a laptop is worse than none. For software, show the product with Hero with Product Showcase instead. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
     props: [
       { name: "photo", type: "{ src: string; night?: string; portrait?: string; alt?: string; position?: string }", description: "The photo behind everything, with its night version, phone crop and the point to keep in frame." },
+      { name: "words", type: "\"over\" | \"above\"", default: "\"over\"", description: "On the photo, or above it on the page, with the photo in a frame below." },
       { name: "eyebrow", type: "string", description: "A short line above the title, such as the place and the country. Empty hides it." },
       { name: "title", type: "string", description: "The page's h1." },
       { name: "description", type: "string", description: "A sentence under the title. Empty hides it." },
@@ -5101,17 +5102,17 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     kind: "block",
     title: "Process Tiles",
     description:
-      "How something is made or done, as three photos side by side that step down the page, each with a small card inside it naming the step and a few points.",
+      "How something is made or done, as three tiles side by side, each naming the step, with a few points about it over a photo.",
     category: "features",
     file: block("process-tiles"),
     example: example("process-tiles"),
     uses: ["photo"],
     whenToUse:
-      "A section on how something is made, tested or delivered, where a photo of each step says more than an icon would: a workshop, a kitchen, a build. Three steps read best. Give each a word or two and up to four short points, or one sentence. The cards take your theme's background, so they follow light and dark. On phones the tiles stack and stop stepping. For steps that are about software, use Agent Steps; for features with no photos, use Features List. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
+      "A section on how something is made, tested or delivered, where a photo of each step says more than an icon would: a workshop, a kitchen, a build. Three steps read best. Give each a word or two and up to four short points, or one sentence. The tiles take your theme's muted colour, so they follow light and dark. On phones they stack. For steps that are about software, use Agent Steps; for features with no photos, use Features List. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
     props: [
       { name: "title", type: "string", description: "Heading. Empty hides it." },
       { name: "description", type: "string", description: "A sentence under it. Empty hides it." },
-      { name: "tiles", type: "{ title: string; points?: string[]; text?: string; photo: { src: string; night?: string; portrait?: string; alt?: string; position?: string } }[]", description: "The steps, in order. Each card shows its number, its title and its points or its sentence." },
+      { name: "tiles", type: "{ title: string; points?: string[]; text?: string; photo: { src: string; night?: string; portrait?: string; alt?: string; position?: string } }[]", description: "The steps, in order. Each tile shows its title, its points or its sentence, and its photo." },
       classNameProp,
       { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },
     ],
@@ -5122,17 +5123,18 @@ export function Approvals({ drafts }: { drafts: ReviewItem[] }) {
     kind: "block",
     title: "Image Split",
     description:
-      "Photos and words side by side, a row at a time, the photo changing sides on each row.",
+      "Photos and words side by side, a row at a time with the photo changing sides, or as columns next to each other.",
     category: "features",
     file: block("image-split"),
     example: example("image-split"),
     uses: ["photo"],
     whenToUse:
-      "The parts of a place, a product or a way of working that a picture explains best: the kitchen and the bread, the rooms and the garden, the cloth and the workshop. Two to four rows read best, each with a title and a few sentences, and a link where there is more to read. On phones the photo goes above its words. For a list of features with no photos, use Features List; to show a set of things to choose from, such as rooms, use Photo Cards. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
+      "The parts of a place, a product or a way of working that a picture explains best: the kitchen and the bread, the rooms and the garden, the cloth and the workshop. Two to four rows read best, each with a title and a few sentences, and a link where there is more to read. Two or three short ones read well as columns: set layout to columns. On phones the photo goes above its words. For a list of features with no photos, use Features List; to show a set of things to choose from, such as rooms, use Photo Cards. Its sample photos are from the FreeUI photo sets, free under CC0: keep them or use your own, but copy them into your project rather than loading them from freeui.dev.",
     props: [
       { name: "title", type: "string", default: "\"\"", description: "A heading over all the rows. Empty leaves it out." },
       { name: "rows", type: "{ eyebrow?: string; title: string; text: string; photo: { src: string; night?: string; portrait?: string; alt?: string; position?: string }; action?: { label: string; href: string } }[]", description: "The rows, in order." },
-      { name: "firstPhoto", type: "\"start\" | \"end\"", default: "\"start\"", description: "Which side the first row's photo sits on. The rows after it alternate." },
+      { name: "layout", type: "\"rows\" | \"columns\"", default: "\"rows\"", description: "The rows one under another with the photo on alternate sides, or as columns next to each other, each photo above its words." },
+      { name: "firstPhoto", type: "\"start\" | \"end\"", default: "\"start\"", description: "With rows, which side the first photo sits on. The rows after it alternate." },
       { name: "link", type: "ElementType", default: "\"a\"", description: "The component the links render as, such as Link from next/link." },
       classNameProp,
       { name: "...props", type: "ComponentProps<'section'>", description: "Any native section attribute." },

@@ -421,7 +421,7 @@ export function ScrollStory({
         <div className="max-w-2xl">
           <h2
             id={headingId}
-            className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
+            className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl"
           >
             {title}
           </h2>
@@ -454,7 +454,7 @@ export function ScrollStory({
                     <span aria-hidden className="text-primary block font-mono text-sm tabular-nums">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <h3 className="mt-2 text-2xl font-semibold tracking-tight text-balance">
+                    <h3 className="mt-2 text-2xl font-medium tracking-tight text-balance">
                       {step.title}
                     </h3>
                     <p className="text-muted-foreground mt-3 text-pretty sm:text-lg">

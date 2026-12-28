@@ -48,7 +48,7 @@ export function FeaturesBento({
     <section className="py-24">
       <div className="mx-auto max-w-6xl px-6">
         <div className="max-w-2xl">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+          <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
           <p className="mt-4 text-lg text-muted-foreground">{description}</p>
         </div>
 
@@ -80,7 +80,7 @@ export function FeaturesBento({
                 from={0}
                 delay={0.2}
                 format={{ style: "unit", unit: "percent" }}
-                className="text-6xl font-medium tracking-tight"
+                className="text-6xl font-medium tracking-[-0.035em]"
               />
               <span className="mt-1 text-sm text-muted-foreground">of launches ship on the planned day</span>
             </div>

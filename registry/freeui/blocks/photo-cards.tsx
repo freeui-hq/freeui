@@ -68,7 +68,7 @@ export function PhotoCards({
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            {title ? <h2 className="text-3xl font-medium tracking-tight text-balance sm:text-4xl">{title}</h2> : null}
+            {title ? <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2> : null}
             {description ? <p className="mt-4 text-lg text-pretty text-muted-foreground">{description}</p> : null}
           </div>
           {action ? (
@@ -81,11 +81,11 @@ export function PhotoCards({
           ) : null}
         </div>
 
-        <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((card) => {
             const body = (
               <>
-                <div className="relative isolate aspect-[4/3] overflow-hidden rounded-md">
+                <div className="relative isolate aspect-[4/5] overflow-hidden rounded-2xl">
                   <Photo
                     photo={card.photo}
                     className="absolute inset-0 -z-10 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.03]"
@@ -108,7 +108,7 @@ export function PhotoCards({
                 {card.href ? (
                   <Link
                     href={card.href}
-                    className="group block rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    className="group block rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
                     {body}
                   </Link>

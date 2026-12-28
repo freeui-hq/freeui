@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Figtree } from "next/font/google"
 
 import { cn } from "@/lib/utils"
 import { AppShowcase, type StoreLink } from "@/registry/freeui/blocks/app-showcase"
@@ -9,6 +10,9 @@ import { FooterColumns } from "@/registry/freeui/blocks/footer-columns"
 import { NavbarFloating } from "@/registry/freeui/blocks/navbar-floating"
 import { ScrollStory } from "@/registry/freeui/blocks/scroll-story"
 import { TestimonialsWall } from "@/registry/freeui/blocks/testimonials-wall"
+
+/** The site's typeface. Change it here, or take it out to use your app's own. */
+const sans = Figtree({ subsets: ["latin"], preload: false })
 
 export const metadata = {
   title: "Kite for iOS and Android: launch day in your pocket",
@@ -270,7 +274,7 @@ function NudgeVisual() {
       className="bg-primary flex w-full max-w-sm flex-col gap-2 rounded-3xl p-3 pt-5 text-sm shadow-sm"
       style={{ backgroundImage: WALLPAPER }}
     >
-      <p className="text-primary-foreground pb-2 text-center text-4xl font-medium tracking-tight tabular-nums">
+      <p className="text-primary-foreground pb-2 text-center text-4xl font-medium tracking-[-0.035em] tabular-nums">
         09:05
       </p>
       <div className="bg-background/85 text-foreground rounded-2xl p-3 shadow-sm backdrop-blur-md">
@@ -777,7 +781,7 @@ const QUESTIONS = [
  */
 export default function Page() {
   return (
-    <>
+    <div className={`${sans.className} contents`}>
       <NavbarFloating
         brand={{ label: "Kite", href: "/" }}
         links={NAVIGATION}
@@ -834,6 +838,6 @@ export default function Page() {
         </div>
       </main>
       <FooterColumns tagline="Launch checklists, timelines and owners on iOS and Android." />
-    </>
+    </div>
   )
 }

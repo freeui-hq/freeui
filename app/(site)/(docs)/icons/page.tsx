@@ -46,7 +46,7 @@ export default function IconsPage() {
   return (
     <div className="flex flex-col gap-14">
       <header className="flex max-w-2xl flex-col gap-3">
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Icons</h1>
+        <h1 className="font-display text-4xl font-medium tracking-[-0.035em] sm:text-5xl">Icons</h1>
         <p className="text-muted-foreground text-lg">
           {icons.length} icons that move when you point at them: the shapes are{" "}
           <a href="https://lucide.dev" className={link}>
@@ -60,7 +60,7 @@ export default function IconsPage() {
       <IconBrowser icons={icons} />
 
       <section aria-labelledby="use" className="flex max-w-3xl flex-col gap-4">
-        <h2 id="use" className="font-display scroll-mt-24 text-2xl font-semibold tracking-tight">
+        <h2 id="use" className="font-display scroll-mt-24 text-2xl font-medium tracking-tight">
           Use them
         </h2>
         <p className="text-muted-foreground">

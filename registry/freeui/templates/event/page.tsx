@@ -1,3 +1,4 @@
+import { Bricolage_Grotesque } from "next/font/google"
 import {
   ComparisonTable,
   type ComparisonPlan,
@@ -14,6 +15,9 @@ import { FooterColumns, type FooterColumn } from "@/registry/freeui/blocks/foote
 import { HeroStatement, type HeroStatementFact } from "@/registry/freeui/blocks/hero-statement"
 import { NavbarFloating } from "@/registry/freeui/blocks/navbar-floating"
 import { TeamGrid, type TeamMember } from "@/registry/freeui/blocks/team-grid"
+
+/** The site's typeface. Change it here, or take it out to use your app's own. */
+const sans = Bricolage_Grotesque({ subsets: ["latin"], preload: false })
 
 export const metadata = {
   title: "Kite Launch Summit 2027: May 13 and 14, Wrenhaven",
@@ -402,7 +406,7 @@ const FOOTER: FooterColumn[] = [
  */
 export default function Page() {
   return (
-    <>
+    <div className={`${sans.className} contents`}>
       <NavbarFloating
         brand={{ label: "Kite Launch Summit", href: "/" }}
         links={NAVIGATION}
@@ -470,6 +474,6 @@ export default function Page() {
         tagline="Two days on planning launches that land. May 13 and 14, 2027, at the Ropeworks in Wrenhaven."
         columns={FOOTER}
       />
-    </>
+    </div>
   )
 }

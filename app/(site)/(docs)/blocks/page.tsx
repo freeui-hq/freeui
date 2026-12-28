@@ -21,7 +21,7 @@ export default function BlocksPage() {
     <div className="flex flex-col gap-14">
       <header className="flex max-w-2xl flex-col gap-3">
         <LibraryTabs current="/blocks" />
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Blocks</h1>
+        <h1 className="font-display text-4xl font-medium tracking-[-0.035em] sm:text-5xl">Blocks</h1>
         <p className="text-lg text-muted-foreground">
           Whole sections built from FreeUI components, designed to sit on the same page. Install one, replace
           the copy, ship.

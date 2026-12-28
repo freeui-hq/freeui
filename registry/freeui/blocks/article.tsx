@@ -451,7 +451,7 @@ export function Article({
                 {category}
               </p>
             ) : null}
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.05]">
+            <h1 className="text-4xl font-medium tracking-[-0.035em] text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.05]">
               {title}
             </h1>
             {excerpt ? <p className="mt-5 text-lg text-pretty text-muted-foreground sm:text-xl">{excerpt}</p> : null}

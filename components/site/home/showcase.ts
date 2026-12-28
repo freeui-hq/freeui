@@ -1,7 +1,8 @@
-/** Templates shown on the home page, chosen to look unlike each other. After a change here, or to one of them, run `pnpm build && pnpm shots`. */
-export const showcaseTemplates = ["restaurant", "agent-console", "outdoor-shop", "studio", "saas-landing", "stay"]
+/** Templates shown on the home page, chosen to look unlike each other. */
+export const showcaseTemplates = ["agent-console", "saas-landing", "ai-chat", "studio", "docs-site", "stay"]
 
-/** Scenes photo sets shown on the home page. Each needs a 9:16 photo. */
-export const showcaseSets = ["desert-modern", "liquid-chrome", "good-dog", "night-city", "paper-craft", "tropical-resort"]
+/** Scenes photo sets shown on the home page. Each needs a first photo with a night version. */
+export const showcaseSets = ["desert-modern", "alpine", "liquid-chrome", "colour-studio", "pine-cabins"]
 
+/** Every template has a picture. After a change to one, run `pnpm build && pnpm shots`. */
 export const templateShot = (name: string, dark = false) => `/images/templates/${name}${dark ? "-dark" : ""}.webp`

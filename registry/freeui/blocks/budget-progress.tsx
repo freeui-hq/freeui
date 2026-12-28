@@ -149,7 +149,7 @@ export function BudgetProgress({
             <dl className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
               <div>
                 <dt className="text-xs text-muted-foreground">Spent</dt>
-                <dd className="mt-1 text-3xl font-medium tracking-tight">
+                <dd className="mt-1 text-3xl font-medium tracking-[-0.035em]">
                   <NumberTicker value={spent} format={money} locales={locale} />
                 </dd>
                 <dd suppressHydrationWarning className="mt-1 text-xs text-muted-foreground tabular-nums">

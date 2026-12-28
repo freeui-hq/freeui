@@ -460,7 +460,7 @@ function Empty({ onPick }: { onPick: (text: string) => void }) {
   return (
     <div className="grid h-full place-items-center overflow-y-auto px-4 py-10">
       <div className="max-w-lg text-center">
-        <h2 className="text-2xl font-semibold tracking-tight text-balance">
+        <h2 className="text-2xl font-medium tracking-tight text-balance">
           What should the agent do?
         </h2>
         <p className="text-muted-foreground mt-2 text-pretty">

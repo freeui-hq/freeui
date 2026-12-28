@@ -68,9 +68,9 @@ const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring
 // class on an element in the content wins over it.
 const contentClass = [
   "text-[0.9375rem] leading-7 break-words",
-  "[:where(&)_h1]:text-3xl [:where(&)_h1]:font-semibold [:where(&)_h1]:tracking-tight [:where(&)_h1]:text-balance sm:[:where(&)_h1]:text-4xl",
+  "[:where(&)_h1]:text-3xl [:where(&)_h1]:font-medium [:where(&)_h1]:tracking-[-0.035em] [:where(&)_h1]:text-balance sm:[:where(&)_h1]:text-4xl",
   "[:where(&)_h1+p]:mt-3 [:where(&)_h1+p]:text-lg [:where(&)_h1+p]:text-muted-foreground",
-  "[:where(&)_h2]:mt-12 [:where(&)_h2]:text-2xl [:where(&)_h2]:font-semibold [:where(&)_h2]:tracking-tight [:where(&)_h2]:outline-none",
+  "[:where(&)_h2]:mt-12 [:where(&)_h2]:text-2xl [:where(&)_h2]:font-medium [:where(&)_h2]:tracking-tight [:where(&)_h2]:outline-none",
   "[:where(&)_h3]:mt-8 [:where(&)_h3]:text-lg [:where(&)_h3]:font-semibold [:where(&)_h3]:outline-none",
   "[:where(&)_p]:mt-4",
   "[:where(&)_ul]:mt-4 [:where(&)_ul]:list-disc [:where(&)_ul]:pl-6 [:where(&)_ol]:mt-4 [:where(&)_ol]:list-decimal [:where(&)_ol]:pl-6",

@@ -71,7 +71,7 @@ export function WaitlistSignup({
   return (
     <section className="py-24">
       <div className="mx-auto flex max-w-xl flex-col items-center px-6 text-center">
-        <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
+        <h2 className="text-3xl font-medium tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
         <p className="mt-4 text-lg text-pretty text-muted-foreground">{description}</p>
 
         <form onSubmit={handleSubmit} className="mt-10 flex w-full flex-col gap-2 sm:flex-row">
@@ -108,8 +108,8 @@ export function WaitlistSignup({
               {AVATARS.map((avatar) => (
                 <span
                   key={avatar.initials}
-                  className="grid size-7 place-items-center rounded-full text-[0.625rem] font-semibold text-foreground ring-2 ring-background"
-                  style={{ background: `oklch(from var(--primary) calc(l + 0.24) calc(c * 0.4) calc(h + ${avatar.hue}))` }}
+                  className="grid size-7 place-items-center rounded-full text-[0.625rem] font-semibold text-black/80 ring-2 ring-background"
+                  style={{ background: `oklch(from var(--primary) 0.83 calc(c * 0.4) calc(h + ${avatar.hue}))` }}
                 >
                   {avatar.initials}
                 </span>

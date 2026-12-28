@@ -1,3 +1,4 @@
+import { Archivo } from "next/font/google"
 import { CtaPlain } from "@/registry/freeui/blocks/cta-plain"
 import { FooterColumns } from "@/registry/freeui/blocks/footer-columns"
 import { HeroPhoto } from "@/registry/freeui/blocks/hero-photo"
@@ -6,6 +7,9 @@ import { NavbarPlain } from "@/registry/freeui/blocks/navbar-plain"
 import { PhotoBand } from "@/registry/freeui/blocks/photo-band"
 import { PhotoCards } from "@/registry/freeui/blocks/photo-cards"
 import { ProcessTiles } from "@/registry/freeui/blocks/process-tiles"
+
+/** The site's typeface, a little wider in the headings. */
+const sans = Archivo({ subsets: ["latin"], axes: ["wdth"], preload: false })
 
 export const metadata = {
   title: "Fellwalk, walking gear made in Kendal",
@@ -16,7 +20,7 @@ const SCENES = "/images/scenes/upland"
 
 export default function OutdoorShopPage() {
   return (
-    <>
+    <div className={`${sans.className} contents [&_:is(h1,h2)]:[font-stretch:112%]`}>
       <NavbarPlain
         brand={{ label: "Fellwalk", href: "/" }}
         links={[
@@ -30,6 +34,7 @@ export default function OutdoorShopPage() {
       />
       <main>
         <HeroPhoto
+          align="center"
           photo={{
             src: `${SCENES}/ridge.webp`,
             night: `${SCENES}/ridge-night.webp`,
@@ -81,6 +86,7 @@ export default function OutdoorShopPage() {
         />
         <ImageSplit
           id="repairs"
+          layout="columns"
           className="scroll-mt-16"
           rows={[
             {
@@ -128,6 +134,6 @@ export default function OutdoorShopPage() {
         ]}
         legal="© Fellwalk"
       />
-    </>
+    </div>
   )
 }

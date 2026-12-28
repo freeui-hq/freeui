@@ -72,7 +72,7 @@ const link = "text-foreground underline underline-offset-4"
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
-      <h2 id={id} className="font-display text-2xl font-semibold tracking-tight">
+      <h2 id={id} className="font-display text-2xl font-medium tracking-tight">
         {title}
       </h2>
       {children}
@@ -84,7 +84,7 @@ export default function OpenUIPage() {
   return (
     <article className="flex flex-col gap-14">
       <header className="flex flex-col gap-4">
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">FreeUI for OpenUI</h1>
+        <h1 className="font-display text-4xl font-medium tracking-[-0.035em] sm:text-5xl">FreeUI for OpenUI</h1>
         <p className="max-w-2xl leading-7 text-muted-foreground">
           <a href="https://github.com/thesysdev/openui" className={link}>
             OpenUI

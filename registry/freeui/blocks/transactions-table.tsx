@@ -925,7 +925,7 @@ export function TransactionsTable({
               <p
                 id={`${id}-receipt-amount`}
                 className={cn(
-                  "mt-4 text-4xl font-medium tracking-tight tabular-nums",
+                  "mt-4 text-4xl font-medium tracking-[-0.035em] tabular-nums",
                   opened.amount > 0 && moneyIn
                 )}
               >
