@@ -3,9 +3,21 @@ name: Visual baselines
 # Renders every preview page in Chromium on Linux, the way CI does, and commits the screenshots
 # that changed or were missing to tests/visual-baselines/linux. Run it after adding items or after
 # a change that is meant to look different. It commits nothing if the reduced-motion check fails.
+#
+# "changed" rewrites only the screenshots that fail the comparison. One that drifted within the
+# tolerance in playwright.config.ts keeps its old picture, so after a change to the theme or
+# anything else that touches every page, run it with "all".
 
 on:
   workflow_dispatch:
+    inputs:
+      update:
+        description: Which screenshots to rewrite
+        type: choice
+        options:
+          - changed
+          - all
+        default: changed
 
 permissions:
   contents: write
@@ -35,8 +47,10 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Render the pages and rewrite changed screenshots
-        run: pnpm visual --update-snapshots=changed
+      - name: Render the pages and rewrite the screenshots
+        run: pnpm visual --update-snapshots="$UPDATE"
+        env:
+          UPDATE: ${{ inputs.update }}
 
       - name: Commit the baselines
         run: |
