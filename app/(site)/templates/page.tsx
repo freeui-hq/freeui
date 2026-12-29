@@ -5,7 +5,7 @@ import { AppCard } from "@/components/site/app-card"
 import { templateShot, templateShotSet } from "@/components/site/home/showcase"
 import { cn } from "@/lib/utils"
 import { apps } from "@/registry/apps"
-import { getEntries, getEntry, type RegistryEntry } from "@/registry/catalog"
+import { getEntriesByTitle, getEntry, type RegistryEntry } from "@/registry/catalog"
 
 export const metadata: Metadata = {
   title: "Templates",
@@ -50,7 +50,7 @@ function Shot({ name, title, eager }: { name: string; title: string; eager?: boo
 }
 
 export default function TemplatesPage() {
-  const templates = getEntries("template")
+  const templates = getEntriesByTitle("template")
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-24 px-4 pt-20 pb-24 sm:px-6">

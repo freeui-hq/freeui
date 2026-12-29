@@ -3,7 +3,7 @@ import Link from "next/link"
 
 import { BlockThumbnail } from "@/components/site/block-thumbnail"
 import { LibraryTabs } from "@/components/site/library-tabs"
-import { blockCategories, getEntries } from "@/registry/catalog"
+import { getEntriesByTitle } from "@/registry/catalog"
 
 export const metadata: Metadata = {
   title: "Blocks",
@@ -11,11 +11,7 @@ export const metadata: Metadata = {
 }
 
 export default function BlocksPage() {
-  const entries = getEntries("block").toSorted(
-    (a, b) =>
-      blockCategories.findIndex((c) => c.id === a.category) -
-      blockCategories.findIndex((c) => c.id === b.category)
-  )
+  const entries = getEntriesByTitle("block")
 
   return (
     <div className="flex flex-col gap-14">

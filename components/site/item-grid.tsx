@@ -2,14 +2,14 @@ import Link from "next/link"
 
 import { demos } from "@/__registry__/demos"
 import { cn } from "@/lib/utils"
-import { getEntries, kinds } from "@/registry/catalog"
+import { getEntriesByTitle, kinds } from "@/registry/catalog"
 
 /**
- * Every component or motion item, by category, each with its live preview. Motion pieces need room to
- * move, so each has a row to itself.
+ * Every component or motion item, by category and then from A to Z, each with its live preview. Motion
+ * pieces need room to move, so each has a row to itself.
  */
 export function ItemGrid({ kind }: { kind: "component" | "motion" }) {
-  const entries = getEntries(kind)
+  const entries = getEntriesByTitle(kind)
   const { path, categories } = kinds[kind]
   const wide = kind === "motion"
 

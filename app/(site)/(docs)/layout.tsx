@@ -1,17 +1,11 @@
 import { DocsSidebar, type SidebarFeature, type SidebarSection } from "@/components/site/docs-sidebar"
 import { apps } from "@/registry/apps"
-import { blockCategories, componentCategories, getEntries, motionCategories } from "@/registry/catalog"
+import { getEntriesByTitle, kinds, type ItemKind } from "@/registry/catalog"
 
+/** Each list runs from A to Z. */
 function sections(): SidebarSection[] {
-  const components = getEntries("component")
-  const motion = getEntries("motion")
-  const blocks = getEntries("block")
-  const templates = getEntries("template")
-  const order = (ids: readonly { id: string }[]) => (category: string) =>
-    ids.findIndex((c) => c.id === category)
-  const byComponentCategory = order(componentCategories)
-  const byBlockCategory = order(blockCategories)
-  const byMotionCategory = order(motionCategories)
+  const links = (kind: ItemKind) =>
+    getEntriesByTitle(kind).map((entry) => ({ href: `/${kinds[kind].path}/${entry.name}`, label: entry.title }))
 
   return [
     {
@@ -34,27 +28,12 @@ function sections(): SidebarSection[] {
       featured: true,
       items: [
         ...apps.map((app) => ({ href: `/templates#${app.name}`, label: app.title.split(",")[0]!, badge: "App" })),
-        ...templates.map((entry) => ({ href: `/templates/${entry.name}`, label: entry.title })),
-      ],
+        ...links("template"),
+      ].toSorted((a, b) => a.label.localeCompare(b.label, "en")),
     },
-    {
-      title: "Components",
-      items: [...components]
-        .sort((a, b) => byComponentCategory(a.category) - byComponentCategory(b.category))
-        .map((entry) => ({ href: `/components/${entry.name}`, label: entry.title })),
-    },
-    {
-      title: "Motion",
-      items: [...motion]
-        .sort((a, b) => byMotionCategory(a.category) - byMotionCategory(b.category))
-        .map((entry) => ({ href: `/motion/${entry.name}`, label: entry.title })),
-    },
-    {
-      title: "Blocks",
-      items: [...blocks]
-        .sort((a, b) => byBlockCategory(a.category) - byBlockCategory(b.category))
-        .map((entry) => ({ href: `/blocks/${entry.name}`, label: entry.title })),
-    },
+    { title: "Components", items: links("component") },
+    { title: "Motion", items: links("motion") },
+    { title: "Blocks", items: links("block") },
   ].filter((section) => section.items.length > 0)
 }
 
