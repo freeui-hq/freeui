@@ -5576,3 +5576,7 @@ export function getEntries(kind: ItemKind) {
   return registry.filter((entry) => entry.kind === kind)
 }
 
+/** The entries of a kind from A to Z, for lists a reader scans for a name. */
+export function getEntriesByTitle(kind: ItemKind) {
+  return getEntries(kind).toSorted((a, b) => a.title.localeCompare(b.title, "en"))
+}
