@@ -16,7 +16,9 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never", outputFolder: "visual-report" }]] : "list",
   updateSnapshots: "missing",
   expect: {
-    toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: "disabled", caret: "hide" },
+    // Two renders on Linux come out the same almost to the pixel, so the tolerance is small. Playwright's
+    // default threshold (0.2) lets a whole page change its shade of near-black without failing.
+    toHaveScreenshot: { threshold: 0.02, maxDiffPixelRatio: 0.002, animations: "disabled", caret: "hide" },
   },
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
