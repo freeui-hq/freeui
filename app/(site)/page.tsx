@@ -229,7 +229,7 @@ export default async function HomePage() {
 
       <section className={section}>
         <Heading centered title="Pay never">
-          Free is the whole plan, not the trial. Go on, take the old price off.
+          Free is the whole plan, not the trial.
         </Heading>
         <div className="relative isolate mt-12 grid gap-4 overflow-hidden rounded-[28px] p-4 shadow-lift lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:p-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
