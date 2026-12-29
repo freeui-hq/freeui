@@ -72,13 +72,17 @@ test("the four ways in each show their own text to copy", async ({ page }) => {
   }
 })
 
-test("the old price peels off, and goes back on", async ({ page }) => {
+test("the price reads $0 before anything is peeled, and the sticker comes off and goes back on", async ({ page }) => {
   await page.goto("/")
+  const price = page.locator("section", { has: page.getByRole("heading", { name: "Pay never" }) })
+  await expect(price.getByText("$0", { exact: true })).toBeVisible()
+  expect(await price.innerText()).not.toMatch(/\$[1-9]/)
+
   const back = page.getByRole("button", { name: "Stick it back" })
   await expect(back).toHaveAttribute("tabindex", "-1")
   // A key pressed before the page is awake does nothing, so press until it answers.
   await expect(async () => {
-    await page.getByRole("button", { name: "Peel off the old price" }).press("Enter", { timeout: 500 })
+    await page.getByRole("button", { name: "Peel off the question about a Pro plan" }).press("Enter", { timeout: 500 })
     await expect(back).toHaveAttribute("tabindex", "0", { timeout: 1000 })
   }).toPass()
   await back.click()
