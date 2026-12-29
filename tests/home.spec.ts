@@ -30,8 +30,12 @@ test("every piece shows, and links to a page that exists", async ({ page, reques
 
 test("the pieces answer: approval and the code field", async ({ page }) => {
   await page.goto("/")
-  await page.locator(piece).getByRole("button", { name: "Approve" }).click()
-  await expect(page.locator(piece).first().getByText("Approved").first()).toBeVisible()
+  const approved = page.locator(piece).first().getByText("Approved").first()
+  // A click before the page is awake does nothing, so click until it answers.
+  await expect(async () => {
+    if (!(await approved.isVisible())) await page.locator(piece).getByRole("button", { name: "Approve" }).click({ timeout: 1000 })
+    await expect(approved).toBeVisible({ timeout: 2000 })
+  }).toPass()
 
   await page.getByRole("group", { name: "Kinds of piece" }).getByRole("button", { name: "Inputs" }).click()
   await page.locator(piece).first().locator("input").first().click()
