@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { DataTable, type Column } from "@/registry/freeui/ui/data-table"
+import { DataTable, DataTableNotice, type Column } from "@/registry/freeui/ui/data-table"
 import { SegmentedControl } from "@/registry/freeui/ui/segmented-control"
 
 type Transaction = {
@@ -28,6 +28,7 @@ const TRANSACTIONS: Transaction[] = [
   { id: "t12", date: "2026-12-07", description: "Northline Transit", category: "Transport", account: "card", amount: -2.75, status: "posted" },
   { id: "t11", date: "2026-12-05", description: "Maple & Rye", category: "Dining", account: "card", amount: -48.3, status: "posted" },
   { id: "t10", date: "2026-12-04", description: "Kestrel Fitness", category: "Health", account: "card", amount: -39, status: "posted" },
+  { id: "t10b", date: "2026-12-04", description: "Kestrel Fitness", category: "Health", account: "card", amount: -39, status: "posted" },
   { id: "t09", date: "2026-12-03", description: "Brightwater Utilities", category: "Bills", account: "checking", amount: -96.4, status: "posted" },
   { id: "t08", date: "2026-12-01", description: "Fernhill payroll", category: "Income", account: "checking", amount: 4250, status: "posted" },
   { id: "t07", date: "2026-12-01", description: "Cedar Lane Apartments", category: "Housing", account: "checking", amount: -2150, status: "posted" },
@@ -122,6 +123,51 @@ const COLUMNS: Column<Transaction>[] = [
   },
 ]
 
+const button =
+  "h-8 rounded-lg px-3 font-medium outline-none transition-[opacity,background-color] focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-coarse:h-11"
+const outline = `${button} border bg-background shadow-xs hover:bg-muted dark:bg-input/30 dark:hover:bg-input/50`
+const primary = `${button} bg-primary bg-linear-to-b from-white/15 to-transparent text-primary-foreground shadow-xs inset-shadow-2xs inset-shadow-white/20 hover:opacity-90 dark:from-transparent dark:to-black/10`
+
+/** The second of two equal charges, and what was decided about it. */
+const DOUBLED = "t10b"
+type Decision = "open" | "refund" | "keep"
+
+function DoubleCharge({ decision, onDecide }: { decision: Decision; onDecide: (decision: Decision) => void }) {
+  if (decision === "open")
+    return (
+      <DataTableNotice
+        title="Kestrel Fitness charged this card twice, 4 minutes apart"
+        description="Same membership, same $39.00. A refund takes about 5 days."
+        actions={
+          <>
+            <button type="button" onClick={() => onDecide("keep")} className={outline}>
+              Keep both
+            </button>
+            <button type="button" onClick={() => onDecide("refund")} className={primary}>
+              Ask for refund
+            </button>
+          </>
+        }
+      />
+    )
+  return (
+    <DataTableNotice
+      tone={decision === "refund" ? "success" : "default"}
+      title={decision === "refund" ? "Refund asked, $39.00 on its way back" : "Both charges kept"}
+      description={
+        decision === "refund"
+          ? "It takes about 5 days, and is matched to this charge when it lands."
+          : "You will not be asked about this one again."
+      }
+      actions={
+        <button type="button" onClick={() => onDecide("open")} className={outline}>
+          Undo
+        </button>
+      }
+    />
+  )
+}
+
 const EMPTY = (
   <span className="flex flex-col items-center gap-1">
     <span className="font-medium text-foreground">No transactions yet</span>
@@ -133,6 +179,8 @@ export default function DataTableDemo() {
   const [state, setState] = React.useState("data")
   const [opened, setOpened] = React.useState<Transaction | null>(null)
   const [selected, setSelected] = React.useState<string[]>([])
+  const [expanded, setExpanded] = React.useState([DOUBLED])
+  const [decision, setDecision] = React.useState<Decision>("open")
   const [reviewed, setReviewed] = React.useState<string[]>([])
 
   return (
@@ -142,7 +190,7 @@ export default function DataTableDemo() {
         <div>
           <p className="font-medium">Recent transactions</p>
           <p className="text-sm text-muted-foreground">
-            Everyday checking, Halcyon card and Rainy day savings
+            {decision === "open" ? "1 charge needs you" : "Nothing needs you"}
           </p>
         </div>
         <SegmentedControl
@@ -170,6 +218,11 @@ export default function DataTableDemo() {
         empty={EMPTY}
         onRowClick={setOpened}
         activeRowId={opened?.id}
+        renderDetail={(t) =>
+          t.id === DOUBLED ? <DoubleCharge decision={decision} onDecide={setDecision} /> : null
+        }
+        expanded={expanded}
+        onExpandedChange={setExpanded}
         rowClassName={(t) => (reviewed.includes(t.id) ? "text-muted-foreground" : undefined)}
         selected={selected}
         onSelectedChange={setSelected}

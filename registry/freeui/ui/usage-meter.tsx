@@ -40,6 +40,8 @@ export interface UsageMeterProps extends Omit<
   breakdown?: UsageSlice[]
   /** What was spent in earlier periods, oldest first, as a sparkline. */
   history?: number[]
+  /** "ticks" draws the meter and the breakdown as rows of small upright marks, in place of solid bars. */
+  variant?: "bar" | "ticks"
   /** "sm" is a line and a bar for a header or a sidebar, without the breakdown or the sparkline. */
   size?: "sm" | "md"
   /** ISO 4217 currency of every amount. */
@@ -90,12 +92,63 @@ function sliceColor(index: number) {
   return `color-mix(in srgb, ${base} ${round < 3 ? 60 : 35}%, ${toward})`
 }
 
+const OVERAGE =
+  "repeating-linear-gradient(-45deg, var(--destructive) 0 2px, color-mix(in srgb, var(--destructive) 35%, transparent) 2px 6px)"
+
 const round = (n: number) => Math.round(n * 100) / 100
 const atLeast = (n: number | undefined, least = 0) =>
   Number.isFinite(n) ? Math.max(least, n as number) : least
 
 const BAR_MOTION =
   "transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+
+// How many ticks a bar has at which width, so they stay about 6px apart. The first and the last
+// touch the ends of the bar, and the server's HTML is right at any width.
+const TICKS = cn(
+  "[--ticks:16] @min-[8rem]:[--ticks:22] @min-[10rem]:[--ticks:28] @min-[12rem]:[--ticks:34] @min-[14rem]:[--ticks:40] @min-[17rem]:[--ticks:48] @min-[20rem]:[--ticks:56] @min-[24rem]:[--ticks:68] @min-[29rem]:[--ticks:82] @min-[36rem]:[--ticks:100] @min-[44rem]:[--ticks:124] @min-[56rem]:[--ticks:156]",
+  "[--tick:3px] [--pitch:calc((100%-var(--tick))/(var(--ticks)-1))]",
+  "[mask-image:repeating-linear-gradient(to_right,#000_0_var(--tick),transparent_var(--tick)_var(--pitch))]"
+)
+
+/** Colours a bar of ticks from the start up to a share of it, always by whole ticks. */
+type Fill = { id: string; to: number; color: string }
+
+/**
+ * A bar as a row of ticks. Each fill starts at the start and the shorter ones lie over the longer.
+ * It ends 1px short of the next tick, so that rounding never tints that one's edge.
+ * A meter with something spent has a tick for it, and is only full once the budget is.
+ */
+function Ticks({ fills, mark, className }: { fills: Fill[]; mark?: number; className?: string }) {
+  return (
+    <span aria-hidden className={cn("@container relative block overflow-hidden", className)}>
+      <span className={cn("absolute inset-0 bg-muted-foreground/25 forced-colors:bg-[GrayText]", TICKS)}>
+        {mark ? (
+          <span
+            className="absolute inset-y-0 w-[calc(var(--tick)+2px)] bg-muted-foreground forced-colors:bg-[CanvasText]"
+            style={{ left: `calc(round(${mark} * var(--ticks), 1) * var(--pitch) - 1px)` }}
+          />
+        ) : null}
+        {fills
+          .toSorted((a, b) => b.to - a.to)
+          .map((fill) => (
+            <span
+              key={fill.id}
+              className={cn("absolute inset-y-0 left-0 forced-colors:bg-[Highlight]!", BAR_MOTION)}
+              style={{
+                background: fill.color,
+                width:
+                  fill.to <= 0
+                    ? 0
+                    : fill.to >= 1
+                      ? "100%"
+                      : `calc(clamp(1, round(${Math.round(fill.to * 1e4) / 1e4} * var(--ticks), 1), var(--ticks) - 1) * var(--pitch) - 1px)`,
+              }}
+            />
+          ))}
+      </span>
+    </span>
+  )
+}
 
 function WarningIcon() {
   return (
@@ -149,7 +202,7 @@ function Bar({
         )}
         style={{
           width: level === "over" ? `${round(100 - within)}%` : "0%",
-          background: `repeating-linear-gradient(-45deg, var(--destructive) 0 2px, color-mix(in srgb, var(--destructive) 35%, transparent) 2px 6px)`,
+          background: OVERAGE,
         }}
       />
       {/* Where the warning begins, so the bar shows how close it is before the tone changes. */}
@@ -179,6 +232,7 @@ export function UsageMeter({
   warnAt = 0.8,
   breakdown,
   history,
+  variant = "bar",
   size = "md",
   currency = "USD",
   locale = "en-US",
@@ -189,6 +243,7 @@ export function UsageMeter({
   const id = React.useId()
   const headingId = `${id}-heading`
 
+  const isTicks = variant === "ticks"
   const spent = atLeast(cost)
   const cap = atLeast(budget)
   const share = Math.min(Math.max(warnAt, 0), 1)
@@ -248,12 +303,29 @@ export function UsageMeter({
       aria-valuenow={Math.min(spent, cap)}
       aria-valuetext={standing}
       className={cn(
-        "bg-muted relative overflow-hidden rounded-full",
-        size === "sm" ? "h-1.5" : "h-2.5",
-        FORCED_TRACK
+        "relative",
+        isTicks
+          ? size === "sm" ? "h-2.5" : "h-4"
+          : cn("bg-muted overflow-hidden rounded-full", size === "sm" ? "h-1.5" : "h-2.5", FORCED_TRACK)
       )}
     >
-      <Bar cost={spent} budget={cap} warnAt={share} level={level} />
+      {isTicks ? (
+        <Ticks
+          className="h-full"
+          mark={level === "fine" && share < 1 ? share : undefined}
+          fills={
+            level === "over"
+              ? [
+                  // A tick is too narrow for the hatching of the solid bar. The words say it too.
+                  { id: "over", to: 1, color: "var(--destructive)" },
+                  { id: "spent", to: cap / spent, color: FILL.over },
+                ]
+              : [{ id: "spent", to: cap > 0 ? spent / cap : 0, color: FILL[level] }]
+          }
+        />
+      ) : (
+        <Bar cost={spent} budget={cap} warnAt={share} level={level} />
+      )}
     </div>
   )
 
@@ -396,24 +468,35 @@ export function UsageMeter({
 
       {slices.length && sliceTotal > 0 ? (
         <div className="-mx-3 -mb-3 rounded-xl bg-muted/60 dark:bg-background/50 px-3 py-4">
-          <div
-            aria-hidden
-            className={cn(
-              "bg-muted flex h-2 w-full gap-0.5 overflow-hidden rounded-full",
-              FORCED_TRACK
-            )}
-          >
-            {slices.map((slice) => (
-              <span
-                key={slice.label}
-                className={cn("h-full first:rounded-l-full last:rounded-r-full", BAR_MOTION)}
-                style={{
-                  width: `${round((slice.cost / sliceTotal) * 100)}%`,
-                  background: slice.color,
-                }}
-              />
-            ))}
-          </div>
+          {isTicks ? (
+            <Ticks
+              className="h-3"
+              fills={slices.map((slice, at) => ({
+                id: slice.label,
+                to: slices.slice(0, at + 1).reduce((sum, { cost }) => sum + cost, 0) / sliceTotal,
+                color: slice.color,
+              }))}
+            />
+          ) : (
+            <div
+              aria-hidden
+              className={cn(
+                "bg-muted flex h-2 w-full gap-0.5 overflow-hidden rounded-full",
+                FORCED_TRACK
+              )}
+            >
+              {slices.map((slice) => (
+                <span
+                  key={slice.label}
+                  className={cn("h-full first:rounded-l-full last:rounded-r-full", BAR_MOTION)}
+                  style={{
+                    width: `${round((slice.cost / sliceTotal) * 100)}%`,
+                    background: slice.color,
+                  }}
+                />
+              ))}
+            </div>
+          )}
           <ul role="list" className="mt-3.5 flex flex-col gap-2.5">
             {slices.map((slice) => (
               <li key={slice.label} className="flex items-baseline gap-2.5 text-sm">
