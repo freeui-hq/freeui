@@ -52,6 +52,12 @@ export interface DataTableProps<Row> extends Omit<React.ComponentProps<"div">, "
   selectedActions?: React.ReactNode
   /** The id of the current row, such as the one open beside the table. It is highlighted, and kept in view when it changes. */
   activeRowId?: string
+  /** What sits under a row, such as a DataTableNotice with a problem to settle. null for a row with nothing. */
+  renderDetail?: (row: Row) => React.ReactNode
+  /** The ids of the rows whose detail is open. Without it, every row that has a detail shows it. */
+  expanded?: string[]
+  /** Puts a button that opens and closes the detail in each row that has one, and is called with the ids of all that are open. */
+  onExpandedChange?: (ids: string[]) => void
   /** Classes for a row, such as one that no longer counts. */
   rowClassName?: (row: Row) => string | undefined
   /** Keeps the first column in view while the table scrolls sideways. */
@@ -73,6 +79,7 @@ const PATHS = {
   previous: "M10 4 6 8l4 4",
   next: "m6 4 4 4-4 4",
   clear: "m4 4 8 8M12 4l-8 8",
+  expand: "m4 6 4 4 4-4",
 }
 
 const focusRing = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -135,6 +142,68 @@ function compare(a: string | number, b: string | number, collator: Intl.Collator
   )
 }
 
+export interface DataTableNoticeProps extends Omit<React.ComponentProps<"div">, "title" | "children"> {
+  /** What happened, in a few words: "Charged twice, 4 minutes apart". */
+  title: React.ReactNode
+  /** What it means, or what comes next. */
+  description?: React.ReactNode
+  /** The buttons that settle it, and Undo once it is settled. */
+  actions?: React.ReactNode
+  /** "success" once it is settled. */
+  tone?: "default" | "success"
+}
+
+/**
+ * A problem under its row, with the buttons that settle it. Change its text and buttons in place
+ * when one is pressed: the new text is read out, and focus moves on to the new buttons.
+ */
+export function DataTableNotice({
+  title,
+  description,
+  actions,
+  tone = "default",
+  className,
+  onClickCapture,
+  ref,
+  ...props
+}: DataTableNoticeProps) {
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
+  const wasPressed = React.useRef(false)
+  // A pressed button that its own press takes away would drop focus to the top of the page.
+  React.useLayoutEffect(() => {
+    if (!wasPressed.current) return
+    wasPressed.current = false
+    if (document.activeElement && document.activeElement !== document.body) return
+    rootRef.current?.querySelector<HTMLElement>("button, a[href]")?.focus({ preventScroll: true })
+  }, [tone, title])
+  return (
+    <div
+      ref={rootRef}
+      data-slot="data-table-notice"
+      data-tone={tone}
+      onClickCapture={(event) => {
+        wasPressed.current = true
+        onClickCapture?.(event)
+      }}
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg p-3 transition-colors duration-300 motion-reduce:transition-none",
+        tone === "success"
+          ? "bg-[color-mix(in_srgb,var(--positive,oklch(from_var(--destructive)_l_calc(c*0.7)_155))_10%,var(--card))]"
+          : "bg-muted/60 dark:bg-background/50",
+        className
+      )}
+      {...props}
+    >
+      <div role="status" className="min-w-0 flex-1 basis-56">
+        <p className="font-medium">{title}</p>
+        {description ? <p className="mt-0.5 text-muted-foreground">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+    </div>
+  )
+}
+
 const subscribeNothing = () => () => {}
 
 /** The order of the rows in the server's HTML, read while React hydrates it. */
@@ -164,6 +233,9 @@ export function DataTable<Row>({
   onSelectedChange,
   selectedActions,
   activeRowId,
+  renderDetail,
+  expanded,
+  onExpandedChange,
   rowClassName,
   pinFirstColumn = false,
   maxHeight,
@@ -376,6 +448,11 @@ export function DataTable<Row>({
     onRowClick?.(row)
   }
 
+  function toggleDetail(id: string, isOpen: boolean) {
+    const open = expanded ?? shown.filter((row) => renderDetail?.(row)).map(getRowId)
+    onExpandedChange?.(isOpen ? open.filter((other) => other !== id) : [...open, id])
+  }
+
   const pinned = (index: number) => pinFirstColumn && index === 0
 
   const cellClass = (column: Column<Row>, index: number) =>
@@ -418,69 +495,125 @@ export function DataTable<Row>({
         // Its place rather than its id, which may have spaces in it.
         const domId = `${captionId}-${place}`
         const isActive = id === activeRowId
+        const detail = renderDetail?.(row)
+        const hasDetail = detail !== undefined && detail !== null && detail !== false
+        const isOpen = hasDetail && (expanded?.includes(id) ?? true)
+        const isLast = place === shown.length - 1
         return (
-          <tr
-            key={id}
-            aria-current={isActive || undefined}
-            data-checked={(isSelectable && checked.has(id)) || undefined}
-            onClick={onRowClick ? (event) => openRow(event, row) : undefined}
-            // Clear of the sticky header when it is brought into view.
-            className={cn(rowSurface, "scroll-mt-12 scroll-mb-2", onRowClick && "cursor-pointer", rowClassName?.(row))}
-          >
-            {columns.map((column, index) => {
-              const content = column.cell(row)
-              if (index > 0)
-                return (
-                  <td key={column.id} suppressHydrationWarning className={bodyCellClass(column, index)}>
+          <React.Fragment key={id}>
+            <tr
+              aria-current={isActive || undefined}
+              data-checked={(isSelectable && checked.has(id)) || undefined}
+              onClick={onRowClick ? (event) => openRow(event, row) : undefined}
+              // Clear of the sticky header when it is brought into view.
+              className={cn(
+                rowSurface,
+                "scroll-mt-12 scroll-mb-2",
+                onRowClick && "cursor-pointer",
+                // An open detail belongs to its row, so the line goes under the two of them.
+                isOpen && "*:border-b-transparent",
+                hasDetail && !isOpen && isLast && "*:border-b-0",
+                rowClassName?.(row)
+              )}
+            >
+              {columns.map((column, index) => {
+                const content = column.cell(row)
+                if (index > 0)
+                  return (
+                    <td key={column.id} suppressHydrationWarning className={bodyCellClass(column, index)}>
+                      {content}
+                    </td>
+                  )
+                // The first cell names the row. When rows open, it holds the row's button: one native
+                // control per row that keyboards and screen readers reach, inside a real row header.
+                const name = onRowClick ? (
+                  <button
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => onRowClick(row)}
+                    className={cn("-mx-2 -my-1 cursor-pointer rounded-md px-2 py-1 text-start", focusRing)}
+                  >
                     {content}
-                  </td>
+                  </button>
+                ) : (
+                  content
                 )
-              // The first cell names the row. When rows open, it holds the row's button: one native
-              // control per row that keyboards and screen readers reach, inside a real row header.
-              const name = onRowClick ? (
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => onRowClick(row)}
-                  className={cn("-mx-2 -my-1 cursor-pointer rounded-md px-2 py-1 text-start", focusRing)}
-                >
-                  {content}
-                </button>
-              ) : (
-                content
-              )
-              return (
-                <th
-                  key={column.id}
-                  scope="row"
-                  suppressHydrationWarning
-                  className={cn(
-                    bodyCellClass(column, index),
-                    "font-normal",
-                    isActive &&
-                      "before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-primary not-[.sticky]:relative"
-                  )}
-                >
-                  {isSelectable ? (
-                    <span className="flex items-center gap-4">
-                      <Checkbox
-                        id={`${domId}-check`}
-                        aria-label="Select"
-                        aria-labelledby={`${domId}-check ${domId}-name`}
-                        checked={checked.has(id)}
-                        onChange={(event) => checkRow(event, id)}
-                      />
-                      <span id={`${domId}-name`} className="min-w-0">
-                        {name}
+                return (
+                  <th
+                    key={column.id}
+                    scope="row"
+                    suppressHydrationWarning
+                    className={cn(
+                      bodyCellClass(column, index),
+                      "font-normal",
+                      isActive &&
+                        "before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-primary not-[.sticky]:relative"
+                    )}
+                  >
+                    {isSelectable || onExpandedChange ? (
+                      <span className="flex items-center gap-4">
+                        {isSelectable ? (
+                          <Checkbox
+                            id={`${domId}-check`}
+                            aria-label="Select"
+                            aria-labelledby={`${domId}-check ${domId}-name`}
+                            checked={checked.has(id)}
+                            onChange={(event) => checkRow(event, id)}
+                          />
+                        ) : null}
+                        <span id={`${domId}-name`} className="min-w-0">
+                          {name}
+                        </span>
+                        {onExpandedChange && hasDetail ? (
+                          <button
+                            type="button"
+                            id={`${domId}-expand`}
+                            aria-label="Details"
+                            aria-labelledby={`${domId}-expand ${domId}-name`}
+                            aria-expanded={isOpen}
+                            aria-controls={`${domId}-detail`}
+                            onClick={() => toggleDetail(id, isOpen)}
+                            className={cn(
+                              "relative -my-1 -ms-2 grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-2",
+                              focusRing
+                            )}
+                          >
+                            <Icon
+                              d={PATHS.expand}
+                              className={cn(
+                                "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                                isOpen && "rotate-180"
+                              )}
+                            />
+                          </button>
+                        ) : null}
                       </span>
-                    </span>
-                  ) : (
-                    name
-                  )}
-                </th>
-              )
-            })}
-          </tr>
+                    ) : (
+                      name
+                    )}
+                  </th>
+                )
+              })}
+            </tr>
+            {hasDetail ? (
+              // Closed, it stays in the page with no height, so it can open and close smoothly.
+              <tr
+                id={`${domId}-detail`}
+                data-detail=""
+                data-open={isOpen || undefined}
+                className="group/detail invisible transition-[visibility] duration-300 motion-reduce:transition-none data-open:visible"
+              >
+                <td colSpan={columns.length} className={cn("p-0", isOpen && "border-b")}>
+                  {/* As wide as the frame and held there, so it reads in full while the columns scroll. */}
+                  <div className="sticky start-0 grid w-[100cqw] grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-data-open/detail:grid-rows-[1fr]">
+                    <div className="min-h-0 overflow-hidden">
+                      <div className="px-3 pb-3 whitespace-normal">{detail}</div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            ) : null}
+          </React.Fragment>
         )
       })
   const isEmpty = !loading && shown.length === 0
@@ -537,7 +670,10 @@ export function DataTable<Row>({
         }
         onFocus={keepFocusInView}
         // relative keeps screen-reader-only text in cells, which is absolutely positioned, inside the scroller.
-        className="group/scroll relative overflow-auto overscroll-x-contain outline-none"
+        className={cn(
+          "group/scroll relative overflow-auto overscroll-x-contain outline-none",
+          renderDetail && "@container"
+        )}
         style={{ maxHeight }}
       >
         <table
