@@ -46,7 +46,7 @@ export interface ApprovalCardProps extends Omit<
   onEdit?: () => void
   /** Adds "Always allow this tool", whose state goes to onApprove. Never offered at high risk. */
   allowAlways?: boolean
-  /** Seconds until the request expires. The countdown runs while it waits. */
+  /** Seconds until the request expires. The countdown runs while it waits, and stops while a decision is saved. */
   expiresIn?: number
   /** Called once the countdown runs out. */
   onExpire?: () => void
@@ -197,31 +197,33 @@ export function ApprovalCard({
   const waiting = status === "waiting"
 
   // The countdown. It starts at what the prop says, so the first render is the same everywhere, and
-  // starts over if the request is renewed with a new one.
+  // starts over if the request is renewed with a new one. A decision on its way to the app stops it,
+  // so that one request is never both decided and expired; if the save fails, it goes on.
   const seconds = expiresIn ?? 0
   const [clock, setClock] = React.useState({ from: seconds, left: seconds })
   if (clock.from !== seconds) setClock({ from: seconds, left: seconds })
 
+  const counting = expiresIn !== undefined && waiting && !pending
   React.useEffect(() => {
-    if (expiresIn === undefined || !waiting) return
+    if (!counting) return
     const timer = window.setInterval(() => {
       setClock((now) => (now.left <= 0 ? now : { ...now, left: now.left - 1 }))
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [expiresIn, waiting])
+  }, [counting])
 
   // The last half minute is worth hearing. The words stay the same throughout, so they are read once.
   const running = waiting && expiresIn !== undefined && clock.left > 0 && clock.left <= 30
 
   const ranOut = React.useRef(false)
   React.useEffect(() => {
-    if (expiresIn !== undefined && waiting && clock.left === 0 && !ranOut.current) {
+    if (counting && clock.left === 0 && !ranOut.current) {
       ranOut.current = true
       setDecided({ status: "expired", reason: "" })
       setSaid(`The request expired: ${title}`)
       onExpire?.()
     }
-  }, [clock.left, expiresIn, waiting, title, onExpire])
+  }, [clock.left, counting, title, onExpire])
 
   function decide(kind: "approve" | "deny", why = "") {
     if (pending || !waiting) return
