@@ -34,6 +34,7 @@ export function HorizontalScroll({
   trackClassName,
   container,
   className,
+  style,
   children,
   ref,
   onFocus,
@@ -117,7 +118,8 @@ export function HorizontalScroll({
       data-slot="horizontal-scroll"
       data-pinned={pinned || undefined}
       className={cn("relative", className)}
-      style={pinned && measure ? { height: measure.height + measure.travel } : undefined}
+      // While pinned, the height is what makes the scroll, so it wins over one that is passed in.
+      style={pinned ? { ...style, height: measure.height + measure.travel } : style}
       onFocus={handleFocus}
       {...props}
     >
