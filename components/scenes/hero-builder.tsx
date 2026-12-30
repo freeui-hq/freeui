@@ -311,7 +311,7 @@ function Preview({ config, scheme, device }: { config: HeroConfig; scheme: "ligh
   const doc = useMemo(() => heroDocument(config, scheme), [config, scheme])
   return (
     <div ref={frame} className="bg-muted/40 p-4 sm:p-6">
-      <div className="mx-auto overflow-hidden rounded-lg border bg-background shadow-sm" style={{ width: device.width * scale, height: device.height * scale }}>
+      <div className="mx-auto max-w-full overflow-hidden rounded-lg border bg-background shadow-sm" style={{ width: device.width * scale, height: device.height * scale }}>
         <iframe
           title="Hero preview"
           srcDoc={doc}
