@@ -77,6 +77,31 @@ function report(ok, label, details = []) {
   for (const detail of details) console.log(`       ${detail}`)
 }
 
+/**
+ * Opens a page and waits until nothing has been loading for half a second, the pages embedded in it
+ * included. Playwright's "networkidle" means the same, but on /blocks, with its many frames, it now
+ * and then never comes although every request has finished.
+ */
+async function open(page, url) {
+  const loading = new Set()
+  let last = Date.now()
+  const end = last + 30_000
+  page.on("request", (request) => loading.add(request))
+  for (const event of ["requestfinished", "requestfailed"]) {
+    page.on(event, (request) => {
+      loading.delete(request)
+      last = Date.now()
+    })
+  }
+  await page.goto(url, { waitUntil: "load" })
+  while (loading.size > 0 || Date.now() - last < 500) {
+    if (Date.now() > end) {
+      throw new Error(`${url} is still loading after 30 s: ${[...loading].map((request) => request.url()).join(", ")}`)
+    }
+    await sleep(50)
+  }
+}
+
 /** Loads one page, lets it settle, and returns what is wrong with it. */
 async function visit(name, { viewport, context, route }) {
   const page = await context.newPage()
@@ -84,7 +109,7 @@ async function visit(name, { viewport, context, route }) {
   page.on("console", (message) => message.type() === "error" && problems.push(`console: ${message.text()}`))
   page.on("pageerror", (error) => problems.push(`page error: ${error.message}`))
   page.on("response", (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`))
-  await page.goto(base + route, { waitUntil: "networkidle" })
+  await open(page, base + route)
   await sleep(1500)
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
