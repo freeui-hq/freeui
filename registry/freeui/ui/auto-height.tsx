@@ -17,9 +17,10 @@ const EASE = [0.22, 1, 0.36, 1] as const
  * the next step of a form, text that expands. It clips its content only while it moves. When the
  * width changes, as on a window resize, it follows at once.
  */
-export function AutoHeight({ duration = 0.4, className, children, ...props }: AutoHeightProps) {
+export function AutoHeight({ duration = 0.4, className, children, ref, ...props }: AutoHeightProps) {
   const reduce = useReducedMotion()
   const outer = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => outer.current!, [])
   const inner = React.useRef<HTMLDivElement>(null)
 
   React.useEffect(() => {

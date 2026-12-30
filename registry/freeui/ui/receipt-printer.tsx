@@ -66,10 +66,12 @@ export function ReceiptPrinter({
   tearLabel = "Tear off",
   onTear,
   className,
+  ref,
   ...props
 }: ReceiptPrinterProps) {
   const reduce = useReducedMotion()
   const rootRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
   const paperRef = React.useRef<HTMLDivElement>(null)
   const inView = useInView(rootRef, { once: true, amount: 0.3 })
   const [state, setState] = React.useState<"waiting" | "printed" | "torn">("waiting")

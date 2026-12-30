@@ -45,11 +45,13 @@ export function RotatingText({
   loop = true,
   label,
   className,
+  ref,
   ...props
 }: RotatingTextProps) {
-  const ref = React.useRef<HTMLSpanElement>(null)
+  const rootRef = React.useRef<HTMLSpanElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
   const measureRef = React.useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { amount: 0.5 })
+  const inView = useInView(rootRef, { amount: 0.5 })
   const visible = React.useSyncExternalStore(subscribeVisibility, pageVisible, pageVisibleOnServer)
   const reduce = useReducedMotion()
 
@@ -89,7 +91,7 @@ export function RotatingText({
   const spoken = label ?? listOf(words)
 
   return (
-    <span ref={ref} data-slot="rotating-text" className={cn("inline", className)} {...props}>
+    <span ref={rootRef} data-slot="rotating-text" className={cn("inline", className)} {...props}>
       {spoken ? <span className="sr-only">{spoken}</span> : null}
       <motion.span
         aria-hidden

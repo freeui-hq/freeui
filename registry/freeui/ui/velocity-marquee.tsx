@@ -52,10 +52,12 @@ export function VelocityMarquee({
   className,
   style,
   children,
+  ref,
   ...props
 }: VelocityMarqueeProps) {
   const reduce = useReducedMotion()
   const root = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => root.current!, [])
   const copy = React.useRef<HTMLDivElement>(null)
   // Off-screen rows skip their frames.
   const inView = useInView(root)

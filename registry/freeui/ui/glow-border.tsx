@@ -28,13 +28,15 @@ export function GlowBorder({
   className,
   style,
   children,
+  ref,
   ...props
 }: GlowBorderProps) {
-  const ref = React.useRef<HTMLDivElement>(null)
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
 
   // The pointer counts while it is anywhere near, so neighbouring cards light their nearest edges too.
   React.useEffect(() => {
-    const element = ref.current
+    const element = rootRef.current
     if (!element) return
     let frame = 0
     let last: PointerEvent | null = null
@@ -87,7 +89,7 @@ export function GlowBorder({
 
   return (
     <div
-      ref={ref}
+      ref={rootRef}
       data-slot="glow-border"
       className={cn(
         "group/glow bg-card text-card-foreground relative rounded-xl border-(length:--glow-width)",

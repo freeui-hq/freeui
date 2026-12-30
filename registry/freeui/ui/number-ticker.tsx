@@ -72,11 +72,13 @@ export function NumberTicker({
   format,
   locales = "en-US",
   className,
+  ref,
   ...props
 }: NumberTickerProps) {
   const id = React.useId()
-  const ref = React.useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" })
+  const rootRef = React.useRef<HTMLSpanElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
+  const inView = useInView(rootRef, { once: true, margin: "0px 0px -10% 0px" })
   const reduce = useReducedMotion() ?? false
   const [started, setStarted] = React.useState(from === undefined)
 
@@ -117,7 +119,7 @@ export function NumberTicker({
   // figure. dir="ltr" keeps them in order and isolates the figure from the words around it.
   return (
     <span
-      ref={ref}
+      ref={rootRef}
       data-slot="number-ticker"
       dir="ltr"
       className={cn("inline-flex tabular-nums", className)}

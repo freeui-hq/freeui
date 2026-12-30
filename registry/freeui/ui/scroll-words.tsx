@@ -42,9 +42,11 @@ export function ScrollWords({
   offset = ["start 0.85", "end 0.5"],
   container,
   className,
+  ref,
   ...props
 }: ScrollWordsProps) {
   const box = React.useRef<HTMLElement>(null)
+  React.useImperativeHandle(ref, () => box.current as HTMLParagraphElement)
   const reduce = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: box, container, offset })
 

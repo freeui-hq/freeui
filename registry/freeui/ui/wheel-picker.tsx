@@ -60,10 +60,12 @@ export function WheelPicker({
   name,
   className,
   onKeyDown,
+  ref,
   ...props
 }: WheelPickerProps) {
   const reduce = useReducedMotion()
   const rootRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
   const [internal, setInternal] = React.useState(defaultValue ?? options[0]?.value)
   const value = valueProp ?? internal
   const index = Math.max(0, options.findIndex((option) => option.value === value))
