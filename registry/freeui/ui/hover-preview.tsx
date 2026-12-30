@@ -36,10 +36,12 @@ export function HoverPreview({
   previewClassName,
   className,
   onPointerLeave,
+  ref,
   ...props
 }: HoverPreviewProps) {
   const reduce = useReducedMotion()
   const rootRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
   const frameRef = React.useRef<HTMLDivElement>(null)
   const placedRef = React.useRef(false)
   const [active, setActive] = React.useState<number | null>(null)

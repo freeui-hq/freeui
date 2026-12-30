@@ -49,9 +49,11 @@ export function AnimatedIcon({
   className,
   children,
   style,
+  ref,
   ...props
 }: AnimatedIconProps) {
-  const ref = React.useRef<SVGSVGElement>(null)
+  const rootRef = React.useRef<SVGSVGElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
   const reduce = useReducedMotion()
   const [hovered, setHovered] = React.useState(false)
   const labelled =
@@ -60,7 +62,7 @@ export function AnimatedIcon({
     props.role === "img"
 
   React.useEffect(() => {
-    const svg = ref.current
+    const svg = rootRef.current
     if (trigger !== "hover" || !svg) return
     const host: HTMLElement | SVGSVGElement = svg.parentElement?.closest<HTMLElement>(TRIGGER) ?? svg
     const enter = (event: Event) => {
@@ -114,7 +116,7 @@ export function AnimatedIcon({
 
   return (
     <motion.svg
-      ref={ref}
+      ref={rootRef}
       xmlns="http://www.w3.org/2000/svg"
       width={size}
       height={size}

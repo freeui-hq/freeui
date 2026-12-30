@@ -129,9 +129,10 @@ function hold(rod: Rod, width: number, height: number) {
  * Tags that stand in rows until they are seen, then fall into a pile that can be picked up and thrown
  * about. They are a plain list underneath, and stay in their rows when motion is reduced.
  */
-export function TagPile({ items, itemClassName, delay = 500, className, ...props }: TagPileProps) {
+export function TagPile({ items, itemClassName, delay = 500, className, ref, ...props }: TagPileProps) {
   const reduce = useReducedMotion()
   const rootRef = React.useRef<HTMLUListElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
   const inView = useInView(rootRef, { once: true, amount: 0.5 })
   const ids = items.map((item) => item.id).join("\n")
 

@@ -39,10 +39,12 @@ export function Draggable({
   children,
   onKeyDown,
   onBlur,
+  ref,
   ...props
 }: DraggableProps) {
   const reduce = useReducedMotion()
-  const ref = React.useRef<HTMLDivElement>(null)
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
   const parentRef = React.useRef<HTMLElement | null>(null)
   const hintId = React.useId()
   const x = useMotionValue(0)
@@ -50,7 +52,7 @@ export function Draggable({
   const target = React.useRef<{ x: number; y: number } | null>(null)
 
   React.useLayoutEffect(() => {
-    parentRef.current = ref.current?.parentElement ?? null
+    parentRef.current = rootRef.current?.parentElement ?? null
   }, [])
 
   const constraints = bounds === "parent" ? parentRef : bounds || undefined
@@ -107,7 +109,7 @@ export function Draggable({
 
   return (
     <motion.div
-      ref={ref}
+      ref={rootRef}
       data-slot="draggable"
       tabIndex={0}
       role="group"

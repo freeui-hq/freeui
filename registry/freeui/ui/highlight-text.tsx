@@ -31,15 +31,17 @@ export function HighlightText({
   className,
   style,
   children,
+  ref,
   ...props
 }: HighlightTextProps) {
-  const ref = React.useRef<HTMLElement>(null)
-  const inView = useInView(ref, { once: true, amount: 0.8 })
+  const rootRef = React.useRef<HTMLElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
+  const inView = useInView(rootRef, { once: true, amount: 0.8 })
   const shown = trigger === "mount" || inView
 
   return (
     <mark
-      ref={ref}
+      ref={rootRef}
       data-slot="highlight-text"
       data-shown={shown || undefined}
       className={cn(

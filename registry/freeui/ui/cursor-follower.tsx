@@ -36,10 +36,12 @@ export function CursorFollower({
   children,
   onPointerMove,
   onPointerLeave,
+  ref,
   ...props
 }: CursorFollowerProps) {
   const reduce = useReducedMotion()
   const rootRef = React.useRef<HTMLDivElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
   const shownRef = React.useRef(false)
   const [shown, setShown] = React.useState(false)
   const [target, setTarget] = React.useState<Target>(null)

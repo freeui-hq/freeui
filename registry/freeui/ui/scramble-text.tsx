@@ -36,10 +36,12 @@ export function ScrambleText({
   as = "span",
   className,
   onPointerEnter,
+  ref,
   ...props
 }: ScrambleTextProps) {
-  const ref = React.useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { once: true, amount: 0.6 })
+  const rootRef = React.useRef<HTMLSpanElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
+  const inView = useInView(rootRef, { once: true, amount: 0.6 })
   const reduce = useReducedMotion()
   // The letters of a scramble, kept with the text they scramble. A new text shows as itself at once,
   // and the scramble of the old one is dropped, so it cannot come back if that text returns.
@@ -97,7 +99,7 @@ export function ScrambleText({
 
   return (
     <Tag
-      ref={ref}
+      ref={rootRef}
       data-slot="scramble-text"
       className={cn(className)}
       onPointerEnter={(event: React.PointerEvent<HTMLSpanElement>) => {

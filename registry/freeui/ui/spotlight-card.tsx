@@ -26,12 +26,9 @@ export function SpotlightCard({
   onPointerMove,
   ...props
 }: SpotlightCardProps) {
-  const ref = React.useRef<HTMLDivElement>(null)
-
   function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
     onPointerMove?.(event)
-    const el = ref.current
-    if (!el) return
+    const el = event.currentTarget
     const rect = el.getBoundingClientRect()
     el.style.setProperty("--fui-x", `${event.clientX - rect.left}px`)
     el.style.setProperty("--fui-y", `${event.clientY - rect.top}px`)
@@ -41,7 +38,6 @@ export function SpotlightCard({
 
   return (
     <div
-      ref={ref}
       data-slot="spotlight-card"
       onPointerMove={handlePointerMove}
       className={cn(

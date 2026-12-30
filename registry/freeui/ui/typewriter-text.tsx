@@ -44,10 +44,12 @@ export function TypewriterText({
   reserveWidth = false,
   label,
   className,
+  ref,
   ...props
 }: TypewriterTextProps) {
-  const ref = React.useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { amount: 0.4 })
+  const rootRef = React.useRef<HTMLSpanElement>(null)
+  React.useImperativeHandle(ref, () => rootRef.current!, [])
+  const inView = useInView(rootRef, { amount: 0.4 })
   const reduce = useReducedMotion()
 
   // Callers often pass a new array literal each render, so the phrases are kept until their content
@@ -104,7 +106,7 @@ export function TypewriterText({
 
   return (
     <span
-      ref={ref}
+      ref={rootRef}
       data-slot="typewriter-text"
       className={cn(reserveWidth ? "inline-grid" : "inline", className)}
       {...props}
