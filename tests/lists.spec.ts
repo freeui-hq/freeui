@@ -65,3 +65,18 @@ test("the sidebar and the lists run from A to Z", async ({ page }) => {
     }
   }
 })
+
+test("an item page says when to use it in one paragraph, and lists the rest", async ({ page }) => {
+  for (const path of ["/components/data-table", "/components/usage-meter", "/blocks/transactions-table"]) {
+    await page.goto(path)
+    await expect(page.locator("#when-to-use p")).toHaveCount(1)
+    const notes = await page.locator("#good-to-know li").allInnerTexts()
+    expect(notes.length).toBeGreaterThan(5)
+    for (const note of notes) expect(note.split(/\s+/).length).toBeLessThanOrEqual(80)
+  }
+  // Names from the code read as code, and no backtick is left in the text.
+  await page.goto("/components/data-table")
+  await expect(page.locator("#good-to-know code", { hasText: /^DataTableNotice$/ })).toHaveCount(1)
+  await page.goto("/components/shine-button")
+  await expect(page.locator("#good-to-know")).not.toContainText("`")
+})

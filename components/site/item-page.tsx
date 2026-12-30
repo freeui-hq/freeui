@@ -5,6 +5,7 @@ import { CodeBlock } from "@/components/site/code-block"
 import { ComponentPreview } from "@/components/site/component-preview"
 import { CopyPromptButton } from "@/components/site/copy-prompt-button"
 import { InstallCommand } from "@/components/site/install-command"
+import { GoodToKnow, WhenToUse } from "@/components/site/item-notes"
 import { PropsTable } from "@/components/site/props-table"
 import { registryItemUrl } from "@/config/site"
 import { promptFor } from "@/lib/prompt"
@@ -70,6 +71,10 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
   const next = siblings[index + 1]
   const base = `/${kind.path}`
   const parts = (entry.uses ?? []).map(getEntry).filter((part) => part !== undefined)
+
+  const [whenToUse, ...notes] = entry.whenToUse.split("\n\n")
+  // What the item exports in two words or more, such as DataTableNotice, reads as code in its notes.
+  const names = [...sources.join("\n").matchAll(/export (?:function|const) ([A-Z][a-z]+[A-Z]\w*)/g)].map((m) => m[1]!)
 
   // Templates show the page itself in the Code tab; everything else shows its example.
   const code = <CodeBlock code={toInstalledPaths(isTemplate ? sources[0]! : example)} />
@@ -171,16 +176,18 @@ export async function ItemPage({ entry }: { entry: RegistryEntry }) {
       ) : null}
 
       <Section id="when-to-use" title="When to use it">
-        <div className="flex max-w-2xl flex-col gap-4 leading-7 text-muted-foreground">
-          {entry.whenToUse.split("\n\n").map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
+        <WhenToUse text={whenToUse!} names={names} />
       </Section>
 
       {entry.props?.length ? (
         <Section id="props" title="Props">
           <PropsTable props={entry.props} />
+        </Section>
+      ) : null}
+
+      {notes.length ? (
+        <Section id="good-to-know" title="Good to know">
+          <GoodToKnow notes={notes} names={names} />
         </Section>
       ) : null}
 
