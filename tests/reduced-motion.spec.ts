@@ -61,8 +61,8 @@ async function settle(browser: Browser, url: string, reducedMotion: "reduce" | "
 for (const item of items) {
   test(item.name, async ({ browser, baseURL }) => {
     const url = `${baseURL}/view/${item.name}`
-    const full = await settle(browser, url, "no-preference")
-    const reduced = await settle(browser, url, "reduce")
+    // Both only wait for the page to settle, so they wait together.
+    const [full, reduced] = await Promise.all([settle(browser, url, "no-preference"), settle(browser, url, "reduce")])
     const settledByFullMotion = new Set(full.leftovers.map((leftover) => leftover.key))
 
     expect(full.errors).toEqual([])
