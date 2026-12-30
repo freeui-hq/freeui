@@ -18,7 +18,7 @@
     "openui:eval": "tsx scripts/openui-eval.ts",
     "shots": "tsx scripts/template-shots.mts",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint registry/freeui",
+    "lint": "eslint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/ registry/freeui",
     "format": "prettier --write ."
   },
   "dependencies": {
