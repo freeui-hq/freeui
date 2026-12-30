@@ -67,6 +67,9 @@ const sourceFiles = (entry: RegistryEntry) => entry.pages?.map((page) => page.pa
 const installCopy = (entry: RegistryEntry, file: string) =>
   `__registry__/templates/${entry.name}/${path.basename(file)}`
 
+const MAX_WHEN_WORDS = 110
+const MAX_NOTE_WORDS = 80
+
 async function check(entry: RegistryEntry, names: Set<string>) {
   const problems: string[] = []
   if (entry.kind === "template" && !entry.pages?.length) problems.push("templates need pages")
@@ -82,6 +85,12 @@ async function check(entry: RegistryEntry, names: Set<string>) {
   for (const file of [...sourceFiles(entry), entry.example]) {
     if (!existsSync(path.join(ROOT, file))) problems.push(`missing file ${file}`)
   }
+  // A wall of text is not read: the item page shows the first paragraph, then the rest as a list.
+  entry.whenToUse.split("\n\n").forEach((paragraph, i) => {
+    const words = paragraph.split(/\s+/).length
+    const most = i === 0 ? MAX_WHEN_WORDS : MAX_NOTE_WORDS
+    if (words > most) problems.push(`paragraph ${i + 1} of whenToUse has ${words} words; split it, ${most} at most`)
+  })
   if (problems.length) return problems
 
   const sources = await Promise.all(sourceFiles(entry).map((file) => readFile(path.join(ROOT, file), "utf8")))

@@ -76,7 +76,7 @@ Icons are Lucide's shapes (https://lucide.dev) with motion of our own. Add one t
 
 **Original work.** Common patterns (a marquee, a shine on hover) are fair game. Copying code, designs or copy from another library, especially a paid one, is not. Write it yourself.
 
-**Written for agents too.** `description` says what it is in one sentence. `whenToUse` says when to pick it, and when not to, so an agent can choose between similar items.
+**Written for agents too.** `description` says what it is in one sentence. `whenToUse` says when to pick it, and when not to, so an agent can choose between similar items. That is its first paragraph. How the item behaves goes in the paragraphs after it, one subject each, which the item page lists under "Good to know". `pnpm registry:build` refuses a paragraph that is too long.
 
 ## Pull requests
 
