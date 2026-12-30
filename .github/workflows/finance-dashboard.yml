@@ -45,17 +45,43 @@ jobs:
 
       - run: pnpm test
 
+  e2e:
+    name: The app in browsers (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    strategy:
+      # One part failing says nothing about the others, so they all finish.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    defaults:
+      run:
+        working-directory: apps/finance-dashboard
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: apps/finance-dashboard/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/finance-dashboard/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
       - name: Install Chromium and WebKit
         run: pnpm exec playwright install --with-deps chromium webkit
 
       # Builds the app first.
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/3
 
       - name: Keep the report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: finance-dashboard-report
+          name: finance-dashboard-report-${{ matrix.shard }}
           path: |
             apps/finance-dashboard/playwright-report/
             apps/finance-dashboard/test-results/
