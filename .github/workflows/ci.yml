@@ -3,7 +3,7 @@ name: CI
 # Every pull request and every push to main lints the registry, builds the registry and the site,
 # type-checks, validates the registry and smoke-tests the site in WebKit and Firefox.
 # Pushes to main then deploy to freeui.dev, once the CLOUDFLARE_API_TOKEN repository
-# secret exists (CLOUDFLARE_ACCOUNT_ID is optional). Last, every run compares screenshots
+# secret exists (CLOUDFLARE_ACCOUNT_ID is optional). Alongside, every run compares screenshots
 # and checks reduced motion in Chromium.
 
 on:
@@ -58,8 +58,8 @@ jobs:
       - name: Validate the registry
         run: pnpm exec shadcn registry validate
 
-      - name: Install WebKit, Firefox and Chromium
-        run: pnpm exec playwright install --with-deps webkit firefox chromium
+      - name: Install WebKit and Firefox
+        run: pnpm exec playwright install --with-deps webkit firefox
 
       - name: Smoke test in WebKit and Firefox
         run: pnpm smoke webkit,firefox
@@ -84,16 +84,49 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      # After the deploy on purpose: a screenshot that drifted turns the run red without holding
-      # back a release. Pages with no Linux baseline yet pass; the Visual baselines workflow adds them.
-      - name: Visual and reduced-motion check (Chromium)
-        run: pnpm visual
+  # A job of its own on purpose: a screenshot that drifted turns the run red without holding back
+  # a release. Pages with no Linux baseline yet pass; the Visual baselines workflow adds them.
+  visual:
+    name: ${{ matrix.part.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      # One part failing says nothing about the others, so they all finish.
+      fail-fast: false
+      matrix:
+        # Split so that the parts take about as long as each other. The last one runs whatever the
+        # others do not, so a new spec file is never left out.
+        part:
+          - { id: motion-1, name: Reduced motion (1/2), args: reduced-motion.spec.ts --shard=1/2 }
+          - { id: motion-2, name: Reduced motion (2/2), args: reduced-motion.spec.ts --shard=2/2 }
+          - { id: visual-1, name: Screenshots (1/2), args: visual.spec.ts --shard=1/2 }
+          - { id: visual-2, name: Screenshots (2/2), args: visual.spec.ts --shard=2/2 }
+          - { id: rest, name: Other browser tests, args: '--grep-invert "(reduced-motion|visual)\.spec\.ts"' }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the registry and the site
+        run: pnpm build
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: ${{ matrix.part.name }} in Chromium
+        run: pnpm visual ${{ matrix.part.args }}
 
       - name: Keep the visual report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: visual-report
+          name: visual-report-${{ matrix.part.id }}
           path: |
             visual-report/
             test-results/
