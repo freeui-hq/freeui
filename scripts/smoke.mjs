@@ -8,6 +8,7 @@
 // engines: the spotlight ring mask, the number ticker and the aurora colours.
 // Screenshots go to smoke-shots/ for review.
 import { access, mkdir, readFile, readdir } from "node:fs/promises"
+import os from "node:os"
 import path from "node:path"
 import { chromium, firefox, webkit } from "playwright"
 
@@ -61,6 +62,8 @@ const VIEWPORTS = [
   { label: "desktop", width: 1440, height: 900 },
   { label: "phone", width: 390, height: 844 },
 ]
+// How many pages are open at once.
+const AT_ONCE = Math.max(2, Math.min(8, os.availableParallelism()))
 const { base, close } = await serveOut()
 await mkdir(SHOTS, { recursive: true })
 
@@ -74,37 +77,53 @@ function report(ok, label, details = []) {
   for (const detail of details) console.log(`       ${detail}`)
 }
 
+/** Loads one page, lets it settle, and returns what is wrong with it. */
+async function visit(name, { viewport, context, route }) {
+  const page = await context.newPage()
+  const problems = []
+  page.on("console", (message) => message.type() === "error" && problems.push(`console: ${message.text()}`))
+  page.on("pageerror", (error) => problems.push(`page error: ${error.message}`))
+  page.on("response", (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`))
+  await page.goto(base + route, { waitUntil: "networkidle" })
+  await sleep(1500)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  )
+  if (overflow > 0) problems.push(`page is ${overflow}px wider than the viewport`)
+  // The browser draws a select's arrow against the right border, whatever the padding.
+  const bare = await page.evaluate(
+    () => [...document.querySelectorAll("select")].filter((select) => getComputedStyle(select).appearance !== "none").length
+  )
+  if (bare > 0) problems.push(`${bare} select(s) keep the browser's own arrow: hide it and draw one inside the padding`)
+  await page.screenshot({ path: path.join(SHOTS, `${name}-${viewport.label}-${slug(route)}.png`) })
+  await page.close()
+  return problems
+}
+
 for (const name of engines) {
   const engine = ENGINES[name]
   if (!engine) throw new Error(`Unknown engine "${name}". Use ${Object.keys(ENGINES).join(", ")}.`)
   const browser = await engine.launch()
   console.log(`\n${name} ${browser.version()}`)
 
-  for (const viewport of VIEWPORTS) {
-    const context = await browser.newContext({ viewport, reducedMotion: "no-preference" })
-    for (const route of ROUTES) {
-      const page = await context.newPage()
-      const problems = []
-      page.on("console", (message) => message.type() === "error" && problems.push(`console: ${message.text()}`))
-      page.on("pageerror", (error) => problems.push(`page error: ${error.message}`))
-      page.on("response", (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`))
-      await page.goto(base + route, { waitUntil: "networkidle" })
-      await sleep(1500)
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-      )
-      if (overflow > 0) problems.push(`page is ${overflow}px wider than the viewport`)
-      // The browser draws a select's arrow against the right border, whatever the padding.
-      const bare = await page.evaluate(
-        () => [...document.querySelectorAll("select")].filter((select) => getComputedStyle(select).appearance !== "none").length
-      )
-      if (bare > 0) problems.push(`${bare} select(s) keep the browser's own arrow: hide it and draw one inside the padding`)
-      await page.screenshot({ path: path.join(SHOTS, `${name}-${viewport.label}-${slug(route)}.png`) })
-      report(problems.length === 0, `${viewport.label.padEnd(7)} ${route}`, problems)
-      await page.close()
+  // Most of a page's time here is waiting for it to settle, so several are open at once. The report
+  // keeps the order of the list.
+  const contexts = await Promise.all(VIEWPORTS.map((viewport) => browser.newContext({ viewport, reducedMotion: "no-preference" })))
+  const visits = VIEWPORTS.flatMap((viewport, i) => ROUTES.map((route) => ({ viewport, context: contexts[i], route })))
+  const results = visits.map(() => Promise.withResolvers())
+  let next = 0
+  async function work() {
+    while (next < visits.length) {
+      const i = next++
+      await visit(name, visits[i]).then(results[i].resolve, results[i].reject)
     }
-    await context.close()
   }
+  for (let i = 0; i < AT_ONCE; i++) void work()
+  for (const [i, { viewport, route }] of visits.entries()) {
+    const problems = await results[i].promise
+    report(problems.length === 0, `${viewport.label.padEnd(7)} ${route}`, problems)
+  }
+  await Promise.all(contexts.map((context) => context.close()))
 
   // The header at 1024px, the narrowest width with the whole menu in one row: everything in it has
   // to fit inside its padding, or a new menu link pushes the buttons off the screen.
